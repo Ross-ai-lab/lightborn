@@ -230,10 +230,13 @@ public final class LootRoller {
                         .anyMatch(e -> e.attribute().equals(affix.attribute())
                                 && e.slot() == slotGroup
                                 && e.modifier().operation() == affix.op()));
-        Collections.shuffle(pool, new Random(random.nextLong()));
-        int count =
-                Math.min(pool.size(), rarity.minAffixes + random.nextInt(rarity.maxAffixes - rarity.minAffixes + 1));
         boolean mythicStaff = kind == Kind.STAFF && rarity == Rarity.MYTHIC;
+        // A Mythic staff's regeneration is given, so the shuffle must not pick it again (it rolled 3 affixes, not 4).
+        if (mythicStaff) pool.remove(REGEN);
+        Collections.shuffle(pool, new Random(random.nextLong()));
+        int count = Math.min(
+                pool.size() + (mythicStaff ? 1 : 0),
+                rarity.minAffixes + random.nextInt(rarity.maxAffixes - rarity.minAffixes + 1));
         List<Affix> chosen = new ArrayList<>(pool.subList(0, mythicStaff ? count - 1 : count));
         if (mythicStaff) chosen.addFirst(REGEN);
 

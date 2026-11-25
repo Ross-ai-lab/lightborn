@@ -55,7 +55,7 @@ public final class ModData {
                     .copyOnDeath()
                     .syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 
-    static final AttachmentType<Long> HUNTS_CLEARED = AttachmentRegistry.<Long>create(
+    public static final AttachmentType<Long> HUNTS_CLEARED = AttachmentRegistry.<Long>create(
             id("hunts_cleared"), b -> b.persistent(Codec.LONG).copyOnDeath());
     /** Lightbrand burns on this player: their held weapon spills light like the Light Sword (synced to all). */
     public static final AttachmentType<Boolean> BRANDED = AttachmentRegistry.<Boolean>create(

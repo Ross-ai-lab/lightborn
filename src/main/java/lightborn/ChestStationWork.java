@@ -46,7 +46,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 public final class ChestStationWork {
     private ChestStationWork() {}
 
-    public static final int PAGE_SIZE = 24, BROWSE = 0, PUT = 1, PUT_STACK = 2, TAKE = 3, RENAME = 4;
+    public static final int PAGE_SIZE = 24, BROWSE = 0, PUT = 1, PUT_STACK = 2, TAKE = 3, RENAME = 4, TAKE_ALL = 5;
 
     public static List<String> labels(ChestStations.Station station) {
         return switch (station) {
@@ -125,7 +125,7 @@ public final class ChestStationWork {
             int pages,
             List<Choice> choices,
             List<ItemStack> slots,
-            ItemStack preview,
+            List<ItemStack> previews,
             int progress,
             int heat,
             int price,
@@ -148,8 +148,8 @@ public final class ChestStationWork {
                 Show::choices,
                 ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list(5)),
                 Show::slots,
-                ItemStack.OPTIONAL_STREAM_CODEC,
-                Show::preview,
+                ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list(3)),
+                Show::previews,
                 ByteBufCodecs.VAR_INT,
                 Show::progress,
                 ByteBufCodecs.VAR_INT,
@@ -165,6 +165,12 @@ public final class ChestStationWork {
         @Override
         public Type<Show> type() {
             return TYPE;
+        }
+
+        /** The first thing the station will make (or holds ready), or empty. */
+        public ItemStack preview() {
+            for (var stack : previews) if (!stack.isEmpty()) return stack;
+            return ItemStack.EMPTY;
         }
     }
 
@@ -330,28 +336,42 @@ public final class ChestStationWork {
                     && (bench == null || bench.getSlot(bench.getResultSlot()).mayPickup(player));
         }
 
-        ItemStack preview() {
+        /**
+         * What the station will make, so the screen can show the end result before it exists: the furnace's smelted
+         * ingredient, each brewing bottle's potion-to-be (one entry per bottle, empty where the reagent does nothing),
+         * the anvil's or smithing table's result.
+         */
+        List<ItemStack> previews() {
             var level = player.level();
             var manager = level.getServer().getRecipeManager();
-            if (furnace != null && get(2).isEmpty() && !get(0).isEmpty()) {
+            if (furnace != null) {
+                if (get(0).isEmpty()) return List.of(get(2).copy());
                 var input = new SingleRecipeInput(get(0));
-                return manager.getRecipeFor(RecipeType.SMELTING, input, level)
+                return List.of(manager.getRecipeFor(RecipeType.SMELTING, input, level)
                         .map(recipe -> recipe.value().assemble(input))
-                        .orElse(ItemStack.EMPTY);
+                        .orElse(ItemStack.EMPTY));
             }
             if (brewer != null) {
+                var out = new ArrayList<ItemStack>();
                 for (int i = 0; i < 3; i++) {
                     var bottle = get(i);
-                    if (bottle.isEmpty() || get(3).isEmpty()) continue;
-                    var input = new BrewingInput(bottle, get(3));
-                    var match = manager.getRecipeFor(RecipeType.BREWING, input, level)
-                            .orElse(null);
-                    if (match != null) return match.value().assemble(input);
+                    ItemStack made = ItemStack.EMPTY;
+                    if (!bottle.isEmpty() && !get(3).isEmpty()) {
+                        var input = new BrewingInput(bottle, get(3));
+                        made = manager.getRecipeFor(RecipeType.BREWING, input, level)
+                                .map(recipe -> recipe.value().assemble(input))
+                                .orElse(ItemStack.EMPTY);
+                    }
+                    out.add(made);
                 }
-                for (int i = 0; i < 3; i++) if (!get(i).isEmpty()) return get(i);
-                return ItemStack.EMPTY;
+                return out;
             }
-            return get(inputCount(station));
+            return List.of(get(inputCount(station)).copy());
+        }
+
+        boolean brewable() {
+            for (var stack : previews()) if (!stack.isEmpty()) return true;
+            return false;
         }
 
         String status() {
@@ -365,12 +385,13 @@ public final class ChestStationWork {
             if (brewer != null) {
                 if (brewer.brewing()) return "Brewing";
                 if (get(0).isEmpty() && get(1).isEmpty() && get(2).isEmpty()) return "Choose a bottle";
-                if (get(3).isEmpty()) return "Take bottles or add reagent";
-                if (brewer.heat() == 0 && get(4).isEmpty()) return "Choose fuel";
-                return "Choose a matching bottle and reagent";
+                if (get(3).isEmpty()) return "Add a reagent to brew";
+                if (!brewable()) return "This reagent does nothing to these bottles";
+                if (brewer.heat() == 0 && get(4).isEmpty()) return "Add blaze powder as fuel";
+                return "Starting to brew";
             }
             if (ready()) return "Result ready";
-            if (!preview().isEmpty()) return "More lapis needed";
+            if (!get(inputCount(station)).isEmpty()) return "More lapis needed";
             return bench instanceof AnvilMenu
                     ? "Choose gear to repair, combine or rename"
                     : "Choose a matching smithing recipe";
@@ -394,6 +415,14 @@ public final class ChestStationWork {
         else if (ask.action == TAKE
                 && ask.target >= 0
                 && ask.target < labels(station).size()) take(work, ask);
+        else if (ask.action == TAKE_ALL && work.brewer != null)
+            for (int i = 0; i < 3; i++) {
+                var bottle = work.get(i);
+                if (bottle.isEmpty()) continue;
+                work.set(i, ItemStack.EMPTY);
+                p.getInventory().placeItemBackInInventory(bottle.copy(), Prediction.SERVER_ONLY);
+                changed(p);
+            }
         else if (ask.action == RENAME
                 && work.bench instanceof AnvilMenu anvil
                 && !work.get(0).isEmpty()
@@ -421,7 +450,7 @@ public final class ChestStationWork {
                 pages,
                 choices.subList(page * PAGE_SIZE, Math.min(choices.size(), (page + 1) * PAGE_SIZE)),
                 slots,
-                work.preview().copy(),
+                work.previews(),
                 progress,
                 heat,
                 price,

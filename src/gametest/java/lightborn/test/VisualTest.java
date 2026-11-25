@@ -100,6 +100,16 @@ public class VisualTest implements FabricClientGameTest {
         ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
     }
 
+    /** Clicks a point given in GUI pixels; a null point (nothing found to click) is a failed check. */
+    private static void clickGui(ClientGameTestContext ctx, double[] gui) {
+        Soft.require(gui != null, "Nothing to click: the station picker did not list the expected item");
+        if (gui == null) return;
+        double scale = ctx.computeOnClient(mc -> mc.getWindow().getGuiScale());
+        ctx.getInput().setCursorPos(gui[0] * scale, gui[1] * scale);
+        ctx.waitTicks(2);
+        ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+    }
+
     private static void stationPick(
             ClientGameTestContext ctx,
             BlockPos chest,
@@ -347,21 +357,23 @@ public class VisualTest implements FabricClientGameTest {
                 ctx.runOnClient(mc -> mc.gui.toastManager().clear());
                 ctx.getInput().setCursorPos(12, 12);
                 ctx.takeScreenshot("lightborn_chest_furnace_ingredients");
-                // The raw iron follows the iron sword, which is itself a furnace recycling recipe.
-                ctx.getInput().setCursorPos(662, 376);
-                ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                clickGui(
+                        ctx,
+                        ctx.computeOnClient(
+                                mc -> chest.stationChoice(lightborn.ChestStations.Station.FURNACE, Items.RAW_IRON)));
                 ctx.waitTicks(10);
                 Soft.require(
                         sp.getServer()
                                 .computeOnServer(
                                         server -> player(server).getInventory().countItem(Items.RAW_IRON) == 3),
                         "Clicking an ingredient did not load one item from the inventory");
-                ctx.getInput().setCursorPos(1488, 264);
-                ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                clickGui(ctx, ctx.computeOnClient(mc -> chest.stationSlot(lightborn.ChestStations.Station.FURNACE, 1)));
                 ctx.waitTicks(12);
                 ctx.takeScreenshot("lightborn_chest_furnace_fuel");
-                ctx.getInput().setCursorPos(566, 376);
-                ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                clickGui(
+                        ctx,
+                        ctx.computeOnClient(
+                                mc -> chest.stationChoice(lightborn.ChestStations.Station.FURNACE, Items.COAL)));
                 ctx.waitTicks(20);
                 Soft.require(
                         sp.getServer()
@@ -377,7 +389,22 @@ public class VisualTest implements FabricClientGameTest {
                 stationPick(ctx, chestAt, lightborn.ChestStations.Station.ANVIL, 0, 12, sword);
                 stationPick(
                         ctx, chestAt, lightborn.ChestStations.Station.ANVIL, 1, 11, new ItemStack(Items.IRON_INGOT));
+                ctx.waitTicks(5);
                 ctx.takeScreenshot("lightborn_chest_anvil");
+                // Double-clicking a loaded slot returns its item to the bag (owner, 2026-11-25).
+                double[] material =
+                        ctx.computeOnClient(mc -> chest.stationSlot(lightborn.ChestStations.Station.ANVIL, 1));
+                clickGui(ctx, material);
+                ctx.waitTicks(3);
+                clickGui(ctx, material);
+                ctx.waitTicks(1);
+                clickGui(ctx, material);
+                ctx.waitTicks(10);
+                Soft.require(
+                        sp.getServer()
+                                .computeOnServer(
+                                        server -> player(server).getInventory().countItem(Items.IRON_INGOT) == 2),
+                        "Double-clicking the Anvil's loaded material did not return it to the bag");
                 ctx.runOnClient(mc -> chest.select(CollectionScreen.SMITHING));
                 ctx.waitTicks(5);
                 stationPick(
@@ -499,6 +526,7 @@ public class VisualTest implements FabricClientGameTest {
                     var player = player(server);
                     player.setGameMode(GameType.SURVIVAL); // a spectator gets no shop snapshot
                     player.setAttached(ModData.COLLECTION, List.of("minecraft:sea_pickle"));
+                    player.setAttached(ModData.HUNTS_CLEARED, 3L); // three flights open on the Travel board
                     player.setAttached(ModData.STORAGE, List.of(new ItemStack(Items.SEA_PICKLE, 60)));
                     player.getInventory().setItem(9, new ItemStack(Items.SEA_PICKLE, 3));
                     player.getInventory().setItem(10, new ItemStack(Items.ENDER_PEARL, 8));
@@ -531,9 +559,10 @@ public class VisualTest implements FabricClientGameTest {
                         if (tab == 3) screen.pick("minecraft:snowball"); // the owner's long example
                         return screen;
                     });
-                    ctx.waitTicks(tab == -2 ? 30 : 5); // the shop waits on the server's snapshot
+                    ctx.waitTicks(tab == -2 || tab == -4 ? 30 : 5); // the shop and Travel wait on the server
                     if (tab == -6) ctx.takeScreenshot("lightborn_spirits_gui4");
                     if (tab == -2) ctx.takeScreenshot("lightborn_shop_gui4");
+                    if (tab == -4) ctx.takeScreenshot("lightborn_travel_gui4");
                     if (tab == 2) ctx.takeScreenshot("lightborn_collection_item_gui4");
                     if (tab == 3) ctx.takeScreenshot("lightborn_collection_found_gui4");
                     overflow.addAll(

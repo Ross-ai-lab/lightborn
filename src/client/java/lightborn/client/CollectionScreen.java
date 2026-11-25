@@ -106,9 +106,19 @@ public class CollectionScreen extends Screen {
     }
 
     private void station(int code, ChestStations.Station kind, int accent) {
-        var tab = new ChestStationTab(this, kind, accent);
+        var tab = ChestStationTab.create(this, kind, accent);
         stations.put(kind, tab);
         fixedTabs.put(code, tab);
+    }
+
+    /** For the visual test: where a station's slot sits, in GUI pixels. */
+    public double[] stationSlot(ChestStations.Station kind, int slot) {
+        return stations.get(kind).slotPoint(slot);
+    }
+
+    /** For the visual test: where a station's picker shows this item, or null when it is not on the page. */
+    public double[] stationChoice(ChestStations.Station kind, net.minecraft.world.item.Item item) {
+        return stations.get(kind).choicePoint(item);
     }
 
     public void receiveStation(ChestStationWork.Show show) {

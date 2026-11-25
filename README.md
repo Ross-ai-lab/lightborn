@@ -362,16 +362,35 @@ when the player crafts. Outputs and remainders such as milk buckets go into the 
 
 ### Furnace, Anvil, Smithing and Brewing
 
-All four stations use the Chest of Light frame and keep the sidebar available. Select an input slot to browse compatible
-items. Exact stacks from the player's inventory and Chest storage appear first. Unowned examples and recipe choices are
-dimmed. Click to load one, shift-click to load up to a stack, and use Return to take back the selected input. Each station
-uses Minecraft's own recipes and keeps its items when the Chest closes. The ready item or station rotates in 3D and sparks
-intensify as work progresses.
+**Each station is drawn as itself** (owner, 2026-11-25: the one shared template, a row of labelled boxes over a
+floating item, was unreadable). They share only the item picker on the left: four columns of the exact stacks from the
+player's bag and the Chest's storage that fit the slot being picked for (named "Pick fuel" and so on), a search box,
+and a pager. A gold corner marks an item kept in the Chest of Light; unowned examples are dimmed; the tooltip says
+where an item comes from and that a click adds one and a shift-click the whole stack. **Clicking a slot picks for it**;
+a small notch under it shows which. **Double-clicking a loaded slot returns its item to the bag** (owner,
+2026-11-25), and so does Return, which names the slot ("Return fuel"). **Every station shows the end result before it
+exists** (owner, 2026-11-25): the server sends what each station will make (`Show.previews`). Each station uses
+Minecraft's own recipes and keeps its items when the Chest closes. The buttons never grey out while the screen quietly
+refreshes (owner, 2026-11-25: they flashed twice a second); only the player's own action waits for its answer.
 
-The Furnace has separate ingredient and fuel pickers, cooks real furnace recipes, and keeps its progress while the
-player is online. The Anvil can rename, repair, and combine using Lightborn's existing lapis pricing. Smithing uses
-templates, gear, and additions for upgrades and trims. Brewing takes up to three bottles, a reagent, and brewing fuel.
-Furnace and Brewing progress survive reloading and pause while the player is signed out.
+- **Furnace** (copper): a stone-brick furnace front. The ingredient sits over the fire and the fuel under it; the fire
+  between them is as tall as the burn left. The cooking arrow fills toward the furnace mouth, where the item being
+  made turns in the embers above the output slot. Under it: "Makes Iron Ingot", how many are left to smelt and ready,
+  and the state. Take output names its count. It cooks real furnace recipes and keeps its progress while the player
+  is online.
+- **Anvil** (silver): the name field over a dark iron anvil; gear and material lie on its face, the result at its end,
+  and sparks fly off a ready result. "What it does" says in words what taking it changes: the repair ("Repairs it:
+  61% → 100%"), each new or raised enchantment, the new name, and the price in lapis against the lapis carried (red
+  when short). Gear and a material that do not combine say so in red, with what would. Lightborn's lapis pricing.
+- **Smithing** (rose): a dark-plank workbench with iron corners. Template, gear and addition sit in a row, each empty
+  one showing a faint example of what goes there, cycling (netherite upgrade or a trim template; diamond gear or
+  armour; a netherite ingot or trim materials, by the template loaded). An arrow leads down to a lit display stand
+  where the finished piece turns, beside the result slot, with its name and whether it was upgraded or trimmed.
+- **Brewing** (lime): a brewing stand. Fuel sits at the top left with its gauge, the reagent at the top drips down a
+  tube that fills as it brews, and brass arms lead to three bottles. **Under each bottle is the potion it will
+  become.** The headline reads "Makes 3 × Awkward Potion", or why nothing brews; bubbles rise while it brews. Take
+  bottles takes all three back. Takes up to three bottles, a reagent, and blaze powder; brewing progress survives
+  reloading and pauses while the player is signed out.
 
 ### Salvage gear
 
@@ -498,12 +517,15 @@ clicks.
 ### Travel: Fly by Dragon
 
 The world reaches 6,000 blocks and no 26.3 travel mod fits, so the Travel tab calls the Light Dragon to fly the player
-**from the chest to a notable structure** (owner, 2026-11-16). Ten sites, two columns of buttons, each
-priced per trip and paid at boarding (when he picks the player up), with a chat line. **Each Cleanse won opens one
-more destination**, easiest to find first (owner, 2026-11-17; `ChestTravel.cleansesFor`, counted from
-`HUNTS_CLEARED`): a locked button is greyed with a padlock drawn on its right, reads the Cleanses it needs, and its
-tooltip says how many the player has won; the server refuses a locked flight. Every label fits its button: the price
-shortens to "30✦", then the name stands alone.
+**from the chest to a notable structure** (owner, 2026-11-16). Ten sites on a board of destination cards in two
+columns under the Move Home card (owner, 2026-11-25: the plain button list was redesigned), each card with its place's
+emblem (a bell for the Village, a cauldron for the Witch Hut, a trial key for the Trial Chambers and so on), its name
+and its price, paid at boarding (when he picks the player up), with a chat line. **A card takes two clicks**: the first
+lights it gold and reads "Click again to fly", the second calls him, so a stray click never spends Sparks. **Each
+Cleanse won opens one more destination**, easiest to find first (owner, 2026-11-17; `ChestTravel.cleansesFor`, counted
+from `HUNTS_CLEARED`): a locked card is darkened with a padlock on its right, reads the Cleanses it needs, and its
+tooltip says how many the player has won; the server refuses a locked flight. A card the player cannot afford shows its
+price in red. On a short window the card drops to one line, the price shortened to "30✦".
 
 | Site | Sparks | Opens after |
 |---|---|---|
@@ -514,7 +536,7 @@ shortens to "30✦", then the name stands alone.
 | Woodland Mansion, Ancient City | 30 | 8, 9 |
 | Scale's Fortress (from chapter 6) | 40 | 10 |
 
-**From chapter 8 the Ancient City button flies to the prison city** the Dragon's Scale points at (its gate, else the
+**From chapter 8 the Ancient City card flies to the prison city** the Dragon's Scale points at (its gate, else the
 city), not the nearest unexplored one. **Scale's Fortress** flies into the Nether, to the fortress the Scale points
 at (`DragonStory.scaleFortress`; refused before chapter 6): the flight climbs into the cloud veil as a long trip does,
 and deep in the veil the Dragon dives through and sets the rider down on the fortress's nether-brick bridges or halls
@@ -522,8 +544,8 @@ and deep in the veil the Dragon dives through and sets the rider down on the for
 
 He takes the player to **the nearest one not yet explored** (`findNearestMapStructure`, the same search explorer
 maps use), and lands on safe standing ground beside it (a spiral search within 24 blocks; underground sites such as
-Trial Chambers and the Ancient City land on the surface above, which their buttons' tooltips say). A button is
-active only with the price in hand. Flights start from the Overworld only. Each site is a structure tag,
+Trial Chambers and the Ancient City land on the surface above, which their cards' tooltips say). A card flies
+only with the price in hand. Flights start from the Overworld only. Each site is a structure tag,
 `data/lightborn/tags/worldgen/structure/travel/<id>.json`.
 
 Choosing a site calls him: he swoops down to the chest (about 3 seconds, cancelled if the player takes damage),
