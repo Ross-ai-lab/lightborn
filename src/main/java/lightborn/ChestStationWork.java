@@ -1,0 +1,528 @@
+package lightborn;
+
+import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.ItemCombinerMenu;
+import net.minecraft.world.inventory.SmithingMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.BrewingInput;
+import net.minecraft.world.item.crafting.RecipePropertySet;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
+import net.minecraft.world.level.storage.TagValueInput;
+
+/** The Chest screen chooses inputs and collects outputs. Minecraft still runs each station's recipe and slot logic. */
+public final class ChestStationWork {
+    private ChestStationWork() {}
+
+    public static final int PAGE_SIZE = 24, BROWSE = 0, PUT = 1, PUT_STACK = 2, TAKE = 3, RENAME = 4;
+
+    public static List<String> labels(ChestStations.Station station) {
+        return switch (station) {
+            case FURNACE -> List.of("Ingredient", "Fuel", "Output");
+            case ANVIL -> List.of("Gear", "Material", "Result");
+            case SMITHING -> List.of("Template", "Gear", "Addition", "Result");
+            case BREWING -> List.of("Bottle 1", "Bottle 2", "Bottle 3", "Reagent", "Fuel");
+            default -> List.of();
+        };
+    }
+
+    public static int inputCount(ChestStations.Station station) {
+        return switch (station) {
+            case FURNACE, ANVIL -> 2;
+            case SMITHING -> 3;
+            case BREWING -> 5;
+            default -> 0;
+        };
+    }
+
+    public record Choice(String key, ItemStack item, int count) {
+        private static final StreamCodec<RegistryFriendlyByteBuf, Choice> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(192),
+                Choice::key,
+                ItemStack.STREAM_CODEC,
+                Choice::item,
+                ByteBufCodecs.VAR_INT,
+                Choice::count,
+                Choice::new);
+    }
+
+    public record Ask(
+            BlockPos chest,
+            int station,
+            int slot,
+            int target,
+            int action,
+            int page,
+            String text,
+            String source,
+            ItemStack expected)
+            implements CustomPacketPayload {
+        public static final Type<Ask> TYPE = new Type<>(ModItems.id("chest_station_ask"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, Ask> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC,
+                Ask::chest,
+                ByteBufCodecs.VAR_INT,
+                Ask::station,
+                ByteBufCodecs.VAR_INT,
+                Ask::slot,
+                ByteBufCodecs.VAR_INT,
+                Ask::target,
+                ByteBufCodecs.VAR_INT,
+                Ask::action,
+                ByteBufCodecs.VAR_INT,
+                Ask::page,
+                ByteBufCodecs.stringUtf8(80),
+                Ask::text,
+                ByteBufCodecs.stringUtf8(192),
+                Ask::source,
+                ItemStack.OPTIONAL_UNTRUSTED_STREAM_CODEC,
+                Ask::expected,
+                Ask::new);
+
+        @Override
+        public Type<Ask> type() {
+            return TYPE;
+        }
+    }
+
+    public record Show(
+            BlockPos chest,
+            int station,
+            int slot,
+            int page,
+            int pages,
+            List<Choice> choices,
+            List<ItemStack> slots,
+            ItemStack preview,
+            int progress,
+            int heat,
+            int price,
+            boolean ready,
+            String status)
+            implements CustomPacketPayload {
+        public static final Type<Show> TYPE = new Type<>(ModItems.id("chest_station_show"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, Show> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC,
+                Show::chest,
+                ByteBufCodecs.VAR_INT,
+                Show::station,
+                ByteBufCodecs.VAR_INT,
+                Show::slot,
+                ByteBufCodecs.VAR_INT,
+                Show::page,
+                ByteBufCodecs.VAR_INT,
+                Show::pages,
+                Choice.CODEC.apply(ByteBufCodecs.list(PAGE_SIZE)),
+                Show::choices,
+                ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list(5)),
+                Show::slots,
+                ItemStack.OPTIONAL_STREAM_CODEC,
+                Show::preview,
+                ByteBufCodecs.VAR_INT,
+                Show::progress,
+                ByteBufCodecs.VAR_INT,
+                Show::heat,
+                ByteBufCodecs.VAR_INT,
+                Show::price,
+                ByteBufCodecs.BOOL,
+                Show::ready,
+                ByteBufCodecs.stringUtf8(160),
+                Show::status,
+                Show::new);
+
+        @Override
+        public Type<Show> type() {
+            return TYPE;
+        }
+    }
+
+    private static final AttachmentType<Map<String, List<ItemStack>>> BENCH_INPUTS = AttachmentRegistry.create(
+            ModItems.id("chest_station_inputs"),
+            b -> b.persistent(Codec.unboundedMap(Codec.STRING, ItemStack.OPTIONAL_CODEC.listOf()))
+                    .copyOnDeath());
+    private static final AttachmentType<CompoundTag> BREWING_DATA = AttachmentRegistry.create(
+            ModItems.id("chest_brewing"), b -> b.persistent(CompoundTag.CODEC).copyOnDeath());
+    private static final Map<ServerPlayer, EnumMap<ChestStations.Station, ItemCombinerMenu>> BENCHES = new HashMap<>();
+    private static final Map<ServerPlayer, Brewing> BREWERS = new HashMap<>();
+
+    static void init() {
+        PayloadTypeRegistry.serverboundPlay().register(Ask.TYPE, Ask.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Show.TYPE, Show.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Ask.TYPE, (ask, ctx) -> {
+            var show = handle(ctx.player(), ask);
+            if (show != null) ctx.responseSender().sendPacket(show);
+        });
+    }
+
+    static void tick(MinecraftServer server) {
+        var online = server.getPlayerList().getPlayers();
+        BENCHES.keySet().retainAll(online);
+        BREWERS.keySet().retainAll(online);
+        for (var p : online)
+            if (p.hasAttached(BREWING_DATA) || BREWERS.containsKey(p))
+                BREWERS.computeIfAbsent(p, Brewing::new).tick();
+    }
+
+    static Brewing brewer(ServerPlayer player) {
+        return BREWERS.computeIfAbsent(player, Brewing::new);
+    }
+
+    private static ItemCombinerMenu bench(ServerPlayer p, ChestStations.Station station) {
+        var menus = BENCHES.computeIfAbsent(p, player -> new EnumMap<>(ChestStations.Station.class));
+        return menus.computeIfAbsent(station, key -> {
+            ItemCombinerMenu menu = key == ChestStations.Station.ANVIL
+                    ? new AnvilMenu(0, p.getInventory(), ContainerLevelAccess.NULL)
+                    : new SmithingMenu(0, p.getInventory(), ContainerLevelAccess.NULL);
+            var saved = p.getAttachedOrElse(BENCH_INPUTS, Map.of()).getOrDefault(key.name(), List.of());
+            for (int i = 0; i < Math.min(saved.size(), inputCount(key)); i++)
+                menu.getSlot(i).set(saved.get(i).copy());
+            return menu;
+        });
+    }
+
+    public static final class Brewing extends BrewingStandBlockEntity {
+        private final ServerPlayer owner;
+
+        Brewing(ServerPlayer owner) {
+            super(BlockPos.ZERO, Blocks.BREWING_STAND.defaultBlockState());
+            this.owner = owner;
+            setLevel(owner.level());
+            var saved = owner.getAttached(BREWING_DATA);
+            if (saved != null)
+                loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, owner.registryAccess(), saved));
+        }
+
+        void tick() {
+            if (getLevel() != owner.level()) setLevel(owner.level());
+            int time = dataAccess.get(DATA_BREW_TIME);
+            int fuel = dataAccess.get(DATA_FUEL_USES);
+            BrewingStandBlockEntity.serverTick(owner.level(), owner.blockPosition(), getBlockState(), this);
+            if (time != dataAccess.get(DATA_BREW_TIME) || fuel != dataAccess.get(DATA_FUEL_USES)) setChanged();
+        }
+
+        int progress() {
+            int time = dataAccess.get(DATA_BREW_TIME);
+            return time > 0 ? 1000 - fraction(time, dataAccess.get(DATA_TOTAL_BREW_TIME)) : 0;
+        }
+
+        boolean brewing() {
+            return dataAccess.get(DATA_BREW_TIME) > 0;
+        }
+
+        int heat() {
+            return fraction(dataAccess.get(DATA_FUEL_USES), dataAccess.get(DATA_TOTAL_FUEL_USES));
+        }
+
+        @Override
+        public void setChanged() {
+            owner.setAttached(BREWING_DATA, saveWithoutMetadata(owner.registryAccess()));
+        }
+    }
+
+    private static int fraction(int n, int d) {
+        return d <= 0 ? 0 : Math.clamp(Math.round(1000f * n / d), 0, 1000);
+    }
+
+    /** Access to the exact stacks, so worn gear, potion types, names and enchantments survive a pick or return. */
+    private record Work(
+            ServerPlayer player,
+            ChestStations.Station station,
+            ChestStations.Furnace furnace,
+            Brewing brewer,
+            ItemCombinerMenu bench) {
+        ItemStack get(int slot) {
+            if (furnace != null) return furnace.getItem(slot);
+            if (brewer != null) return brewer.getItem(slot);
+            return bench.getSlot(slot).getItem();
+        }
+
+        void set(int slot, ItemStack item) {
+            if (furnace != null) {
+                furnace.setItem(slot, item);
+                furnace.setChanged();
+            } else if (brewer != null) {
+                brewer.setItem(slot, item);
+                brewer.setChanged();
+            } else {
+                if (slot == 0 && bench instanceof AnvilMenu anvil && !ItemStack.isSameItemSameComponents(get(0), item))
+                    anvil.setItemName(
+                            get(0).isEmpty() ? "" : get(0).getHoverName().getString());
+                bench.getSlot(slot).set(item);
+                if (slot == 0 && bench instanceof AnvilMenu anvil && !item.isEmpty())
+                    anvil.setItemName(item.getHoverName().getString());
+                saveBench();
+            }
+        }
+
+        void saveBench() {
+            var stored = new HashMap<>(player.getAttachedOrElse(BENCH_INPUTS, Map.of()));
+            var inputs = new ArrayList<ItemStack>();
+            for (int i = 0; i < inputCount(station); i++) inputs.add(get(i).copy());
+            if (inputs.stream().allMatch(ItemStack::isEmpty)) stored.remove(station.name());
+            else stored.put(station.name(), List.copyOf(inputs));
+            player.setAttached(BENCH_INPUTS, Map.copyOf(stored));
+        }
+
+        boolean accepts(int slot, ItemStack candidate) {
+            if (candidate.isEmpty()
+                    || !candidate.getItem().isEnabled(player.level().enabledFeatures())) return false;
+            var recipes = player.level().recipeAccess();
+            if (furnace != null)
+                return slot == 0
+                        ? recipes.propertySet(RecipePropertySet.FURNACE_INPUT).test(candidate)
+                        : candidate.has(DataComponents.COOKING_FUEL);
+            if (brewer != null)
+                return slot < 3
+                        ? net.minecraft.world.item.crafting.PotionIngredient.isPotionInput(candidate, recipes)
+                        : brewer.canPlaceItem(slot, candidate);
+            if (bench instanceof SmithingMenu) return bench.getSlot(slot).mayPlace(candidate);
+            if (slot == 0) return true; // Vanilla can rename any item.
+            var base = get(0);
+            return !base.isEmpty()
+                    && (base.isValidRepairItem(candidate)
+                            || candidate.is(base.getItem()) && base.isDamageableItem()
+                            || !EnchantmentHelper.getEnchantmentsForCrafting(candidate)
+                                    .isEmpty());
+        }
+
+        int capacity(int slot, ItemStack item) {
+            if (brewer != null && slot < 3 || bench instanceof SmithingMenu || bench instanceof AnvilMenu && slot == 0)
+                return 1;
+            return item.getMaxStackSize();
+        }
+
+        boolean ready() {
+            if (brewer != null) return false;
+            var output = get(inputCount(station));
+            return !output.isEmpty()
+                    && (bench == null || bench.getSlot(bench.getResultSlot()).mayPickup(player));
+        }
+
+        ItemStack preview() {
+            var level = player.level();
+            var manager = level.getServer().getRecipeManager();
+            if (furnace != null && get(2).isEmpty() && !get(0).isEmpty()) {
+                var input = new SingleRecipeInput(get(0));
+                return manager.getRecipeFor(RecipeType.SMELTING, input, level)
+                        .map(recipe -> recipe.value().assemble(input))
+                        .orElse(ItemStack.EMPTY);
+            }
+            if (brewer != null) {
+                for (int i = 0; i < 3; i++) {
+                    var bottle = get(i);
+                    if (bottle.isEmpty() || get(3).isEmpty()) continue;
+                    var input = new BrewingInput(bottle, get(3));
+                    var match = manager.getRecipeFor(RecipeType.BREWING, input, level)
+                            .orElse(null);
+                    if (match != null) return match.value().assemble(input);
+                }
+                for (int i = 0; i < 3; i++) if (!get(i).isEmpty()) return get(i);
+                return ItemStack.EMPTY;
+            }
+            return get(inputCount(station));
+        }
+
+        String status() {
+            if (furnace != null) {
+                if (furnace.cookTime() > 0) return "Smelting";
+                if (!get(2).isEmpty()) return "Output ready";
+                if (get(0).isEmpty()) return "Choose an ingredient";
+                if (furnace.fuelTime() == 0 && get(1).isEmpty()) return "Choose fuel";
+                return "Ready to smelt";
+            }
+            if (brewer != null) {
+                if (brewer.brewing()) return "Brewing";
+                if (get(0).isEmpty() && get(1).isEmpty() && get(2).isEmpty()) return "Choose a bottle";
+                if (get(3).isEmpty()) return "Take bottles or add reagent";
+                if (brewer.heat() == 0 && get(4).isEmpty()) return "Choose fuel";
+                return "Choose a matching bottle and reagent";
+            }
+            if (ready()) return "Result ready";
+            if (!preview().isEmpty()) return "More lapis needed";
+            return bench instanceof AnvilMenu
+                    ? "Choose gear to repair, combine or rename"
+                    : "Choose a matching smithing recipe";
+        }
+    }
+
+    static Show handle(ServerPlayer p, Ask ask) {
+        int index = ask.station;
+        if (index < 0 || index >= ChestStations.Station.values().length) return null;
+        var station = ChestStations.Station.values()[index];
+        int inputs = inputCount(station);
+        if (inputs == 0 || !LightShop.near(p, ask.chest) || !ChestStations.owned(p, station)) return null;
+        var work = switch (station) {
+            case FURNACE -> new Work(p, station, ChestStations.furnace(p), null, null);
+            case BREWING -> new Work(p, station, null, brewer(p), null);
+            default -> new Work(p, station, null, null, bench(p, station));
+        };
+        int slot = Math.clamp(ask.slot, 0, inputs - 1);
+        if ((ask.action == PUT || ask.action == PUT_STACK) && ask.target >= 0 && ask.target < inputs)
+            put(work, ask.target, ask);
+        else if (ask.action == TAKE
+                && ask.target >= 0
+                && ask.target < labels(station).size()) take(work, ask);
+        else if (ask.action == RENAME
+                && work.bench instanceof AnvilMenu anvil
+                && !work.get(0).isEmpty()
+                && ItemStack.isSameItemSameComponents(work.get(0), ask.expected)) {
+            String name = net.minecraft.util.StringUtil.filterText(ask.text);
+            anvil.setItemName(name.substring(0, Math.min(50, name.length())));
+        }
+        var choices = choices(work, slot, ask.action == RENAME ? "" : ask.text);
+        int pages = Math.max(1, (choices.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+        int page = Math.clamp(ask.page, 0, pages - 1);
+        var slots = new ArrayList<ItemStack>();
+        for (int i = 0; i < labels(station).size(); i++) slots.add(work.get(i).copy());
+        int progress = work.furnace != null
+                ? fraction(work.furnace.cookTime(), work.furnace.totalCookTime())
+                : work.brewer != null ? work.brewer.progress() : 0;
+        int heat = work.furnace != null
+                ? fraction(work.furnace.fuelTime(), work.furnace.totalFuelTime())
+                : work.brewer != null ? work.brewer.heat() : 0;
+        int price = work.bench instanceof AnvilMenu anvil ? ((Enchanting.AnvilPrice) anvil).lightborn$lapis() : -1;
+        return new Show(
+                ask.chest,
+                index,
+                slot,
+                page,
+                pages,
+                choices.subList(page * PAGE_SIZE, Math.min(choices.size(), (page + 1) * PAGE_SIZE)),
+                slots,
+                work.preview().copy(),
+                progress,
+                heat,
+                price,
+                work.ready(),
+                work.status());
+    }
+
+    private static List<Choice> choices(Work work, int slot, String search) {
+        var p = work.player;
+        var choices = new ArrayList<Choice>();
+        var owned = new java.util.HashSet<net.minecraft.world.item.Item>();
+        for (var stack : Collection.storage(p))
+            if (work.accepts(slot, stack)) add(choices, owned, Collection.idOf(stack.getItem()), stack);
+        for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
+            var stack = p.getInventory().getItem(i);
+            if (work.accepts(slot, stack)) add(choices, owned, "@" + i, stack);
+        }
+        choices.sort(Comparator.comparing(
+                choice -> choice.item.getHoverName().getString().toLowerCase(Locale.ROOT)));
+        // The catalogue helps explain empty pickers. Owned stacks always come first.
+        if (!(work.bench instanceof AnvilMenu && slot == 0)) {
+            if (work.brewer != null && slot < 3) {
+                var water = PotionContents.createItemStack(Items.POTION, Potions.WATER);
+                if (!owned.contains(Items.POTION)) choices.add(new Choice("", water, 0));
+            } else {
+                for (var item : BuiltInRegistries.ITEM) {
+                    if (owned.contains(item)) continue;
+                    var stack = item.getDefaultInstance();
+                    if (work.accepts(slot, stack)) choices.add(new Choice("", stack, 0));
+                }
+            }
+        } else
+            for (var item : List.of(Items.IRON_SWORD, Items.IRON_CHESTPLATE, Items.DIAMOND_PICKAXE, Items.BOW))
+                if (!owned.contains(item)) choices.add(new Choice("", item.getDefaultInstance(), 0));
+        String query = search.strip().toLowerCase(Locale.ROOT);
+        if (!query.isEmpty())
+            choices.removeIf(choice -> !choice.item
+                            .getHoverName()
+                            .getString()
+                            .toLowerCase(Locale.ROOT)
+                            .contains(query)
+                    && !Collection.idOf(choice.item.getItem()).contains(query));
+        return choices;
+    }
+
+    private static void add(
+            List<Choice> choices, java.util.Set<net.minecraft.world.item.Item> owned, String key, ItemStack stack) {
+        choices.add(new Choice(key, stack.copyWithCount(1), stack.getCount()));
+        owned.add(stack.getItem());
+    }
+
+    private static int inventoryIndex(String key) {
+        if (!key.startsWith("@")) return -1;
+        try {
+            int i = Integer.parseInt(key.substring(1));
+            return i >= 0 && i < Inventory.INVENTORY_SIZE ? i : -1;
+        } catch (NumberFormatException ignored) {
+            return -1;
+        }
+    }
+
+    private static void put(Work work, int slot, Ask ask) {
+        if (ask.source.isEmpty() || ask.expected.isEmpty()) return;
+        var p = work.player;
+        int inv = inventoryIndex(ask.source);
+        if (inv < 0 && ask.source.startsWith("@")) return;
+        var item = inv >= 0 ? p.getInventory().getItem(inv) : Collection.stored(p, ask.source);
+        var current = work.get(slot);
+        if (!ItemStack.isSameItemSameComponents(item, ask.expected)
+                || !work.accepts(slot, item)
+                || !current.isEmpty() && !ItemStack.isSameItemSameComponents(current, item)) return;
+        int max = work.capacity(slot, item) - current.getCount();
+        int count = Math.min(max, ask.action == PUT_STACK ? item.getCount() : 1);
+        if (count <= 0) return;
+        var joined = item.copyWithCount(current.getCount() + count);
+        if (inv >= 0) p.getInventory().removeItem(inv, count);
+        else if (Collection.spendStored(p, ask.source, count) != count) return;
+        work.set(slot, joined);
+        changed(p);
+    }
+
+    private static void take(Work work, Ask ask) {
+        var current = work.get(ask.target);
+        if (current.isEmpty() || !ItemStack.isSameItemSameComponents(current, ask.expected)) return;
+        boolean output = ask.target >= inputCount(work.station);
+        if (output && !work.ready()) return;
+        var p = work.player;
+        if (output && work.bench != null) {
+            current = work.bench.getSlot(ask.target).safeTake(current.getCount(), current.getCount(), p);
+            work.saveBench();
+        } else {
+            current = current.copy();
+            work.set(ask.target, ItemStack.EMPTY);
+            if (output && work.furnace != null) work.furnace.awardUsedRecipesAndPopExperience(p);
+        }
+        if (!current.isEmpty()) p.getInventory().placeItemBackInInventory(current, Prediction.SERVER_ONLY);
+        changed(p);
+    }
+
+    private static void changed(ServerPlayer p) {
+        p.getInventory().setChanged();
+        p.containerMenu.broadcastChanges();
+    }
+}

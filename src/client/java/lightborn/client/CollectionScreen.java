@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
+import lightborn.ChestStationWork;
 import lightborn.ChestStations;
 import lightborn.ChestTabs;
 import lightborn.ChestTravel;
@@ -43,7 +44,7 @@ import net.minecraft.world.entity.player.Player;
  */
 public class CollectionScreen extends Screen {
     /** One fixed tab: its code, name, colour and whether this player has it yet. */
-    public static final int CRAFTING = -8, FURNACE = -9, ANVIL = -10;
+    public static final int CRAFTING = -8, FURNACE = -9, ANVIL = -10, SMITHING = -11, BREWING = -12;
 
     private record Fixed(int code, String name, int color, Predicate<Player> open) {}
 
@@ -57,6 +58,8 @@ public class CollectionScreen extends Screen {
             new Fixed(CRAFTING, "Crafting", 0xFF74D8CE, p -> ChestStations.owned(p, ChestStations.Station.CRAFTING)),
             new Fixed(FURNACE, "Furnace", 0xFFFFA66C, p -> ChestStations.owned(p, ChestStations.Station.FURNACE)),
             new Fixed(ANVIL, "Anvil", 0xFFB3BCD3, p -> ChestStations.owned(p, ChestStations.Station.ANVIL)),
+            new Fixed(SMITHING, "Smithing", 0xFFE9A0B3, p -> ChestStations.owned(p, ChestStations.Station.SMITHING)),
+            new Fixed(BREWING, "Brewing", 0xFFAED877, p -> ChestStations.owned(p, ChestStations.Station.BREWING)),
             new Fixed(CLEANSE, "Cleanse", CLEANSE_VIOLET, ChestTabs::cleanse),
             new Fixed(SHOP, "Shop", SHOP_BLUE, ChestTabs::shop),
             new Fixed(TRAVEL, "Travel", TRAVEL_GREEN, ChestTabs::travel),
@@ -74,6 +77,8 @@ public class CollectionScreen extends Screen {
     private final SpiritsTab spirits = new SpiritsTab(this);
     private final CollectionTab collection = new CollectionTab(this);
     private final Map<Integer, ChestTab> fixedTabs = new LinkedHashMap<>();
+    private final Map<ChestStations.Station, ChestStationTab> stations =
+            new java.util.EnumMap<>(ChestStations.Station.class);
     private final UnlockedWindow unlocked = new UnlockedWindow(this);
 
     /** The open tab: a fixed tab's code (negative), or a set's index in the Collection. */
@@ -90,10 +95,26 @@ public class CollectionScreen extends Screen {
         fixedTabs.put(UPGRADE_SPELLS, spells);
         fixedTabs.put(UPGRADE_GEAR, gear);
         fixedTabs.put(CRAFTING, crafting);
+        station(FURNACE, ChestStations.Station.FURNACE, 0xFFFFA66C);
+        station(ANVIL, ChestStations.Station.ANVIL, 0xFFB3BCD3);
+        station(SMITHING, ChestStations.Station.SMITHING, 0xFFE9A0B3);
+        station(BREWING, ChestStations.Station.BREWING, 0xFFAED877);
         fixedTabs.put(CLEANSE, cleanse);
         fixedTabs.put(SHOP, shopTab);
         fixedTabs.put(TRAVEL, travel);
         fixedTabs.put(SPIRITS, spirits);
+    }
+
+    private void station(int code, ChestStations.Station kind, int accent) {
+        var tab = new ChestStationTab(this, kind, accent);
+        stations.put(kind, tab);
+        fixedTabs.put(code, tab);
+    }
+
+    public void receiveStation(ChestStationWork.Show show) {
+        if (show.station() < 0 || show.station() >= ChestStations.Station.values().length) return;
+        var tab = stations.get(ChestStations.Station.values()[show.station()]);
+        if (tab != null) tab.receive(show);
     }
 
     // ---------------------------------------------------------------- what the server sends
@@ -206,7 +227,7 @@ public class CollectionScreen extends Screen {
     }
 
     private int tabHeight() {
-        return Math.max(12, Math.min(16, (h() - HEAD - HELP - 26) / (FIXED.size() + 1)));
+        return Math.clamp((h() - HEAD - HELP - 8) / (FIXED.size() + 1), 9, 16);
     }
 
     /**
@@ -214,12 +235,6 @@ public class CollectionScreen extends Screen {
      * has not reached yet).
      */
     public void select(int index) {
-        if (index == FURNACE || index == ANVIL) {
-            var station = index == FURNACE ? ChestStations.Station.FURNACE : ChestStations.Station.ANVIL;
-            if (minecraft != null && minecraft.player != null && ChestStations.owned(minecraft.player, station))
-                ClientPlayNetworking.send(new ChestStations.Open(chest, station.ordinal()));
-            return;
-        }
         selected = index;
         if (index >= 0) collection.show(index);
         var tab = open();

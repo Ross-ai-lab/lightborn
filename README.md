@@ -172,9 +172,9 @@ tab's footer (owner, 2026-11-17: moved out of the tab column, smaller). **Give a
 beside "Chest of Light", for every tab. No tab shows its own count.
 
 **Tabs.** Upgrade Spells (red), Upgrade Gear (pale gold), Crafting (teal), Furnace (copper), Anvil (silver),
-Cleanse (violet), Shop (blue), Travel (green), Spirits (purple), and Collection (gold). The Shop opens after surviving
+Smithing (rose), Brewing (lime), Cleanse (violet), Shop (blue), Travel (green), Spirits (purple), and Collection (gold). The Shop opens after surviving
 one full Overworld night. Cleanse opens after beating a Dark Fountain, and Spirits after carrying the Book of Souls.
-Crafting, Furnace, Travel and Anvil are permanent purchases at 20 Sparks each on the Shop's Stations page.
+Crafting, Furnace, Travel, Anvil, Smithing and Brewing are permanent purchases at 20 Sparks each on the Shop's Stations page.
 Travel is available to buy after seven Minecraft days of recorded playtime (2 hours 20 minutes). The server checks
 unlocks before opening a station or accepting a tab's actions. Creative players have all tabs. The chest opens on the
 Shop when it is available and on Collection otherwise. Upgrade Spells and Upgrade Gear use the tab label as their
@@ -360,13 +360,18 @@ player's Chest of Light first and then carried inventory. The manual grid choose
 as dyeing, maps or named materials. Grid slots are previews, and the server verifies the inputs and recipe again
 when the player crafts. Outputs and remainders such as milk buckets go into the player's inventory.
 
-### Furnace and Anvil
+### Furnace, Anvil, Smithing and Brewing
 
-The Furnace uses vanilla furnace ingredients, fuel, timings, and output slots. Load it from your inventory.
-It continues smelting while you play elsewhere, saves its contents and progress, and pauses while you are signed out.
-The Anvil uses the same naming, combining, and Light gear repair rules as a placed anvil. Both stations open directly
-from their sidebar tabs. Their rotating 3D previews and sparks respond to lit fuel and ready results. Stay near the
-Chest of Light while working.
+All four stations use the Chest of Light frame and keep the sidebar available. Select an input slot to browse compatible
+items. Exact stacks from the player's inventory and Chest storage appear first. Unowned examples and recipe choices are
+dimmed. Click to load one, shift-click to load up to a stack, and use Return to take back the selected input. Each station
+uses Minecraft's own recipes and keeps its items when the Chest closes. The ready item or station rotates in 3D and sparks
+intensify as work progresses.
+
+The Furnace has separate ingredient and fuel pickers, cooks real furnace recipes, and keeps its progress while the
+player is online. The Anvil can rename, repair, and combine using Lightborn's existing lapis pricing. Smithing uses
+templates, gear, and additions for upgrades and trims. Brewing takes up to three bottles, a reagent, and brewing fuel.
+Furnace and Brewing progress survive reloading and pause while the player is signed out.
 
 ### Salvage gear
 
@@ -426,7 +431,7 @@ fades on its own after 3 minutes.
 
 ### Light's daily shop
 
-The Stations page sells the four permanent tab unlocks. The Daily Wares page keeps the six daily offers and the ward upgrade.
+The Stations page sells the six permanent tab unlocks. The Daily Wares page keeps the six daily offers and the ward upgrade.
 
 The blue Shop tab sells six offers for Sparks in three rows, read left to right: **one tome, one rolled staff, one
 drop (amethyst shards or Dark Shards), one exotic item, a map to a notable structure, then one exotic food** (owner,
@@ -2336,6 +2341,8 @@ targeting.
   report, as vanilla does.
 
 ## 18. Build and test
+
+The build version was reset to 1.0.0. Increment only the patch number for subsequent updates. Existing GitHub tags remain historical snapshots.
 
 `tools\build.ps1` (build + headless self-test, must print `LIGHTBORN SELFTEST PASS`; `-Visual` also runs the client
 window tests) then `tools\deploy.ps1`. When the companion lock changed, also run `py -3.14 -I tools\companion_mods.py

@@ -147,7 +147,7 @@ final class ShopTab extends ChestTab {
     }
 
     private int stationHeight() {
-        return Math.min(64, (s.h() - HEAD - 30) / 2);
+        return Math.min(62, (s.h() - HEAD - 30) / 3);
     }
 
     private int stationY(int i) {

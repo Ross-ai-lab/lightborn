@@ -5,6 +5,7 @@
   "mixins": [
     "AnvilMenuMixin",
     "ChestFurnaceMixin",
+    "ChestBrewingMixin",
     "NightVisionBrewingMixin",
     "BrewingStandInvoker",
     "AnvilQuickMoveMixin",

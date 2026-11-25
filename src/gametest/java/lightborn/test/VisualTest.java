@@ -100,6 +100,27 @@ public class VisualTest implements FabricClientGameTest {
         ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
     }
 
+    private static void stationPick(
+            ClientGameTestContext ctx,
+            BlockPos chest,
+            lightborn.ChestStations.Station station,
+            int slot,
+            int source,
+            ItemStack stack) {
+        ctx.runOnClient(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+                new lightborn.ChestStationWork.Ask(
+                        chest,
+                        station.ordinal(),
+                        0,
+                        slot,
+                        lightborn.ChestStationWork.PUT_STACK,
+                        0,
+                        "",
+                        "@" + source,
+                        stack)));
+        ctx.waitTicks(5);
+    }
+
     /** Scenes in the open field beside the hut, in order. */
     static final List<String> FIELD = List.of(
             "zombies",
@@ -275,93 +296,138 @@ public class VisualTest implements FabricClientGameTest {
                     var player = player(server);
                     player.setGameMode(GameType.SURVIVAL);
                     player.setAttached(lightborn.ChestTabs.NIGHTS_SURVIVED, 1);
-                    player.getInventory().add(new ItemStack(ModItems.SPARK, 40));
+                    player.getInventory().setItem(7, new ItemStack(ModItems.SPARK, 64));
+                    player.getInventory().setItem(8, new ItemStack(ModItems.SPARK, 32));
+                    player.getInventory().setItem(9, new ItemStack(Items.RAW_IRON, 4));
+                    player.getInventory().setItem(10, new ItemStack(Items.COAL, 2));
+                    player.getInventory().setItem(11, new ItemStack(Items.IRON_INGOT, 2));
+                    var sword = new ItemStack(Items.IRON_SWORD);
+                    sword.setDamageValue(100);
+                    player.getInventory().setItem(12, sword);
+                    player.getInventory().setItem(13, new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE));
+                    player.getInventory().setItem(14, new ItemStack(Items.DIAMOND_BOOTS));
+                    player.getInventory().setItem(15, new ItemStack(Items.NETHERITE_INGOT));
+                    player.getInventory()
+                            .setItem(
+                                    16,
+                                    net.minecraft.world.item.alchemy.PotionContents.createItemStack(
+                                            Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER));
+                    player.getInventory().setItem(17, new ItemStack(Items.NETHER_WART));
+                    player.getInventory().setItem(18, new ItemStack(Items.BLAZE_POWDER));
                 });
                 ctx.waitTicks(12);
                 ctx.getInput().resizeWindow(1920, 1080);
-                ctx.runOnClient(mc -> {
+                var chest = ctx.computeOnClient(mc -> {
                     mc.options.guiScale().set(4);
                     mc.resizeGui();
                     var screen = new CollectionScreen(chestAt);
                     mc.gui.setScreen(screen);
                     screen.select(-2);
+                    return screen;
                 });
                 ctx.waitTicks(30);
                 chestButton(ctx, "Stations >");
                 ctx.waitTicks(5);
                 ctx.takeScreenshot("lightborn_chest_stations");
                 Soft.require(
-                        ctx.computeOnClient(mc -> ((CollectionScreen) mc.gui.screen()).outOfFrame())
-                                .isEmpty(),
-                        "A station shop button crosses the frame");
-                Soft.require(
-                        ctx.computeOnClient(mc -> ((CollectionScreen) mc.gui.screen()).cutLabels())
-                                .isEmpty(),
-                        "A station shop button has a clipped label");
-                ctx.runOnClient(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
-                        new lightborn.LightShop.Buy(
-                                chestAt,
-                                0,
-                                lightborn.ChestStations.OFFER_START
-                                        + lightborn.ChestStations.Station.FURNACE.ordinal())));
+                        ctx.computeOnClient(mc -> chest.outOfFrame().isEmpty()
+                                && chest.cutLabels().isEmpty()),
+                        "A station shop button crosses the frame or clips its label");
+                sp.getServer().runOnServer(server -> {
+                    for (var station : List.of(
+                            lightborn.ChestStations.Station.FURNACE,
+                            lightborn.ChestStations.Station.ANVIL,
+                            lightborn.ChestStations.Station.SMITHING,
+                            lightborn.ChestStations.Station.BREWING))
+                        lightborn.ChestStations.purchase(player(server), chestAt, station.ordinal());
+                });
+                ctx.waitTicks(10);
+                ctx.runOnClient(mc -> chest.select(CollectionScreen.FURNACE));
+                ctx.waitTicks(10);
+                ctx.runOnClient(mc -> mc.gui.toastManager().clear());
+                ctx.getInput().setCursorPos(12, 12);
+                ctx.takeScreenshot("lightborn_chest_furnace_ingredients");
+                // The raw iron follows the iron sword, which is itself a furnace recycling recipe.
+                ctx.getInput().setCursorPos(662, 376);
+                ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
                 ctx.waitTicks(10);
                 Soft.require(
                         sp.getServer()
-                                .computeOnServer(server -> lightborn.ChestStations.owned(
-                                        player(server), lightborn.ChestStations.Station.FURNACE)),
-                        "Shop purchase did not unlock Furnace");
-                ctx.runOnClient(mc -> ((CollectionScreen) mc.gui.screen()).select(CollectionScreen.FURNACE));
+                                .computeOnServer(
+                                        server -> player(server).getInventory().countItem(Items.RAW_IRON) == 3),
+                        "Clicking an ingredient did not load one item from the inventory");
+                ctx.getInput().setCursorPos(1488, 264);
+                ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
                 ctx.waitTicks(12);
+                ctx.takeScreenshot("lightborn_chest_furnace_fuel");
+                ctx.getInput().setCursorPos(566, 376);
+                ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                ctx.waitTicks(20);
                 Soft.require(
-                        ctx.computeOnClient(
-                                mc -> mc.gui.screen() instanceof lightborn.client.LightStationScreens.Furnace),
-                        "Selecting Furnace did not open its working screen directly");
-                sp.getServer().runOnServer(server -> {
-                    var player = player(server);
-                    if (player.containerMenu instanceof net.minecraft.world.inventory.FurnaceMenu furnace) {
-                        furnace.getSlot(0).set(new ItemStack(Items.RAW_IRON, 4));
-                        furnace.getSlot(1).set(new ItemStack(Items.COAL, 2));
-                    }
-                });
-                ctx.waitTicks(25);
-                Soft.require(
-                        ctx.computeOnClient(mc ->
-                                mc.player.containerMenu instanceof net.minecraft.world.inventory.FurnaceMenu furnace
-                                        && furnace.isLit()),
-                        "The Chest furnace did not start smelting");
+                        sp.getServer()
+                                .computeOnServer(
+                                        server -> player(server).getInventory().countItem(Items.COAL) == 1),
+                        "Clicking a fuel choice did not load coal into the Furnace");
+                ctx.getInput().setCursorPos(12, 12);
                 ctx.takeScreenshot("lightborn_chest_furnace");
-                ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
-                sp.getServer()
-                        .runOnServer(server -> lightborn.ChestStations.purchase(
-                                player(server), chestAt, lightborn.ChestStations.Station.ANVIL.ordinal()));
-                ctx.waitTicks(10);
-                ctx.runOnClient(mc -> {
-                    var screen = new CollectionScreen(chestAt);
-                    mc.gui.setScreen(screen);
-                    screen.select(CollectionScreen.ANVIL);
-                });
-                ctx.waitTicks(12);
-                Soft.require(
-                        ctx.computeOnClient(
-                                mc -> mc.gui.screen() instanceof lightborn.client.LightStationScreens.Anvil),
-                        "Selecting Anvil did not open its working screen directly");
-                sp.getServer().runOnServer(server -> {
-                    if (player(server).containerMenu instanceof net.minecraft.world.inventory.AnvilMenu anvil) {
-                        var tool = new ItemStack(Items.IRON_SWORD);
-                        tool.setDamageValue(100);
-                        anvil.getSlot(0).set(tool);
-                        anvil.getSlot(1).set(new ItemStack(Items.IRON_INGOT, 2));
-                    }
-                });
-                ctx.waitTicks(12);
-                Soft.require(
-                        ctx.computeOnClient(
-                                mc -> mc.player.containerMenu instanceof net.minecraft.world.inventory.AnvilMenu anvil
-                                        && anvil.getSlot(2).hasItem()),
-                        "The Chest anvil did not preview the repaired sword");
+                ctx.runOnClient(mc -> chest.select(CollectionScreen.ANVIL));
+                ctx.waitTicks(5);
+                var sword = new ItemStack(Items.IRON_SWORD);
+                sword.setDamageValue(100);
+                stationPick(ctx, chestAt, lightborn.ChestStations.Station.ANVIL, 0, 12, sword);
+                stationPick(
+                        ctx, chestAt, lightborn.ChestStations.Station.ANVIL, 1, 11, new ItemStack(Items.IRON_INGOT));
                 ctx.takeScreenshot("lightborn_chest_anvil");
-                ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
-                ctx.waitTicks(3);
+                ctx.runOnClient(mc -> chest.select(CollectionScreen.SMITHING));
+                ctx.waitTicks(5);
+                stationPick(
+                        ctx,
+                        chestAt,
+                        lightborn.ChestStations.Station.SMITHING,
+                        0,
+                        13,
+                        new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE));
+                stationPick(
+                        ctx,
+                        chestAt,
+                        lightborn.ChestStations.Station.SMITHING,
+                        1,
+                        14,
+                        new ItemStack(Items.DIAMOND_BOOTS));
+                stationPick(
+                        ctx,
+                        chestAt,
+                        lightborn.ChestStations.Station.SMITHING,
+                        2,
+                        15,
+                        new ItemStack(Items.NETHERITE_INGOT));
+                ctx.takeScreenshot("lightborn_chest_smithing");
+                ctx.runOnClient(mc -> chest.select(CollectionScreen.BREWING));
+                ctx.waitTicks(5);
+                stationPick(
+                        ctx,
+                        chestAt,
+                        lightborn.ChestStations.Station.BREWING,
+                        0,
+                        16,
+                        net.minecraft.world.item.alchemy.PotionContents.createItemStack(
+                                Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER));
+                stationPick(
+                        ctx, chestAt, lightborn.ChestStations.Station.BREWING, 3, 17, new ItemStack(Items.NETHER_WART));
+                stationPick(
+                        ctx,
+                        chestAt,
+                        lightborn.ChestStations.Station.BREWING,
+                        4,
+                        18,
+                        new ItemStack(Items.BLAZE_POWDER));
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("lightborn_chest_brewing");
+                Soft.require(
+                        ctx.computeOnClient(
+                                mc -> mc.gui.screen() == chest && mc.player.containerMenu == mc.player.inventoryMenu),
+                        "An embedded station replaced the Chest screen or inventory menu");
+                ctx.setScreen(() -> null);
             }
 
             if (scene("chest_crafting")) {

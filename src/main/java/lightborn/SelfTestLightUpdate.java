@@ -11,6 +11,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -66,6 +67,7 @@ final class SelfTestLightUpdate {
             }
             SelfTest.check("collection_rounded_quarter_bonuses", rounded, null);
             stationsAndSalvage(level, at);
+            embeddedStations(level, at);
             var offers = LightShop.wares(level, 0);
             var again = LightShop.wares(level, 0);
             var tomorrow = LightShop.wares(level, 1);
@@ -487,5 +489,104 @@ final class SelfTestLightUpdate {
                 "chest_salvage_prices_and_consumes_matching_held_gear",
                 refused && payout == 2 && LightShop.sparks(p) == 2 && ChestSalvage.exchange(p, chest, original) == 0,
                 payout);
+    }
+
+    private static void embeddedStations(ServerLevel level, BlockPos chest) {
+        var p = FakePlayer.get(level, new GameProfile(UUID.randomUUID(), "EmbeddedStationTest"));
+        p.setPos(chest.getX() + .5, chest.getY(), chest.getZ() + 2.5);
+        var furnace = ChestStations.Station.FURNACE;
+        var anvil = ChestStations.Station.ANVIL;
+        var smith = ChestStations.Station.SMITHING;
+        var brewing = ChestStations.Station.BREWING;
+        SelfTest.check(
+                "chest_station_actions_require_purchase",
+                work(p, chest, furnace, 0, ChestStationWork.BROWSE, "", ItemStack.EMPTY) == null,
+                null);
+        p.setAttached(ChestTabs.NIGHTS_SURVIVED, 1);
+        p.getInventory().setItem(10, new ItemStack(ModItems.SPARK, 64));
+        p.getInventory().setItem(11, new ItemStack(ModItems.SPARK, 16));
+        for (var station : List.of(furnace, anvil, smith, brewing)) ChestStations.purchase(p, chest, station.ordinal());
+
+        p.setAttached(ModData.STORAGE, List.of(new ItemStack(Items.RAW_IRON, 3)));
+        p.getInventory().setItem(8, new ItemStack(Items.COAL, 2));
+        var listed = work(p, chest, furnace, 0, ChestStationWork.BROWSE, "", ItemStack.EMPTY);
+        var loaded = work(
+                p, chest, furnace, 0, ChestStationWork.PUT_STACK, "minecraft:raw_iron", new ItemStack(Items.RAW_IRON));
+        var lit = work(p, chest, furnace, 1, ChestStationWork.PUT, "@8", new ItemStack(Items.COAL));
+        var physical = ChestStations.furnace(p);
+        for (int n = 0; n < 201; n++) physical.tick();
+        var taken = work(p, chest, furnace, 2, ChestStationWork.TAKE, "", new ItemStack(Items.IRON_INGOT));
+        SelfTest.check(
+                "embedded_furnace_picker_uses_chest_storage_and_inventory",
+                listed.choices().stream()
+                                .anyMatch(c -> c.count() == 3 && c.item().is(Items.RAW_IRON))
+                        && loaded.slots().getFirst().getCount() == 3
+                        && loaded.preview().is(Items.IRON_INGOT)
+                        && lit.slots().get(1).is(Items.COAL)
+                        && taken.slots().get(2).isEmpty()
+                        && p.getInventory().countItem(Items.IRON_INGOT) == 1,
+                taken.status());
+
+        var sword = new ItemStack(Items.IRON_SWORD);
+        sword.setDamageValue(100);
+        p.getInventory().setItem(12, sword);
+        p.getInventory().setItem(13, new ItemStack(Items.IRON_INGOT, 2));
+        work(p, chest, anvil, 0, ChestStationWork.PUT, "@12", sword.copy());
+        var repaired = work(p, chest, anvil, 1, ChestStationWork.PUT_STACK, "@13", new ItemStack(Items.IRON_INGOT));
+        work(p, chest, anvil, 2, ChestStationWork.TAKE, "", repaired.preview());
+        SelfTest.check(
+                "embedded_anvil_repairs_and_collects",
+                repaired.ready()
+                        && repaired.preview().is(Items.IRON_SWORD)
+                        && repaired.preview().getDamageValue() < 100
+                        && p.getInventory().countItem(Items.IRON_SWORD) == 1,
+                repaired.preview());
+
+        p.getInventory().setItem(14, new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE));
+        p.getInventory().setItem(15, new ItemStack(Items.DIAMOND_BOOTS));
+        p.getInventory().setItem(16, new ItemStack(Items.NETHERITE_INGOT));
+        work(p, chest, smith, 0, ChestStationWork.PUT, "@14", new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE));
+        work(p, chest, smith, 1, ChestStationWork.PUT, "@15", new ItemStack(Items.DIAMOND_BOOTS));
+        var upgraded = work(p, chest, smith, 2, ChestStationWork.PUT, "@16", new ItemStack(Items.NETHERITE_INGOT));
+        work(p, chest, smith, 3, ChestStationWork.TAKE, "", upgraded.preview());
+        SelfTest.check(
+                "embedded_smithing_collects_native_result",
+                upgraded.ready()
+                        && upgraded.preview().is(Items.NETHERITE_BOOTS)
+                        && p.getInventory().countItem(Items.NETHERITE_BOOTS) == 1,
+                upgraded.preview());
+
+        var water = net.minecraft.world.item.alchemy.PotionContents.createItemStack(
+                Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER);
+        p.getInventory().setItem(17, water);
+        p.getInventory().setItem(18, new ItemStack(Items.NETHER_WART));
+        p.getInventory().setItem(19, new ItemStack(Items.BLAZE_POWDER));
+        work(p, chest, brewing, 0, ChestStationWork.PUT, "@17", water.copy());
+        work(p, chest, brewing, 3, ChestStationWork.PUT, "@18", new ItemStack(Items.NETHER_WART));
+        work(p, chest, brewing, 4, ChestStationWork.PUT, "@19", new ItemStack(Items.BLAZE_POWDER));
+        var brewer = ChestStationWork.brewer(p);
+        var before = level.getBlockState(p.blockPosition());
+        for (int n = 0; n < 220; n++) brewer.tick();
+        var restored = new ChestStationWork.Brewing(p);
+        for (int n = 0; n < 220; n++) restored.tick();
+        var potion = restored.getItem(0).get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+        SelfTest.check(
+                "embedded_brewing_runs_and_saves_without_world_blocks",
+                potion != null
+                        && potion.is(net.minecraft.world.item.alchemy.Potions.AWKWARD)
+                        && level.getBlockState(p.blockPosition()) == before,
+                potion);
+    }
+
+    private static ChestStationWork.Show work(
+            ServerPlayer p,
+            BlockPos chest,
+            ChestStations.Station station,
+            int slot,
+            int action,
+            String source,
+            ItemStack expected) {
+        return ChestStationWork.handle(
+                p, new ChestStationWork.Ask(chest, station.ordinal(), slot, slot, action, 0, "", source, expected));
     }
 }

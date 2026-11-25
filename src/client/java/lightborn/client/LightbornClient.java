@@ -153,6 +153,9 @@ public class LightbornClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(lightborn.ChestCrafting.Show.TYPE, (payload, ctx) -> {
             if (ctx.client().gui.screen() instanceof CollectionScreen screen) screen.receiveCrafting(payload);
         });
+        ClientPlayNetworking.registerGlobalReceiver(lightborn.ChestStationWork.Show.TYPE, (payload, ctx) -> {
+            if (ctx.client().gui.screen() instanceof CollectionScreen screen) screen.receiveStation(payload);
+        });
         ClientPlayNetworking.registerGlobalReceiver(LightShop.Show.TYPE, (payload, ctx) -> {
             if (ctx.client().gui.screen() instanceof CollectionScreen screen) screen.receiveShop(payload);
         });
