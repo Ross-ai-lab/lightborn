@@ -363,20 +363,25 @@ when the player crafts. Outputs and remainders such as milk buckets go into the 
 ### Furnace, Anvil, Smithing and Brewing
 
 **Each station is drawn as itself** (owner, 2026-11-25: the one shared template, a row of labelled boxes over a
-floating item, was unreadable). They share only the item picker on the left: four columns of the exact stacks from the
-player's bag and the Chest's storage that fit the slot being picked for (named "Pick fuel" and so on), a search box,
-and a pager. A gold corner marks an item kept in the Chest of Light; unowned examples are dimmed; the tooltip says
-where an item comes from and that a click adds one and a shift-click the whole stack. **Clicking a slot picks for it**;
-a small notch under it shows which. **Double-clicking a loaded slot returns its item to the bag** (owner,
-2026-11-25), and so does Return, which names the slot ("Return fuel"). **Every station shows the end result before it
-exists** (owner, 2026-11-25): the server sends what each station will make (`Show.previews`). Each station uses
-Minecraft's own recipes and keeps its items when the Chest closes. The buttons never grey out while the screen quietly
-refreshes (owner, 2026-11-25: they flashed twice a second); only the player's own action waits for its answer.
+floating item, was unreadable). They share only the item picker on the left: four columns of what fits the slot being
+picked for (named "Pick fuel" and so on), a search box, and a pager. **One entry per item variant**: the Chest's
+copies and the bag's are counted together (owner, 2026-11-25: the same iron ingots showed twice), and loading takes
+from the Chest first, then the bag. A gold corner marks an item the Chest of Light holds; unowned examples are dimmed;
+the tooltip says where the copies are and that a click adds one and a shift-click a stack. **What a slot most likely
+wants comes first** (owner, 2026-11-25): the Anvil's gear slot lists gear, then name tags, then everything else it can
+rename; the Furnace's fuel slot lists coal and the other long burners before planks and saplings. **Clicking a slot
+picks for it**; a small notch under it shows which. **There are no Return or Take buttons** (owner, 2026-11-25):
+**double-clicking a loaded slot puts its item back where it came from** (the Chest's store or the bag, the other one
+when that is full; only what fits in neither drops; an origin forgotten by a server restart counts as the Chest), and
+**clicking a result takes it** into the bag. **Every station shows the end result before it exists** (owner,
+2026-11-25): the server sends what each station will make (`Show.previews`). Each station uses Minecraft's own recipes
+and keeps its items when the Chest closes. The screen quietly refreshes twice a second without disturbing anything
+(owner, 2026-11-25: the buttons used to flash with it).
 
 - **Furnace** (copper): a stone-brick furnace front. The ingredient sits over the fire and the fuel under it; the fire
   between them is as tall as the burn left. The cooking arrow fills toward the furnace mouth, where the item being
   made turns in the embers above the output slot. Under it: "Makes Iron Ingot", how many are left to smelt and ready,
-  and the state. Take output names its count. It cooks real furnace recipes and keeps its progress while the player
+  and the state. It cooks real furnace recipes and keeps its progress while the player
   is online.
 - **Anvil** (silver): the name field over a dark iron anvil; gear and material lie on its face, the result at its end,
   and sparks fly off a ready result. "What it does" says in words what taking it changes: the repair ("Repairs it:
@@ -386,10 +391,10 @@ refreshes (owner, 2026-11-25: they flashed twice a second); only the player's ow
   one showing a faint example of what goes there, cycling (netherite upgrade or a trim template; diamond gear or
   armour; a netherite ingot or trim materials, by the template loaded). An arrow leads down to a lit display stand
   where the finished piece turns, beside the result slot, with its name and whether it was upgraded or trimmed.
-- **Brewing** (lime): a brewing stand. Fuel sits at the top left with its gauge, the reagent at the top drips down a
+- **Brewing** (lime): a brewing stand. Fuel (blaze powder only, as in vanilla) sits at the top left with its gauge, the reagent at the top drips down a
   tube that fills as it brews, and brass arms lead to three bottles. **Under each bottle is the potion it will
-  become.** The headline reads "Makes 3 × Awkward Potion", or why nothing brews; bubbles rise while it brews. Take
-  bottles takes all three back. Takes up to three bottles, a reagent, and blaze powder; brewing progress survives
+  become.** The headline reads "Makes 3 × Awkward Potion", or why nothing brews; bubbles rise while it brews. Empty
+  fuel and reagent slots show faint blaze powder and nether wart. Takes up to three bottles, a reagent, and blaze powder; brewing progress survives
   reloading and pauses while the player is signed out.
 
 ### Salvage gear

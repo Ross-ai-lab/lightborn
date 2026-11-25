@@ -46,7 +46,9 @@ import net.minecraft.world.level.storage.TagValueInput;
 public final class ChestStationWork {
     private ChestStationWork() {}
 
-    public static final int PAGE_SIZE = 24, BROWSE = 0, PUT = 1, PUT_STACK = 2, TAKE = 3, RENAME = 4, TAKE_ALL = 5;
+    public static final int PAGE_SIZE = 24, BROWSE = 0, PUT = 1, PUT_STACK = 2, TAKE = 3, RENAME = 4;
+    /** Where a picker entry's copies are. */
+    public static final String FROM_CHEST = "chest", FROM_BAG = "bag", FROM_BOTH = "both";
 
     public static List<String> labels(ChestStations.Station station) {
         return switch (station) {
@@ -182,6 +184,8 @@ public final class ChestStationWork {
             ModItems.id("chest_brewing"), b -> b.persistent(CompoundTag.CODEC).copyOnDeath());
     private static final Map<ServerPlayer, EnumMap<ChestStations.Station, ItemCombinerMenu>> BENCHES = new HashMap<>();
     private static final Map<ServerPlayer, Brewing> BREWERS = new HashMap<>();
+    /** Whether each loaded input came from the Chest's store (true) or the bag, so Return puts it back there. */
+    private static final Map<ServerPlayer, Map<String, Boolean>> ORIGINS = new HashMap<>();
 
     static void init() {
         PayloadTypeRegistry.serverboundPlay().register(Ask.TYPE, Ask.CODEC);
@@ -196,6 +200,7 @@ public final class ChestStationWork {
         var online = server.getPlayerList().getPlayers();
         BENCHES.keySet().retainAll(online);
         BREWERS.keySet().retainAll(online);
+        ORIGINS.keySet().retainAll(online);
         for (var p : online)
             if (p.hasAttached(BREWING_DATA) || BREWERS.containsKey(p))
                 BREWERS.computeIfAbsent(p, Brewing::new).tick();
@@ -415,14 +420,6 @@ public final class ChestStationWork {
         else if (ask.action == TAKE
                 && ask.target >= 0
                 && ask.target < labels(station).size()) take(work, ask);
-        else if (ask.action == TAKE_ALL && work.brewer != null)
-            for (int i = 0; i < 3; i++) {
-                var bottle = work.get(i);
-                if (bottle.isEmpty()) continue;
-                work.set(i, ItemStack.EMPTY);
-                p.getInventory().placeItemBackInInventory(bottle.copy(), Prediction.SERVER_ONLY);
-                changed(p);
-            }
         else if (ask.action == RENAME
                 && work.bench instanceof AnvilMenu anvil
                 && !work.get(0).isEmpty()
@@ -458,18 +455,30 @@ public final class ChestStationWork {
                 work.status());
     }
 
+    /**
+     * One entry per item variant, the Chest's copies and the bag's counted together (owner, 2026-11-25: the same iron
+     * ingots showed twice). The key says where they are: {@link #FROM_CHEST}, {@link #FROM_BAG} or {@link #FROM_BOTH}.
+     */
     private static List<Choice> choices(Work work, int slot, String search) {
         var p = work.player;
-        var choices = new ArrayList<Choice>();
-        var owned = new java.util.HashSet<net.minecraft.world.item.Item>();
-        for (var stack : Collection.storage(p))
-            if (work.accepts(slot, stack)) add(choices, owned, Collection.idOf(stack.getItem()), stack);
+        var stacks = new ArrayList<ItemStack>();
+        var chest = new ArrayList<Boolean>();
+        var bag = new ArrayList<Boolean>();
+        for (var stack : Collection.storage(p)) if (work.accepts(slot, stack)) merge(stacks, chest, bag, stack, true);
         for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
             var stack = p.getInventory().getItem(i);
-            if (work.accepts(slot, stack)) add(choices, owned, "@" + i, stack);
+            if (work.accepts(slot, stack)) merge(stacks, chest, bag, stack, false);
         }
-        choices.sort(Comparator.comparing(
-                choice -> choice.item.getHoverName().getString().toLowerCase(Locale.ROOT)));
+        var choices = new ArrayList<Choice>();
+        var owned = new java.util.HashSet<net.minecraft.world.item.Item>();
+        for (int i = 0; i < stacks.size(); i++) {
+            var stack = stacks.get(i);
+            String key = chest.get(i) && bag.get(i) ? FROM_BOTH : chest.get(i) ? FROM_CHEST : FROM_BAG;
+            choices.add(new Choice(key, stack.copyWithCount(1), stack.getCount()));
+            owned.add(stack.getItem());
+        }
+        choices.sort(Comparator.<Choice>comparingInt(choice -> rank(work, slot, choice.item))
+                .thenComparing(choice -> choice.item.getHoverName().getString().toLowerCase(Locale.ROOT)));
         // The catalogue helps explain empty pickers. Owned stacks always come first.
         if (!(work.bench instanceof AnvilMenu && slot == 0)) {
             if (work.brewer != null && slot < 3) {
@@ -496,40 +505,78 @@ public final class ChestStationWork {
         return choices;
     }
 
-    private static void add(
-            List<Choice> choices, java.util.Set<net.minecraft.world.item.Item> owned, String key, ItemStack stack) {
-        choices.add(new Choice(key, stack.copyWithCount(1), stack.getCount()));
-        owned.add(stack.getItem());
+    private static void merge(
+            List<ItemStack> stacks, List<Boolean> chest, List<Boolean> bag, ItemStack stack, boolean inChest) {
+        for (int i = 0; i < stacks.size(); i++)
+            if (ItemStack.isSameItemSameComponents(stacks.get(i), stack)) {
+                stacks.set(i, stacks.get(i).copyWithCount(stacks.get(i).getCount() + stack.getCount()));
+                if (inChest) chest.set(i, true);
+                else bag.set(i, true);
+                return;
+            }
+        stacks.add(stack.copy());
+        chest.add(inChest);
+        bag.add(!inChest);
     }
 
-    private static int inventoryIndex(String key) {
-        if (!key.startsWith("@")) return -1;
-        try {
-            int i = Integer.parseInt(key.substring(1));
-            return i >= 0 && i < Inventory.INVENTORY_SIZE ? i : -1;
-        } catch (NumberFormatException ignored) {
-            return -1;
+    /**
+     * What a slot most likely wants comes first: the Anvil's gear slot lists gear, then name tags, before the
+     * everything-else it can also rename (owner, 2026-11-25: saplings led the list); the Furnace's fuel slot lists
+     * coal and the other long burners before planks and saplings.
+     */
+    private static int rank(Work work, int slot, ItemStack item) {
+        if (work.bench instanceof AnvilMenu && slot == 0) {
+            if (item.isDamageableItem() || item.isEnchanted() || item.has(DataComponents.ENCHANTABLE)) return 0;
+            return item.is(Items.NAME_TAG) ? 1 : 2;
         }
+        if (work.furnace != null && slot == 1)
+            return item.is(Items.COAL)
+                            || item.is(Items.CHARCOAL)
+                            || item.is(Items.COAL_BLOCK)
+                            || item.is(Items.LAVA_BUCKET)
+                            || item.is(Items.BLAZE_ROD)
+                            || item.is(Items.DRIED_KELP_BLOCK)
+                    ? 0
+                    : 1;
+        return 0;
     }
 
+    /**
+     * Loads one, or up to a stack, of the asked variant: from the Chest's store first (as the Crafting tab spends it),
+     * then from the bag.
+     */
     private static void put(Work work, int slot, Ask ask) {
-        if (ask.source.isEmpty() || ask.expected.isEmpty()) return;
+        var want = ask.expected;
+        if (want.isEmpty()) return;
         var p = work.player;
-        int inv = inventoryIndex(ask.source);
-        if (inv < 0 && ask.source.startsWith("@")) return;
-        var item = inv >= 0 ? p.getInventory().getItem(inv) : Collection.stored(p, ask.source);
         var current = work.get(slot);
-        if (!ItemStack.isSameItemSameComponents(item, ask.expected)
-                || !work.accepts(slot, item)
-                || !current.isEmpty() && !ItemStack.isSameItemSameComponents(current, item)) return;
-        int max = work.capacity(slot, item) - current.getCount();
-        int count = Math.min(max, ask.action == PUT_STACK ? item.getCount() : 1);
+        if (!work.accepts(slot, want) || !current.isEmpty() && !ItemStack.isSameItemSameComponents(current, want))
+            return;
+        int room = work.capacity(slot, want) - current.getCount();
+        int count = Math.min(room, ask.action == PUT_STACK ? want.getMaxStackSize() : 1);
         if (count <= 0) return;
-        var joined = item.copyWithCount(current.getCount() + count);
-        if (inv >= 0) p.getInventory().removeItem(inv, count);
-        else if (Collection.spendStored(p, ask.source, count) != count) return;
-        work.set(slot, joined);
+        String id = Collection.idOf(want.getItem());
+        int taken = 0;
+        if (ItemStack.isSameItemSameComponents(Collection.stored(p, id), want))
+            taken = Collection.spendStored(p, id, count);
+        boolean fromChest = taken > 0;
+        var inventory = p.getInventory();
+        for (int i = 0; i < Inventory.INVENTORY_SIZE && taken < count; i++) {
+            var stack = inventory.getItem(i);
+            if (!ItemStack.isSameItemSameComponents(stack, want)) continue;
+            int n = Math.min(count - taken, stack.getCount());
+            inventory.removeItem(i, n);
+            taken += n;
+        }
+        if (taken == 0) return;
+        work.set(slot, want.copyWithCount(current.getCount() + taken));
+        if (current.isEmpty())
+            ORIGINS.computeIfAbsent(p, key -> new HashMap<>()).put(originKey(work, slot), fromChest);
         changed(p);
+    }
+
+    private static String originKey(Work work, int slot) {
+        return work.station.name() + slot;
     }
 
     private static void take(Work work, Ask ask) {
@@ -546,8 +593,20 @@ public final class ChestStationWork {
             work.set(ask.target, ItemStack.EMPTY);
             if (output && work.furnace != null) work.furnace.awardUsedRecipesAndPopExperience(p);
         }
-        if (!current.isEmpty()) p.getInventory().placeItemBackInInventory(current, Prediction.SERVER_ONLY);
+        // A returned input goes back where it came from (owner, 2026-11-25: a returned apple fell on the floor); an
+        // unknown origin (the server restarted since) counts as the Chest. A made thing goes to the bag.
+        var origins = ORIGINS.get(p);
+        Boolean fromChest = origins == null ? null : origins.remove(originKey(work, ask.target));
+        if (!current.isEmpty()) giveBack(p, current, !output && (fromChest == null || fromChest));
         changed(p);
+    }
+
+    /** Into the Chest's store or the bag, whichever comes first, then the other; only what fits in neither drops. */
+    private static void giveBack(ServerPlayer p, ItemStack stack, boolean chestFirst) {
+        if (chestFirst) Collection.keep(p, stack);
+        if (!stack.isEmpty()) p.getInventory().add(stack);
+        if (!stack.isEmpty() && !chestFirst) Collection.keep(p, stack);
+        if (!stack.isEmpty()) p.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
     }
 
     private static void changed(ServerPlayer p) {

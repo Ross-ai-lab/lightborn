@@ -3,10 +3,10 @@ package lightborn.client;
 import static lightborn.client.ChestStyle.*;
 
 import java.util.LinkedHashMap;
-import lightborn.ChestStationWork;
 import lightborn.ChestStations.Station;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * The Brewing tab as a brewing stand: fuel at the top left with its gauge, the reagent at the top dripping down the
@@ -40,23 +40,6 @@ final class BrewingTab extends ChestStationTab {
         };
     }
 
-    @Override
-    String takeLabel() {
-        return "Take bottles";
-    }
-
-    @Override
-    boolean canTake() {
-        return !item(0).isEmpty() || !item(1).isEmpty() || !item(2).isEmpty();
-    }
-
-    @Override
-    void takeResult() {
-        if (!canTake()) return;
-        burst(1);
-        act(ChestStationWork.TAKE_ALL, 0, "", ItemStack.EMPTY);
-    }
-
     private boolean brewing() {
         return view != null && view.progress() > 0;
     }
@@ -73,12 +56,17 @@ final class BrewingTab extends ChestStationTab {
         int[] fuel = box(4);
         centered(g, "Fuel", fuel[0] + 10, v(7, D), slot == 4 ? accent : IVORY);
         slot(g, 4, 0xFF3D4A33, false, mx, my);
+        if (item(4).isEmpty())
+            ghost(g, Items.BLAZE_POWDER.getDefaultInstance(), fuel[0] + 2, fuel[1] + 2, 16, 0xB0101409);
         g.fill(fuel[0] - 1, v(43, D), fuel[0] + 21, v(47, D), 0xFF0B0D09);
         if (heat > 0) g.fill(fuel[0], v(44, D), fuel[0] + Math.max(1, 20 * heat / 1000), v(46, D), BLAZE);
 
         // The reagent, its drip tube and the stand's brass arms.
         centered(g, "Reagent", cx, v(7, D), slot == 3 ? accent : IVORY);
         slot(g, 3, 0xFF3D4A33, false, mx, my);
+        int[] reagent = box(3);
+        if (item(3).isEmpty())
+            ghost(g, Items.NETHER_WART.getDefaultInstance(), reagent[0] + 3, reagent[1] + 3, 16, 0xB0101409);
         int tubeTop = v(43, D), tubeBottom = v(64, D);
         g.fill(cx - 3, tubeTop, cx + 4, tubeBottom, 0xFF2F3A28);
         g.fill(cx - 2, tubeTop, cx + 3, tubeBottom, 0xFF0B0D09);

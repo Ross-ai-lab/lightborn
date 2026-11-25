@@ -5,7 +5,6 @@ import static lightborn.client.ChestStyle.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import lightborn.Balance;
 import lightborn.ChestTravel;
 import lightborn.HomeMove;
@@ -233,7 +232,12 @@ final class TravelTab extends ChestTab {
             if (!locked) g.text(font(), tail, x + w - 5 - tw, y + (h - 8) / 2, detailColor, false);
         }
         if (locked) padlock(g, x + w - 13, y + (h - 10) / 2);
-        if (hover) g.setTooltipForNextFrame(font(), tooltip(i), Optional.empty(), mx, my);
+        if (hover) {
+            // Wrapped to a readable width (owner, 2026-11-25: one line ran across the whole screen).
+            var lines = new ArrayList<net.minecraft.util.FormattedCharSequence>();
+            for (var line : tooltip(i)) lines.addAll(font().split(line, 190));
+            g.setTooltipForNextFrame(font(), lines, mx, my);
+        }
     }
 
     private static final int RED_TEXT = 0xFFFF8A7A;

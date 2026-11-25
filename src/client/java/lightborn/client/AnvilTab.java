@@ -113,16 +113,6 @@ final class AnvilTab extends ChestStationTab {
     }
 
     @Override
-    String takeLabel() {
-        return "Take result";
-    }
-
-    @Override
-    boolean canTake() {
-        return view != null && view.ready();
-    }
-
-    @Override
     void drawBench(GuiGraphicsExtractor g, int mx, int my) {
         rim(g, 0xFF1A1B20);
         g.fillGradient(bx0() + 1, by0() + 1, bx1() - 1, bottom() - 1, 0xFF23252B, 0xFF121317);

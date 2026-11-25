@@ -39,17 +39,6 @@ final class FurnaceTab extends ChestStationTab {
     }
 
     @Override
-    String takeLabel() {
-        int n = item(2).getCount();
-        return n > 0 ? "Take output ×" + n : "Take output";
-    }
-
-    @Override
-    boolean canTake() {
-        return view != null && view.ready();
-    }
-
-    @Override
     void drawBench(GuiGraphicsExtractor g, int mx, int my) {
         bricks(g);
         int heat = view == null ? 0 : view.heat(), progress = view == null ? 0 : view.progress();

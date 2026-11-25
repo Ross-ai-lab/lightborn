@@ -521,6 +521,22 @@ public final class Collection {
         return Math.max(0, STORAGE_LIMIT - stored.getCount());
     }
 
+    /**
+     * Puts as many of this stack as fit back into the store, for an item already given to the Light (a station's
+     * returned input); shrinks the stack by that many and returns it.
+     */
+    public static int keep(ServerPlayer player, ItemStack stack) {
+        if (stack.isEmpty()) return 0;
+        String id = idOf(stack.getItem());
+        if (categoryOf(id) == null || !collected(player).contains(id)) return 0;
+        ItemStack stored = stored(player, id);
+        int n = Math.min(stack.getCount(), room(stored, stack));
+        if (n <= 0) return 0;
+        setStored(player, id, stored.isEmpty() ? stack.copyWithCount(n) : stored.copyWithCount(stored.getCount() + n));
+        stack.shrink(n);
+        return n;
+    }
+
     public static boolean canDeposit(Player player, String id) {
         var kept = stored(player, id);
         for (var stack : player.getInventory())

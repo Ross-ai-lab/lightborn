@@ -43,16 +43,6 @@ final class SmithingTab extends ChestStationTab {
         };
     }
 
-    @Override
-    String takeLabel() {
-        return "Take result";
-    }
-
-    @Override
-    boolean canTake() {
-        return view != null && view.ready();
-    }
-
     private boolean upgrade() {
         return item(0).is(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE);
     }

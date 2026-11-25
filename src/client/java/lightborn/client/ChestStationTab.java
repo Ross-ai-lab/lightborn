@@ -36,7 +36,7 @@ abstract class ChestStationTab extends ChestTab {
     final List<String> labels;
     final int accent, inputCount;
     ChestStationWork.Show view;
-    private Button previous, next, back, take;
+    private Button previous, next;
     private EditBox search;
     int slot;
     private int page, delay;
@@ -69,19 +69,11 @@ abstract class ChestStationTab extends ChestTab {
     /** Slot {@code i}'s square on the workbench: x, y and size. */
     abstract int[] box(int i);
 
-    /** Draws the station's workbench (backdrop, slots, result and words), between the picker and the buttons. */
+    /**
+     * Draws the station's workbench (backdrop, slots, result and words) right of the picker. There are no Return or
+     * Take buttons (owner, 2026-11-25): a double-click returns an input, a click takes a result.
+     */
     abstract void drawBench(GuiGraphicsExtractor g, int mx, int my);
-
-    /** The right-hand button's label, or null when the station has none. */
-    abstract String takeLabel();
-
-    /** Whether the right-hand button can be pressed now. */
-    abstract boolean canTake();
-
-    /** Presses the right-hand button. */
-    void takeResult() {
-        take(inputCount);
-    }
 
     // ---------------------------------------------------------------- server
 
@@ -98,8 +90,6 @@ abstract class ChestStationTab extends ChestTab {
         });
         previous = button("<", () -> page(-1));
         next = button(">", () -> page(1));
-        back = button("Return", () -> take(slot));
-        take = button("Take", this::takeResult);
     }
 
     private Button button(String label, Runnable action) {
@@ -242,7 +232,7 @@ abstract class ChestStationTab extends ChestTab {
     }
 
     int by1() {
-        return bottom() - 22;
+        return bottom() - 4;
     }
 
     int bw() {
@@ -260,8 +250,7 @@ abstract class ChestStationTab extends ChestTab {
 
     @Override
     void layout(boolean on) {
-        search.visible = previous.visible = next.visible = back.visible = on;
-        take.visible = on && takeLabel() != null;
+        search.visible = previous.visible = next.visible = on;
         if (!on) {
             if (search.isFocused()) search.setFocused(false);
             return;
@@ -274,21 +263,6 @@ abstract class ChestStationTab extends ChestTab {
         next.setPosition(pickerRight() - 23, bottom() - 18);
         previous.active = view != null && page > 0;
         next.active = view != null && page + 1 < view.pages();
-        int gap = 4, left = bx0() + 2, width = bw() - 4;
-        int each = take.visible ? (width - gap) / 2 : width;
-        back.setWidth(each);
-        back.setPosition(left, bottom() - 18);
-        String name = labels.get(slot).toLowerCase(java.util.Locale.ROOT);
-        String full = "Return " + name;
-        back.setMessage(Component.literal(font().width(full) + 10 <= each ? full : "Return"));
-        back.active = !item(slot).isEmpty();
-        if (take.visible) {
-            take.setWidth(width - gap - each);
-            take.setPosition(left + each + gap, bottom() - 18);
-            String label = takeLabel();
-            take.setMessage(Component.literal(font().width(label) + 10 <= take.getWidth() ? label : "Take"));
-            take.active = canTake();
-        }
     }
 
     @Override
@@ -326,16 +300,19 @@ abstract class ChestStationTab extends ChestTab {
                 g.text(font(), count, bx + tile - 3 - font().width(count), by + tile - 11, IVORY, true);
             }
             // A gold corner: kept in the Chest of Light rather than carried.
-            if (!choice.key().startsWith("@") && choice.count() > 0) g.fill(bx + 2, by + 2, bx + 4, by + 4, GOLD);
+            if (inChest(choice)) g.fill(bx + 2, by + 2, bx + 4, by + 4, GOLD);
             if (hover) {
                 var lines = new ArrayList<>(Screen.getTooltipFromItem(mc(), choice.item()));
                 String where = choice.count() <= 0
                         ? "You have none"
                         : !loadable
                                 ? "Return the loaded item first"
-                                : choice.key().startsWith("@")
-                                        ? "From your bag · click adds 1, shift-click the stack"
-                                        : "From the Chest of Light · click adds 1, shift-click the stack";
+                                : (choice.key().equals(ChestStationWork.FROM_BAG)
+                                                ? "In your bag"
+                                                : choice.key().equals(ChestStationWork.FROM_CHEST)
+                                                        ? "In the Chest of Light"
+                                                        : "In the Chest of Light and your bag")
+                                        + " · click adds 1, shift-click a stack";
                 lines.add(Component.literal(where).withStyle(ChatFormatting.GRAY));
                 g.setTooltipForNextFrame(font(), lines, Optional.empty(), mx, my);
             }
@@ -344,6 +321,12 @@ abstract class ChestStationTab extends ChestTab {
         if (!empty.isEmpty()) centered(g, empty, (x + r) / 2, tileY() + tile / 2 - 4, DIM);
         int pages = view == null ? 1 : view.pages();
         centered(g, (page + 1) + " / " + pages, (x + r) / 2, b - 14, DIM);
+    }
+
+    private static boolean inChest(ChestStationWork.Choice choice) {
+        return choice.count() > 0
+                && (choice.key().equals(ChestStationWork.FROM_CHEST)
+                        || choice.key().equals(ChestStationWork.FROM_BOTH));
     }
 
     private boolean loadable(ChestStationWork.Choice choice) {
@@ -372,7 +355,7 @@ abstract class ChestStationTab extends ChestTab {
         if (!stack.isEmpty()) stack(g, stack, x + 2, y + 2, size - 4, true);
         if (hover && !stack.isEmpty()) {
             var lines = new ArrayList<>(Screen.getTooltipFromItem(mc(), stack));
-            lines.add(Component.literal(i < inputCount ? "Double-click to return it to your bag" : "Click to take it")
+            lines.add(Component.literal(i < inputCount ? "Double-click to put it back" : "Click to take it")
                     .withStyle(ChatFormatting.GRAY));
             g.setTooltipForNextFrame(font(), lines, Optional.empty(), mx, my);
         }

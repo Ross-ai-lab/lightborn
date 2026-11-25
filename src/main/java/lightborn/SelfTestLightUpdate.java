@@ -556,6 +556,18 @@ final class SelfTestLightUpdate {
                         && p.getInventory().countItem(Items.NETHERITE_BOOTS) == 1,
                 upgraded.preview());
 
+        // A returned input goes back where it came from: an apple from the Chest returns to the Chest, not the bag.
+        p.setAttached(ModData.COLLECTION, List.of("minecraft:apple"));
+        p.setAttached(ModData.STORAGE, List.of(new ItemStack(Items.APPLE, 5)));
+        var apple = work(p, chest, anvil, 0, ChestStationWork.PUT, "", new ItemStack(Items.APPLE));
+        work(p, chest, anvil, 0, ChestStationWork.TAKE, "", new ItemStack(Items.APPLE));
+        SelfTest.check(
+                "embedded_station_returns_to_its_source",
+                apple.slots().getFirst().is(Items.APPLE)
+                        && Collection.stored(p, "minecraft:apple").getCount() == 5
+                        && p.getInventory().countItem(Items.APPLE) == 0,
+                Collection.stored(p, "minecraft:apple"));
+
         var water = net.minecraft.world.item.alchemy.PotionContents.createItemStack(
                 Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER);
         p.getInventory().setItem(17, water);
