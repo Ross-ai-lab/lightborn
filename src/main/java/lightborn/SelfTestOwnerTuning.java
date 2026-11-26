@@ -51,6 +51,20 @@ final class SelfTestOwnerTuning {
                 "tome_has_no_durability",
                 !tome.isDamageableItem() && !tome.has(DataComponents.MAX_DAMAGE) && tome.getMaxStackSize() == 1,
                 tome);
+        SelfTest.check(
+                "fountain_sparks_linear",
+                DarkNests.nestSparks(0) == 3 && DarkNests.nestSparks(1) == 4 && DarkNests.nestSparks(12) == 15,
+                DarkNests.nestSparks(12));
+        var random = net.minecraft.util.RandomSource.create(29);
+        boolean onlyRareFirst = true, foundRare = false;
+        for (int i = 0; i < 64; i++) {
+            var rarity = DarkNests.crystalRarity(random, 40, 0);
+            foundRare |= rarity == LootRoller.Rarity.RARE;
+            onlyRareFirst &= (rarity == LootRoller.Rarity.UNCOMMON || rarity == LootRoller.Rarity.RARE)
+                    && DarkNests.crystalRarity(random, 40, 1) == LootRoller.Rarity.UNCOMMON
+                    && DarkNests.crystalRarity(random, 3, 0) == LootRoller.Rarity.UNCOMMON;
+        }
+        SelfTest.check("fountain_crystals_cap_gear_at_rare", onlyRareFirst && foundRare, null);
         var category = Collection.categoryOf("minecraft:dirt");
         SelfTest.check(
                 "collection_quarter_actual_reward",

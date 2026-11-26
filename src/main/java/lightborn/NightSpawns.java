@@ -3,10 +3,12 @@ package lightborn;
 import java.util.*;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.*;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 
@@ -82,6 +84,23 @@ public final class NightSpawns {
 
     private static final net.minecraft.resources.Identifier MUTANT_CREEPER =
             net.minecraft.resources.Identifier.parse("mutantmonsters:mutant_creeper");
+
+    private static final Identifier MUTANT_SKELETON = Identifier.parse("mutantmonsters:mutant_skeleton");
+    private static final Identifier MURK = Identifier.parse("variantsandventures:murk");
+
+    static boolean skeletonArcher(Mob mob) {
+        var id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
+        if (id.equals(MUTANT_SKELETON) || id.equals(MURK)) return true;
+        if (id.getNamespace().equals("nemos-creatures") && id.getPath().endsWith("_skeleton")) return true;
+        return mob instanceof AbstractSkeleton
+                && mob.getType() != EntityTypes.WITHER_SKELETON
+                && !id.getPath().equals("soul_stealer")
+                && !id.getPath().equals("corsair");
+    }
+
+    public static boolean rejectSkeletonArcher(ServerLevel level, Mob mob) {
+        return active(level) && skeletonArcher(mob) && mob.getRandom().nextBoolean();
+    }
 
     /** Natural nighttime mutants are rare within 96 horizontal blocks of a home. */
     public static boolean rejectHomeMutant(ServerLevel level, Mob mob) {

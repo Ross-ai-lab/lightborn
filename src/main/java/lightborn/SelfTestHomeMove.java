@@ -79,7 +79,47 @@ final class SelfTestHomeMove {
                 strangerWhy != null && strangerWhy.contains("owner") && HomeMove.problem(owner, from) == null,
                 strangerWhy);
 
-        BlockPos to = HomeMove.relocate(l, from, site.getX(), site.getZ(), radius);
+        // A wooden ladder shaft under the house opens into a torchlit tunnel past the ward's boundary.
+        for (int x = -1; x <= radius + 8; x++)
+            for (int z = -1; z <= 1; z++)
+                for (int y = -13; y <= -1; y++)
+                    l.setBlockAndUpdate(from.offset(x, y, z), Blocks.STONE.defaultBlockState());
+        for (int y = -12; y <= -1; y++)
+            l.setBlockAndUpdate(
+                    from.offset(0, y, 0),
+                    Blocks.LADDER
+                            .defaultBlockState()
+                            .setValue(
+                                    net.minecraft.world.level.block.LadderBlock.FACING,
+                                    net.minecraft.core.Direction.SOUTH));
+        for (int x = 1; x <= radius + 7; x++) {
+            l.setBlockAndUpdate(from.offset(x, -12, 0), Blocks.AIR.defaultBlockState());
+            l.setBlockAndUpdate(from.offset(x, -11, 0), Blocks.AIR.defaultBlockState());
+        }
+        var cache = from.offset(radius + 7, -12, 0);
+        l.setBlockAndUpdate(cache, Blocks.BARREL.defaultBlockState());
+        if (l.getBlockEntity(cache) instanceof BarrelBlockEntity barrel)
+            barrel.setItem(0, new ItemStack(Items.RAW_IRON, 7));
+        var shaft = new HomeMine(l, from, radius, HomeMove.floor(l, from), HomeMove.roof(l, from, radius));
+        var chunks = new HomeMove.Chunks(l, HomeMove.SOURCE_TICKET);
+        for (int i = 0; i < 64 && !shaft.tooLarge() && !shaft.advance(chunks); i++) {}
+        chunks.release();
+        BlockPos to = new BlockPos(site.getX(), HomeMove.groundAt(l, site.getX(), site.getZ(), radius), site.getZ());
+        HomeMove.relocate(l, from, to, radius, shaft.cells(), shaft.passage());
+        var movedCache = to.offset(radius + 7, -12, 0);
+        var ladder = l.getBlockState(to.offset(0, -9, 0));
+        var tunnel = l.getBlockState(to.offset(radius + 5, -12, 0));
+        boolean cargo = l.getBlockEntity(movedCache) instanceof BarrelBlockEntity mineBarrel
+                && mineBarrel.getItem(0).is(Items.RAW_IRON)
+                && mineBarrel.getItem(0).getCount() == 7;
+        check(
+                "connected_mine_across_ward_boundary",
+                ladder.is(Blocks.LADDER)
+                        && tunnel.isAir()
+                        && cargo
+                        && l.getBlockState(cache).is(Blocks.STONE),
+                "cells=" + shaft.cells().size() + " ladder=" + ladder + " tunnel=" + tunnel + " cargo=" + cargo
+                        + " oldCache=" + l.getBlockState(cache));
         check(
                 "chest_arrives_on_new_ground",
                 l.getBlockState(to).is(ModItems.LIGHT_CHEST)
@@ -116,9 +156,9 @@ final class SelfTestHomeMove {
                 sheep.position() + " / " + owner.position());
         check(
                 "old_site_closed_with_grass",
-                l.getBlockState(from.below()).is(Blocks.GRASS_BLOCK)
+                l.getBlockState(from.west().below()).is(Blocks.GRASS_BLOCK)
                         && l.getBlockState(from).isAir(),
-                l.getBlockState(from.below()));
+                l.getBlockState(from.west().below()));
 
         BlockPos found = HomeMove.findSite(l, at, Balance.LIGHT_WARD_RADIUS);
         check(

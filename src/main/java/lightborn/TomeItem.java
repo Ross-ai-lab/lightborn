@@ -3,10 +3,15 @@ package lightborn;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
@@ -14,6 +19,8 @@ import net.fabricmc.fabric.api.loot.v3.FabricLootTableBuilder;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +33,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /**
  * A spell tome. Held in the off hand, it is the spell a staff casts on right-click. Tomes last forever (owner,
@@ -176,34 +186,71 @@ public class TomeItem extends Item {
      * strongest spells stay rare even where they can drop.
      */
     public static ItemStack roll(RandomSource random, int maxTier) {
+        return rollUnowned(random, maxTier, false, Set.of());
+    }
+
+    static ItemStack rollTier(RandomSource random, int tier) {
+        return rollUnowned(random, tier, true, Set.of());
+    }
+
+    /** A boss tries its own tier first, then lower tiers if the player owns every eligible tome at that tier. */
+    static ItemStack rollUnowned(RandomSource random, int maxTier, boolean highest, ServerPlayer player) {
+        return rollUnowned(random, maxTier, highest, ownedSpells(player));
+    }
+
+    static Set<Spell> ownedSpells(ServerPlayer player) {
+        var owned = EnumSet.noneOf(Spell.class);
+        if (player != null)
+            for (var item : LightShop.ownedGearAndTomes(player)) {
+                var spell = spellOf(item);
+                if (spell != null) owned.add(spell);
+            }
+        return owned;
+    }
+
+    static ItemStack rollUnowned(RandomSource random, int maxTier, boolean highest, Set<Spell> owned) {
+        int minTier = 1;
+        if (highest)
+            for (var spell : Spell.values())
+                if (spell.tier <= maxTier && spell.dropWeight > 0 && !owned.contains(spell))
+                    minTier = Math.max(minTier, spell.tier);
         int total = 0;
-        for (Spell s : Spell.values()) if (s.tier <= maxTier) total += s.dropWeight;
+        for (Spell spell : Spell.values())
+            if (spell.tier >= minTier && spell.tier <= maxTier && !owned.contains(spell)) total += spell.dropWeight;
         if (total == 0) return ItemStack.EMPTY;
         int pick = random.nextInt(total);
-        for (Spell s : Spell.values()) {
-            if (s.tier > maxTier) continue;
-            pick -= s.dropWeight;
-            if (pick < 0) return new ItemStack(ModItems.TOMES.get(s));
+        for (Spell spell : Spell.values()) {
+            if (spell.tier < minTier || spell.tier > maxTier || owned.contains(spell)) continue;
+            pick -= spell.dropWeight;
+            if (pick < 0) return new ItemStack(ModItems.TOMES.get(spell));
         }
         return ItemStack.EMPTY;
     }
 
-    /** A tome of exactly that tier, by drop weight (a boss's tier 5 spell); any lower tier when none drops. */
-    public static ItemStack rollTier(RandomSource random, int tier) {
-        int total = 0;
-        for (Spell s : Spell.values()) if (s.tier == tier) total += s.dropWeight;
-        if (total == 0) return roll(random, tier);
-        int pick = random.nextInt(total);
-        for (Spell s : Spell.values()) {
-            if (s.tier != tier) continue;
-            pick -= s.dropWeight;
-            if (pick < 0) return new ItemStack(ModItems.TOMES.get(s));
+    /** Restrict the weighted chest roll to tomes the opener does not own. */
+    record Unowned(Spell spell) implements LootItemCondition {
+        static final MapCodec<Unowned> CODEC =
+                Codec.STRING.xmap(Spell::valueOf, Spell::name).fieldOf("spell").xmap(Unowned::new, Unowned::spell);
+        private static final ThreadLocal<WeakHashMap<LootContext, Set<Spell>>> OWNED =
+                ThreadLocal.withInitial(WeakHashMap::new);
+
+        @Override
+        public MapCodec<? extends LootItemCondition> codec() {
+            return CODEC;
         }
-        return roll(random, tier);
+
+        @Override
+        public boolean test(LootContext context) {
+            return !(context.getOptional(LootContextParams.THIS_ENTITY) instanceof ServerPlayer player)
+                    || !OWNED.get()
+                            .computeIfAbsent(context, ignored -> ownedSpells(player))
+                            .contains(spell);
+        }
     }
 
     /** Every chest loot table gets one roll at TOME_CHEST_CHANCE, weighted like monster drops. */
     static void initLoot() {
+        Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, ModItems.id("unowned_tome"), Unowned.CODEC);
         LootTableEvents.MODIFY.register((key, builder, source, registries) -> {
             if (!key.identifier().getPath().startsWith("chests/")) return;
             ((FabricLootTableBuilder) builder).pool(chestPool(registries));
@@ -245,6 +292,10 @@ public class TomeItem extends Item {
             entry.addProperty("type", "minecraft:item");
             entry.addProperty("name", Lightborn.MOD_ID + ":" + s.tomeId());
             entry.addProperty("weight", s.dropWeight);
+            JsonObject unowned = new JsonObject();
+            unowned.addProperty("type", "lightborn:unowned_tome");
+            unowned.addProperty("spell", s.name());
+            entry.add("condition", unowned);
             entries.add(entry);
         }
         JsonObject chance = ChestLootRoll.json("tome", Balance.TOME_CHEST_CHANCE);

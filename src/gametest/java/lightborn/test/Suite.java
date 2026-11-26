@@ -10,6 +10,7 @@ import lightborn.EconomyTest;
 import lightborn.ExpansionClientTest;
 import lightborn.FlightClientTest;
 import lightborn.HomeClientTest;
+import lightborn.HomeMineClientTest;
 import lightborn.LightUpdateClientTest;
 import lightborn.OwnerTuningClientTest;
 import lightborn.PhaseSixClientTest;
@@ -41,6 +42,7 @@ public final class Suite implements FabricClientGameTest {
             new ExpansionClientTest(),
             new StoryClientTest(),
             new HomeClientTest(),
+            new HomeMineClientTest(),
             new ChestWardClientTest(),
             new FlightClientTest());
 

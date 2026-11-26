@@ -113,6 +113,36 @@ final class SelfTestWorld {
         level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
         check("no_random_journal_in_chests", ok, rates.toString().trim());
         check("tomes_in_chests", tomesOk, tomeRates.toString().trim());
+        var learner = FakePlayer.get(level, new GameProfile(UUID.randomUUID(), "TomeLearner"));
+        learner.setAttached(
+                ModData.STORAGE,
+                java.util.Arrays.stream(Spell.values())
+                        .filter(s -> s != Spell.OWL_SIGHT && s != Spell.SPIRIT_WALK)
+                        .map(s -> new ItemStack(ModItems.TOMES.get(s)))
+                        .toList());
+        var stone = new ItemStack(Spellstone.ITEM);
+        Spellstone.store(stone, List.of(new ItemStack(ModItems.TOMES.get(Spell.SPIRIT_WALK))));
+        learner.getInventory().setItem(0, stone);
+        var random = net.minecraft.util.RandomSource.create(26);
+        var onlyMissing = TomeItem.spellOf(TomeItem.rollUnowned(random, 1, false, learner));
+        check("tome_loot_excludes_chest_and_spellstone", onlyMissing == Spell.OWL_SIGHT, onlyMissing);
+        level.setBlockAndUpdate(at, Blocks.CHEST.defaultBlockState());
+        var chest = (ChestBlockEntity) level.getBlockEntity(at);
+        int newTomes = 0, duplicates = 0;
+        for (int i = 0; i < 96; i++) {
+            chest.clearContent();
+            chest.setLootTable(
+                    net.minecraft.world.level.storage.loot.BuiltInLootTables.SIMPLE_DUNGEON, random.nextLong());
+            chest.unpackLootTable(learner);
+            for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+                var spell = TomeItem.spellOf(chest.getItem(slot));
+                if (spell == Spell.OWL_SIGHT) newTomes++;
+                else if (spell != null) duplicates++;
+            }
+        }
+        check("structure_chest_excludes_owned_tomes", newTomes > 0 && duplicates == 0, newTomes + "/" + duplicates);
+        level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+        learner.discard();
 
         // Any tome from any monster (owner, 2026-11-16: no levels); drop weights keep the strong ones rarer.
         Set<Spell> seenHigh = EnumSet.noneOf(Spell.class);

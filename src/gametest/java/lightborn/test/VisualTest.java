@@ -1605,7 +1605,7 @@ public class VisualTest implements FabricClientGameTest {
             }
 
             if (scene("spellstone")) {
-                // The Spellstone (owner, 2026-11-18): five tomes in the off hand, cast by right-click, R, Q, V and C.
+                // The Spellstone (owner, 2026-11-18): five tomes in the off hand, cast by right-click, R, Q, C and V.
                 fresh(ctx, sp, 6000, false);
                 sp.getServer().runOnServer(server -> {
                     ServerPlayer p = player(server);
@@ -1644,8 +1644,16 @@ public class VisualTest implements FabricClientGameTest {
                         sp.getServer()
                                 .computeOnServer(server -> player(server)
                                         .getCooldowns()
+                                        .isOnCooldown(new ItemStack(ModItems.TOMES.get(Spell.TAUNT)))),
+                        "C did not cast Spellstone slot four");
+                ctx.getInput().pressKey(InputConstants.KEY_V);
+                ctx.waitTicks(5);
+                Soft.require(
+                        sp.getServer()
+                                .computeOnServer(server -> player(server)
+                                        .getCooldowns()
                                         .isOnCooldown(new ItemStack(ModItems.TOMES.get(Spell.OWL_SIGHT)))),
-                        "C did not cast Spellstone slot five");
+                        "V did not cast Spellstone slot five");
                 // Used from the main hand, it opens on its slots.
                 sp.getServer().runOnServer(server -> {
                     ServerPlayer p = player(server);
@@ -1661,7 +1669,7 @@ public class VisualTest implements FabricClientGameTest {
                 ctx.runOnClient(mc -> mc.player.closeContainer());
                 ctx.waitTicks(5);
 
-                // In the inventory it is a bag: carry a tome over it, scroll to the V slot, click it in, right-click
+                // In the inventory it is a bag: carry a tome over it, scroll to the C slot, click it in, right-click
                 // it back out. Every step goes through the real mouse, as a player's would.
                 sp.getServer().runOnServer(server -> {
                     ServerPlayer p = player(server);
@@ -1712,7 +1720,7 @@ public class VisualTest implements FabricClientGameTest {
                             && lightborn.TomeItem.spellOf(slots.get(3)) == Spell.ARCANE_BOLT
                             && slots.get(2).isEmpty();
                 });
-                Soft.require(in, "a tome clicked onto the Spellstone lands in the slot picked by scrolling (V)");
+                Soft.require(in, "a tome clicked onto the Spellstone lands in the slot picked by scrolling (C)");
                 ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
                 ctx.waitTicks(5);
                 boolean out = sp.getServer().computeOnServer(server -> {

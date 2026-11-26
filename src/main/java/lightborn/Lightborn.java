@@ -431,10 +431,9 @@ public class Lightborn implements ModInitializer {
                 : giant ? Balance.TOME_FROM_GIANT : Balance.TOME_DROP_CHANCE * find;
         if (random.nextDouble() < tomeChance) {
             // Only spells up to the monster's own tier (owner, 2026-11-18); a boss's is always a tier 5 spell
-            // (2026-11-20).
-            ItemStack tome = info.rank() == MonsterInfo.BOSS
-                    ? TomeItem.rollTier(random, 5)
-                    : TomeItem.roll(random, Souls.tierOf(dead));
+            // when the player has a tier 5 spell left to find.
+            boolean boss = info.rank() == MonsterInfo.BOSS;
+            ItemStack tome = TomeItem.rollUnowned(random, boss ? 5 : Souls.tierOf(dead), boss, killer);
             if (!tome.isEmpty()) dead.spawnAtLocation(level, tome);
         }
         // Tier-five monsters can drop an extra Legendary roll.

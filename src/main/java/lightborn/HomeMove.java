@@ -1,7 +1,9 @@
 package lightborn;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -11,7 +13,9 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -20,6 +24,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
@@ -28,7 +33,7 @@ import net.minecraft.world.Clearable;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -47,12 +52,8 @@ import net.minecraft.world.phys.Vec3;
  * standing in the way (trees, a hill, a structure) is erased. The old home's dark nests end and ten new ones rise round
  * the new place.
  * <p>
- * The move is a plug: every block in a cylinder of the ward's radius, from {@link Balance#HOME_MOVE_DEPTH} below the
- * chest up to the dome's top, chest contents and all. The chunks at the far end are force-loaded first and the move
- * waits for them over several ticks, so a far, ungenerated site never freezes the server. The ground left behind is
- * filled with earth and grass where the ground was, so the old site reads as a clean scar, not a hole. Ward ownership,
- * its glow, its dragons, the world spawn (when the home is the spawn hut) and respawn points inside
- * the ward all move with it.
+ * The surface plug carries the build and its ground. Connected underground passages and their walls follow the
+ * same offset. Chunk tickets are temporary, and the whole footprint is ready before any block is lifted.
  */
 public final class HomeMove {
     private HomeMove() {}
@@ -78,8 +79,12 @@ public final class HomeMove {
         final BlockPos from;
         final int radius;
         final long started;
+        final Chunks source;
+        Chunks landing;
+        HomeMine mine;
+        List<BlockPos> mineCells;
+        Set<BlockPos> mineFootprint;
         int x, z, tries;
-        boolean found;
 
         Job(ServerLevel level, UUID player, BlockPos from, int radius, long started) {
             this.level = level;
@@ -87,6 +92,7 @@ public final class HomeMove {
             this.from = from;
             this.radius = radius;
             this.started = started;
+            source = new Chunks(level, SOURCE_TICKET);
         }
 
         ServerLevel level() {
@@ -105,16 +111,51 @@ public final class HomeMove {
             return radius;
         }
 
-        int x() {
-            return x;
-        }
-
-        int z() {
-            return z;
-        }
-
         long started() {
             return started;
+        }
+    }
+
+    private static TicketType ticket(String name) {
+        return Registry.register(
+                BuiltInRegistries.TICKET_TYPE,
+                ModItems.id(name),
+                new TicketType(0, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION));
+    }
+
+    static final TicketType SOURCE_TICKET = ticket("move_home_source");
+    private static final TicketType LANDING_TICKET = ticket("move_home_landing");
+
+    static final class Chunks {
+        private final ServerLevel level;
+        private final TicketType ticket;
+        private final Set<Long> held = new HashSet<>();
+
+        Chunks(ServerLevel level, TicketType ticket) {
+            this.level = level;
+            this.ticket = ticket;
+        }
+
+        boolean ready(BlockPos pos) {
+            return ready(pos.getX() >> 4, pos.getZ() >> 4);
+        }
+
+        private boolean ready(int x, int z) {
+            if (held.add(ChunkPos.pack(x, z)))
+                level.getChunkSource().addTicketWithRadius(ticket, new ChunkPos(x, z), 0);
+            return level.getChunkSource().getChunkNow(x, z) != null;
+        }
+
+        boolean around(int x, int z, int radius) {
+            boolean ready = true;
+            for (int cx = (x - radius) >> 4; cx <= (x + radius) >> 4; cx++)
+                for (int cz = (z - radius) >> 4; cz <= (z + radius) >> 4; cz++) ready &= ready(cx, cz);
+            return ready;
+        }
+
+        void release() {
+            for (long chunk : held) level.getChunkSource().removeTicketWithRadius(ticket, ChunkPos.unpack(chunk), 0);
+            held.clear();
         }
     }
 
@@ -130,7 +171,10 @@ public final class HomeMove {
     }
 
     static void clear() {
-        for (var job : JOBS) if (job.found) force(job.level(), job.x(), job.z(), job.radius(), false);
+        for (var job : JOBS) {
+            job.source.release();
+            if (job.landing != null) job.landing.release();
+        }
         JOBS.clear();
     }
 
@@ -143,7 +187,7 @@ public final class HomeMove {
         if (owner == null || !owner.player().equals(p.getUUID())) return "Only the chest's owner can move this home.";
         if (Cleanse.active(p) || LightWards.suspended(level, chest)) return "Not while the Cleanse is under way.";
         if (ChestTravel.channeling(p)) return "Not while the Dragon is carrying you.";
-        if (JOBS.stream().anyMatch(j -> j.from().equals(chest))) return "The Light is already lifting this home.";
+        if (JOBS.stream().anyMatch(j -> j.level() == level)) return "The Light is already lifting a home.";
         return null;
     }
 
@@ -154,16 +198,12 @@ public final class HomeMove {
             return "Moving home costs " + Balance.HOME_MOVE_SPARKS + " Sparks.";
         var level = p.level();
         int radius = LightWards.radiusAt(level, chest);
-        if (!LightShop.pay(p, Balance.HOME_MOVE_SPARKS))
-            return "Moving home costs " + Balance.HOME_MOVE_SPARKS + " Sparks.";
         JOBS.add(new Job(level, p.getUUID(), chest.immutable(), radius, level.getGameTime()));
-        // The purchase must read at once (owner, 2026-11-16): the screen closes, a chime, a line in chat, a
-        // burst of light, and a held overlay until the home lands.
+        // Confirm the move immediately. Charge only once the full landing site is ready.
         p.closeContainer();
         level.playSound(null, chest, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 2f, .6f);
         level.playSound(null, chest, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 2f, .5f);
-        p.sendSystemMessage(Component.literal("-" + Balance.HOME_MOVE_SPARKS
-                        + " Sparks. The Light is lifting your home: stay inside the ward.")
+        p.sendSystemMessage(Component.literal("The Light is tracing your home and mine. Stay near your home.")
                 .withStyle(ChatFormatting.GOLD));
         var c = Vec3.atCenterOf(chest);
         level.sendParticles(ParticleTypes.END_ROD, c.x, c.y + 1, c.z, 80, radius * .4, 2, radius * .4, .1);
@@ -197,7 +237,8 @@ public final class HomeMove {
         int x = (int) (border.getCenterX() + (random.nextDouble() * 2 - 1) * reachX);
         int z = (int) (border.getCenterZ() + (random.nextDouble() * 2 - 1) * reachZ);
         if (Math.hypot(x - from.getX(), z - from.getZ()) < away) return null;
-        return level(level, x, z, radius) ? new BlockPos(x, 0, z) : null;
+        Integer ground = terrainHeight(level, x, z, radius);
+        return ground == null ? null : new BlockPos(x, ground, z);
     }
 
     /** The held overlay for everyone inside a ward that is being lifted. */
@@ -210,9 +251,14 @@ public final class HomeMove {
 
     /** Whether the generator lays land (not sea) under a ward of this radius at x, z; its shape does not matter. */
     static boolean level(ServerLevel level, int x, int z, int radius) {
+        return terrainHeight(level, x, z, radius) != null;
+    }
+
+    private static Integer terrainHeight(ServerLevel level, int x, int z, int radius) {
         var gen = level.getChunkSource().getGenerator();
         var noise = level.getChunkSource().randomState();
-        int sea = level.getSeaLevel(), wet = 0, ground0 = 0;
+        int sea = level.getSeaLevel(), wet = 0, sample = 0;
+        int[] heights = new int[17];
         for (int ring = 0; ring <= 2; ring++) {
             int points = ring == 0 ? 1 : 8;
             double d = radius * ring / 2.0;
@@ -222,29 +268,14 @@ public final class HomeMove {
                 int ground = gen.getBaseHeight(sx, sz, Heightmap.Types.OCEAN_FLOOR_WG, level, noise);
                 int surface = gen.getBaseHeight(sx, sz, Heightmap.Types.WORLD_SURFACE_WG, level, noise);
                 boolean water = surface > ground || ground < sea;
-                if (ring == 0) {
-                    if (water) return false; // the chest never lands in water
-                    ground0 = ground;
-                }
+                if (ring == 0 && water) return null;
                 if (water) wet++;
+                heights[sample++] = ground;
             }
         }
-        if (wet > 8) return false; // most of the footprint is under water
-        return !level.getBiome(new BlockPos(x, ground0, z)).is(BiomeTags.IS_OCEAN);
-    }
-
-    private static void force(ServerLevel level, int x, int z, int radius, boolean on) {
-        int r = radius + 16;
-        for (int cx = (x - r) >> 4; cx <= (x + r) >> 4; cx++)
-            for (int cz = (z - r) >> 4; cz <= (z + r) >> 4; cz++) level.setChunkForced(cx, cz, on);
-    }
-
-    private static boolean loaded(ServerLevel level, int x, int z, int radius) {
-        int r = radius + 16;
-        for (int cx = (x - r) >> 4; cx <= (x + r) >> 4; cx++)
-            for (int cz = (z - r) >> 4; cz <= (z + r) >> 4; cz++)
-                if (!level.getChunkSource().hasChunk(cx, cz)) return false;
-        return true;
+        if (wet > 8 || level.getBiome(new BlockPos(x, heights[0], z)).is(BiomeTags.IS_OCEAN)) return null;
+        Arrays.sort(heights);
+        return heights[heights.length / 2];
     }
 
     static void tick(MinecraftServer server) {
@@ -261,43 +292,117 @@ public final class HomeMove {
                 lifting(level, job.from(), job.radius());
                 level.playSound(null, job.from(), SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 2f, .7f);
             }
+            var player = server.getPlayerList().getPlayer(job.player());
             boolean chestGone = !level.getBlockState(job.from()).is(ModItems.LIGHT_CHEST);
-            boolean lost = !job.found && job.tries >= Balance.HOME_MOVE_TRIES;
-            if (chestGone || lost || age > Balance.HOME_MOVE_WAIT_TICKS) {
+            boolean lost = job.landing == null && job.tries >= Balance.HOME_MOVE_TRIES;
+            boolean tooLarge = job.mine != null && job.mine.tooLarge();
+            if (player == null || chestGone || lost || tooLarge || age > Balance.HOME_MOVE_WAIT_TICKS) {
                 it.remove();
-                if (job.found) force(level, job.x(), job.z(), job.radius(), false);
-                var p = server.getPlayerList().getPlayer(job.player());
-                if (p != null) {
-                    var refund = new ItemStack(ModItems.SPARK, Balance.HOME_MOVE_SPARKS);
-                    DragonTalk.give(p, refund);
-                    p.sendOverlayMessage(Component.literal(
-                                    lost
-                                            ? "The Light found no open ground this time. Your Sparks are returned."
-                                            : "The Light could not reach the new ground. Your Sparks are returned.")
+                job.source.release();
+                if (job.landing != null) job.landing.release();
+                if (player != null) {
+                    String message = tooLarge
+                            ? "The connected mine is too large to move in one piece."
+                            : lost
+                                    ? "The Light found no land deep enough for your home and mine."
+                                    : "The Light could not reach the new ground.";
+                    player.sendOverlayMessage(Component.literal(message + " Your Sparks are untouched.")
                             .withStyle(ChatFormatting.RED));
                 }
                 continue;
             }
-            if (!job.found) {
-                for (int i = 0; i < Balance.HOME_MOVE_TRIES_PER_TICK && !job.found; i++, job.tries++) {
+            if (job.mineCells == null) {
+                if (job.mine == null) {
+                    if (!job.source.around(job.from().getX(), job.from().getZ(), job.radius())) continue;
+                    job.mine = new HomeMine(
+                            level,
+                            job.from(),
+                            job.radius(),
+                            floor(level, job.from()),
+                            roof(level, job.from(), job.radius()));
+                }
+                if (!job.mine.advance(job.source)) continue;
+                job.mineCells = job.mine.cells();
+                job.mineFootprint = Set.copyOf(job.mineCells);
+            }
+            int bottom = job.mineCells.isEmpty()
+                    ? floor(level, job.from())
+                    : job.mineCells.getFirst().getY();
+            if (job.landing == null) {
+                for (int i = 0;
+                        i < Balance.HOME_MOVE_TRIES_PER_TICK
+                                && job.landing == null
+                                && job.tries < Balance.HOME_MOVE_TRIES;
+                        i++, job.tries++) {
                     BlockPos site = trySite(level, job.from(), job.radius());
-                    if (site == null) continue;
-                    job.found = true;
+                    if (site == null
+                            || !fitsHeight(level, job, site.getY() - job.from().getY(), bottom)
+                            || LightWards.nearHome(level, site, job.radius() + 64)) continue;
                     job.x = site.getX();
                     job.z = site.getZ();
-                    force(level, job.x, job.z, job.radius(), true);
+                    job.landing = new Chunks(level, LANDING_TICKET);
                 }
                 continue;
             }
-            if (!loaded(level, job.x(), job.z(), job.radius())) continue;
+            if (!job.landing.around(job.x, job.z, job.radius() + 16)) continue;
+            int ground = groundAt(level, job.x, job.z, job.radius());
+            var to = new BlockPos(job.x, ground, job.z);
+            int dx = to.getX() - job.from().getX(),
+                    dy = ground - job.from().getY(),
+                    dz = to.getZ() - job.from().getZ();
+            if (!fits(level, job, dx, dy, dz, bottom)) {
+                job.landing.release();
+                job.landing = null;
+                continue;
+            }
+            boolean ready = true;
+            for (var pos : job.mineCells) ready &= job.landing.ready(pos.offset(dx, dy, dz));
+            if (!ready) continue;
             it.remove();
-            BlockPos to = relocate(level, job.from(), job.x(), job.z(), job.radius());
-            int fx = job.x(), fz = job.z(), r = job.radius();
-            Scheduler.later(100, () -> force(level, fx, fz, r, false));
+            if (!LightShop.pay(player, Balance.HOME_MOVE_SPARKS)) {
+                job.source.release();
+                job.landing.release();
+                player.sendOverlayMessage(
+                        Component.literal("Moving home requires " + Balance.HOME_MOVE_SPARKS + " Sparks.")
+                                .withStyle(ChatFormatting.RED));
+                continue;
+            }
+            relocate(level, job.from(), to, job.radius(), job.mineCells, job.mine.passage());
+            player.sendSystemMessage(
+                    Component.literal("-" + Balance.HOME_MOVE_SPARKS + " Sparks. Your home and mine have arrived.")
+                            .withStyle(ChatFormatting.GOLD));
+            job.source.release();
+            job.landing.release();
             // The landing thud, "da-DOOM", once the riders are down at the new place (owner, 2026-11-16).
             Scheduler.later(4, () -> thud(level, to, false));
             Scheduler.later(9, () -> thud(level, to, true));
         }
+    }
+
+    private static boolean fitsHeight(ServerLevel level, Job job, int dy, int bottom) {
+        return bottom + dy >= level.getMinY() + 5 && roof(level, job.from(), job.radius()) + dy <= level.getMaxY();
+    }
+
+    private static boolean fits(ServerLevel level, Job job, int dx, int dy, int dz, int bottom) {
+        if (!fitsHeight(level, job, dy, bottom)) return false;
+        for (var pos : job.mineCells) {
+            var landing = pos.offset(dx, dy, dz);
+            if (!level.getWorldBorder().isWithinBounds(landing)
+                    || LightWards.covers(level, landing)
+                    || HomeMine.inFootprint(job.from(), job.radius(), landing)
+                    || job.mineFootprint.contains(landing)) return false;
+        }
+        for (var pos : job.mineCells)
+            if (HomeMine.inFootprint(job.from().offset(dx, 0, dz), job.radius(), pos)) return false;
+        return true;
+    }
+
+    static int floor(ServerLevel level, BlockPos chest) {
+        return Math.max(level.getMinY(), chest.getY() - Balance.HOME_MOVE_DEPTH);
+    }
+
+    static int roof(ServerLevel level, BlockPos chest, int radius) {
+        return Math.min(level.getMaxY(), chest.getY() + radius + 2);
     }
 
     // ---------------------------------------------------------------- the move itself
@@ -310,7 +415,7 @@ public final class HomeMove {
     }
 
     /** The ground height to set the home on: the median surface across the ward's footprint at x, z. */
-    private static int groundAt(ServerLevel level, int x, int z, int radius) {
+    static int groundAt(ServerLevel level, int x, int z, int radius) {
         var heights = new ArrayList<Integer>();
         for (int ring = 0; ring <= 2; ring++) {
             int points = ring == 0 ? 1 : 8;
@@ -326,18 +431,16 @@ public final class HomeMove {
         return heights.get(heights.size() / 2);
     }
 
-    /**
-     * Moves the home now; the destination chunks must be loaded. Returns the chest's new position. Used by the tick
-     * once a job's chunks are in, and by the self-test directly.
-     */
-    static BlockPos relocate(ServerLevel level, BlockPos from, int x, int z, int radius) {
-        int floor = Math.max(level.getMinY(), from.getY() - Balance.HOME_MOVE_DEPTH);
-        int roof = Math.min(level.getMaxY(), from.getY() + radius + 2);
-        int ground = groundAt(level, x, z, radius);
-        BlockPos to = new BlockPos(x, ground, z);
+    /** Snapshot both volumes before lifting either one. Destination chunks are loaded by the move job. */
+    static void relocate(
+            ServerLevel level,
+            BlockPos from,
+            BlockPos to,
+            int radius,
+            List<BlockPos> mineCells,
+            Set<BlockPos> passages) {
+        int floor = floor(level, from), roof = roof(level, from, radius);
         int dx = to.getX() - from.getX(), dy = to.getY() - from.getY(), dz = to.getZ() - from.getZ();
-        floor = Math.max(floor, level.getMinY() - dy);
-        roof = Math.min(roof, level.getMaxY() - dy);
 
         // What travels with the chest's identity.
         String key = Long.toString(from.asLong());
@@ -349,18 +452,19 @@ public final class HomeMove {
         var cells = new ArrayList<BlockPos>();
         var states = new ArrayList<BlockState>();
         var saved = new HashMap<BlockPos, CompoundTag>();
-        double r2 = (radius + .5) * (radius + .5);
         for (int y = floor; y <= roof; y++)
             for (int ox = -radius; ox <= radius; ox++)
                 for (int oz = -radius; oz <= radius; oz++) {
-                    if (ox * ox + oz * oz > r2) continue;
                     var pos = new BlockPos(from.getX() + ox, y, from.getZ() + oz);
-                    var state = level.getBlockState(pos);
-                    cells.add(pos);
-                    states.add(state);
-                    var be = level.getBlockEntity(pos);
-                    if (be != null) saved.put(pos, be.saveWithFullMetadata(level.registryAccess()));
+                    if (HomeMine.inFootprint(from, radius, pos)) cells.add(pos);
                 }
+        int plugSize = cells.size();
+        cells.addAll(mineCells);
+        for (var pos : cells) {
+            states.add(level.getBlockState(pos));
+            var be = level.getBlockEntity(pos);
+            if (be != null) saved.put(pos, be.saveWithFullMetadata(level.registryAccess()));
+        }
 
         // Who travels: everything but the monsters (and the ward's own aura and dragons, which follow the chest).
         var box = new AABB(
@@ -371,7 +475,12 @@ public final class HomeMove {
                 roof + 3,
                 from.getZ() + radius + 2);
         var riders = new ArrayList<Entity>();
-        for (Entity e : level.getEntities((Entity) null, box, e -> inside(from, radius, e.position()))) {
+        var mineBox = box;
+        if (!mineCells.isEmpty()) for (var pos : mineCells) mineBox = mineBox.minmax(new AABB(pos));
+        for (Entity e : level.getEntities(
+                (Entity) null,
+                mineBox,
+                e -> inside(from, radius, e.position()) || passages.contains(e.blockPosition()))) {
             if (e instanceof WardAura || e instanceof LightDragon || LightWards.blocked(e)) continue;
             if (e.isPassenger() && !(e instanceof ServerPlayer)) continue; // rides along with its mount
             if (e.isPassenger()) e.stopRiding();
@@ -393,12 +502,15 @@ public final class HomeMove {
         LightDragons.remove(level, from);
 
         // Set it down, bottom up, then pour the saved contents back into the block entities.
-        int place = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
         for (int i = 0; i < cells.size(); i++) {
             var state = states.get(i);
             var dst = cells.get(i).offset(dx, dy, dz);
             if (state.isAir() && level.getBlockState(dst).isAir()) continue;
-            level.setBlock(dst, state, place);
+            if (level.getBlockEntity(dst) instanceof Clearable target) target.clearContent();
+            level.setBlock(dst, state, lift);
+            if (saved.containsKey(cells.get(i)) && level.getBlockEntity(dst) == null)
+                level.getChunkAt(dst)
+                        .getBlockEntity(dst, net.minecraft.world.level.chunk.LevelChunk.EntityCreationType.IMMEDIATE);
         }
         for (var entry : saved.entrySet()) {
             var dst = entry.getKey().offset(dx, dy, dz);
@@ -412,16 +524,22 @@ public final class HomeMove {
 
         // The old site: earth where the ground was, grass where that ground met open air, open sky above. Every layer
         // of the plug holds the same columns in the same order, so the cell above is one layer further on.
-        int perLayer = cells.size() / (roof - floor + 1);
-        for (int i = 0; i < cells.size(); i++) {
+        int perLayer = plugSize / (roof - floor + 1);
+        for (int i = 0; i < plugSize; i++) {
             var pos = cells.get(i);
             if (pos.getY() >= from.getY() || !states.get(i).isSolid()) continue;
             boolean top = pos.getY() == from.getY() - 1
-                    || i + perLayer < cells.size() && !states.get(i + perLayer).isSolid();
+                    || i + perLayer < plugSize && !states.get(i + perLayer).isSolid();
             level.setBlock(pos, (top ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), Block.UPDATE_CLIENTS);
         }
 
+        for (var pos : mineCells) {
+            var fill = pos.getY() < 0 ? Blocks.DEEPSLATE : Blocks.STONE;
+            level.setBlock(pos, fill.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+
         // Anything left standing over the plug at the new place (a tree's crown, a hill's top) is erased.
+        double r2 = (radius + .5) * (radius + .5);
         int clear = Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS;
         for (int ox = -radius; ox <= radius; ox++)
             for (int oz = -radius; oz <= radius; oz++) {
@@ -464,10 +582,11 @@ public final class HomeMove {
             var config = p.getRespawnConfig();
             if (config != null
                     && config.respawnData().dimension() == level.dimension()
-                    && inside(
-                            from,
-                            radius,
-                            Vec3.atBottomCenterOf(config.respawnData().pos()))) {
+                    && (inside(
+                                    from,
+                                    radius,
+                                    Vec3.atBottomCenterOf(config.respawnData().pos()))
+                            || mineCells.contains(config.respawnData().pos()))) {
                 var data = config.respawnData();
                 p.setRespawnPosition(
                         new net.minecraft.server.level.ServerPlayer.RespawnConfig(
@@ -484,8 +603,12 @@ public final class HomeMove {
         }
         var c = Vec3.atCenterOf(to);
         level.sendParticles(ParticleTypes.END_ROD, c.x, c.y + 1, c.z, 160, radius * .5, 3, radius * .5, .08);
-        Lightborn.LOG.info("Home moved from {} to {} (radius {})", from.toShortString(), to.toShortString(), radius);
-        return to;
+        Lightborn.LOG.info(
+                "Home moved from {} to {} (radius {}, {} mine cells)",
+                from.toShortString(),
+                to.toShortString(),
+                radius,
+                mineCells.size());
     }
 
     /** One beat of the landing: a lighter hit, then the heavy one with dust thrown off the ward's rim. */

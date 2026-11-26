@@ -217,11 +217,10 @@ Moving a home carries its ward and owner with it.
 camera zoom the slowdown caused) is gone for good; never bring it back. The Ward spell's dome counts as a ward for
 the threshold's dark rain: inside it at night no drops run down the screen (`WardThreshold`).
 
-**The monsters hear you at night** (owner, 2026-11-19: dramatically, even inside the ward). Every two seconds, from
-dusk to dawn in the Overworld, each monster within 48 blocks of a survival player with nothing to chase turns on that
-player through walls, and its follow range grows by 48 so it keeps coming; a player inside a ward is heard too, so the
-dark gathers at its edge. Neutral kinds (endermen, piglins), frozen monsters and creative or spectator players are left
-out (`NightHearing`).
+**Monsters hear players in the wilderness at night.** From dusk to dawn in the Overworld, monsters within 48
+blocks can hear a survival player through walls and follow farther. Players inside a home ward never trigger that
+periodic call. Neutral kinds, frozen monsters and creative or spectator players stay outside this targeting rule
+(`NightHearing`).
 
 **The Dragon-friend ending lifts the night's weight** (owner, 2026-11-19): the moon's chains break with his, nights are
 lit as in an ordinary game (no darker skylight), and the monsters' far hearing ends. Night monsters,
@@ -254,8 +253,7 @@ apparent width at any range, and by day it burns 1.6 times brighter so it reads 
   never stick to it** (owner, 2026-11-23: monsters froze where they touched it and hung on its upper half): only the
   part of a move that pushes in is taken away, so they walk round it and fall down it. **A monster that has pressed
   at the wall for 3 s after someone inside gives them up and prowls** a quarter turn or so round it, 3 to 7 blocks
-  out, for 8 to 12 s, unable to take anyone inside as a target; then the night's hearing turns it back and it comes
-  again (`LightWards.prowl`). Animals that are angry, aggressive or pursuing a target
+  out, for 8 to 12 s, unable to take anyone inside as a target (`LightWards.prowl`). Animals that are angry, aggressive or pursuing a target
   (Naturalist bears included) are blocked the same way; calm animals can enter again. Hostile natural spawns are
   prevented inside; a hostile creature already inside when a chest is placed is moved to clear ground outside.
   Players, friendly tamed pets, calm farm animals, friendly Dragon echoes, summons and thralls pass
@@ -433,7 +431,7 @@ spends them (`VillagerSparksMixin`, rewriting offers as they are read, so old vi
 | Clearing a Cleanse | 2 per cache item (8 to 26) |
 | Surviving a Cleanse to dawn | 3 |
 | A dawn refugee's direct Sparks reward | 4 to 12 |
-| Breaking a Dark Fountain | 7 to 25, rising with its stage |
+| Breaking a Dark Fountain | 3 on the first clear, +1 for each previous clear in that dimension |
 | Catching a Light Butterfly | 1; 2 one time in four; 3 one time in eight |
 | Monster kills not from a spawner | Basic 1, Uncommon 2, Rare 3, Legendary 5, Mythic 10 |
 
@@ -504,20 +502,19 @@ is refused. The plug brings its own ground, so where the land falls away it hang
 erased**: everything over the plug's top inside the ward's circle goes. **The old home's Dark Fountains end** (each core
 crumbles and its land heals once its chunk loads, `nest_ceased`) and **ten new ones rise round the new place** as for
 a new home. The Travel tab says so. The site search samples terrain heights from the generator without building chunks; the
-chunks at the far end are force-loaded and the move waits for them, so a far, ungenerated site never freezes the
-server. Paying is instant and loud (owner, 2026-11-16: the purchase must obviously go through): the book closes, a
-chime and an amethyst ring play, a chat line says "-25 Sparks. The Light is lifting your home…", motes burst and a
-lifting overlay with a low beacon hum repeats while the site search runs (a few candidates a tick); if no site turns
-up the Sparks come back. The landing is a double **dadoom**: a mace thud, then a heavy mace slam with an explosion
-and an anvil's clang, under a burst of cloud. No title card.
+temporary chunk tickets load the destination and the connected mine before anything moves. The screen closes,
+a chime and an amethyst ring play, motes burst, and a lifting overlay repeats while the Light maps the route.
+The 25 Sparks are charged when the move is ready. The landing is a double thud with a burst of cloud.
 
-The move is a plug: every block in a cylinder of the ward's radius, from 4 blocks below the chest up to the dome's top,
-block entities and contents included, nothing dropped. The old site is closed with dirt and a grass top where the
-ground was. Ward ownership, its glow and dragons follow; creatures and players inside arrive in
-the same places with Slow Falling. The world spawn moves when the home is the spawn hut, and online players' respawn
-points inside move with it (an offline player's bed inside a moved home keeps its old respawn point). Only the
-chest's owner may move it, only in the Overworld, never during a Cleanse or a Dragon flight. The button needs two
-clicks.
+The surface plug carries the build and the top four blocks beneath it. An underground scan follows dry shafts and
+tunnels that reach the plug, including branches below and beyond the ward. It lifts their openings and one layer of
+walls, with fixtures and contents such as ladders, rails, torches and chests. The scan stops at open surface,
+flooded passages, generated cave-air boundaries, and open drops beneath raised builds. If the network exceeds 32,768 inspected positions or no
+suitable landing is ready within 60 seconds, the move aborts before charging or editing the world. The old site's
+surface is restored with earth and grass, and the removed mine is filled with stone or deepslate. Ward ownership,
+its glow, dragons, players and eligible creatures follow. World spawn and applicable online respawn points follow
+by the same offset. Only the chest's owner may move it from the Overworld, outside a Cleanse or Dragon flight.
+The button needs two clicks.
 
 ### Travel: Fly by Dragon
 
@@ -634,8 +631,9 @@ Book of Souls (`Souls`) and Eclipse (`BossTrophies`). The casting engine (mana, 
 
 **The Spellstone** (owner, 2026-11-18; first named the Codex, renamed with a clean break: a Codex in an older world
 is gone) holds up to **five tomes** and casts all five from the off hand, with a staff in the main hand: slot 1 on
-**right-click**, slots 2 to 5 on **R, Q, V and C**. The HUD displays **RMB, R, Q, C, V**, with each tome under its assigned key. The first three keys use Dragon Form, Drop and Dragon Breath. C has its
-own Spellstone Slot 5 binding. R, Q and V keep their own jobs whenever a staff and Spellstone are not both held; while they
+**right-click**, slots 2 to 5 on **R, Q, C and V**, in that order in the Spellstone menu, tooltip, and HUD.
+C has its own Cast Spellstone Slot 4 binding. Existing stones keep their physical slots. Tomes in those slots
+follow the new bindings. R, Q and V keep their own jobs whenever a staff and Spellstone are not both held; while they
 are, Q never drops and R and V call no Dragon power. A held key recasts like a held right-click; Updraft gathers while
 its key is held (the same wind ring and breath) and throws on release or at full charge.
 - **A bag, like the bundle** (owner): hovering it shows its five slots with their keys. Click a tome onto it to put it
@@ -664,8 +662,10 @@ The cooldown is a vanilla item cooldown on the tome (swept over its slot). **A t
 In the inventory a tome is a closed book; held, it is a small open book (`items/tome_*.json` switches model
 by display context).
 
-Where tomes come from: 1.5% of kills (x Item Find), 12.5% of giant zombies (owner, 2026-11-18: both halved), every
-boss, a won Cleanse, 15% of structure chests, the shop, or crafted ([Tome recipes](#tome-recipes)). What drops is set
+Where tomes come from: 2% of ordinary kills (× Item Find), 16⅔% of giant kills, bosses, a won Cleanse,
+15% of structure chests, fishing, refugee gifts, the shop, or crafting ([Tome recipes](#tome-recipes)). Player-aware loot draws only tomes the recipient lacks, including tomes stored
+in the Chest of Light, Ender Chest, Spellstones, bundles or shulkers. A boss tries the highest unowned tier.
+What drops is set
 by the spell's tier (below).
 
 ### Tome recipes
@@ -1009,7 +1009,7 @@ turn, steps and scale each frame and is drawn in the world-entities pass instead
 `FormRenderMixin`), so there is no second entity to hit, save or lose, and the beast moves exactly as the player does.
 First-person hands are hidden in a form, as in Dragon Form. **Right-click uses the form's power** (owner,
 2026-11-23: "shouldn't be V but right click"; `FormUseMixin` sends it in place of any use), so in a form right-click
-never uses an item, places a block or casts slot 1 of the Spellstone; R, Q, V and C still cast slots 2 to 5. Every
+never uses an item, places a block or casts slot 1 of the Spellstone; R, Q, C and V still cast slots 2 to 5. Every
 transformation costs 100 mana (owner, 2026-11-23: the forms, Spirit Walk, Shrinking; Gigantify already did). One shape
 at a time: a form ends any other, the dragon's included. Spirit Walk is
 spectator mode; where the body stands and the game mode to give back are saved on the player (`spirit_home`), so a
@@ -1345,10 +1345,12 @@ upgraded mana, cooldown and power and lists the branches in use, without tier or
      A tier not yet unlocked drops out of the weights. When nothing the monster's weights allow is unlocked (a boss
      before the first diamond ore), it drops the best tier the player has unlocked instead, so the ore caps the tier
      and strength only lifts the odds. A Cleanse cache counts as tier 2, tier 3 from 4 shards and Boss from the
-     Legendary threshold; a Dark Fountain's stage 1 as tier 2, stage 2 as tier 3, stage 3 as Boss. So a plain zombie never drops diamond or netherite.
-- **Rare and Legendary combat loot.** Half of Rare and Legendary gear rolls from monsters and Dark Fountains
-  become Uncommon. A tier-five monster can also drop an extra Legendary at 5% × Item Find. A boss's first gear roll
-  starts at Legendary and follows the same downgrade roll. Its tome is always tier five. Combat loot starts without upgrades.
+     Legendary threshold. Dark Fountain gear uses tier 2 or tier 3 material odds. A plain zombie never rolls diamond
+     or netherite.
+- **Rare and Legendary combat loot.** Half of Rare and Legendary gear rolls from monsters become Uncommon. A tier-five
+  monster can also drop an extra Legendary at 5% × Item Find. A boss's first gear roll starts at Legendary and follows
+  the same downgrade roll. Its tome comes from the highest tier the killer still has left to discover. Combat loot
+  starts without upgrades.
 
 - **Gear tiers** (owner, 2026-11-20), a ladder beside the monster tiers, never shown on items: 1 Crude (wood, stone,
   leather, copper, gold: crafted, never dropped), 2 Iron (iron, chainmail, the Apprentice staff), 3 Diamond, 4
@@ -1575,7 +1577,8 @@ More Health gear upgrade grants one extra heart.
   heavy types get **eight times their normal spawn weight** within that budget (owner, 2026-11-15: four times the
   earlier double), and every other companion-mod creature four times, so nights show mutants and exotics, not mostly
   zombies, skeletons and spiders. Day spawning keeps its original budget, and
-  the ward stays safe. Within 96 blocks of a home, only about one in twelve natural nighttime Mutant Creeper spawn
+  the ward stays safe. Half of natural Overworld spawns of bow-using skeletons are vetoed at night, including
+  giants, mutants and companion variants. Within 96 blocks of a home, only about one in twelve natural nighttime Mutant Creeper spawn
   attempts succeeds. Hostile minions spawned inside an active ward are removed immediately, and the ward blocks them in flight even before they have a target. Tamed player minions can enter.
 - **Witches cannot drink healing potions**, including Giant Witches. They still fight with their usual thrown potions.
 - **Zombies pound on doors but never break them.** A zombie that knows the player is behind a closed door pounds on
@@ -1608,7 +1611,7 @@ More Health gear upgrade grants one extra heart.
   |---|---|---|
   | Darkness (`lightborn:darkness_zombie`) | ash-black to dusk violet, glowing violet eyes, thin smoke | each hit it lands slows you (Slowness II, 3 s) |
   | Vampire (`lightborn:vampire_zombie`) | grave-pale skin, blood-red shirt, black trousers, glowing red eyes | each hit heals it by 40% of the damage (dark-red hearts show it feed) |
-  | Giant (`lightborn:giant_zombie`) | 2x size (about 4 blocks: cannot pass a door), moss-grey skin, leather-brown rags, amber eyes | 60 HP (3x), hits 4.5 (1.5x), slower (0.19 vs 0.23), 60% knockback resistance, steps up whole blocks; never a baby, never calls giants, never becomes a drowned. Pays like the old champions: 50% for a first item, plus 12.5% × Item Find for a second and 25% a tome |
+  | Giant (`lightborn:giant_zombie`) | 2x size (about 4 blocks: cannot pass a door), moss-grey skin, leather-brown rags, amber eyes | 60 HP (3x), hits 4.5 (1.5x), slower (0.19 vs 0.23), 60% knockback resistance, steps up whole blocks; never a baby, never calls giants, never becomes a drowned. Pays like the old champions: 50% for a first item, plus 12.5% × Item Find for a second and 16⅔% a tome |
 
   Melee hits only carry the traits. Each kind sounds its own: giants a deep slow groan and an iron golem's heavy
   tread, vampires higher with a hiss in their idle sounds and a bite on every hit, darkness zombies low and muffled.
@@ -1624,9 +1627,8 @@ More Health gear upgrade grants one extra heart.
   vanilla kind's colours.
 - **The Dark Phantom** (owner, 2026-11-17; `DarkPhantom.java`): a phantom of the dark, black with a violet sheen and
   dim milky eyes (`tools/make_dark_phantom.py`), with a voice of its own: clicks and a low cry, a deep wingbeat, a
-  heavier swoop, and an angry listening call when it finds you (vanilla recordings pitched, `NightSounds`). At night a
-  few circle every ward that has a player within 160 blocks, 14 blocks past its edge and 22 over the ground (two in the
-  first week, one more a week, up to six), and now and then one drifts over the wilds 40 blocks from a player far from
+  heavier swoop, and an angry listening call when it finds you (vanilla recordings pitched, `NightSounds`). At night one circles each ward that has a player within 160 blocks, 14 blocks past its edge and 22 over the
+  ground. Killing it uses up that ward's visit for the night. Now and then one drifts over the wilds 40 blocks from a player far from
   any ward. **It is blind and hunts by ear**: it never targets by sight. Every game event a player causes adds noise
   (a step 0.4, sprinting 1.2, breaking a block or shooting 3, placing, splashing or landing hard 1.5, a blow 2, other
   sounds 0.5, an explosion within 32 blocks 20), crouching quiets everything to a quarter, and the noise fades with a
@@ -1777,9 +1779,10 @@ clears only promote. The final cap is two tier 3, four tier 4 and two tier 5 gua
 separate clear counts. Earlier clears count toward the new rosters. The fountain haze is lighter and Night Vision
 clears it.
 
-Fountain core loot grows with victory progress and local growth stage. Starts pay 7–11 Sparks, Dark Shards and an
-Uncommon roll. Later clears can award Rare, Legendary and Mythic gear. The Nether pays half again in Sparks and
-shards, with an extra gear drop after the first win.
+Breaking a fountain core pays **3 Sparks + 1 per previous clear in that dimension**. The Overworld and Nether
+both start at 3. Gear is Uncommon, with a 25% chance for the first piece to be Rare from the fifth clear onward.
+Material odds cap at the tier-3 mob table. Dark Shards and gear quantity still grow with rank and prior clears.
+The Nether pays half again in shards and has an extra gear drop after the first win.
 
 **Guards stay until slain.** They spawn on solid floors two to five blocks from the core at roughly its own height.
 An attempt to break the crystal alerts its remaining guards, who target the player and rush them. Guards stand
@@ -2369,7 +2372,7 @@ targeting.
 
 ## 18. Build and test
 
-The build version was reset to 1.0.0. Increment only the patch number for subsequent updates. Existing GitHub tags remain historical snapshots.
+The build version was reset to 1.0.0. Subsequent updates increment only the patch number. Existing GitHub tags remain historical snapshots.
 
 `tools\build.ps1` (build + headless self-test, must print `LIGHTBORN SELFTEST PASS`; `-Visual` also runs the client
 window tests) then `tools\deploy.ps1`. When the companion lock changed, also run `py -3.14 -I tools\companion_mods.py

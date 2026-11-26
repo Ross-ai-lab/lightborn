@@ -179,8 +179,8 @@ final class SelfTestSpells {
                         && Spell.HOMEWARD.tier == 2
                         && Spell.SOULS.tier == 3
                         && Spell.SOULS.drops
-                        && Balance.TOME_DROP_CHANCE == 0.015
-                        && Balance.TOME_FROM_GIANT == 0.125
+                        && Balance.TOME_DROP_CHANCE == 0.02
+                        && Balance.TOME_FROM_GIANT == 1.0 / 6
                         && DarkNests.SPACING == 150
                         && !net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(
                                 ModItems.id("spider_zombie")),

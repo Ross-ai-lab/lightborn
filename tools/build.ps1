@@ -154,7 +154,9 @@ try {
                 Select-String -Pattern 'error:|What went wrong|FAILED' | Select-Object -First 12 | ForEach-Object { $_.Line }
             throw "client game test failed; see $vlog and $vlog.err"
         }
-        Get-ChildItem $shotsDir -Filter *.png | ForEach-Object { $_.FullName }
+        if (Test-Path -LiteralPath $shotsDir) {
+            Get-ChildItem -LiteralPath $shotsDir -Filter *.png | ForEach-Object { $_.FullName }
+        }
     }
 } finally {
     if ((Test-Path -LiteralPath $lock) -and (Get-Content -LiteralPath $lock -Raw).Trim() -eq "$PID") { Remove-Item -LiteralPath $lock -Force }

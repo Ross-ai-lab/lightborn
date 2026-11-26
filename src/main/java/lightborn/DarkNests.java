@@ -845,13 +845,15 @@ public final class DarkNests {
         return null;
     }
 
-    /**
-     * What breaking a fountain's crystal pays in Sparks (owner, 2026-11-23: "7-25", rising with its stage): 7 to 11 at
-     * stage 1, 12 to 16, 17 to 21, and 21 to 25 at stage 4.
-     */
-    static int nestSparks(RandomSource random, int stage) {
-        int lo = Balance.NEST_SPARKS[Math.clamp(stage, 1, 4) - 1];
-        return lo + random.nextInt(Balance.NEST_SPARKS_SPREAD + 1);
+    /** The clear count, like the guard roster, is separate in each dimension. */
+    static int nestSparks(int previousClears) {
+        return (int) Math.min(Integer.MAX_VALUE, 3L + previousClears);
+    }
+
+    static LootRoller.Rarity crystalRarity(RandomSource random, int previousClears, int drop) {
+        return drop == 0 && previousClears >= 4 && random.nextInt(4) == 0
+                ? LootRoller.Rarity.RARE
+                : LootRoller.Rarity.UNCOMMON;
     }
 
     static void cleared(ServerLevel level, ServerPlayer p, BlockPos core, int stage) {
@@ -873,27 +875,21 @@ public final class DarkNests {
         }
         var random = level.getRandom();
         var at = Vec3.atCenterOf(core);
-        // The Dark's own pay half again in Sparks and shards and one more item (owner, 2026-11-20).
+        // The Dark's own pay half again in shards and one more item (owner, 2026-11-20).
         boolean dark = dark(level);
         int bonus = (int) Math.floor(6 * Math.log1p(wins / 2.0));
-        int sparks = nestSparks(random, rank) + bonus;
+        int sparks = nestSparks(wins);
         int shards = 2 * rank + bonus / 4, items = rank + (dark && wins > 0 ? 1 : 0);
-        if (dark) {
-            sparks = sparks * 3 / 2;
-            shards = shards * 3 / 2;
-        }
-        drop(level, at, new ItemStack(ModItems.SPARK, sparks));
+        if (dark) shards = shards * 3 / 2;
+        int stackSize = ModItems.SPARK.getDefaultMaxStackSize();
+        for (int left = sparks; left > 0; left -= Math.min(left, stackSize))
+            drop(level, at, new ItemStack(ModItems.SPARK, Math.min(left, stackSize)));
         // Round odd payouts in either direction so their long-run average is also halved.
         int shardDrop = (shards + (shards % 2 == 1 && random.nextBoolean() ? 1 : 0)) / 2;
         if (shardDrop > 0) drop(level, at, new ItemStack(ModItems.DARK_SHARD, shardDrop));
         for (int i = 0; i < items; i++) {
-            var rarity = i == 0 && wins >= 12
-                    ? LootRoller.Rarity.MYTHIC
-                    : i == 0 && wins >= 4
-                            ? LootRoller.Rarity.LEGENDARY
-                            : wins >= 2 ? LootRoller.Rarity.RARE : LootRoller.Rarity.UNCOMMON;
-            rarity = LootRoller.combatRarity(random, rarity);
-            var tier = OreTiers.pick(random, p, rank >= 3 ? OreTiers.BOSS : rank + 1);
+            var rarity = crystalRarity(random, wins, i);
+            var tier = OreTiers.pick(random, p, Math.min(3, rank + 1));
             if (tier != null) LootBeams.onDrop(drop(level, at, LootRoller.roll(random, tier, rarity)), rarity);
         }
         level.sendParticles(ParticleTypes.SCULK_SOUL, at.x, at.y, at.z, 30, 1, .6, 1, .05);

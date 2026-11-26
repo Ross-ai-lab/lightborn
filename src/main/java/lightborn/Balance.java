@@ -81,7 +81,7 @@ public final class Balance {
     /** Rolled items from a giant: always one, a second at this chance times Item Find. */
     public static final double GIANT_SECOND_DROP = 0.125;
 
-    public static final double TOME_FROM_GIANT = 0.125; // halved with the rest (owner, 2026-11-18)
+    public static final double TOME_FROM_GIANT = 1.0 / 6;
 
     // ---- Moon nights ----
     static final int DUSK_TICK = 12_000, DAWN_TICK = 24_000, SCOUT_START_TICK = 13_000;
@@ -199,7 +199,7 @@ public final class Balance {
 
     // ---- Spell tomes (casts per tome and drop weights live on Spell) ----
     /** Chance per ordinary kill, times Item Find. */
-    public static final double TOME_DROP_CHANCE = 0.015; // halved (owner, 2026-11-18)
+    public static final double TOME_DROP_CHANCE = 0.02;
     /** Chance that any structure chest holds one tome. */
     public static final double TOME_CHEST_CHANCE = 0.15;
     /** A Cleanse's wave counts as beaten when this share of it is down (owner, 2026-11-18). */
@@ -213,10 +213,6 @@ public final class Balance {
 
     // Sparks, the Light's own currency: the Chest of Light's shop takes nothing else, and villagers never pay them.
     public static final int QUEST_SPARKS = 8, ERRAND_SPARKS = 3, RETURN_GIFT_SPARKS = 2;
-    /** A fountain crystal's least pay by stage 1 to 4, and how far above it a roll may go (owner, 2026-11-23). */
-    public static final int[] NEST_SPARKS = {7, 12, 17, 21};
-
-    public static final int NEST_SPARKS_SPREAD = 4;
     /** Every boss pays the first; a named boss (one with a trophy) adds the second on top. */
     public static final int BOSS_SPARKS = 3, NAMED_BOSS_SPARKS = 5;
     /** A Cleanse still running at dawn pays this to each fighter in it. */

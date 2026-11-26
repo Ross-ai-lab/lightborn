@@ -263,10 +263,11 @@ final class SelfTestFavours {
             if (level.getBlockState(pos).is(DarkNests.GROWTH)) left++;
         var drops =
                 level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(core).inflate(3));
-        boolean paid = drops.stream()
-                .anyMatch(i -> i.getItem().is(ModItems.SPARK)
-                        && i.getItem().getCount() >= 7
-                        && i.getItem().getCount() <= 11);
+        int sparkCount = drops.stream()
+                .filter(i -> i.getItem().is(ModItems.SPARK))
+                .mapToInt(i -> i.getItem().getCount())
+                .sum();
+        boolean paid = sparkCount == 3 + beforeWins;
         check("dark_nest_spreads_and_clears_with_pay", growth > 0 && left == 0 && paid, growth + "/" + left);
         boolean healed = level.getBlockState(pond).is(Blocks.WATER)
                 && level.getBlockState(rock).is(Blocks.STONE);
@@ -541,10 +542,11 @@ final class SelfTestFavours {
         dark.setAttached(DarkNests.NESTS, darkNests);
         dark.setAttached(DarkNests.VICTORIES, darkWins);
         var paid = dark.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(core).inflate(3));
-        boolean more = paid.stream()
-                .anyMatch(i -> i.getItem().is(ModItems.SPARK)
-                        && i.getItem().getCount() >= 10
-                        && i.getItem().getCount() <= 16); // 7 to 11, half again
+        boolean exactPay = paid.stream()
+                        .filter(i -> i.getItem().is(ModItems.SPARK))
+                        .mapToInt(i -> i.getItem().getCount())
+                        .sum()
+                == 3 + darkWins;
         paid.forEach(Entity::discard);
         // Dark Phantoms of the Dark never meet a dawn.
         var phantom = DarkPhantom.TYPE.create(dark, EntitySpawnReason.COMMAND);
@@ -556,11 +558,11 @@ final class SelfTestFavours {
         check(
                 "the_dark_fountains_are_stronger_and_its_phantoms_stay",
                 stronger
-                        && more
+                        && exactPay
                         && noDawn
                         && DragonStory.TITLES.get(5).equals("The Dark Below")
                         && DragonStory.TEXT.get(5).contains("down into the Dark"),
-                "stronger=" + stronger + " paid=" + more + " noDawn=" + noDawn);
+                "stronger=" + stronger + " paid=" + exactPay + " noDawn=" + noDawn);
     }
 
     /**

@@ -620,8 +620,12 @@ public final class Cleanse {
                 if (tier != null) LootBeams.onDrop(drop(LootRoller.roll(random, tier, rarity)), rarity);
             }
             // The Cleanse's tome is as strong as its reward tier: 3, 4 with four shards, 5 for a legendary one.
-            drop(TomeItem.roll(
-                    random, called.shards >= Balance.CLEANSE_LEGENDARY_SHARDS ? 5 : called.shards >= 4 ? 4 : 3));
+            var tome = TomeItem.rollUnowned(
+                    random,
+                    called.shards >= Balance.CLEANSE_LEGENDARY_SHARDS ? 5 : called.shards >= 4 ? 4 : 3,
+                    false,
+                    player);
+            if (!tome.isEmpty()) drop(tome);
             drop(new ItemStack(ModItems.SPARK, Balance.CLEANSE_SPARKS_PER_ITEM * items));
         }
 

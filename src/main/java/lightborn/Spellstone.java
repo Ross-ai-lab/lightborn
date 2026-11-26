@@ -45,8 +45,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * The Spellstone (owner, 2026-11-18; first called the Codex): a stone that holds up to five tomes. Held in the off hand
- * with a staff in the main hand, it casts all five: the first slot with the staff's right-click, the others with R, Q, V
- * and C (rebindable: the Dragon Form, Drop and Dragon Breath keys, which keep their own jobs whenever a staff and
+ * with a staff in the main hand, it casts all five: the first slot with the staff's right-click, the others with R, Q, C
+ * and V (rebindable: the Dragon Form, Drop and Dragon Breath keys, which keep their own jobs whenever a staff and
  * Spellstone are not both held). It fills like a bundle: click a tome onto it, right-click it to take one out, and
  * scroll over it to pick the slot either one uses; hovering it shows its five slots. Used from the main hand it also
  * opens on its slots. Each tome inside keeps its upgrades, its awakening and its own cooldown; a cast writes it back.
@@ -56,13 +56,13 @@ public final class Spellstone {
 
     public static final int SLOTS = 5;
 
-    /** Each slot's casting key, as its key-mapping name: right-click, R, Q and V by default. */
+    /** Each slot's casting key, as its key-mapping name: right-click, R, Q, C and V by default. */
     public static final String[] KEYS = {
         "key.use",
         "key.lightborn.story_power",
         "key.drop",
-        "key.lightborn.dragon_breath",
-        "key.lightborn.spellstone_five"
+        "key.lightborn.spellstone_five",
+        "key.lightborn.dragon_breath"
     };
 
     public static Item ITEM;

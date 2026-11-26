@@ -48,7 +48,7 @@ public class LightbornClient implements ClientModInitializer {
 
     static final KeyMapping.Category CATEGORY =
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath("lightborn", "keys"));
-    static KeyMapping storyPower, dragonBreath, spellstoneFive;
+    static KeyMapping storyPower, dragonBreath, spellstoneFour;
 
     @Override
     public void onInitializeClient() {
@@ -76,7 +76,7 @@ public class LightbornClient implements ClientModInitializer {
                 new KeyMapping("key.lightborn.story_power", InputConstants.KEY_R, CATEGORY));
         dragonBreath = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.lightborn.dragon_breath", InputConstants.KEY_V, CATEGORY));
-        spellstoneFive = KeyMappingHelper.registerKeyMapping(
+        spellstoneFour = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.lightborn.spellstone_five", InputConstants.KEY_C, CATEGORY));
         ModelLayerRegistry.registerModelLayer(LastScribeRenderer.LAYER, LastScribeRenderer::layer);
         EntityRendererRegistry.register(ModEntities.LAST_SCRIBE, LastScribeRenderer::new);

@@ -1,8 +1,11 @@
 package lightborn;
 
+import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -25,11 +28,13 @@ import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * The Dark Phantom (owner, 2026-11-17): a phantom of the dark, black and blind, with milky eyes and a voice of its own
- * (clicks, low cries; {@link NightSounds}). At night a few circle every ward from outside its edge, and others drift
+ * (clicks, low cries; {@link NightSounds}). At night one circles each ward from outside its edge, and others drift
  * over the wilds near players. It cannot see: it never picks a target by sight. It hears instead. Every sound a player
  * makes (steps, sprinting, mining, building, shooting, fighting, splashing, explosions) adds to that player's noise,
  * which fades over a few seconds; crouching quiets everything to a quarter, and inside a ward nothing carries. When a
@@ -49,6 +54,9 @@ public class DarkPhantom extends Phantom {
 
     /** Ward rings: circle this far past a ward's edge, this high over the ground. */
     static final int RING_OUT = 14, RING_HEIGHT = 22;
+
+    private static final AttachmentType<Map<String, Long>> CIRCLING_NIGHTS = AttachmentRegistry.create(
+            ModItems.id("phantom_circling_nights"), b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG)));
 
     private long heardAt;
     /** The ward this phantom circles (null: it roams over the wilds), and its place on the ring. */
@@ -90,6 +98,18 @@ public class DarkPhantom extends Phantom {
         super.registerGoals();
         // Blind: no goal ever picks a target by sight; DarkPhantom.hear sets it.
         targetSelector.removeAllGoals(g -> true);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput out) {
+        super.addAdditionalSaveData(out);
+        if (ward != null) out.store("circling_ward", BlockPos.CODEC, ward);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput in) {
+        super.readAdditionalSaveData(in);
+        ward = in.read("circling_ward", BlockPos.CODEC).orElse(null);
     }
 
     // ---------------------------------------------------------------- its voice
@@ -168,7 +188,6 @@ public class DarkPhantom extends Phantom {
         // No prey: the anchor slides round its ward's ring (or drifts over the wilds), and the vanilla circling
         // follows.
         if (tickCount % 5 != 0) return;
-        if (ward == null && tickCount % 100 == 0) ward = nearestWard(level); // after a reload, or drifted near one
         var anchor = ((lightborn.mixin.PhantomAccessor) this).lightborn$anchor();
         if (ward != null) {
             int radius = LightWards.radiusAt(level, ward) + RING_OUT;
@@ -275,11 +294,6 @@ public class DarkPhantom extends Phantom {
 
     // ---------------------------------------------------------------- where they fly
 
-    /** Phantoms round each ward with a player near it: two in the first week, one more each week, up to six. */
-    static int perWard(ServerLevel level) {
-        return Math.min(6, 1 + LightShop.week(LightShop.day(level)));
-    }
-
     static void spawn(ServerLevel level) {
         if (level.dimension() == Level.NETHER) {
             spawnInTheDark(level);
@@ -287,14 +301,36 @@ public class DarkPhantom extends Phantom {
         }
         if (!LightDragons.night(level) || !Hordes.enabled(level)) return;
         var random = level.getRandom();
+        long night = LightShop.day(level);
+        var previous = level.getAttachedOrElse(CIRCLING_NIGHTS, Map.of());
+        var visited = new HashMap<>(previous);
+        visited.values().removeIf(day -> day != night);
+        var byWard = new HashMap<BlockPos, DarkPhantom>();
+        for (var phantom : level.getEntities(
+                TYPE,
+                e -> e.isAlive()
+                        && !e.thrall()
+                        && !e.entityTags().contains(DarkNests.GUARD_TAG)
+                        && !e.entityTags().contains(Hordes.HUNTER_TAG)
+                        && !e.entityTags().contains(Bosses.ADD_TAG))) {
+            if (phantom.ward != null && !LightWards.registered(level, phantom.ward)) phantom.ward = null;
+            if (phantom.ward == null) {
+                var nearby = phantom.nearestWard(level);
+                if (nearby != null && !visited.containsKey(Long.toString(nearby.asLong()))) phantom.ward = nearby;
+            }
+            if (phantom.ward != null) {
+                visited.put(Long.toString(phantom.ward.asLong()), night);
+                if (byWard.putIfAbsent(phantom.ward, phantom) != null) phantom.discard();
+            }
+        }
         var owners = level.getAttachedOrElse(ModData.LIGHT_WARD_OWNERS, Map.of());
         for (var home : level.getAttachedOrElse(ModData.LIGHT_WARDS, java.util.List.<BlockPos>of())) {
             if (!owners.containsKey(Long.toString(home.asLong()))) continue;
             var center = Vec3.atCenterOf(home);
             boolean watched = level.players().stream().anyMatch(p -> p.distanceToSqr(center) < 160 * 160);
             if (!watched) continue;
-            long circling = level.getEntities(TYPE, e -> home.equals(e.ward)).size();
-            if (circling >= perWard(level)) continue;
+            String key = Long.toString(home.asLong());
+            if (visited.containsKey(key)) continue;
             int radius = LightWards.radiusAt(level, home) + RING_OUT;
             double a = random.nextDouble() * Math.PI * 2;
             int x = home.getX() + (int) Math.round(Math.cos(a) * radius),
@@ -302,8 +338,12 @@ public class DarkPhantom extends Phantom {
             if (!level.hasChunkAt(new BlockPos(x, 0, z))) continue;
             int y = Math.max(level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), home.getY()) + RING_HEIGHT;
             var phantom = make(level, new BlockPos(x, y, z));
-            if (phantom != null) phantom.ward = home;
+            if (phantom != null) {
+                phantom.ward = home;
+                visited.put(key, night);
+            }
         }
+        if (!visited.equals(previous)) level.setAttached(CIRCLING_NIGHTS, Map.copyOf(visited));
         // Over the wilds: now and then one near a player far from any ward, if none is already close.
         for (var p : level.players()) {
             if (!Hordes.huntable(p) || LightWards.covers(level, p.blockPosition()) || random.nextInt(6) != 0) continue;

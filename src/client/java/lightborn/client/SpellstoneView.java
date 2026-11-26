@@ -43,13 +43,13 @@ public final class SpellstoneView {
             case 0 -> mc.options.keyUse;
             case 1 -> LightbornClient.storyPower;
             case 2 -> mc.options.keyDrop;
-            case 3 -> LightbornClient.dragonBreath;
-            default -> LightbornClient.spellstoneFive;
+            case 3 -> LightbornClient.spellstoneFour;
+            default -> LightbornClient.dragonBreath;
         };
     }
 
     /**
-     * At the start of each tick, before the game reads its own keys: with a staff and a Spellstone in hand, R, Q, V and C
+     * At the start of each tick, before the game reads its own keys: with a staff and a Spellstone in hand, R, Q, C and V
      * cast slots two to five and are used up here, so Q never drops the staff and R and V call no Dragon power. A held
      * key recasts like a held right-click; Updraft gathers while its key is held and throws on release, or at full
      * charge.
@@ -66,7 +66,7 @@ public final class SpellstoneView {
         }
         if (p == null || mc.gui.screen() != null || !Spellstone.casting(p)) {
             Arrays.fill(HELD, 0);
-            while (LightbornClient.spellstoneFive.consumeClick()) {}
+            while (LightbornClient.spellstoneFour.consumeClick()) {}
             return;
         }
         var slots = Spellstone.tomes(p.getOffhandItem());
@@ -145,9 +145,8 @@ public final class SpellstoneView {
         var slots = Spellstone.tomes(p.getOffhandItem());
         int y = g.guiHeight() - 20;
         int x0 = g.guiWidth() / 2 - 91 - 29 - Spellstone.SLOTS * 21;
-        for (int display = 0; display < Spellstone.SLOTS; display++) {
-            int i = display < 3 ? display : 7 - display;
-            int x = x0 + display * 21;
+        for (int i = 0; i < Spellstone.SLOTS; i++) {
+            int x = x0 + i * 21;
             g.fill(x - 1, y - 1, x + 17, y + 17, 0x90000000);
             ItemStack tome = slots.get(i);
             if (!tome.isEmpty()) {

@@ -70,6 +70,7 @@ public final class Fishing {
                                     : BuiltInLootTables.BURIED_TREASURE);
             var params = new LootParams.Builder(level)
                     .withParameter(LootContextParams.ORIGIN, at)
+                    .withParameter(LootContextParams.THIS_ENTITY, p)
                     .withLuck((float) (luck + p.getLuck()))
                     .create(LootContextParamSets.CHEST);
             var loot = table.getRandomItems(params);
@@ -83,7 +84,15 @@ public final class Fishing {
                 out.add(new Reward(LootRoller.roll(random, tier, rarity), rarity, true));
             }
         }
-        if (random.nextDouble() < TOME * boost) out.add(new Reward(TomeItem.roll(random, 3), null, true));
+        if (random.nextDouble() < TOME * boost) {
+            var owned = TomeItem.ownedSpells(p);
+            for (var reward : out) {
+                var spell = TomeItem.spellOf(reward.stack());
+                if (spell != null) owned.add(spell);
+            }
+            var tome = TomeItem.rollUnowned(random, 3, false, owned);
+            if (!tome.isEmpty()) out.add(new Reward(tome, null, true));
+        }
         if (random.nextDouble() < SECRET * boost && maps) {
             var map = secret(p, random);
             if (map != null) out.add(new Reward(map, null, true));

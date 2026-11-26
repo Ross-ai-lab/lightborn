@@ -916,7 +916,11 @@ public final class Refugee extends PathfinderMob {
         if (action == TAKE_TOME) {
             state = LEAVING;
             getNavigation().stop();
-            ItemStack tome = TomeItem.roll(getRandom());
+            ItemStack tome = TomeItem.rollUnowned(getRandom(), 5, false, p);
+            if (tome.isEmpty()) {
+                DragonTalk.give(p, new ItemStack(ModItems.SPARK, sparks));
+                return page("You already have every tome I've seen. Take these Sparks instead.");
+            }
             String spell = TomeItem.spellOf(tome).label;
             DragonTalk.give(p, tome);
             return page("I picked up a tome of " + spell + " on the road. It's yours now.");

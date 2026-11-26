@@ -380,10 +380,7 @@ public final class LightShop {
             int i = Integer.numberOfTrailingZeros(LightGear.lost(p));
             list.set(3, new Offer(LightGear.gift(i, LightGear.lostStep(p, i)), 0));
         }
-        var owned = new ArrayList<ItemStack>();
-        p.getInventory().forEach(stack -> addOwned(owned, stack, 0));
-        p.getEnderChestInventory().forEach(stack -> addOwned(owned, stack, 0));
-        Collection.storage(p).forEach(stack -> addOwned(owned, stack, 0));
+        var owned = ownedGearAndTomes(p);
         Spell offered = TomeItem.spellOf(list.getFirst().stack());
         if (owned.stream().anyMatch(s -> TomeItem.spellOf(s) == offered)) list.set(0, new Offer(ItemStack.EMPTY, 0));
         int bestRank = owned.stream()
@@ -393,6 +390,14 @@ public final class LightShop {
                 .orElse(0);
         list.set(1, staffOffer(p, day, bestRank));
         return List.copyOf(list);
+    }
+
+    static List<ItemStack> ownedGearAndTomes(ServerPlayer p) {
+        var owned = new ArrayList<ItemStack>();
+        p.getInventory().forEach(stack -> addOwned(owned, stack, 0));
+        p.getEnderChestInventory().forEach(stack -> addOwned(owned, stack, 0));
+        Collection.storage(p).forEach(stack -> addOwned(owned, stack, 0));
+        return owned;
     }
 
     private static void addOwned(List<ItemStack> owned, ItemStack stack, int depth) {

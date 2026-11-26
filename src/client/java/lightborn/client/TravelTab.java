@@ -174,7 +174,7 @@ final class TravelTab extends ChestTab {
                 true);
         String about = travel != null && !ownsChest()
                 ? "Only the chest's owner can move this home."
-                : "Lifts your whole ward to random land far away. New Dark Fountains rise there.";
+                : "Moves your ward and connected mine to distant land. New Dark Fountains rise there.";
         int ly = y + 17;
         var lines = font().split(Component.literal(about), Math.max(40, room));
         for (int i = 0; i < Math.min(3, lines.size()); i++, ly += 9) g.text(font(), lines.get(i), tx, ly, DIM, false);
