@@ -141,9 +141,9 @@ final class SelfTestMonsters {
         int mined = caster.getAttachedOrElse(OreTiers.MINED, 0);
         caster.setAttached(OreTiers.MINED, 7);
         int empty = 0;
-        for (int roll = 0; roll < 20; roll++)
+        for (int roll = 0; roll < 120; roll++)
             if (Lightborn.dropLoot(level, champ, Monsters.info(champ), caster).isEmpty()) empty++;
-        check("giant_drops_are_optional", empty > 0 && empty < 20, empty);
+        check("giant_drops_are_optional", empty > 0 && empty < 120, empty);
         var bossDrops = Lightborn.dropLoot(level, boss, Monsters.info(boss), caster);
         check(
                 "boss_drops",

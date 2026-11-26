@@ -13,6 +13,13 @@ abstract class SpiritScopeMixin {
         if (firstPerson && lightborn.client.LightbornClient.spiritScoping(this)) result.setReturnValue(.1f);
     }
 
+    @Inject(method = "getFieldOfViewModifier", at = @At("RETURN"), cancellable = true)
+    private void lightborn$iceCrystalView(boolean firstPerson, float effects, CallbackInfoReturnable<Float> result) {
+        var player = (AbstractClientPlayer) (Object) this;
+        if (firstPerson && Boolean.TRUE.equals(player.getAttached(lightborn.ModData.ICE_CRYSTAL)))
+            result.setReturnValue(Math.max(1.18f, result.getReturnValueF()));
+    }
+
     @Mixin(net.minecraft.world.entity.player.Player.class)
     abstract static class Overlay {
         @Inject(method = "isScoping", at = @At("RETURN"), cancellable = true)

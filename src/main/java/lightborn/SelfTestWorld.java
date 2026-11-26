@@ -124,7 +124,7 @@ final class SelfTestWorld {
         Spellstone.store(stone, List.of(new ItemStack(ModItems.TOMES.get(Spell.SPIRIT_WALK))));
         learner.getInventory().setItem(0, stone);
         var random = net.minecraft.util.RandomSource.create(26);
-        var onlyMissing = TomeItem.spellOf(TomeItem.rollUnowned(random, 1, false, learner));
+        var onlyMissing = TomeItem.spellOf(TomeItem.rollUnowned(random, 2, false, learner));
         check("tome_loot_excludes_chest_and_spellstone", onlyMissing == Spell.OWL_SIGHT, onlyMissing);
         level.setBlockAndUpdate(at, Blocks.CHEST.defaultBlockState());
         var chest = (ChestBlockEntity) level.getBlockEntity(at);

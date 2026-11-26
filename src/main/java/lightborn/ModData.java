@@ -21,6 +21,9 @@ import net.minecraft.world.item.ItemStack;
 public final class ModData {
     private ModData() {}
 
+    public static final AttachmentType<Boolean> ICE_CRYSTAL = AttachmentRegistry.<Boolean>create(
+            id("ice_crystal_active"), b -> b.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
+
     /** Current mana. Synced to its own player (a few times a second, see Mana). */
     public static final AttachmentType<Float> MANA = AttachmentRegistry.<Float>create(
             id("mana"),

@@ -57,7 +57,7 @@ SPELLS = {
     "meteor": (5, ["magma_block"] * 2 + ["blaze_rod", "fire_charge"]),
     "flight": (5, ["breeze_rod", "phantom_membrane"] + ["feather"] * 2),
     # The third shelf (owner, 2026-11-21).
-    "owl_sight": (1, ["spider_eye"] * 2 + ["feather"] * 3 + ["torch"]),
+    "owl_sight": (2, ["spider_eye", "feather", "torch"]),
     "wisps": (2, ["glow_berries"] * 2 + ["amethyst_shard"]),
     "halo_disc": (2, ["gold_nugget"] * 2 + ["feather"]),
     "stone_wall": (2, ["cobblestone_wall"] * 2 + ["stone_bricks"]),
@@ -79,7 +79,7 @@ SPELLS = {
     # The fifth and last shelf (owner, 2026-11-22).
     "quickening": (1, ["wheat"] * 3 + ["carrot"] * 2 + ["egg"]),
     "rune_snare": (2, ["tripwire_hook", "glow_ink_sac", "redstone"]),
-    "transpose": (2, ["ender_pearl"] * 2 + ["compass"]),
+    "transpose": (1, ["ender_pearl"] * 2 + ["compass", "amethyst_shard"] + ["feather"] * 2),
     "light_bore": (3, ["iron_pickaxe", "glowstone_dust", "redstone"]),
     "cyclone": (3, ["wind_charge"] * 2 + ["feather"]),
     "emberwalk": (3, ["magma_block", "blaze_powder", "leather_boots"]),

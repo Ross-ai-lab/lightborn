@@ -168,6 +168,7 @@ public final class StormSpells {
                 level.sendParticles(ParticleTypes.ELECTRIC_SPARK, orb.x, orb.y, orb.z, 6, .2, .2, .2, .05);
                 level.sendParticles(new DustParticleOptions(0xBFE6FF, 1.4f), orb.x, orb.y, orb.z, 3, .12, .12, .12, 0);
                 if (tick % 10 != 0) return;
+                StoryGlow.near(level, orb, 14, 14);
                 var near = Perks.nearestMonsters(p, null, orb, 5, 1);
                 if (near.isEmpty()) return;
                 LivingEntity e = near.getFirst();
@@ -181,6 +182,8 @@ public final class StormSpells {
 
     /** A jagged line of sparks between two points. */
     private static void bolt(ServerLevel level, Vec3 a, Vec3 b) {
+        StoryGlow.near(level, a, 15, 12);
+        StoryGlow.near(level, b, 15, 12);
         Vec3 d = b.subtract(a);
         int steps = Math.max(4, (int) (d.length() * 4));
         Vec3 prev = a;
@@ -378,8 +381,8 @@ public final class StormSpells {
 
     // ---------------------------------------------------------------- Ball Lightning
 
-    static final double ORB_SPEED = .16, ORB_ZAP = 5;
-    static final int ORB_TICKS = 120, ORB_TARGETS = 3;
+    static final double ORB_SPEED = .104, ORB_ZAP = 5;
+    static final int ORB_TICKS = 160, ORB_TARGETS = 3;
 
     static final class Orb {
         final CastContext.Cast cast = CastContext.elemental();
@@ -444,11 +447,12 @@ public final class StormSpells {
                             .normalize();
             }
             Vec3 next = o.pos.add(o.dir.scale(ORB_SPEED));
-            if (o.level
-                            .clip(new ClipContext(
-                                    o.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, o.owner))
-                            .getType()
-                    == HitResult.Type.MISS) o.pos = next;
+            if (!o.level.isLoaded(BlockPos.containing(next))) {
+                it.remove();
+                continue;
+            }
+            o.pos = next;
+            if (o.age % 4 == 1) StoryGlow.near(o.level, o.pos, 15, 10);
             if (o.age % 10 == 0) {
                 var prey = Perks.nearestMonsters(o.owner, null, o.pos, o.zap, o.targets);
                 for (var e : prey) {

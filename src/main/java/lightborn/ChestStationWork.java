@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiFunction;
+import lightborn.mixin.EnchantmentMenuInvoker;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -29,6 +30,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AnvilMenu;
@@ -258,6 +260,37 @@ public final class ChestStationWork {
             if (updated == power) return;
             power = updated;
             slotsChanged(getSlot(0).container);
+        }
+
+        @Override
+        public void slotsChanged(Container container) {
+            if (player == null || container != getSlot(0).container) return;
+            var item = container.getItem(0);
+            java.util.Arrays.fill(costs, 0);
+            java.util.Arrays.fill(enchantClue, -1);
+            java.util.Arrays.fill(levelClue, -1);
+            if (item.isEmpty() || !item.isEnchantable()) return;
+
+            // Use the vanilla seed, cost formula and enchantment selector with the purchased virtual shelves.
+            var nativeMenu = (EnchantmentMenuInvoker) (Object) this;
+            var random = nativeMenu.lightborn$enchantmentRandom();
+            random.setSeed(getEnchantmentSeed());
+            for (int i = 0; i < costs.length; i++) {
+                int cost = EnchantmentHelper.getEnchantmentCost(random, i, power, item);
+                costs[i] = cost >= i + 1 ? cost : 0;
+            }
+
+            var registries = player.level().registryAccess();
+            var ids = registries.lookupOrThrow(Registries.ENCHANTMENT).asHolderIdMap();
+            for (int i = 0; i < costs.length; i++) {
+                if (costs[i] == 0) continue;
+                var rolled = nativeMenu.lightborn$enchantmentList(registries, item, i, costs[i]);
+                if (rolled.isEmpty()) continue;
+                var clue = rolled.get(random.nextInt(rolled.size()));
+                enchantClue[i] = ids.getId(clue.enchantment());
+                levelClue[i] = clue.level();
+            }
+            broadcastChanges();
         }
 
         @Override

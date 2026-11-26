@@ -29,6 +29,13 @@ final class StoryGlow {
         place(level, at, 15, 60);
     }
 
+    static void near(ServerLevel level, net.minecraft.world.phys.Vec3 position, int strength, int ticks) {
+        var at = BlockPos.containing(position);
+        if (place(level, at, strength, ticks)) return;
+        for (var face : net.minecraft.core.Direction.values())
+            if (place(level, at.relative(face), strength, ticks)) return;
+    }
+
     static boolean place(ServerLevel level, BlockPos at, int strength, int ticks) {
         if (!level.hasChunkAt(at)) return false;
         var site = new Site(level, at.immutable());

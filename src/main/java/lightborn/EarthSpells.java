@@ -543,8 +543,8 @@ public final class EarthSpells {
 
     // ---------------------------------------------------------------- Crystal Shell
 
-    static final double SHELL_SHATTER = 4;
-    static final int SHELL_TICKS = 200;
+    static final double SHELL_SHATTER = 8;
+    static final int SHELL_TICKS = 100;
     // 10 s (owner, 2026-11-22)
     static final net.minecraft.resources.Identifier STILL = ModItems.id("crystal_shell_still");
 
@@ -566,6 +566,7 @@ public final class EarthSpells {
         if (old != null) old.walls.forEach(SpellKit::drop);
         var shell = new Shell(SpellUpgrades.scaleInt(Spell.CRYSTAL_SHELL, DURATION, SHELL_TICKS));
         SHELLS.put(p, shell);
+        p.setAttached(ModData.ICE_CRYSTAL, true);
         purify(p);
         for (var attr : List.of(Attributes.MOVEMENT_SPEED, Attributes.JUMP_STRENGTH)) {
             var inst = p.getAttribute(attr);
@@ -631,6 +632,7 @@ public final class EarthSpells {
     }
 
     private static void free(ServerPlayer p) {
+        p.removeAttached(ModData.ICE_CRYSTAL);
         for (var attr : List.of(Attributes.MOVEMENT_SPEED, Attributes.JUMP_STRENGTH)) {
             var inst = p.getAttribute(attr);
             if (inst != null) inst.removeModifier(STILL);
@@ -674,9 +676,10 @@ public final class EarthSpells {
         boolean shards = SpellUpgrades.perk(p, Spell.CRYSTAL_SHELL, "Shard Burst");
         boolean blind = SpellUpgrades.perk(p, Spell.CRYSTAL_SHELL, "Blinding Shatter");
         purify(p);
-        for (var e : Perks.nearestMonsters(p, null, p.position(), radius, 64)) {
+        for (var e : Perks.nearestMonsters(p, null, p.position(), radius, Integer.MAX_VALUE)) {
             if (shards) Spells.hit(p, e, Perks.flat(p, 8), Spell.CRYSTAL_SHELL, cast);
-            throwFrom(e, p.position(), 2.2, .55); // twice as far (owner, 2026-11-22)
+            throwFrom(e, p.position(), 2.2, .55);
+            Freeze.freeze(level, p, e, 60, true);
             if (blind) daze(e, p, DAZE_TICKS);
         }
         level.sendParticles(

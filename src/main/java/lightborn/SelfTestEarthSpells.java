@@ -52,19 +52,22 @@ final class SelfTestEarthSpells {
     /** Sealed in crystal the caster cannot be hurt or move; when it shatters a monster beside them is thrown. */
     private static void crystalShell() {
         face();
-        var zombie = mob(EntityTypes.ZOMBIE, 2, 0);
+        var zombie = mob(EntityTypes.ZOMBIE, 7, 0);
         caster.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.POISON, 400, 0));
         boolean cast = cast(Spell.CRYSTAL_SHELL);
         boolean pure = !caster.hasEffect(MobEffects.POISON);
         boolean safe = !EarthSpells.allowDamage(caster, level.damageSources().generic(), 5f);
-        boolean still = caster.getAttributeValue(Attributes.MOVEMENT_SPEED) < 1e-6;
+        boolean still = caster.getAttributeValue(Attributes.MOVEMENT_SPEED) < 1e-6
+                && Boolean.TRUE.equals(caster.getAttached(ModData.ICE_CRYSTAL));
         for (int i = 0; i <= EarthSpells.SHELL_TICKS; i++) EarthSpells.tickShells();
-        boolean free = caster.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0 && !EarthSpells.shelled(caster);
+        boolean free = caster.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0
+                && !EarthSpells.shelled(caster)
+                && caster.getAttached(ModData.ICE_CRYSTAL) == null;
         boolean hurtable = EarthSpells.allowDamage(caster, level.damageSources().generic(), 5f);
         double thrown = zombie.getDeltaMovement().x;
         check(
                 "spell_crystal_shell_shields_then_shatters",
-                cast && pure && safe && still && free && hurtable && thrown > .3,
+                cast && pure && safe && still && free && hurtable && thrown > .3 && Freeze.frozen(zombie),
                 "pure=" + pure + " safe=" + safe + " still=" + still + " free=" + free + " zombie vx="
                         + String.format("%.2f", thrown));
         clean();

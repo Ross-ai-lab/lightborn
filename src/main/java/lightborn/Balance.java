@@ -77,12 +77,6 @@ public final class Balance {
     static final float GORATH_SLAM_HIT = 7, BOULDER_HIT = 7, BOSS_POUNCE_HIT = 5, SYRITH_DRAIN_HIT = 5;
     static final float OZRIK_NOVA_HIT = 5, OZRIK_METEOR_HIT = 8, OZRIK_TRAIL_HIT = 3, NYX_WELL_HIT = 5;
 
-    // ---- Giant zombies: the big kill of an ordinary night (in place of champions, owner 2026-11-09) ----
-    /** Rolled items from a giant: always one, a second at this chance times Item Find. */
-    public static final double GIANT_SECOND_DROP = 0.125;
-
-    public static final double TOME_FROM_GIANT = 1.0 / 6;
-
     // ---- Moon nights ----
     static final int DUSK_TICK = 12_000, DAWN_TICK = 24_000, SCOUT_START_TICK = 13_000;
     /**
@@ -187,8 +181,6 @@ public final class Balance {
     }
 
     // ---- Loot ----
-    /** Chance per ordinary kill, times Item Find (was 0.10 while champions added their own drops). */
-    public static final double DROP_CHANCE = 0.07;
 
     /** Mythic, the rung above Legendary (owner, 2026-11-22): one roll in a hundred; Legendary gave it a point. */
     public static final double MYTHIC_CHANCE = 0.01;
@@ -197,9 +189,13 @@ public final class Balance {
     public static final double RARE_CHANCE = 0.25;
     public static final int BOSS_DROPS = 1;
 
+    private static final double[] MOB_LOOT_CHANCES = {.01, .05, .10, .20, .40};
+
+    public static double monsterLootChance(int tier) {
+        return MOB_LOOT_CHANCES[Math.clamp(tier, 1, 5) - 1];
+    }
+
     // ---- Spell tomes (casts per tome and drop weights live on Spell) ----
-    /** Chance per ordinary kill, times Item Find. */
-    public static final double TOME_DROP_CHANCE = 0.02;
     /** Chance that any structure chest holds one tome. */
     public static final double TOME_CHEST_CHANCE = 0.15;
     /** A Cleanse's wave counts as beaten when this share of it is down (owner, 2026-11-18). */
@@ -229,7 +225,6 @@ public final class Balance {
      * Chance a tier 5 monster drops a bonus Legendary piece, times Item Find.
      * Bosses have a separate guaranteed Legendary roll.
      */
-    public static final double TIER_FIVE_LEGENDARY_CHANCE = 0.1;
     /** After dawn a Cleanse-cracked ward heals one crack this often (ten seconds; must be a multiple of 10). */
     public static final int SCAR_HEAL_TICKS = 200;
     /** Share of the carried Sparks that burn away for good on death; the rest drop where you fell. */

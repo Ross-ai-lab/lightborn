@@ -153,7 +153,7 @@ public final class SpellstoneView {
                 g.item(tome, x, y);
                 g.itemDecorations(mc.font, tome, x, y);
             }
-            String k = label(mc, i);
+            String k = Spellstone.isTotem(tome) ? "Auto" : label(mc, i);
             ModHud.small(g, mc.font, k, x + 8 - mc.font.width(k) * 3 / 8, y - 8, ModHud.GOLD);
         }
     }
@@ -265,7 +265,7 @@ public final class SpellstoneView {
         }
     }
 
-    /** The Spellstone's slots as a screen: five tome slots, each labelled with the key that casts it. */
+    /** The Spellstone screen uses the same five positions for tomes and passive totems. */
     public static final class Screen extends AbstractContainerScreen<Spellstone.Menu> {
         private static final Identifier HOPPER = Identifier.withDefaultNamespace("textures/gui/container/hopper.png");
 

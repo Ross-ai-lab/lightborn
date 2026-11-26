@@ -393,27 +393,20 @@ public class Lightborn implements ModInitializer {
         var random = level.getRandom();
         double find = killer.getAttributeValue(ModAttributes.ITEM_FIND);
         double rarity = killer.getAttributeValue(ModAttributes.ITEM_RARITY);
-        int count = 0;
-        LootRoller.Rarity floor = null;
-        boolean giant = Giants.is(dead);
-        if (info.rank() == MonsterInfo.BOSS) {
-            count = Balance.BOSS_DROPS + (random.nextBoolean() ? 1 : 0);
-            floor = LootRoller.Rarity.RARE;
-        } else if (giant || monsterTier(dead) >= 3) {
-            count = (random.nextBoolean() ? 1 : 0) + (random.nextDouble() < Balance.GIANT_SECOND_DROP * find ? 1 : 0);
-        } else {
-            count = random.nextDouble() < Balance.DROP_CHANCE * find ? 1 : 0;
-        }
+        boolean boss = info.rank() == MonsterInfo.BOSS;
+        int mobTier = monsterTier(dead);
+        double chance = Balance.monsterLootChance(mobTier) * find;
+        int count = boss ? Balance.BOSS_DROPS + (random.nextBoolean() ? 1 : 0) : random.nextDouble() < chance ? 1 : 0;
         List<ItemStack> dropped = new ArrayList<>();
-        int strength = info.rank() == MonsterInfo.BOSS ? OreTiers.BOSS : monsterTier(dead);
+        int strength = boss ? OreTiers.BOSS : mobTier;
         for (int i = 0; i < count; i++) {
             ModItems.Tier tier = OreTiers.pick(random, killer, strength);
             // The guaranteed first drop falls back to iron before the player mines ore.
-            boolean bossLegendary = info.rank() == MonsterInfo.BOSS && i == 0;
+            boolean bossLegendary = boss && i == 0;
             if (tier == null && (monsterTier(dead) >= 3 || bossLegendary)) tier = ModItems.Tier.values()[0];
             if (tier == null) continue; // no ore mined yet that this monster could carry
             LootRoller.Rarity r = LootRoller.rollRarity(random, rarity);
-            if (floor != null && r == LootRoller.Rarity.UNCOMMON) r = floor;
+            if (boss && r == LootRoller.Rarity.UNCOMMON) r = LootRoller.Rarity.RARE;
             if (bossLegendary) r = LootRoller.Rarity.LEGENDARY;
             r = LootRoller.combatRarity(random, r);
             ItemStack stack = LootRoller.roll(random, tier, r);
@@ -425,26 +418,10 @@ public class Lightborn implements ModInitializer {
                         .append(stack.getOrDefault(DataComponents.CUSTOM_NAME, stack.getHoverName())));
             }
         }
-        // Spell tomes: rare from common monsters, likelier from a giant zombie, always one from a boss.
-        double tomeChance = info.rank() == MonsterInfo.BOSS
-                ? 1.0
-                : giant ? Balance.TOME_FROM_GIANT : Balance.TOME_DROP_CHANCE * find;
-        if (random.nextDouble() < tomeChance) {
-            // Only spells up to the monster's own tier (owner, 2026-11-18); a boss's is always a tier 5 spell
-            // when the player has a tier 5 spell left to find.
-            boolean boss = info.rank() == MonsterInfo.BOSS;
-            ItemStack tome = TomeItem.rollUnowned(random, boss ? 5 : Souls.tierOf(dead), boss, killer);
+        // The boss reward stays guaranteed while an eligible unowned tome remains.
+        if (boss || random.nextDouble() < chance) {
+            ItemStack tome = TomeItem.rollUnowned(random, boss ? 5 : mobTier, boss, killer);
             if (!tome.isEmpty()) dead.spawnAtLocation(level, tome);
-        }
-        // Tier-five monsters can drop an extra Legendary roll.
-        var best = OreTiers.best(killer);
-        if (info.rank() != MonsterInfo.BOSS
-                && monsterTier(dead) == 5
-                && best != null
-                && random.nextDouble() < Balance.TIER_FIVE_LEGENDARY_CHANCE * find * .5) {
-            ItemStack bonus = LootRoller.roll(random, best, LootRoller.Rarity.LEGENDARY);
-            LootBeams.onDrop(dead.spawnAtLocation(level, bonus), LootRoller.Rarity.LEGENDARY);
-            dropped.add(bonus);
         }
         return dropped;
     }

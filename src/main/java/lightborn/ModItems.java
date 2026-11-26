@@ -73,7 +73,7 @@ public final class ModItems {
     /** The Light's own currency: the Chest of Light's shop takes nothing else. */
     public static Item SPARK;
 
-    public static Item STARTER_STAFF;
+    public static Item STARTER_STAFF, CREATIVE_STAFF;
     /** The Chest of Light (the Light's collection) and its item. */
     public static Block LIGHT_CHEST;
 
@@ -278,6 +278,12 @@ public final class ModItems {
         SPARK = register("spark", Item::new, new Item.Properties().rarity(Rarity.UNCOMMON));
         Spellstone.init();
         STARTER_STAFF = registerTrophyStaff("simple_staff", new Item.Properties().stacksTo(1));
+        var cheatKey = ResourceKey.create(Registries.ITEM, id("creative_staff"));
+        CREATIVE_STAFF = Registry.register(
+                BuiltInRegistries.ITEM,
+                cheatKey,
+                new StaffItem(new Item.Properties().stacksTo(1).setId(cheatKey)));
+        STAFFS.add(CREATIVE_STAFF);
         BossTrophies.init();
         BossHeads.init();
         DarkNests.init();
@@ -317,6 +323,7 @@ public final class ModItems {
                         .icon(() -> new ItemStack(GEAR.get(Tier.NETHERITE).get(Kind.STAFF)))
                         .displayItems((params, output) -> {
                             for (Item item : MOD_ITEMS) output.accept(item);
+                            output.accept(CREATIVE_STAFF);
                         })
                         .build());
     }

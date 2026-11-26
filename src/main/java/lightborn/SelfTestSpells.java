@@ -171,6 +171,50 @@ final class SelfTestSpells {
         check("fourth_staff_cast_charges_delayed_projectiles", cadence && frost && fire, List.of(cadence, frost, fire));
     }
 
+    private static void testSpellstoneTotemsAndStaff() {
+        var player = net.fabricmc.fabric.api.entity.FakePlayer.get(
+                level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TotemStaffTester"));
+        player.setPos(base.getX() + 5.5, base.getY(), base.getZ() - 3.5);
+        var stone = new ItemStack(Spellstone.ITEM);
+        var totem = new ItemStack(Items.TOTEM_OF_UNDYING);
+        var illusionType = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                net.minecraft.resources.Identifier.parse("friendsandfoes:totem_of_illusion"));
+        var illusion = new ItemStack(illusionType);
+        Spellstone.store(stone, List.of(totem, new ItemStack(ModItems.TOMES.get(Spell.ARCANE_BOLT)), illusion));
+        player.setItemInHand(InteractionHand.OFF_HAND, stone);
+        Spellstone.withHeldTotems(player, () -> {
+            var vanilla = Spellstone.damageHand(player, InteractionHand.OFF_HAND, stone, true);
+            var modded = Spellstone.damageHand(player, InteractionHand.OFF_HAND, stone, false);
+            check(
+                    "spellstone_offers_each_totem_to_its_own_damage_check",
+                    vanilla.is(Items.TOTEM_OF_UNDYING) && modded.is(illusionType),
+                    List.of(vanilla, modded));
+            vanilla.shrink(1);
+            modded.shrink(1);
+            return true;
+        });
+        var after = Spellstone.tomes(stone);
+        check(
+                "spellstone_totem_consumption_preserves_other_slots",
+                after.size() == Spellstone.SLOTS
+                        && after.get(0).isEmpty()
+                        && after.get(2).isEmpty()
+                        && TomeItem.spellOf(after.get(1)) == Spell.ARCANE_BOLT,
+                after);
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.CREATIVE_STAFF));
+        var tome = new ItemStack(ModItems.TOMES.get(Spell.OWL_SIGHT));
+        boolean locked = !Spells.cast(player, tome);
+        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        Progression.setMana(player, 100);
+        player.getCooldowns().addCooldown(tome, 100);
+        check(
+                "creative_staff_bypasses_cooldown_in_creative_only",
+                locked && Spells.cooldownTicks(player, Spell.OWL_SIGHT, tome) == 0 && Spells.cast(player, tome),
+                null);
+        player.discard();
+    }
+
     /** The owner's round of 2026-11-18: tiers, tome drops, the Spellstone in the upgrade tree, hints, night, tabs. */
     private static void testRound18() {
         check(
@@ -179,8 +223,11 @@ final class SelfTestSpells {
                         && Spell.HOMEWARD.tier == 2
                         && Spell.SOULS.tier == 3
                         && Spell.SOULS.drops
-                        && Balance.TOME_DROP_CHANCE == 0.02
-                        && Balance.TOME_FROM_GIANT == 1.0 / 6
+                        && Balance.monsterLootChance(1) == .01
+                        && Balance.monsterLootChance(2) == .05
+                        && Balance.monsterLootChance(3) == .10
+                        && Balance.monsterLootChance(4) == .20
+                        && Balance.monsterLootChance(5) == .40
                         && DarkNests.SPACING == 150
                         && !net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(
                                 ModItems.id("spider_zombie")),
@@ -269,7 +316,7 @@ final class SelfTestSpells {
     static void castAll() {
         // The owner's per-spell numbers (mana / cooldown), and regen a third of the first version's then +40%.
         int[][] want = {
-            {8, 10},
+            {8, 12},
             {10, 32},
             {20, 140}, // Frost Nova: 20 mana, 7 s (owner, 2026-11-18)
             {15, 40},
@@ -320,7 +367,7 @@ final class SelfTestSpells {
             {4, 10},
             {30, 200},
             {25, 3600}, // Lightbrand (owner, 2026-11-22)
-            {30, 200},
+            {30, 120}, // Ball Lightning
             {30, 300},
             {30, 1200}, // Rewind (owner, 2026-11-22)
             {30, 0}, // Twincast (owner, 2026-11-22)
@@ -330,15 +377,15 @@ final class SelfTestSpells {
             {15, 60},
             {80, 1200},
             {30, 3600}, // Emberwalk (owner, 2026-11-22)
-            {35, 1800}, // Crystal Shell (owner, 2026-11-22)
-            {15, 100}, // Transpose (owner, 2026-11-22)
-            {100, 900}, // Moongate (owner, 2026-11-22)
+            {50, 1600}, // Ice Crystal
+            {0, 60}, // Transpose
+            {100, 1200}, // Moongate
             {100, 1200}, // Quickening (owner, 2026-11-22)
             {100, 200}, // Light Bore (owner, 2026-11-22)
             // The sixth shelf (owner, 2026-11-22): first-pass numbers of my own, then the owner's rework the same day.
             {50, 1200}, // Sentinel (owner: 50 mana, 60 s)
             {50, 500}, // Blizzard
-            {0, 4800}, // Freedom (owner: no mana, 4 min)
+            {0, 3600}, // Mana Tempest
             {60, 1400}, // Smite (owner, 2026-11-23: 70 s)
             {40, 600}, // Soul Link
             {100, 3600}, // Time Stop (100 is all the mana a player starts with)
@@ -402,6 +449,7 @@ final class SelfTestSpells {
         caster.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH));
         check("spells_need_tome", !Spells.cast(caster, caster.getOffhandItem()), null);
         testSpellstoneBag();
+        testSpellstoneTotemsAndStaff();
         testArcaneEcho();
         testStaffElements();
         testRound18();

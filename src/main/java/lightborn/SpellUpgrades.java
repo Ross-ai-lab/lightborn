@@ -763,7 +763,7 @@ public final class SpellUpgrades {
                 u("Lasts Longer", "Holds 50% longer.", DURATION, .50),
                 u("Less Mana", "Costs 30% less mana.", COST, -.30),
                 u("Shorter Cooldown", "25% shorter cooldown.", COOLDOWN, -.25),
-                u("Wider Area", "The shatter throws back monsters within 6 blocks instead of 4.", AREA, .50),
+                u("Wider Area", "The shatter throws and freezes monsters within 12 blocks instead of 8.", AREA, .50),
                 perk("Healing Crystal", "Inside, you heal twice as fast."),
                 perk("Hidden Shell", "Monsters lose you while you are inside."),
                 perk(
@@ -774,7 +774,7 @@ public final class SpellUpgrades {
         spell(
                 Spell.TRANSPOSE,
                 u("Longer Reach", "Reaches 50% farther.", REACH, .50),
-                u("Less Mana", "Costs 30% less mana.", COST, -.30),
+                perk("Soft Landing", "Slow Falling for 3 seconds after the swap."),
                 u("Shorter Cooldown", "25% shorter cooldown.", COOLDOWN, -.25),
                 perk("Swap Ward", "Resistance II for 2 seconds after the swap."),
                 perk("Swift Swap", "Speed II for 3 seconds after the swap."),

@@ -18,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -25,6 +26,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -55,6 +57,17 @@ public final class Spellstone {
     private Spellstone() {}
 
     public static final int SLOTS = 5;
+    private static final Identifier ILLUSION_TOTEM = Identifier.parse("friendsandfoes:totem_of_illusion");
+
+    public static boolean isTotem(ItemStack stack) {
+        return stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)
+                || !stack.isEmpty()
+                        && BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(ILLUSION_TOTEM);
+    }
+
+    private static boolean accepts(ItemStack stack) {
+        return TomeItem.spellOf(stack) != null || isTotem(stack);
+    }
 
     /** Each slot's casting key, as its key-mapping name: right-click, R, Q, C and V by default. */
     public static final String[] KEYS = {
@@ -123,6 +136,64 @@ public final class Spellstone {
 
     public static boolean is(ItemStack s) {
         return ITEM != null && s.is(ITEM);
+    }
+
+    private record TotemSlot(int slot, ItemStack item) {}
+
+    private record Totems(
+            ServerPlayer owner, InteractionHand hand, ItemStack stone, TotemSlot illusion, TotemSlot undying) {}
+
+    private static final ThreadLocal<Totems> DAMAGE_TOTEMS = new ThreadLocal<>();
+
+    /** Scope the virtual hand to a single damage event, and commit any native consumption to the held stone. */
+    public static boolean withHeldTotems(ServerPlayer player, java.util.function.BooleanSupplier hurt) {
+        var previous = DAMAGE_TOTEMS.get();
+        if (previous != null && previous.owner == player) return hurt.getAsBoolean();
+        var hand = is(player.getOffhandItem()) ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+        var stone = hand == InteractionHand.OFF_HAND ? player.getOffhandItem() : player.getMainHandItem();
+        if (!is(stone)) return hurt.getAsBoolean();
+        TotemSlot illusion = null, undying = null;
+        var stored = tomes(stone);
+        for (int i = 0; i < SLOTS; i++) {
+            var item = stored.get(i);
+            if (!isTotem(item)) continue;
+            if (item.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) {
+                if (undying == null) undying = new TotemSlot(i, item.copy());
+            } else if (illusion == null) {
+                illusion = new TotemSlot(i, item.copy());
+            }
+        }
+        if (illusion == null && undying == null) return hurt.getAsBoolean();
+        DAMAGE_TOTEMS.set(new Totems(player, hand, stone, illusion, undying));
+        try {
+            return hurt.getAsBoolean();
+        } finally {
+            if (previous == null) DAMAGE_TOTEMS.remove();
+            else DAMAGE_TOTEMS.set(previous);
+            if (consumeStored(player, stone, illusion) | consumeStored(player, stone, undying))
+                player.getInventory().setChanged();
+        }
+    }
+
+    private static boolean consumeStored(ServerPlayer player, ItemStack stone, TotemSlot totem) {
+        if (totem == null || !totem.item.isEmpty()) return false;
+        if (player.containerMenu instanceof Menu menu && menu.stone == stone)
+            menu.held.setItem(totem.slot, ItemStack.EMPTY);
+        else {
+            var contents = tomes(stone);
+            contents.set(totem.slot, ItemStack.EMPTY);
+            store(stone, contents);
+        }
+        return true;
+    }
+
+    public static ItemStack damageHand(LivingEntity entity, InteractionHand hand, ItemStack held, boolean vanilla) {
+        var use = DAMAGE_TOTEMS.get();
+        if (use == null || use.owner != entity || use.hand != hand) return held;
+        var physical = hand == InteractionHand.OFF_HAND ? entity.getOffhandItem() : entity.getMainHandItem();
+        if (physical != use.stone) return held;
+        var totem = vanilla ? use.undying : use.illusion;
+        return totem == null || totem.item.isEmpty() ? physical : totem.item;
     }
 
     /** The five slots, copies (an empty slot is an empty stack). */
@@ -289,13 +360,13 @@ public final class Spellstone {
         if (menu != null) menu.slotsChanged(p.getInventory());
     }
 
-    /** The Spellstone item: a bag for five tomes; opens on its slots from the main hand. */
+    /** The Spellstone holds five tomes or totems. Main-hand use opens its slots. */
     public static final class SpellstoneItem extends Item {
         public SpellstoneItem(Properties props) {
             super(props);
         }
 
-        /** A tome on the cursor clicked onto the stone goes in; right-click with an empty cursor takes one out. */
+        /** Clicking an accepted item onto the stone inserts it. Right-clicking takes the selected item out. */
         @Override
         public boolean overrideOtherStackedOnMe(
                 ItemStack stone, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess carried) {
@@ -303,11 +374,11 @@ public final class Spellstone {
                 pick(player, slot.index, -1); // picked up as usual
                 return false;
             }
-            if (action == ClickAction.PRIMARY && TomeItem.spellOf(other) != null) {
+            if (action == ClickAction.PRIMARY && accepts(other)) {
                 var slots = tomes(stone);
-                var back = slot.allowModification(player)
-                        ? insert(slots, other.copyWithCount(1), picked(player, slot))
-                        : null;
+                int index = picked(player, slot);
+                if (other.getCount() > 1 && index >= 0 && !slots.get(index).isEmpty()) return true;
+                var back = slot.allowModification(player) ? insert(slots, other.copyWithCount(1), index) : null;
                 if (back == null) {
                     sound(player, SoundEvents.BUNDLE_INSERT_FAIL);
                     return true;
@@ -336,7 +407,7 @@ public final class Spellstone {
         @Override
         public boolean overrideStackedOnOther(ItemStack stone, Slot slot, ClickAction action, Player player) {
             var there = slot.getItem();
-            if (action == ClickAction.PRIMARY && TomeItem.spellOf(there) != null) {
+            if (action == ClickAction.PRIMARY && accepts(there)) {
                 var slots = tomes(stone);
                 int free = -1;
                 for (int i = 0; i < SLOTS && free < 0; i++) if (slots.get(i).isEmpty()) free = i;
@@ -392,14 +463,16 @@ public final class Spellstone {
                 TooltipFlag flag) {
             out.accept(
                     Component.literal("Off hand, with a staff: casts all five").withStyle(ChatFormatting.LIGHT_PURPLE));
-            out.accept(Component.literal("Click tomes onto it; right-click takes one out")
+            out.accept(Component.literal("Click a tome or totem onto it · Right-click to take one out")
                     .withStyle(ChatFormatting.DARK_GRAY));
+            out.accept(Component.literal("Totems in spell slots activate while held")
+                    .withStyle(ChatFormatting.GOLD));
             out.accept(Component.literal("Scroll over it to pick a slot").withStyle(ChatFormatting.DARK_GRAY));
         }
     }
 
     /**
-     * The Spellstone's slots as a screen: five tome-only slots over the player's inventory. The slot holding the open
+     * The Spellstone's five shared spell and totem slots above the player's inventory. The slot holding the open
      * stone itself is locked, so it cannot be moved out from under its own slots.
      */
     public static final class Menu extends AbstractContainerMenu {
@@ -434,7 +507,7 @@ public final class Spellstone {
                 addSlot(new Slot(held, i, SLOT_X + i * SLOT_STEP, SLOT_Y) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
-                        return TomeItem.spellOf(stack) != null;
+                        return accepts(stack);
                     }
 
                     @Override
@@ -469,8 +542,7 @@ public final class Spellstone {
             ItemStack before = stack.copy();
             if (index < SLOTS) {
                 if (!moveItemStackTo(stack, SLOTS, slots.size(), true)) return ItemStack.EMPTY;
-            } else if (TomeItem.spellOf(stack) == null || !moveItemStackTo(stack, 0, SLOTS, false))
-                return ItemStack.EMPTY;
+            } else if (!accepts(stack) || !moveItemStackTo(stack, 0, SLOTS, false)) return ItemStack.EMPTY;
             if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
             else slot.setChanged();
             return before;

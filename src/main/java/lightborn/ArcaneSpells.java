@@ -886,7 +886,7 @@ public final class ArcaneSpells {
 
     private static MinecraftServer server;
 
-    static final int FREEDOM_TICKS = 360;
+    static final int FREEDOM_TICKS = 300;
 
     static final class Freedom {
         long until;

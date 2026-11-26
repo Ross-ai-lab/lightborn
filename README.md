@@ -625,7 +625,7 @@ ticking, clearing and the shared damage hooks fan out from `SpellSchools`:
 | Fire | `FireSpells` | Fireball, Comet, Emberwalk |
 | Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash |
 | Frost | `FrostSpells` | Ice Nova, Glacial Spike, Blizzard, Sentinel, Frostwalk |
-| Earth | `EarthSpells` | Stoneskin, Stone Wall, Earthshatter, Boulder, Crystal Shell |
+| Earth | `EarthSpells` | Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal |
 | Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify |
 | Light | `LightSpells` | Light, Sunbeam, Wisps, Halo Disc, Starfall, Splinter, Smite, Dawnbreak, Lightbrand, Blade Ring, Ward, Light Bridge, Light Steed |
 | Hex | `HexSpells` | Essence Drain, Contagion, Soul Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt |
@@ -645,21 +645,19 @@ Book of Souls (`Souls`) and Eclipse (`BossTrophies`). The casting engine (mana, 
 (holding the button repeats). A shield or torch in the off hand works as normal.
 
 **The Spellstone** (owner, 2026-11-18; first named the Codex, renamed with a clean break: a Codex in an older world
-is gone) holds up to **five tomes** and casts all five from the off hand, with a staff in the main hand: slot 1 on
+is gone) has **five slots** for tomes or totems. It casts from the off hand, with a staff in the main hand: slot 1 on
 **right-click**, slots 2 to 5 on **R, Q, C and V**, in that order in the Spellstone menu, tooltip, and HUD.
 C has its own Cast Spellstone Slot 4 binding. Existing stones keep their physical slots. Tomes in those slots
 follow the new bindings. R, Q and V keep their own jobs whenever a staff and Spellstone are not both held; while they
 are, Q never drops and R and V call no Dragon power. A held key recasts like a held right-click; Updraft gathers while
 its key is held (the same wind ring and breath) and throws on release or at full charge.
-- **A bag, like the bundle** (owner): hovering it shows its five slots with their keys. Click a tome onto it to put it
-  in (the first free slot); right-click it with an empty cursor to take one out (the last filled); scroll over it to
-  pick a slot first, and a click fills that slot (swapping out the tome it held) or empties it. Carried on the cursor,
-  it pulls in a tome it is clicked onto and sets one down on an empty slot it is right-clicked onto. Anything that is
-  not a tome swaps with it as usual. Its container's plain item list stays hidden in the tooltip.
-- **Its screen too** (owner: keep both): used from the main hand it opens on five tome-only slots labelled with their
-  keys; the slot holding the open stone is locked.
-- Every tome inside keeps its upgrades, awakening and own cooldown, and a cast writes it back to its slot. Beside the
-  hotbar, while casting, the five slots show with their keys and cooldowns.
+- **A bag, like the bundle.** Click a tome or eligible totem onto it to fill the first free slot, or scroll over it
+  to pick the exact slot. Right-click with an empty cursor to take out the picked or last-filled item.
+- **Its screen.** Use it from the main hand to arrange the same five slots above the inventory.
+- **Totems.** A Totem of Undying or Friends & Foes' Totem of Illusion occupies one of the five normal slots
+  and activates passively when the Spellstone is held. Native damage handling decides when to trigger each
+  kind and consumes the first matching stored totem. The casting HUD marks occupied totem slots `Auto`.
+- Each stored tome keeps its upgrades, awakening and cooldown. Casting writes it back to the same slot.
 - **Look:** a pearl-white opal in a thin gold rim, gold-nugget size (owner), with a gold four-point rune and flecks
   of colour that shift across its face; a rainbow comet of light circles it like a tilted ring, in front of the stone
   on the lower half of its orbit and behind it on the upper (owner, 2026-11-18: a rainbowish glow circling it, no dark
@@ -672,12 +670,14 @@ its key is held (the same wind ring and breath) and throws on release or at full
 tome keeps its place in it, so scrolling back returns the tome before. A small strip of every carried tome shows
 above the hotbar, the held one framed in gold and named, and fades after about two seconds; no screen opens. An empty
 off hand takes up the first tome; a shield, totem or other non-tome in the off hand is never swapped out.
-The cooldown is a vanilla item cooldown on the tome (swept over its slot). **A tome lasts forever** (owner,
+The cooldown is a vanilla item cooldown on the tome (swept over its slot). The Creative Staff is in Lightborn's
+creative inventory. In Creative it bypasses all spell cooldowns, including ones already running. The staff cannot cast
+in survival and does not count toward the Collection. **A tome lasts forever** (owner,
 2026-11-16): no durability, no wear, no repair, one per slot. Tomes are not enchantable.
 In the inventory a tome is a closed book; held, it is a small open book (`items/tome_*.json` switches model
 by display context).
 
-Where tomes come from: 2% of ordinary kills (× Item Find), 16⅔% of giant kills, bosses, a won Cleanse,
+Where tomes come from: the five monster-tier rolls in [Loot](#7-loot), bosses, a won Cleanse,
 15% of structure chests, fishing, refugee gifts, the shop, or crafting ([Tome recipes](#tome-recipes)). Player-aware loot draws only tomes the recipient lacks, including tomes stored
 in the Chest of Light, Ender Chest, Spellstones, bundles or shulkers. A boss tries the highest unowned tier.
 What drops is set
@@ -744,9 +744,9 @@ Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was 
 
 | Tier | Rarity | Spells |
 |---|---|---|
-| 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Owl Sight, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Splinter, Boulder, Frostwalk, Fright, Spirit Walk (20) |
-| 2 | Uncommon | Fireball, Glacial Spike, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Lightbrand, Trap, Transpose, Moongate (20) |
-| 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Updraft, Book of Souls, Sunbeam, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Cyclone, Emberwalk, Crystal Shell, Light Bore (20) |
+| 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Splinter, Boulder, Frostwalk, Fright, Spirit Walk (20) |
+| 2 | Uncommon | Fireball, Glacial Spike, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Lightbrand, Trap, Owl Sight, Moongate (20) |
+| 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Updraft, Book of Souls, Sunbeam, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Cyclone, Emberwalk, Ice Crystal, Light Bore (20) |
 | 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Soul Link, Wolf Form, Bear Form, Spider Form, Blaze Form, Comet Dash, Doom, Lifebloom (20) |
 | 5 | Mythic | Comet, Flight, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form (10) |
 
@@ -754,7 +754,7 @@ The **shop band** column in the tables below is the tier's band (`Spell.shopTier
 
 | Spell | Base dmg | Mana | Cooldown | Shop band (week) | Notes |
 |---|---|---|---|---|---|
-| Arcane Bolt | 3.75 | 8 | 0.5 s | 1 | fast projectile. Arcane Echo fires three in a tight spread every sixth cast |
+| Arcane Bolt | 3.375 | 8 | 0.6 s | 1 | fast projectile. Arcane Echo fires three in a tight spread every sixth cast |
 | Fireball | 10 | 10 | 1.6 s | 2 | explodes r 2, sets on fire, no block damage (owner, 2026-11-18: tier 2, a little stronger) |
 | Ice Nova | 7 | 20 | 7 s | 10 | ring r 6 around you; knocks what it hits back hard and freezes it solid in a block of ice for 3 s (owner, 2026-11-18: twice the old shove, 20 mana, 7 s, tier 3 for it). Frozen, it slides back with the shove, then cannot move, turn, target or strike, and a creeper's fuse winds back; it can still be hurt, and the ice shatters when the time is up or it dies. Bosses and the vanilla giants are only rooted. Ice Prison: 5 s (`Freeze`) |
 | Arc | 8 | 15 | 2 s | 10 | jumps to 4 more targets |
@@ -883,11 +883,14 @@ Rewind, Twincast).
 | Tether | utility | - | 15 | 3 s | 5 | a line of light (24) pulls you to the block you aim at, past any creature in the way; pulling a creature to you is the Lasso perk and a soft landing the Soft Landing upgrade (owner, 2026-11-22) |
 | Thornfield | attack | 1 a second | 30 | 10 s | 5 | Roots grow for 8 s in an oval where you aim. The thicket gives off temporary light, slows monsters by 22.5%, and cuts them once a second. |
 | Lightbrand | attack | 3 a blow | 25 | 3 min | 5 | for a minute (owner, 2026-11-22) every weapon you hold (a sword, axe, mace or trident) spills light as the Light Sword does, seen by everyone (the synced `lightborn:lightbrand` flag), and lights the dark round you like one more piece of Light gear; each melee blow you land deals the brand's damage again as light and sets what it hits alight 3 s |
-| Ball Lightning | attack | 3 a zap | 30 | 10 s | 10 | an orb drifts along your aim for 6 s (stopping at walls), zapping the three monsters nearest it within 5 every half second |
+| Ball Lightning | attack | 3 a zap | 30 | 6 s | 10 | a luminous orb passes through blocks for 8 s at 0.104 blocks per tick, zapping the three monsters nearest it within 5 every half second |
 | Blade Ring | attack | 4 a cut | 30 | 15 s | 10 | three glowing swords circle you 2.5 out for 10 s; a monster within the ring is cut every 10 ticks (more blades, more often) |
 | Rewind | defence | - | 30 | 60 s | 10 | marks where you stand; 10 s later (owner, 2026-11-22), counting down on the action bar as Homeward does, you are pulled back there, facing as you did, with the health you had then if it was more; a blow that would kill you meanwhile pulls you back at once instead; a lilac column marks the spot |
 | Twincast | utility | - | 30 | none (owner, 2026-11-22) | 15 | the next spell you cast within 5 s is cast again 0.6 s later, free |
 | Eclipse | utility | - | 50 | 2 min | 15 | owner, 2026-11-22: Legendary, 20 s. Monsters lose sight of you and you turn invisible; any blow or spell that hurts a creature ends it (`BossTrophies.reveal`), while placing and breaking blocks, eating, opening chests and the rest do not |
+
+Ball Lightning, its orb from Arc's upgrade, and Arc's strikes create temporary block light. Arcane Bolt, Fireball,
+and the Blaze Form fireball also light their flight paths. These effects place temporary lights in open spaces.
 
 **Upgrades** (tiers I and II, then the tier III perks):
 
@@ -914,21 +917,21 @@ spell addition", chosen by Claude with no questions asked). Ten more, each doing
 perk does; a death-saving ward was dropped because the Second Dawn gear perk already does it, a breathing-and-swimming
 spell because Swimmer does most of it. Emberwalk's crust is a real block (`lightborn:ember_crust`, light 7, no item,
 no drops) whose own scheduled tick melts it, saved with the chunk: back to a lava source where it was one, else to air,
-so walking never makes lava; a player standing on it keeps it hard. The Crystal Shell's walls are block displays never
+so walking never makes lava; a player standing on it keeps it hard. The Ice Crystal's walls are block displays never
 saved with the world, and a shelled player still takes what passes every guard (the void, `/kill`). Moongate's gates,
 the Trap's runes and Cyclone's winds live only while the server runs. Twincast never twins Transpose, Moongate,
-Emberwalk, Crystal Shell, Quickening or Light Bore (a second would undo, refresh or find nothing to do).
+Emberwalk, Ice Crystal, Quickening or Light Bore (a second would undo, refresh or find nothing to do).
 
 | Spell | Kind | Base | Mana | Cooldown | Shop band (week) | Effect |
 |---|---|---|---|---|---|---|
 | Quickening | farming | - | 100 | 60 s (owner, 2026-11-22) | 1 | every baby animal and villager within 12 grows up (not age-locked ones, not monsters); refuses with no young near |
 | Trap (was Rune Snare; owner, 2026-11-22) | attack | 8 a burst | 15 | 3 s | 5 | a rune trap on the ground you aim at (24), armed after half a second; a monster on it bursts it: monsters within 3 struck, thrown up, blinded and dazed 5 s (`SpellKit.daze`: Blindness, Nausea, Slowness II, no target, stumbling about at random; a boss only blinded). Up to 3 traps, and they wait with no time limit until set off; a fourth replaces the oldest. Its tome keeps the id `tome_rune_snare` |
-| Transpose | utility | - | 15 | 5 s (owner, 2026-11-22) | 5 | you and the creature you look at (32) trade places; you turn round to face it. It does nothing to bosses ("Transpose does nothing to bosses"), riders or mounts |
+| Transpose | utility | - | 0 | 3 s | 5 | you and the creature you look at (40) trade places; you turn round to face it. It does nothing to bosses ("Transpose does nothing to bosses"), riders or mounts |
 | Light Bore | mining | - | 100 | 10 s | 10 | a tunnel 1 wide and 2 high, 8 long (owner, 2026-11-22: half, 100 mana and 10 s, it was "a bit too op"), straight ahead on your facing, level with your feet, dug as Excavate's iron pickaxe digs (no fluids, block entities or very hard blocks); the haul lands at your feet |
 | Cyclone | attack | 3 a cut | 30 | 12 s | 10 | a whirlwind (radius 1.8) travels along the ground in your aim for 4 s, climbing a block at most and stopping at walls; monsters in it are spun, lifted about two blocks and cut every half second, then flung out twice as hard when it ends (owner, 2026-11-22; bosses are cut, never lifted) |
 | Emberwalk | defence | - | 30 | 3 min (owner, 2026-11-22) | 10 | a minute of Fire Resistance with fire put out each tick; a monster that strikes you, up close or from afar, catches fire 4 s; lava within 1.3 of your feet hardens into crust, which melts 3 s after nobody stands on it |
-| Crystal Shell | defence | - | 35 | 90 s | 10 | 10 s sealed in crystal (owner, 2026-11-22): no damage, no walking or jumping, 2 health a second, harmful effects and fire gone as it closes and again as it shatters; the shatter throws monsters within 4 back twice as far as before |
-| Moongate | utility | - | 100 | 45 s | 5 | owner, 2026-11-22: tier 2, reach 50. A portal 2.5 ahead of you and one where you aim (50, room to stand needed, at least 3 apart), for a minute: upright ovals of swirling green light you cannot see through (`PortalView` draws them full-bright on an empty item display named `lightborn:moongate`; art from `tools/make_moongate.py`). Both face the way from the near portal to the far one, so they work as one doorway: players, peaceful creatures and dropped items walking into one walk on out of the far side of the other, still going and facing the same way; a far portal set against a wall turns round to open out of it. Monsters, riders and mounts cannot pass |
+| Ice Crystal | defence | - | 50 | 80 s | 10 | 5 s sealed in crystal, with a wider first-person view, no damage, no walking or jumping, and 2 health a second. It clears harmful effects and fire as it closes and shatters. The shatter throws back and freezes monsters within 8 blocks for 3 s |
+| Moongate | utility | - | 100 | 60 s | 5 | a portal 2.5 ahead of you and one where you aim (100, room to stand needed, at least 3 apart), for a minute: upright ovals of swirling green light you cannot see through (`PortalView` draws them full-bright on an empty item display named `lightborn:moongate`; art from `tools/make_moongate.py`). Both face the way from the near portal to the far one, so they work as one doorway: players, peaceful creatures and dropped items walking into one walk on out of the far side of the other, still going and facing the same way; a far portal set against a wall turns round to open out of it. Monsters, riders and mounts cannot pass |
 | Dawnbreak | attack | 14 (21 to the undead) | 80 | 60 s | 20 | its tome shows a sun rising over a horizon on a rose cover (owner, 2026-11-22: it had Sunbeam's emblem); 1.5 s of gathering light, then every monster within 16 is struck and thrown out (harder the nearer), the undead set alight 5 s |
 
 **Upgrades** (tiers I and II, then the tier III perks):
@@ -939,8 +942,8 @@ Emberwalk, Crystal Shell, Quickening or Light Bore (a second would undo, refresh
 | Trap | +20% damage · 30% less mana · 25% shorter cooldown | bursts 40% wider · up to five traps wait at once instead of three · Frost Rune (the burst freezes monsters for 3 seconds: slowed hard and shaking with cold) | Binding Rune (held 3 s) · Searing Rune (alight) · Echo Rune (bursts twice) |
 | Dawnbreak | +20% damage · 30% less mana · 25% shorter cooldown | reaches 40% farther · Sun Ward (you get Absorption II for 10 seconds) · Purging Light (the dawn lifts every harmful effect and fire from you) | Blinding Dawn (survivors blinded, slowed and lose sight of you 5 s) · Morning Warmth (players in reach healed 3 hearts) · Lingering Sun (a small sun over the spot 6 s strikes monsters within 8 each second for a third, and burns them) |
 | Emberwalk | 50% longer · 30% less mana · 25% shorter cooldown | the crust spreads 60% wider · Ember Speed (speed I while you walk on your embers) · Cinder Shield (resistance I while it lasts) | Cool Embers (50% shorter cooldown: the owner's one exception to tier III's all-perk rule) · Smouldering Aura (monsters within 3 catch fire) · Lava Heart (half a heart every 2 s on crust or in lava) |
-| Crystal Shell | 50% longer · 30% less mana · 25% shorter cooldown | the shatter throws back monsters within 6 blocks instead of 4 · Healing Crystal (inside, you heal twice as fast) · Hidden Shell (monsters lose you while you are inside) | Blinding Shatter (thrown monsters blinded, slowed and lose you 5 s) · Shard Burst (the shatter strikes for 8) · Mana Crystal (5 mana a second) |
-| Transpose | 50% farther · 30% less mana · 25% shorter cooldown | Swap Ward (resistance II for 2 seconds after the swap) · Swift Swap (speed II for 3 seconds after the swap) · Mending Swap (the swap heals you a heart) | Dazing Swap (a monster slowed, weakened and loses you 3 s) · Shocking Swap (a monster struck for 6) · Return Swap (one more swap within 4 s, free) |
+| Ice Crystal | 50% longer · 30% less mana · 25% shorter cooldown | the shatter throws and freezes monsters within 12 blocks instead of 8 · Healing Crystal (inside, you heal twice as fast) · Hidden Shell (monsters lose you while you are inside) | Blinding Shatter (thrown monsters blinded, slowed and lose you 5 s) · Shard Burst (the shatter strikes for 8) · Mana Crystal (5 mana a second) |
+| Transpose | 50% farther · Soft Landing (Slow Falling for 3 s on swapping) · 25% shorter cooldown | Swap Ward (resistance II for 2 seconds after the swap) · Swift Swap (speed II for 3 seconds after the swap) · Mending Swap (the swap heals you a heart) | Dazing Swap (a monster slowed, weakened and loses you 3 s) · Shocking Swap (a monster struck for 6) · Return Swap (one more swap within 4 s, free) |
 | Moongate | far gate 50% farther · 30% less mana · 25% shorter cooldown | the gates stay 2 minutes instead of 1 · Warm Gate (passing through heals you 2 hearts) · Safe Passage (resistance I for 5 seconds after you pass through) | Homegate (the far gate opens by your Chest of Light, any dimension) · Swift Passage (Speed II 10 s) · Banishing Gate (a monster stepping in struck for 8 and thrown out) |
 | Quickening | 40% farther · 30% less mana · 25% shorter cooldown | Breeding Mood (grown animals in reach are ready to breed) · Quick Saplings (saplings within 8 blocks grow into trees) · Sprouting (crops within 8 blocks grow a stage) | Ready Again (resting parents ready to breed) · Shepherd's Bounty (shorn sheep regrow wool) · Hearty Herd (hurt animals healed full, Regeneration a minute) |
 | Light Bore | 50% deeper · 30% less mana · 25% shorter cooldown | Wide Bore (the tunnel is three blocks wide) · Smelting Bore (what it digs comes out smelted, as from a furnace) · Swift Digger (haste II for 30 seconds after) | Ore Snatcher (ore within 2 of the walls too) · Torchlit Bore (a mote of light every 8) · Sealed Walls (water and lava touching it turn to stone) |
@@ -984,7 +987,7 @@ as it lands is kept.
 |---|---|---|---|---|---|---|
 | Sentinel | attack | 5 a shard | 50 | 60 s | 15 | Legendary. A great crystal of ice rises from the ground where you aim (24) for 30 s; from its second second on, each second it shoots an ice shard at the nearest monster it can see within 16, which chills it (above). A new cast takes the old crystal down |
 | Blizzard | attack | 2 a bite | 50 | 25 s | 15 | Legendary. A snowstorm of radius 6 where you aim (32) for 8 s: monsters in it are bitten every half second, slowed hard (Slowness III) and frozen through as powder snow leaves them, so Glacial Spike shatters them |
-| Mana Tempest | utility | - | 0 | 4 min | 15 | Legendary. For 18 s every spell costs no mana, counting down on the action bar |
+| Mana Tempest | utility | - | 0 | 3 min | 15 | Legendary. For 15 s every spell costs no mana, counting down on the action bar |
 | Smite | attack | 48 | 60 | 70 s | 15 | Legendary. A pillar of light strikes the one monster you look at (32) for a huge blow; nothing else is struck. 70 s and a fifth harder since 2026-11-23 (owner) |
 | Soul Link | attack | 4 | 40 | 30 s | 15 | Legendary. Chains of light bind the monster you look at (24) and the 5 monsters nearest it within 8 for 10 s, striking each once; 60% of the harm you do to one is dealt to each of the rest |
 | Time Stop | defence | - | 100 | 3 min | 20 | Mythic. For 10 s (owner) every monster within 24 and every shot in the air (not players' own) hangs where it is: no AI, no gravity, pinned in place; shots fly on as they were when it ends. Bosses get Slowness IV instead |
@@ -1187,7 +1190,7 @@ the Sparks it pays, the gear and tomes it may drop, and when it may guard a Dark
 | 2 | Deadeye Skeleton, Enderman, Witch, Drowned Captain, Dark Phantom, Blister Zombie, Split Head Zombie, Rotten Mutant, Giant Bogged, Giant Parched, Giant Spider, Giant Cave Spider, Piglin, Corsair, Frozen Zombie (Mob Variants), Armored Spider, Infected Piglin, Zombified Piglin, Wither Skeleton, Vindicator, Vex, Phantom, Blaze, Ghast, Breeze, Magma Cube, Guardian, Shulker, Hoglin, Zoglin, Creaking, Forgotten, Undead Warrior, Illusioner (Friends & Foes), Iceologer, Barnacle, Orvane, the Last Scribe, Giant (38) | 30 | 2 | 2–4 Sparks | starting roster |
 | 3 | Giant Zombie, Giant Skeleton, Giant Stray, Giant Husk, Giant Drowned, Giant Creeper, Giant Witch, Spitter, Illusioner, Evoker, Piglin Brute, Executioner, Infected Piglin Brute, Zombified Piglin Brute, Elder Guardian (15) | 20 | 3 | 5–6 Sparks and higher gear odds | starting roster |
 | 4 | Giant Enderman, Ravager, Wildfire (3) | 10 | 4 | 7–10 Sparks and higher gear odds | Nether starter, later Overworld rosters |
-| 5 | Zombie Brute, Mutant Brute, Mutant Zombie, Mutant Skeleton, Mutant Creeper, Mutant Enderman, Warden, Wither, Dark Dragon (9) | 3 | 5 (a whole bought-out book) | 11–20 Sparks and higher gear odds, plus a 10% chance of a bonus Legendary roll | later rosters |
+| 5 | Zombie Brute, Mutant Brute, Mutant Zombie, Mutant Skeleton, Mutant Creeper, Mutant Enderman, Warden, Wither, Dark Dragon (9) | 3 | 5 (a whole bought-out book) | 10 Sparks and 40% each for gear and a tome | later rosters |
 
 **How every kind is placed** (owner, 2026-11-20: "judge for real all", no kind kept as an anchor): a **health
 band** from health x (1 + armour / 20), cut at 25, 50, 90 and 150, and a **hit band** from one Normal hit, cut at
@@ -1336,8 +1339,22 @@ upgraded mana, cooldown and power and lists the branches in use, without tier or
 
 ## 7. Loot
 
-- Ordinary monster gear drop chance is 7% × Item Find. Tier-three and stronger monsters have a 50% first roll
-  and a 12.5% × Item Find chance for a second roll. Bosses drop one or two pieces with equal odds. **There is no item level on items** (owner, 2026-11-16).
+Ordinary monsters roll **one gear drop and one tome independently**, each at its tier's base chance times
+Item Find. Ground rules for materials, available spell tiers, and duplicate tomes still apply. Bosses keep one
+guaranteed gear roll, a 50% chance for a second roll, and one guaranteed tome roll while an eligible unowned tome
+remains. **There is no item level on items.**
+
+| Monster tier | Previous base chance for any gear | Previous base tome chance | Current base chance each |
+|---|---|---|---|
+| 1 Basic | 7% | 2% | 1% |
+| 2 Uncommon | 7% | 2% | 5% |
+| 3 Rare | 56.25% | 2% | 10% |
+| 4 Legendary | 56.25% | 2% | 20% |
+| 5 Mythic | 56.25%, or 58.44% with the eligible bonus roll | 2% | 40% |
+
+Previously giants used the tier 3 gear rules at any tier and had a 16⅔% tome chance. The two old stronger-mob gear
+rolls were 50% and 12.5% × Item Find. The old tier 5 bonus was a separate 5% × Item Find Legendary roll when a
+material was eligible. The current rules use the single tier-based gear roll.
 - Base tiers: **Iron, Diamond, Netherite**, all vanilla materials. Lightborn's own Voidsteel, Sunforged and Starmetal
   tiers are deleted (owner, 2026-11-16).
 - **Which tier drops is decided by two things** (owner, 2026-11-16; `OreTiers`):
@@ -1362,8 +1379,8 @@ upgraded mana, cooldown and power and lists the branches in use, without tier or
      and strength only lifts the odds. A Cleanse cache counts as tier 2, tier 3 from 4 shards and Boss from the
      Legendary threshold. Dark Fountain gear uses tier 2 or tier 3 material odds. A plain zombie never rolls diamond
      or netherite.
-- **Rare and Legendary combat loot.** Half of Rare and Legendary gear rolls from monsters become Uncommon. A tier-five
-  monster can also drop an extra Legendary at 5% × Item Find. A boss's first gear roll starts at Legendary and follows
+- **Rare and Legendary combat loot.** Half of Rare and Legendary gear rolls from monsters become Uncommon.
+  A boss's first gear roll starts at Legendary and follows
   the same downgrade roll. Its tome comes from the highest tier the killer still has left to discover. Combat loot
   starts without upgrades.
 
@@ -1626,7 +1643,7 @@ More Health gear upgrade grants one extra heart.
   |---|---|---|
   | Darkness (`lightborn:darkness_zombie`) | ash-black to dusk violet, glowing violet eyes, thin smoke | each hit it lands slows you (Slowness II, 3 s) |
   | Vampire (`lightborn:vampire_zombie`) | grave-pale skin, blood-red shirt, black trousers, glowing red eyes | each hit heals it by 40% of the damage (dark-red hearts show it feed) |
-  | Giant (`lightborn:giant_zombie`) | 2x size (about 4 blocks: cannot pass a door), moss-grey skin, leather-brown rags, amber eyes | 60 HP (3x), hits 4.5 (1.5x), slower (0.19 vs 0.23), 60% knockback resistance, steps up whole blocks; never a baby, never calls giants, never becomes a drowned. Pays like the old champions: 50% for a first item, plus 12.5% × Item Find for a second and 16⅔% a tome |
+  | Giant (`lightborn:giant_zombie`) | 2x size (about 4 blocks: cannot pass a door), moss-grey skin, leather-brown rags, amber eyes | 60 HP (3x), hits 4.5 (1.5x), slower (0.19 vs 0.23), 60% knockback resistance, steps up whole blocks; never a baby, never calls giants, never becomes a drowned. Its tier 3 loot rolls are 10% each for gear and a tome |
 
   Melee hits only carry the traits. Each kind sounds its own: giants a deep slow groan and an iron golem's heavy
   tread, vampires higher with a hiss in their idle sounds and a bite on every hit, darkness zombies low and muffled.

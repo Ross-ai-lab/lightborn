@@ -69,8 +69,10 @@ public final class Spells {
             return false;
         }
         // Echo Step and Return Trip can bypass the cooldown once within their window.
+        var mainHand = player.getMainHandItem();
+        if (mainHand.is(ModItems.CREATIVE_STAFF) && !player.isCreative()) return false;
         boolean echo = Perks.free(player, spell);
-        if (player.getCooldowns().isOnCooldown(tome) && !echo) return false;
+        if (player.getCooldowns().isOnCooldown(tome) && !echo && !StaffItem.skipsCooldown(player)) return false;
         if (spell.kind == Spell.Kind.ATTACK && spell.baseDamage > 0 && WardCombat.inside(player)) {
             WardCombat.warn(player);
             return false;
@@ -135,6 +137,7 @@ public final class Spells {
 
     /** The tome's cooldown: the spell's own, shortened by its cooldown upgrades and the player's Cooldown Speed. */
     public static int cooldownTicks(ServerPlayer player, Spell spell, ItemStack tome) {
+        if (StaffItem.skipsCooldown(player)) return 0;
         double base = spell.cooldownTicks
                 * Math.max(.1, 1 + SpellUpgrades.total(spell, SpellUpgrades.chosen(tome), SpellUpgrades.Stat.COOLDOWN));
         if (base <= 0) return 0;
@@ -381,6 +384,9 @@ public final class Spells {
     }
 
     private static void trail(ServerLevel level, Projectile pr, Vec3 a, Vec3 b) {
+        if (Scheduler.now() % 3 == 0
+                && (pr.spell == Spell.ARCANE_BOLT || pr.spell == Spell.FIREBALL || pr.spell == Spell.BLAZE_FORM))
+            StoryGlow.near(level, b, 13, 6);
         int steps = 4;
         Vec3 eye = pr.owner.getEyePosition();
         for (int i = 0; i < steps; i++) {

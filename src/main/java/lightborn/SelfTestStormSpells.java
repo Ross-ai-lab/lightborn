@@ -33,8 +33,18 @@ final class SelfTestStormSpells {
         var zombie = mob(EntityTypes.ZOMBIE, 3, 0);
         var cow = mob(EntityTypes.COW, 3, 2.5);
         float z0 = zombie.getHealth(), c0 = cow.getHealth();
+        var wall = caster.blockPosition().offset(3, 1, 0);
+        var previous = level.getBlockState(wall);
+        level.setBlockAndUpdate(wall, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
         boolean orb = cast(Spell.BALL_LIGHTNING);
-        for (int i = 0; i < 10; i++) StormSpells.tickOrbs();
+        for (int i = 0; i < 20; i++) StormSpells.tickOrbs();
+        boolean crossed = !StormSpells.ORBS.isEmpty() && StormSpells.ORBS.getLast().pos.x > wall.getX() + 1;
+        boolean lit = StormSpells.ORBS.isEmpty()
+                ? false
+                : net.minecraft.core.BlockPos.betweenClosedStream(wall.offset(-1, -1, -1), wall.offset(3, 2, 1))
+                        .anyMatch(pos -> level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.LIGHT));
+        level.setBlockAndUpdate(wall, previous);
+        check("ball_lightning_crosses_solids_and_emits_light", crossed && lit, crossed + "/" + lit);
         float lost = z0 - zombie.getHealth();
         check(
                 "spell_ball_lightning_zaps_monsters",

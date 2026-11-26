@@ -157,6 +157,8 @@ public class VisualTest implements FabricClientGameTest {
             "boss",
             "encounter",
             "spellstone",
+            "spellstone_totem",
+            "ice_crystal",
             "spirit_walk",
             "nest",
             "nether_nest",
@@ -1900,6 +1902,108 @@ public class VisualTest implements FabricClientGameTest {
                 ctx.getInput().setCursorPos(1, 1);
                 ctx.getInput().pressKey(InputConstants.KEY_E);
                 ctx.waitTicks(5);
+            }
+
+            if (scene("spellstone_totem")) {
+                fresh(ctx, sp, 6000, false);
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.setGameMode(GameType.SURVIVAL);
+                    var stone = new ItemStack(lightborn.Spellstone.ITEM);
+                    var illusion = new ItemStack(
+                            BuiltInRegistries.ITEM.getValue(Identifier.parse("friendsandfoes:totem_of_illusion")));
+                    lightborn.Spellstone.store(
+                            stone,
+                            List.of(
+                                    new ItemStack(ModItems.TOMES.get(Spell.ARCANE_BOLT)),
+                                    ItemStack.EMPTY,
+                                    ItemStack.EMPTY,
+                                    ItemStack.EMPTY,
+                                    illusion));
+                    p.setItemInHand(InteractionHand.MAIN_HAND, stone);
+                    p.getInventory().setItem(10, new ItemStack(Items.TOTEM_OF_UNDYING));
+                    stone.getItem().use(p.level(), p, InteractionHand.MAIN_HAND);
+                });
+                ctx.waitTicks(10);
+                java.util.function.IntFunction<double[]> point = index -> ctx.computeOnClient(mc -> {
+                    var slot = mc.player.containerMenu.getSlot(index);
+                    int left = (mc.getWindow().getGuiScaledWidth() - 176) / 2;
+                    int top = (mc.getWindow().getGuiScaledHeight() - 133) / 2;
+                    return new double[] {left + slot.x + 8, top + slot.y + 8};
+                });
+                clickGui(ctx, point.apply(lightborn.Spellstone.SLOTS + 1));
+                ctx.waitTicks(3);
+                clickGui(ctx, point.apply(2));
+                ctx.waitTicks(6);
+                Soft.require(
+                        sp.getServer()
+                                .computeOnServer(server -> lightborn.Spellstone.tomes(
+                                                player(server).getMainHandItem())
+                                        .get(2)
+                                        .is(Items.TOTEM_OF_UNDYING)),
+                        "The Totem of Undying could not be put in the third spell slot");
+                ctx.getInput().setCursorPos(1, 1);
+                ctx.takeScreenshot("lightborn_spellstone_totem");
+                ctx.runOnClient(mc -> mc.player.closeContainer());
+                ctx.waitTicks(4);
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var stone = p.getMainHandItem();
+                    p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));
+                    p.setItemInHand(InteractionHand.OFF_HAND, stone);
+                    p.removeAllEffects();
+                    p.setAbsorptionAmount(0);
+                    p.damageCooldownTime = 0;
+                    p.setHealth(p.getMaxHealth());
+                    p.hurtServer(p.level(), p.damageSources().generic(), 80);
+                });
+                ctx.waitTicks(4);
+                Soft.require(
+                        sp.getServer().computeOnServer(server -> {
+                            var p = player(server);
+                            var slots = lightborn.Spellstone.tomes(p.getOffhandItem());
+                            return p.isAlive()
+                                    && slots.get(2).isEmpty()
+                                    && lightborn.TomeItem.spellOf(slots.getFirst()) == Spell.ARCANE_BOLT;
+                        }),
+                        "A lethal hit did not consume the totem from its spell slot and save the player");
+                if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("friendsandfoes")) {
+                    sp.getServer().runOnServer(server -> {
+                        var p = player(server);
+                        p.removeAllEffects();
+                        p.setAbsorptionAmount(0);
+                        p.damageCooldownTime = 0;
+                        p.setHealth(7);
+                        var zombie = EntityTypes.ZOMBIE.create(p.level(), EntitySpawnReason.COMMAND);
+                        zombie.setPos(p.position().add(2, 0, 0));
+                        p.hurtServer(p.level(), p.damageSources().mobAttack(zombie), 1);
+                        zombie.discard();
+                    });
+                    ctx.waitTicks(4);
+                    Soft.require(
+                            sp.getServer().computeOnServer(server -> {
+                                var p = player(server);
+                                var slots = lightborn.Spellstone.tomes(p.getOffhandItem());
+                                return p.isAlive()
+                                        && slots.get(4).isEmpty()
+                                        && lightborn.TomeItem.spellOf(slots.getFirst()) == Spell.ARCANE_BOLT;
+                            }),
+                            "A low-health hit did not trigger the stored Totem of Illusion");
+                }
+            }
+
+            if (scene("ice_crystal")) {
+                fresh(ctx, sp, 6000, false);
+                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+                ctx.waitTicks(10);
+                float normal =
+                        ctx.computeOnClient(mc -> mc.gameRenderer.mainCamera().getFov());
+                castGreater(sp, Spell.CRYSTAL_SHELL);
+                ctx.waitTicks(16);
+                float widened =
+                        ctx.computeOnClient(mc -> mc.gameRenderer.mainCamera().getFov());
+                Soft.require(widened > normal + 3, "Ice Crystal did not zoom out: " + normal + " -> " + widened);
+                ctx.takeScreenshot("lightborn_ice_crystal_wide_view");
             }
 
             if (scene("spirit_walk")) {

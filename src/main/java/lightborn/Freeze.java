@@ -29,7 +29,7 @@ import org.joml.Vector3f;
  * knockback and gravity still carry it: it slides back as an ice block and stays where it lands. A clear ice block its
  * own size rides on it (a passenger, so the two are drawn together), and it can still be hurt. When the time is up, or it dies, the ice shatters.
  * <p>
- * Bosses and the vanilla giants ({@link Cage#mighty}) are never frozen solid, only rooted for the same time; a caged
+ * Most spells root bosses and giants ({@link Cage#mighty}); Ice Crystal also freezes them solid; a caged
  * creature is already held. Frozen creatures live in memory only: one saved mid-freeze wakes when it loads.
  */
 public final class Freeze {
@@ -45,7 +45,11 @@ public final class Freeze {
 
     /** Freezes {@code e} solid for {@code ticks} (a longer freeze already on it stands); a giant is only rooted. */
     static void freeze(ServerLevel level, ServerPlayer by, LivingEntity e, int ticks) {
-        if (!(e instanceof Mob m) || Cage.mighty(m) || Cage.caged(m)) {
+        freeze(level, by, e, ticks, false);
+    }
+
+    static void freeze(ServerLevel level, ServerPlayer by, LivingEntity e, int ticks, boolean includeMighty) {
+        if (!(e instanceof Mob m) || !includeMighty && Cage.mighty(m) || Cage.caged(m)) {
             Perks.root(e, by, ticks);
             return;
         }

@@ -36,6 +36,10 @@ public class StaffItem extends Item {
         super(props);
     }
 
+    static boolean skipsCooldown(Player player) {
+        return player.isCreative() && player.getMainHandItem().is(ModItems.CREATIVE_STAFF);
+    }
+
     @Override
     public void appendHoverText(
             ItemStack stack,
@@ -43,6 +47,8 @@ public class StaffItem extends Item {
             TooltipDisplay display,
             Consumer<Component> out,
             TooltipFlag flag) {
+        if (stack.is(ModItems.CREATIVE_STAFF))
+            out.accept(Component.literal("Creative mode · No spell cooldown").withStyle(ChatFormatting.LIGHT_PURPLE));
         if (BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(ModItems.id("bone_staff")))
             out.accept(Component.literal("While carried: +2 Command").withStyle(ChatFormatting.LIGHT_PURPLE));
     }
@@ -50,6 +56,7 @@ public class StaffItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+        if (player.getMainHandItem().is(ModItems.CREATIVE_STAFF) && !player.isCreative()) return InteractionResult.FAIL;
         ItemStack off = player.getOffhandItem();
         boolean stone = Spellstone.is(off);
         ItemStack tome = Spellstone.rightClick(player);
@@ -59,7 +66,7 @@ public class StaffItem extends Item {
                 sp.sendSystemMessage(
                         Component.literal(
                                         stone
-                                                ? "The Spellstone's first slot is empty"
+                                                ? "Put a spell tome in the Spellstone's first slot"
                                                 : "Hold a spell tome in your off hand to cast")
                                 .withStyle(ChatFormatting.LIGHT_PURPLE),
                         true);
@@ -67,7 +74,7 @@ public class StaffItem extends Item {
             return stone ? InteractionResult.FAIL : InteractionResult.PASS;
         }
         if (TomeItem.spellOf(tome) == Spell.UPDRAFT) {
-            if (player.getCooldowns().isOnCooldown(tome)) return InteractionResult.FAIL;
+            if (player.getCooldowns().isOnCooldown(tome) && !skipsCooldown(player)) return InteractionResult.FAIL;
             player.startUsingItem(hand);
             return InteractionResult.CONSUME;
         }

@@ -525,7 +525,7 @@ public final class TravelSpells {
 
     // ---------------------------------------------------------------- Transpose
 
-    static final double SWAP_REACH = 32;
+    static final double SWAP_REACH = 40;
     static final int SWAP_AGAIN = 80;
 
     /** You and the creature you look at trade places. */
@@ -568,6 +568,8 @@ public final class TravelSpells {
         if (SpellUpgrades.perk(p, Spell.TRANSPOSE, "Swift Swap"))
             p.addEffect(new MobEffectInstance(MobEffects.SPEED, 60, 1, false, false, true));
         if (SpellUpgrades.perk(p, Spell.TRANSPOSE, "Mending Swap")) p.heal(2);
+        if (SpellUpgrades.perk(p, Spell.TRANSPOSE, "Soft Landing"))
+            p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 60));
         if (SpellUpgrades.perk(p, Spell.TRANSPOSE, "Return Swap") && !Perks.free(p, Spell.TRANSPOSE))
             Perks.grantFree(p, Spell.TRANSPOSE, SWAP_AGAIN);
         sound(level, mine, SoundEvents.CHORUS_FRUIT_TELEPORT, 1f, 1.4f);
@@ -577,7 +579,7 @@ public final class TravelSpells {
 
     // ---------------------------------------------------------------- Moongate
 
-    static final double GATE_REACH = 50, GATE_AHEAD = 2.5, GATE_STEP = 1.5;
+    static final double GATE_REACH = 100, GATE_AHEAD = 2.5, GATE_STEP = 1.5;
     // 50 blocks (owner, 2026-11-22)
     static final int GATE_TICKS = 1200;
     /** The portal's size: an upright oval of swirling green light you cannot see through (owner, 2026-11-22). */
