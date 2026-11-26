@@ -54,7 +54,15 @@ final class CollectionTab extends ChestTab {
     private int scroll;
     private String picked;
     private int recipeIndex;
-    private Button takeOne, takeAll, putIn, giveNew, giveNonEssential, depositSparks, salvage;
+    private Button takeOne, takeAll, craft, giveNew, giveNonEssential, depositSparks, depositItems;
+    private int heldAt = -1, nextTake;
+    private String craftMessage = "";
+    private int craftMessageUntil;
+
+    void receiveCraftNotice(Net.CraftNotice notice) {
+        craftMessage = notice.message();
+        craftMessageUntil = s.ticks() + 80;
+    }
 
     private Button searchButton;
     private EditBox searchBox;
@@ -99,7 +107,7 @@ final class CollectionTab extends ChestTab {
         takeAll = s.add(Button.builder(Component.literal("Take all"), b -> move(Net.ChestMove.TAKE_ALL))
                 .bounds(bx + bw + 3, by, bw, ITEM_BTN_H)
                 .build());
-        putIn = s.add(Button.builder(Component.literal("Put in"), b -> move(Net.ChestMove.PUT_IN))
+        craft = s.add(Button.builder(Component.literal("Craft"), b -> craft())
                 .bounds(bx + 2 * (bw + 3), by, bw, ITEM_BTN_H)
                 .build());
         int footerRight = s.gridX() + s.gridW() - 4, footerY = s.top() + s.h() - HELP + 3;
@@ -121,27 +129,32 @@ final class CollectionTab extends ChestTab {
                 giveNonEssential.getX() - 4,
                 footerY,
                 b -> ClientPlayNetworking.send(new Net.ChestMove(s.chest, "", Net.ChestMove.DEPOSIT_SPARKS))));
-        salvage = s.add(
-                new DonationButton(font(), "Salvage gear", depositSparks.getX() - 4, footerY, b -> confirmSalvage()));
-        salvage.setTooltip(Tooltip.create(Component.literal("Exchange one piece of held loot for Sparks.")));
+        depositItems = s.add(
+                new DonationButton(font(), "Deposit items", depositSparks.getX() - 4, footerY, b -> s.openDeposit()));
         giveNonEssential.setTooltip(Tooltip.create(
                 Component.literal("Store every non-essential collectible that fits, including past gifts.")));
     }
 
-    private void confirmSalvage() {
-        var held = mc().player.getMainHandItem().copy();
-        int value = lightborn.ChestSalvage.value(held);
-        if (value <= 0) return;
-        mc().gui
-                .setScreen(new net.minecraft.client.gui.screens.ConfirmScreen(
-                        confirmed -> {
-                            mc().gui.setScreen(s);
-                            if (confirmed) ClientPlayNetworking.send(new lightborn.ChestSalvage.Give(s.chest, held));
-                        },
-                        Component.literal("Salvage " + held.getHoverName().getString() + "?"),
-                        Component.literal("Give this item permanently for " + value + " Sparks."),
-                        Component.literal("Salvage"),
-                        Component.literal("Keep gear")));
+    private void craft() {
+        if (!lightborn.ChestStations.owned(mc().player, lightborn.ChestStations.Station.CRAFTING)) {
+            s.showUnlocks();
+            return;
+        }
+        if (picked != null) ClientPlayNetworking.send(new Net.CraftItem(s.chest, picked, recipeIndex));
+    }
+
+    void beginHold(net.minecraft.client.input.MouseButtonEvent event) {
+        if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
+                && takeOne.visible
+                && takeOne.active
+                && takeOne.isMouseOver(event.x(), event.y())) {
+            heldAt = s.ticks();
+            nextTake = heldAt + 8;
+        }
+    }
+
+    void endHold() {
+        heldAt = -1;
     }
 
     /** A compact vanilla button for the footer, with a scaled label. */
@@ -186,6 +199,7 @@ final class CollectionTab extends ChestTab {
 
     /** Opens one item in the panel and asks the server how it is made. */
     void pick(String id) {
+        endHold();
         picked = id;
         recipeIndex = 0;
         if (!RECIPES.containsKey(id)) ClientPlayNetworking.send(new Net.RecipeAsk(id));
@@ -236,6 +250,14 @@ final class CollectionTab extends ChestTab {
 
     @Override
     void tick(int ticks) {
+        if (heldAt >= 0
+                && ticks >= nextTake
+                && picked != null
+                && Collection.stored(mc().player, picked).getCount() > 0) {
+            move(Net.ChestMove.TAKE_ONE);
+            int age = ticks - heldAt;
+            nextTake = ticks + (age < 20 ? 5 : age < 35 ? 3 : age < 55 ? 2 : 1);
+        }
         if (focusSearch) {
             focusSearch = false;
             s.setFocused(searchBox);
@@ -337,19 +359,20 @@ final class CollectionTab extends ChestTab {
         if (!on && searchBox.isFocused()) searchBox.setFocused(false);
         boolean show = on && picked != null && mc().player != null;
         int kept = show ? Collection.stored(mc().player, picked).getCount() : 0;
-        for (Button b : List.of(takeOne, takeAll, putIn)) {
+        for (Button b : List.of(takeOne, takeAll, craft)) {
             b.visible = show;
             b.setY(s.detailY() + 26); // under the name and count, inside the short panel
         }
-        giveNew.visible = giveNonEssential.visible = depositSparks.visible = salvage.visible = on;
-        salvage.active = on
-                && mc().player != null
-                && lightborn.ChestSalvage.value(mc().player.getMainHandItem()) > 0;
+        giveNew.visible = giveNonEssential.visible = depositSparks.visible = depositItems.visible = on;
         depositSparks.active = on
                 && mc().player != null
                 && Collection.canDeposit(mc().player, Collection.idOf(lightborn.ModItems.SPARK));
         takeOne.active = takeAll.active = kept > 0;
-        putIn.active = show && Collection.canDeposit(mc().player, picked);
+        var recipes = show ? RECIPES.getOrDefault(picked, List.of()) : List.<RecipeDisplay>of();
+        craft.active = recipeIndex >= 0
+                && recipeIndex < recipes.size()
+                && (recipes.get(recipeIndex) instanceof ShapedCraftingRecipeDisplay
+                        || recipes.get(recipeIndex) instanceof ShapelessCraftingRecipeDisplay);
         giveNew.active = giveNonEssential.active = false;
         if (on && mc().player != null) {
             var inventory = mc().player.getInventory();
@@ -400,14 +423,15 @@ final class CollectionTab extends ChestTab {
     void draw(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         Set<String> got = Collection.collected(mc().player);
         if (!searching) drawChips(g, mouseX, mouseY);
-        String hint = "Ctrl + right-click to give one";
-        int hintX = Math.clamp(salvage.getX() - 110, s.left() + 8, s.gridX() + 1);
-        float hintScale = Math.min(.75f, (salvage.getX() - hintX - 5) / (float) font().width(hint));
+        boolean feedback = s.ticks() < craftMessageUntil;
+        String hint = feedback ? craftMessage : "Ctrl + right-click to give one";
+        int hintX = Math.clamp(depositItems.getX() - 110, s.left() + 8, s.gridX() + 1);
+        float hintScale = Math.min(.75f, (depositItems.getX() - hintX - 5) / (float) font().width(hint));
         if (hintScale > 0) {
             g.pose().pushMatrix();
             g.pose().translate(hintX, s.top() + s.h() - HELP + 4);
             g.pose().scale(hintScale, hintScale);
-            g.text(font(), hint, 0, 0, DIM, false);
+            g.text(font(), hint, 0, 0, feedback ? GOLD : DIM, false);
             g.pose().popMatrix();
         }
 

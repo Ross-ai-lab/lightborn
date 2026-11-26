@@ -599,7 +599,36 @@ public final class Collection {
         return Offer.TAKEN;
     }
 
-    /** From the book's Put in button: every matching item carried, until the chest's stack is full. Returns how many. */
+    public static int depositRoom(Player player, ItemStack stack) {
+        if (stack.isEmpty()) return 0;
+        var id = idOf(stack.getItem());
+        return categoryOf(id) == null ? 0 : room(stored(player, id), stack);
+    }
+
+    /** Moves the selected inventory stack, or one from it, without touching other copies in the inventory. */
+    static int depositSlot(ServerPlayer player, BlockPos chest, int slot, boolean single, ItemStack expected) {
+        if (!LightShop.near(player, chest)
+                || slot < 0
+                || slot >= net.minecraft.world.entity.player.Inventory.INVENTORY_SIZE) return 0;
+        ensure(player);
+        var inventory = player.getInventory();
+        var item = inventory.getItem(slot);
+        if (item.isEmpty() || !ItemStack.isSameItemSameComponents(item, expected)) return 0;
+        int amount = Math.min(single ? 1 : Math.min(item.getCount(), expected.getCount()), depositRoom(player, item));
+        if (amount <= 0) return 0;
+        LightWards.claim(player.level(), chest, player);
+        var id = idOf(item.getItem());
+        var kept = stored(player, id);
+        setStored(player, id, item.copyWithCount(kept.getCount() + amount));
+        inventory.removeItem(slot, amount);
+        if (!collected(player).contains(id)) take(player, List.of(id), chest);
+        else player.level().playSound(null, chest, SoundEvents.AMETHYST_BLOCK_STEP, SoundSource.BLOCKS, .8f, 1.4f);
+        inventory.setChanged();
+        player.containerMenu.broadcastChanges();
+        return amount;
+    }
+
+    /** Every matching copy carried, until the chest's stack for that variant is full. */
     public static int deposit(ServerPlayer player, String id, BlockPos chest) {
         ensure(player);
         LightWards.claim(player.level(), chest, player);
@@ -835,13 +864,19 @@ public final class Collection {
 
     // ---------------------------------------------------------------- how a thing is made
 
-    private static Map<String, List<RecipeDisplay>> recipes;
+    record RecipeOption(RecipeDisplay display, net.minecraft.world.item.crafting.RecipeHolder<?> recipe) {}
+
+    private static Map<String, List<RecipeOption>> recipes;
 
     /**
      * Every way to make this item that the book can draw: crafting (shaped or not), furnace-type cooking, the
      * stonecutter and the smithing table, at most 8. Built once per server from the recipe manager.
      */
-    public static synchronized List<RecipeDisplay> recipesFor(ServerLevel level, String id) {
+    public static List<RecipeDisplay> recipesFor(ServerLevel level, String id) {
+        return recipeOptions(level, id).stream().map(RecipeOption::display).toList();
+    }
+
+    static synchronized List<RecipeOption> recipeOptions(ServerLevel level, String id) {
         if (recipes == null) {
             recipes = new HashMap<>();
             var ctx = SlotDisplayContext.fromLevel(level);
@@ -851,8 +886,8 @@ public final class Collection {
                     if (d == null) continue;
                     ItemStack result = d.result().resolveForFirstStack(ctx);
                     if (result.isEmpty()) continue;
-                    List<RecipeDisplay> list = recipes.computeIfAbsent(idOf(result.getItem()), k -> new ArrayList<>());
-                    if (list.size() < 8) list.add(d);
+                    var list = recipes.computeIfAbsent(idOf(result.getItem()), k -> new ArrayList<>());
+                    if (list.size() < 8) list.add(new RecipeOption(d, holder));
                 }
             }
         }

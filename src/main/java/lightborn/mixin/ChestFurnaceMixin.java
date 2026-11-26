@@ -5,13 +5,30 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import lightborn.ChestStations;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractFurnaceBlockEntity.class)
 abstract class ChestFurnaceMixin {
+    @Inject(
+            method =
+                    "getTotalCookTime(Lnet/minecraft/world/item/crafting/RecipeHolder;Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;)I",
+            at = @At("RETURN"),
+            cancellable = true)
+    private static void lightborn$upgradeSpeed(
+            RecipeHolder<? extends AbstractCookingRecipe> recipe,
+            AbstractFurnaceBlockEntity furnace,
+            CallbackInfoReturnable<Integer> result) {
+        if (furnace instanceof ChestStations.Furnace station)
+            result.setReturnValue(station.cookedIn(result.getReturnValueI()));
+    }
+
     @WrapOperation(
             method = "serverTick",
             at =

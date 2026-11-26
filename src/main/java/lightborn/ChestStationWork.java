@@ -8,6 +8,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.BiFunction;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -15,8 +17,11 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -25,9 +30,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.CartographyTableMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
-import net.minecraft.world.inventory.ItemCombinerMenu;
+import net.minecraft.world.inventory.EnchantmentMenu;
+import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -37,7 +45,9 @@ import net.minecraft.world.item.crafting.BrewingInput;
 import net.minecraft.world.item.crafting.RecipePropertySet;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -46,7 +56,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 public final class ChestStationWork {
     private ChestStationWork() {}
 
-    public static final int PAGE_SIZE = 24, BROWSE = 0, PUT = 1, PUT_STACK = 2, TAKE = 3, RENAME = 4;
+    public static final int PAGE_SIZE = 24, BROWSE = 0, PUT = 1, PUT_STACK = 2, TAKE = 3, RENAME = 4, ENCHANT = 5;
     /** Where a picker entry's copies are. */
     public static final String FROM_CHEST = "chest", FROM_BAG = "bag", FROM_BOTH = "both";
 
@@ -54,6 +64,9 @@ public final class ChestStationWork {
         return switch (station) {
             case FURNACE -> List.of("Ingredient", "Fuel", "Output");
             case ANVIL -> List.of("Gear", "Material", "Result");
+            case GRINDSTONE -> List.of("Gear", "Second item", "Result");
+            case CARTOGRAPHY -> List.of("Map", "Paper, map or glass pane", "Result");
+            case ENCHANTING -> List.of("Item", "Lapis");
             case SMITHING -> List.of("Template", "Gear", "Addition", "Result");
             case BREWING -> List.of("Bottle 1", "Bottle 2", "Bottle 3", "Reagent", "Fuel");
             default -> List.of();
@@ -62,7 +75,7 @@ public final class ChestStationWork {
 
     public static int inputCount(ChestStations.Station station) {
         return switch (station) {
-            case FURNACE, ANVIL -> 2;
+            case FURNACE, ANVIL, CARTOGRAPHY, GRINDSTONE, ENCHANTING -> 2;
             case SMITHING -> 3;
             case BREWING -> 5;
             default -> 0;
@@ -132,6 +145,7 @@ public final class ChestStationWork {
             int heat,
             int price,
             boolean ready,
+            List<Component> options,
             String status)
             implements CustomPacketPayload {
         public static final Type<Show> TYPE = new Type<>(ModItems.id("chest_station_show"));
@@ -160,6 +174,8 @@ public final class ChestStationWork {
                 Show::price,
                 ByteBufCodecs.BOOL,
                 Show::ready,
+                ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(3)),
+                Show::options,
                 ByteBufCodecs.stringUtf8(160),
                 Show::status,
                 Show::new);
@@ -182,7 +198,7 @@ public final class ChestStationWork {
                     .copyOnDeath());
     private static final AttachmentType<CompoundTag> BREWING_DATA = AttachmentRegistry.create(
             ModItems.id("chest_brewing"), b -> b.persistent(CompoundTag.CODEC).copyOnDeath());
-    private static final Map<ServerPlayer, EnumMap<ChestStations.Station, ItemCombinerMenu>> BENCHES = new HashMap<>();
+    private static final Map<ServerPlayer, EnumMap<ChestStations.Station, Bench>> BENCHES = new HashMap<>();
     private static final Map<ServerPlayer, Brewing> BREWERS = new HashMap<>();
     /** Whether each loaded input came from the Chest's store (true) or the bag, so Return puts it back there. */
     private static final Map<ServerPlayer, Map<String, Boolean>> ORIGINS = new HashMap<>();
@@ -210,17 +226,67 @@ public final class ChestStationWork {
         return BREWERS.computeIfAbsent(player, Brewing::new);
     }
 
-    private static ItemCombinerMenu bench(ServerPlayer p, ChestStations.Station station) {
+    private static final class Access implements ContainerLevelAccess {
+        final ServerPlayer player;
+        BlockPos pos;
+
+        Access(ServerPlayer player, BlockPos pos) {
+            this.player = player;
+            this.pos = pos;
+        }
+
+        @Override
+        public <T> Optional<T> evaluate(BiFunction<Level, BlockPos, T> action) {
+            return Optional.ofNullable(action.apply(player.level(), pos));
+        }
+    }
+
+    private record Bench(AbstractContainerMenu menu, Access access) {}
+
+    private static final class Table extends EnchantmentMenu implements Enchanting.TablePower {
+        private final ServerPlayer player;
+        private int power;
+
+        Table(ServerPlayer player, Access access) {
+            super(0, player.getInventory(), access);
+            this.player = player;
+            refresh();
+        }
+
+        void refresh() {
+            int updated = ChestStations.owned(player, ChestStations.Station.BOOKSHELVES) ? 15 : 0;
+            if (updated == power) return;
+            power = updated;
+            slotsChanged(getSlot(0).container);
+        }
+
+        @Override
+        public int lightborn$bookshelves() {
+            return power;
+        }
+    }
+
+    static AbstractContainerMenu bench(ServerPlayer p, ChestStations.Station station, BlockPos chest) {
         var menus = BENCHES.computeIfAbsent(p, player -> new EnumMap<>(ChestStations.Station.class));
-        return menus.computeIfAbsent(station, key -> {
-            ItemCombinerMenu menu = key == ChestStations.Station.ANVIL
-                    ? new AnvilMenu(0, p.getInventory(), ContainerLevelAccess.NULL)
-                    : new SmithingMenu(0, p.getInventory(), ContainerLevelAccess.NULL);
+        var bench = menus.computeIfAbsent(station, key -> {
+            var access = new Access(p, chest);
+            var inv = p.getInventory();
+            AbstractContainerMenu menu = switch (station) {
+                case ANVIL -> new AnvilMenu(0, inv, ContainerLevelAccess.NULL);
+                case SMITHING -> new SmithingMenu(0, inv, ContainerLevelAccess.NULL);
+                case CARTOGRAPHY -> new CartographyTableMenu(0, inv, access);
+                case GRINDSTONE -> new GrindstoneMenu(0, inv, access);
+                case ENCHANTING -> new Table(p, access);
+                default -> throw new IllegalArgumentException(station.name());
+            };
             var saved = p.getAttachedOrElse(BENCH_INPUTS, Map.of()).getOrDefault(key.name(), List.of());
             for (int i = 0; i < Math.min(saved.size(), inputCount(key)); i++)
                 menu.getSlot(i).set(saved.get(i).copy());
-            return menu;
+            return new Bench(menu, access);
         });
+        bench.access.pos = chest;
+        if (bench.menu instanceof Table table) table.refresh();
+        return bench.menu;
     }
 
     public static final class Brewing extends BrewingStandBlockEntity {
@@ -272,7 +338,7 @@ public final class ChestStationWork {
             ChestStations.Station station,
             ChestStations.Furnace furnace,
             Brewing brewer,
-            ItemCombinerMenu bench) {
+            AbstractContainerMenu bench) {
         ItemStack get(int slot) {
             if (furnace != null) return furnace.getItem(slot);
             if (brewer != null) return brewer.getItem(slot);
@@ -318,7 +384,8 @@ public final class ChestStationWork {
                 return slot < 3
                         ? net.minecraft.world.item.crafting.PotionIngredient.isPotionInput(candidate, recipes)
                         : brewer.canPlaceItem(slot, candidate);
-            if (bench instanceof SmithingMenu) return bench.getSlot(slot).mayPlace(candidate);
+            if (bench instanceof Table && slot == 0) return candidate.isEnchantable();
+            if (!(bench instanceof AnvilMenu)) return bench.getSlot(slot).mayPlace(candidate);
             if (slot == 0) return true; // Vanilla can rename any item.
             var base = get(0);
             return !base.isEmpty()
@@ -329,16 +396,18 @@ public final class ChestStationWork {
         }
 
         int capacity(int slot, ItemStack item) {
-            if (brewer != null && slot < 3 || bench instanceof SmithingMenu || bench instanceof AnvilMenu && slot == 0)
-                return 1;
+            if (brewer != null && slot < 3
+                    || bench instanceof SmithingMenu
+                    || bench instanceof GrindstoneMenu
+                    || bench != null && slot == 0) return 1;
             return item.getMaxStackSize();
         }
 
         boolean ready() {
-            if (brewer != null) return false;
+            if (brewer != null || bench instanceof Table) return false;
             var output = get(inputCount(station));
             return !output.isEmpty()
-                    && (bench == null || bench.getSlot(bench.getResultSlot()).mayPickup(player));
+                    && (bench == null || bench.getSlot(inputCount(station)).mayPickup(player));
         }
 
         /**
@@ -371,7 +440,9 @@ public final class ChestStationWork {
                 }
                 return out;
             }
-            return List.of(get(inputCount(station)).copy());
+            return bench instanceof Table
+                    ? List.of()
+                    : List.of(get(inputCount(station)).copy());
         }
 
         boolean brewable() {
@@ -381,7 +452,7 @@ public final class ChestStationWork {
 
         String status() {
             if (furnace != null) {
-                if (furnace.cookTime() > 0) return "Smelting";
+                if (furnace.cookTime() > 0) return furnace.speed(get(0)) == 2 ? "Cooking at double speed" : "Cooking";
                 if (!get(2).isEmpty()) return "Output ready";
                 if (get(0).isEmpty()) return "Choose an ingredient";
                 if (furnace.fuelTime() == 0 && get(1).isEmpty()) return "Choose fuel";
@@ -395,11 +466,19 @@ public final class ChestStationWork {
                 if (brewer.heat() == 0 && get(4).isEmpty()) return "Add blaze powder as fuel";
                 return "Starting to brew";
             }
+            if (bench instanceof Table table) {
+                if (get(0).isEmpty()) return "Choose an enchantable item";
+                if (table.costs[0] == 0) return "This item cannot be enchanted here";
+                return "Choose an enchantment";
+            }
             if (ready()) return "Result ready";
             if (!get(inputCount(station)).isEmpty()) return "More lapis needed";
-            return bench instanceof AnvilMenu
-                    ? "Choose gear to repair, combine or rename"
-                    : "Choose a matching smithing recipe";
+            return switch (station) {
+                case ANVIL -> "Choose gear to repair, combine or rename";
+                case GRINDSTONE -> "Add enchanted gear, or two matching items";
+                case CARTOGRAPHY -> "Add a filled map and a matching material";
+                default -> "Choose a matching smithing recipe";
+            };
         }
     }
 
@@ -408,11 +487,12 @@ public final class ChestStationWork {
         if (index < 0 || index >= ChestStations.Station.values().length) return null;
         var station = ChestStations.Station.values()[index];
         int inputs = inputCount(station);
-        if (inputs == 0 || !LightShop.near(p, ask.chest) || !ChestStations.owned(p, station)) return null;
+        if (inputs == 0 || !LightShop.near(p, ask.chest) || !ChestStations.owned(p, station) || !station.available(p))
+            return null;
         var work = switch (station) {
             case FURNACE -> new Work(p, station, ChestStations.furnace(p), null, null);
             case BREWING -> new Work(p, station, null, brewer(p), null);
-            default -> new Work(p, station, null, null, bench(p, station));
+            default -> new Work(p, station, null, null, bench(p, station, ask.chest));
         };
         int slot = Math.clamp(ask.slot, 0, inputs - 1);
         if ((ask.action == PUT || ask.action == PUT_STACK) && ask.target >= 0 && ask.target < inputs)
@@ -426,6 +506,15 @@ public final class ChestStationWork {
                 && ItemStack.isSameItemSameComponents(work.get(0), ask.expected)) {
             String name = net.minecraft.util.StringUtil.filterText(ask.text);
             anvil.setItemName(name.substring(0, Math.min(50, name.length())));
+        }
+        if (ask.action == ENCHANT
+                && work.bench instanceof Table table
+                && ask.target >= 0
+                && ask.target < 3
+                && ItemStack.matches(work.get(0), ask.expected)
+                && table.clickMenuButton(p, ask.target)) {
+            work.saveBench();
+            changed(p);
         }
         var choices = choices(work, slot, ask.action == RENAME ? "" : ask.text);
         int pages = Math.max(1, (choices.size() + PAGE_SIZE - 1) / PAGE_SIZE);
@@ -452,7 +541,24 @@ public final class ChestStationWork {
                 heat,
                 price,
                 work.ready(),
+                options(work),
                 work.status());
+    }
+
+    private static List<Component> options(Work work) {
+        if (!(work.bench instanceof Table table)) return List.of();
+        var registry = work.player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var choices = new ArrayList<Component>(3);
+        for (int i = 0; i < 3; i++) {
+            int level = table.levelClue[i];
+            choices.add(
+                    table.costs[i] <= 0
+                            ? Component.empty()
+                            : registry.get(table.enchantClue[i])
+                                    .map(enchantment -> Enchantment.getFullname(enchantment, level))
+                                    .orElse(Component.literal("Mystery enchantment")));
+        }
+        return choices;
     }
 
     /**

@@ -1357,7 +1357,9 @@ public final class SpellUpgrades {
     static void init() {
         PayloadTypeRegistry.serverboundPlay().register(Choose.TYPE, Choose.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Choose.TYPE, (p, ctx) -> {
-            if (LightShop.near(ctx.player(), p.chest())) choose(ctx.player(), p.slot(), p.tier(), p.choice());
+            if (LightShop.near(ctx.player(), p.chest())
+                    && ChestStations.owned(ctx.player(), ChestStations.Station.SPELLS))
+                choose(ctx.player(), p.slot(), p.tier(), p.choice());
         });
     }
 

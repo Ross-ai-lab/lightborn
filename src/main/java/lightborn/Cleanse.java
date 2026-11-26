@@ -174,7 +174,7 @@ public final class Cleanse {
         var clock = Hordes.MoonNight.read(level.getServer().overworld());
         String problem = problem(level, chest, clock);
         if (problem != null) return problem;
-        if (!ChestTabs.cleanse(p)) return "Beat a Dark Fountain first.";
+        if (!ChestTabs.cleanse(p)) return "Unlock Cleanse for 20 Sparks first.";
         shards = Math.clamp(shards, 1, Balance.CLEANSE_MAX_SHARDS);
         if (!p.isCreative() && Enchanting.count(p, ModItems.DARK_SHARD) < shards)
             return "You carry only " + Enchanting.count(p, ModItems.DARK_SHARD) + " dark shards.";

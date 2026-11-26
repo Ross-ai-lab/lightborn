@@ -75,6 +75,7 @@ public class VisualTest implements FabricClientGameTest {
             "chest",
             "chest_gui4",
             "chest_stations",
+            "chest_workshop",
             "chest_crafting",
             "chest_hands",
             "hut_outside",
@@ -336,9 +337,13 @@ public class VisualTest implements FabricClientGameTest {
                     return screen;
                 });
                 ctx.waitTicks(30);
-                chestButton(ctx, "Stations >");
+                ctx.runOnClient(mc -> mc.gui.toastManager().clear());
+                chestButton(ctx, "Unlock Tabs");
                 ctx.waitTicks(5);
                 ctx.takeScreenshot("lightborn_chest_stations");
+                chestButton(ctx, "Workstation Upgrades");
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("lightborn_chest_workstation_upgrades");
                 Soft.require(
                         ctx.computeOnClient(mc -> chest.outOfFrame().isEmpty()
                                 && chest.cutLabels().isEmpty()),
@@ -405,7 +410,20 @@ public class VisualTest implements FabricClientGameTest {
                                 .computeOnServer(
                                         server -> player(server).getInventory().countItem(Items.IRON_INGOT) == 2),
                         "Double-clicking the Anvil's loaded material did not return it to the bag");
-                ctx.runOnClient(mc -> chest.select(CollectionScreen.SMITHING));
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.setItemInHand(
+                            InteractionHand.MAIN_HAND,
+                            lightborn.LootRoller.roll(
+                                    p.getRandom(),
+                                    lightborn.LootRoller.Rarity.RARE,
+                                    ModItems.Tier.IRON,
+                                    ModItems.Kind.AXE));
+                });
+                chestButton(ctx, "Salvage");
+                ctx.waitTicks(5);
+                ctx.takeScreenshot("lightborn_chest_anvil_salvage");
+                chestButton(ctx, "Smithing");
                 ctx.waitTicks(5);
                 stationPick(
                         ctx,
@@ -454,6 +472,151 @@ public class VisualTest implements FabricClientGameTest {
                         ctx.computeOnClient(
                                 mc -> mc.gui.screen() == chest && mc.player.containerMenu == mc.player.inventoryMenu),
                         "An embedded station replaced the Chest screen or inventory menu");
+                ctx.setScreen(() -> null);
+            }
+
+            if (scene("chest_workshop")) {
+                var map = sp.getServer().computeOnServer(server -> {
+                    look(server, -1, 1, -.5, 2, 1.2, 1);
+                    var p = player(server);
+                    p.setGameMode(GameType.SURVIVAL);
+                    p.getInventory().clearContent();
+                    p.getInventory().setItem(8, new ItemStack(ModItems.SPARK, 64));
+                    p.getInventory().setItem(9, new ItemStack(ModItems.SPARK, 64));
+                    for (var station : List.of(
+                            lightborn.ChestStations.Station.CRAFTING,
+                            lightborn.ChestStations.Station.CARTOGRAPHY,
+                            lightborn.ChestStations.Station.ENCHANTING,
+                            lightborn.ChestStations.Station.BOOKSHELVES))
+                        lightborn.ChestStations.purchase(p, chestAt, station.ordinal());
+                    p.setAttached(ModData.STORAGE, List.of(new ItemStack(ModItems.SPARK, 100)));
+                    p.getInventory().setItem(0, new ItemStack(Items.OAK_LOG, 4));
+                    p.getInventory().setItem(10, new ItemStack(Items.DIAMOND_SWORD));
+                    p.getInventory().setItem(11, new ItemStack(Items.LAPIS_LAZULI, 9));
+                    var filled = net.minecraft.world.item.MapItem.create(
+                            p.level(), p.getBlockX(), p.getBlockZ(), (byte) 0, true, false);
+                    p.getInventory().setItem(12, filled);
+                    p.getInventory().setItem(13, new ItemStack(Items.PAPER));
+                    return filled.copy();
+                });
+                ctx.getInput().resizeWindow(1920, 1080);
+                var chest = ctx.computeOnClient(mc -> {
+                    mc.options.guiScale().set(4);
+                    mc.resizeGui();
+                    var screen = new CollectionScreen(chestAt);
+                    mc.gui.setScreen(screen);
+                    screen.select(0);
+                    return screen;
+                });
+                ctx.waitTicks(15);
+                chestButton(ctx, "Deposit items");
+                ctx.waitTicks(3);
+                ctx.runOnClient(mc -> mc.gui.toastManager().clear());
+                ctx.takeScreenshot("lightborn_chest_deposit");
+                final int[] dims = ctx.computeOnClient(mc -> {
+                    int w = mc.getWindow().getGuiScaledWidth(),
+                            h = mc.getWindow().getGuiScaledHeight();
+                    int cell = Math.clamp((w - 30) / 9, 14, 22);
+                    return new int[] {(w - (cell * 9 + 24)) / 2, (h - (cell * 4 + 82)) / 2, cell};
+                });
+                clickGui(ctx, new double[] {dims[0] + 12 + dims[2] / 2, dims[1] + 65 + dims[2] * 3.5});
+                clickGui(ctx, new double[] {dims[0] + 60, dims[1] + 36});
+                ctx.waitTicks(5);
+                Soft.require(
+                        sp.getServer()
+                                .computeOnServer(server -> Collection.stored(player(server), "minecraft:oak_log")
+                                                .getCount()
+                                        == 4),
+                        "The deposit tray did not move the selected slot into storage");
+                ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+                ctx.runOnClient(mc -> chest.pick("minecraft:oak_planks"));
+                ctx.waitTicks(10);
+                chestButton(ctx, "Craft");
+                ctx.waitTicks(5);
+                Soft.require(
+                        sp.getServer()
+                                .computeOnServer(
+                                        server -> player(server).getInventory().countItem(Items.OAK_PLANKS) == 4),
+                        "The Collection Craft button did not make the displayed planks");
+                ctx.runOnClient(mc -> chest.pick("lightborn:spark"));
+                ctx.waitTicks(10);
+                double[] take = ctx.computeOnClient(mc -> {
+                    var button = mc.gui.screen().children().stream()
+                            .filter(Button.class::isInstance)
+                            .map(Button.class::cast)
+                            .filter(b -> b.visible && b.getMessage().getString().equals("Take 1"))
+                            .findFirst()
+                            .orElseThrow();
+                    double scale = mc.getWindow().getGuiScale();
+                    return new double[] {
+                        (button.getX() + button.getWidth() / 2.0) * scale,
+                        (button.getY() + button.getHeight() / 2.0) * scale
+                    };
+                });
+                ctx.getInput().setCursorPos(take[0], take[1]);
+                ctx.waitTicks(2);
+                ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                ctx.waitTicks(30);
+                int midpoint = sp.getServer()
+                        .computeOnServer(server -> Collection.stored(player(server), "lightborn:spark")
+                                .getCount());
+                ctx.waitTicks(30);
+                ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                ctx.waitTicks(3);
+                int remaining = sp.getServer()
+                        .computeOnServer(server -> Collection.stored(player(server), "lightborn:spark")
+                                .getCount());
+                Soft.require(
+                        midpoint < 99 && midpoint - remaining > 100 - midpoint,
+                        "Take 1 did not accelerate while held: " + midpoint + " then " + remaining);
+                ctx.waitTicks(8);
+                Soft.require(
+                        sp.getServer()
+                                        .computeOnServer(server -> Collection.stored(player(server), "lightborn:spark")
+                                                .getCount())
+                                == remaining,
+                        "Take 1 kept withdrawing after release");
+
+                ctx.runOnClient(mc -> chest.select(CollectionScreen.CRAFTING));
+                ctx.waitTicks(5);
+                chestButton(ctx, "Cartography");
+                stationPick(ctx, chestAt, lightborn.ChestStations.Station.CARTOGRAPHY, 0, 12, map);
+                stationPick(
+                        ctx, chestAt, lightborn.ChestStations.Station.CARTOGRAPHY, 1, 13, new ItemStack(Items.PAPER));
+                ctx.runOnClient(mc -> mc.gui.toastManager().clear());
+                ctx.takeScreenshot("lightborn_chest_cartography");
+                clickGui(
+                        ctx,
+                        ctx.computeOnClient(mc -> chest.stationSlot(lightborn.ChestStations.Station.CARTOGRAPHY, 2)));
+                ctx.waitTicks(8);
+                Soft.require(
+                        sp.getServer()
+                                .computeOnServer(
+                                        server -> player(server).getInventory().countItem(Items.FILLED_MAP) == 1
+                                                && player(server).getInventory().countItem(Items.PAPER) == 0),
+                        "The Cartography page did not consume paper and return an expanded map");
+
+                ctx.runOnClient(mc -> chest.select(CollectionScreen.ENCHANTING));
+                stationPick(
+                        ctx,
+                        chestAt,
+                        lightborn.ChestStations.Station.ENCHANTING,
+                        0,
+                        10,
+                        new ItemStack(Items.DIAMOND_SWORD));
+                stationPick(
+                        ctx,
+                        chestAt,
+                        lightborn.ChestStations.Station.ENCHANTING,
+                        1,
+                        11,
+                        new ItemStack(Items.LAPIS_LAZULI));
+                ctx.runOnClient(mc -> mc.gui.toastManager().clear());
+                ctx.takeScreenshot("lightborn_chest_enchanting");
+                Soft.require(
+                        ctx.computeOnClient(mc -> chest.outOfFrame().isEmpty()
+                                && chest.cutLabels().isEmpty()),
+                        "Enchanting overflowed its frame or clipped a button");
                 ctx.setScreen(() -> null);
             }
 

@@ -233,6 +233,8 @@ final class SelfTestCleanse {
         var chest = center.offset(0, 0, 2);
         level.setBlockAndUpdate(chest, ModItems.LIGHT_CHEST.defaultBlockState());
         LightWards.claim(level, chest, hunter);
+        hunter.getInventory().add(new ItemStack(ModItems.SPARK, ChestStations.PRICE));
+        ChestStations.purchase(hunter, chest, ChestStations.Station.CLEANSE.ordinal());
         hunter.getInventory().add(new ItemStack(ModItems.DARK_SHARD, Balance.CLEANSE_BOSS_SHARDS));
         boolean begun =
                 Cleanse.begin(hunter, chest, Balance.CLEANSE_BOSS_SHARDS).isEmpty();
@@ -523,12 +525,12 @@ final class SelfTestCleanse {
                 && Cleanse.problem(level, chest.east(3), moonAt(29, Balance.DUSK_TICK)) != null;
         var night = moonAt(29, Balance.DUSK_TICK);
         gates &= Cleanse.problem(level, chest, night) == null;
-        // The Cleanse opens with the first Dark Fountain beaten (owner, 2026-11-18).
         player.removeAttached(ChestTabs.FOUNTAINS_BEATEN);
         String early = Cleanse.begin(player, chest, 1);
-        gates &= early.contains("Dark Fountain") && !ChestTabs.cleanse(player);
-        ChestTabs.fountainBeaten(player);
-        gates &= ChestTabs.cleanse(player) && !ChestTabs.travel(player);
+        gates &= early.contains("20 Sparks") && !ChestTabs.cleanse(player);
+        player.getInventory().add(new ItemStack(ModItems.SPARK, ChestStations.PRICE));
+        String purchase = ChestStations.purchase(player, chest, ChestStations.Station.CLEANSE.ordinal());
+        gates &= purchase.startsWith("Opened") && ChestTabs.cleanse(player) && !ChestTabs.travel(player);
         player.getInventory().add(new ItemStack(ModItems.DARK_SHARD, 2));
         String short_ = Cleanse.begin(player, chest, 3);
         gates &= short_.startsWith("You carry only 2") && !Cleanse.running();

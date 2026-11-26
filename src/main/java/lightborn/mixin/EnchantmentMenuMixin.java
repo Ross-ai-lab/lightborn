@@ -1,8 +1,11 @@
 package lightborn.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.List;
 import lightborn.Enchanting;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -16,6 +19,8 @@ import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.EnchantingTableBlock;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -51,6 +56,20 @@ public abstract class EnchantmentMenuMixin {
 
     @Shadow
     public abstract void slotsChanged(Container container);
+
+    @WrapOperation(
+            method = "lambda$slotsChanged$0",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/world/level/block/EnchantingTableBlock;isValidBookShelf(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;)Z"))
+    private boolean lightborn$virtualBookshelf(
+            Level level, BlockPos pos, BlockPos offset, Operation<Boolean> original) {
+        if ((Object) this instanceof Enchanting.TablePower table)
+            return EnchantingTableBlock.BOOKSHELF_OFFSETS.indexOf(offset) < table.lightborn$bookshelves();
+        return original.call(level, pos, offset);
+    }
 
     @Inject(method = "clickMenuButton", at = @At("HEAD"), cancellable = true)
     private void lightborn$payForEnchant(Player player, int slot, CallbackInfoReturnable<Boolean> result) {

@@ -23,9 +23,19 @@ final class ShopTab extends ChestTab {
     private String message = "";
     private final List<Button> buy = new ArrayList<>();
     /** Widens the ward one step for Sparks. */
-    private Button growWard, page;
+    private Button growWard, page, stationPage;
 
-    private boolean stations;
+    private static final int DAILY = 0, TABS = 1, WORKSTATIONS = 2;
+    private int current;
+
+    private boolean daily() {
+        return current == DAILY && mc().player != null && ChestTabs.shop(mc().player);
+    }
+
+    void showUnlocks() {
+        current = TABS;
+    }
+
     private final List<Button> unlock = new ArrayList<>();
 
     ShopTab(CollectionScreen s) {
@@ -40,8 +50,11 @@ final class ShopTab extends ChestTab {
     void init() {
         buy.clear();
         unlock.clear();
-        page = s.add(Button.builder(Component.literal("Stations >"), b -> stations = !stations)
-                .bounds(0, 0, 76, 13)
+        page = s.add(Button.builder(Component.literal("Unlock Tabs"), b -> current = current == TABS ? DAILY : TABS)
+                .bounds(0, 0, 80, 13)
+                .build());
+        stationPage = s.add(Button.builder(Component.literal("Workstation Upgrades"), b -> current = WORKSTATIONS)
+                .bounds(0, 0, 116, 13)
                 .build());
         for (var station : ChestStations.Station.values())
             unlock.add(s.add(Button.builder(Component.literal("Unlock"), b -> {
@@ -96,24 +109,36 @@ final class ShopTab extends ChestTab {
     @Override
     void layout(boolean on) {
         var shop = s.shop;
-        page.visible = on && shop != null;
-        page.setMessage(Component.literal(stations ? "< Daily wares" : "Stations >"));
-        page.setPosition(s.gridX() + s.gridW() - page.getWidth(), s.top() + HEAD - 3);
-        for (var station : ChestStations.Station.values()) {
-            int i = station.ordinal();
-            Button button = unlock.get(i);
-            button.visible = on && shop != null && stations;
-            if (!button.visible) continue;
-            var player = mc().player;
+        var player = mc().player;
+        if (on && current == DAILY && !daily()) current = TABS;
+        page.visible = stationPage.visible = on && shop != null;
+        page.active = current != TABS || ChestTabs.shop(player);
+        page.setMessage(Component.literal(current == TABS && ChestTabs.shop(player) ? "Daily Wares" : "Unlock Tabs"));
+        int right = s.gridX() + s.gridW(), navY = s.top() + HEAD - 3;
+        stationPage.active = current != WORKSTATIONS;
+        stationPage.setPosition(right - stationPage.getWidth(), navY);
+        page.setPosition(stationPage.getX() - page.getWidth() - 4, navY);
+        for (var button : unlock) button.visible = false;
+        var offered = upgrades();
+        for (int cell = 0; on && shop != null && current != DAILY && cell < offered.size(); cell++) {
+            var station = offered.get(cell);
+            Button button = unlock.get(station.ordinal());
+            button.visible = true;
             boolean owned = ChestStations.owned(player, station);
-            boolean ready = station != ChestStations.Station.TRAVEL || ChestTabs.travelReady(player);
+            boolean ready = station.available(player);
             button.active = !owned && ready && shop.sparks() >= ChestStations.PRICE;
-            button.setMessage(Component.literal(
-                    owned ? "Unlocked" : ready ? "Unlock · " + sparks(ChestStations.PRICE) : "Available after 7 days"));
-            button.setWidth(cardW() - 8);
-            button.setPosition(cardX(i) + 4, stationY(i) + stationHeight() - 21);
+            String label = owned
+                    ? (current == TABS ? "Unlocked" : "Installed")
+                    : ready
+                            ? "Unlock · " + sparks(ChestStations.PRICE)
+                            : station == ChestStations.Station.TRAVEL
+                                    ? "7 days of play"
+                                    : "Needs " + station.prerequisite().title;
+            button.setWidth(unlockWidth() - 8);
+            button.setMessage(Component.literal(font().plainSubstrByWidth(label, button.getWidth() - 5)));
+            button.setPosition(unlockX(cell) + 4, unlockY(cell, offered.size()) + unlockHeight(offered.size()) - 20);
         }
-        growWard.visible = on && shop != null && !stations;
+        growWard.visible = on && shop != null && daily();
         if (shop != null) {
             int tier = shop.wardTier();
             boolean max = tier >= Balance.WARD_PRICES.length;
@@ -131,7 +156,7 @@ final class ShopTab extends ChestTab {
         for (int i = 0; i < buy.size(); i++) {
             Button b = buy.get(i);
             b.visible = on
-                    && !stations
+                    && daily()
                     && shop != null
                     && i < shop.offers().size()
                     && !shop.offers().get(i).stack().isEmpty();
@@ -146,24 +171,45 @@ final class ShopTab extends ChestTab {
         }
     }
 
-    private int stationHeight() {
-        return Math.min(62, (s.h() - HEAD - 30) / 3);
+    private List<ChestStations.Station> upgrades() {
+        return java.util.Arrays.stream(ChestStations.Station.values())
+                .filter(station -> (station.prerequisite() != null) == (current == WORKSTATIONS))
+                .toList();
     }
 
-    private int stationY(int i) {
-        return cardY(0) + i / 2 * stationHeight();
+    private int unlockCols() {
+        return s.gridW() >= 280 ? 3 : 2;
+    }
+
+    private int unlockWidth() {
+        return (s.gridW() - (unlockCols() - 1) * 4) / unlockCols();
+    }
+
+    private int unlockHeight(int count) {
+        return Math.min(70, (s.h() - HEAD - 37) / ((count + unlockCols() - 1) / unlockCols()));
+    }
+
+    private int unlockX(int i) {
+        return s.gridX() + i % unlockCols() * (unlockWidth() + 4);
+    }
+
+    private int unlockY(int i, int count) {
+        return cardY(0) + i / unlockCols() * unlockHeight(count) + 7;
     }
 
     private void drawStations(GuiGraphicsExtractor g) {
-        for (var station : ChestStations.Station.values()) {
-            int i = station.ordinal(), x = cardX(i), y = stationY(i), w = cardW(), h = stationHeight();
-            g.fill(x, y, x + w, y + h - 3, 0xFF846338);
-            g.fill(x + 1, y + 1, x + w - 1, y + h - 4, SLOT_IN);
-            g.item(new net.minecraft.world.item.ItemStack(station.icon), x + 5, y + 5);
-            g.text(font(), station.title, x + 25, y + 4, GOLD, false);
-            var lines = font().split(Component.literal(station.description), w - 32);
-            for (int line = 0; line < lines.size() && 24 + line * 9 < h - 16; line++)
-                g.text(font(), lines.get(line), x + 25, y + 15 + line * 9, IVORY, false);
+        var offered = upgrades();
+        for (int i = 0; i < offered.size(); i++) {
+            var station = offered.get(i);
+            int x = unlockX(i), y = unlockY(i, offered.size()), w = unlockWidth(), h = unlockHeight(offered.size());
+            boolean bought = ChestStations.owned(mc().player, station);
+            g.fill(x, y, x + w, y + h - 3, bought ? 0xFF9B7945 : 0xFF504130);
+            g.fillGradient(x + 1, y + 1, x + w - 1, y + h - 4, 0xFF31261B, SLOT_IN);
+            g.item(new net.minecraft.world.item.ItemStack(station.icon), x + 4, y + 4);
+            g.text(font(), font().plainSubstrByWidth(station.title, w - 26), x + 24, y + 5, GOLD, false);
+            var lines = font().split(Component.literal(station.description), w - 12);
+            for (int line = 0; line < lines.size() && 25 + line * 9 < h - 20; line++)
+                g.text(font(), lines.get(line), x + 6, y + 22 + line * 9, IVORY, false);
         }
     }
 
@@ -195,10 +241,15 @@ final class ShopTab extends ChestTab {
             g.text(font(), "Opening shop…", x, y, DIM, false);
             return;
         }
-        g.text(font(), stations ? "Chest upgrades" : "New wares every dawn", x, y, IVORY, false);
-        if (stations) drawStations(g);
-        else drawWardCard(g);
-        for (int i = 0; !stations && i < shop.offers().size(); i++) {
+        if (daily()) {
+            g.text(font(), "New wares every dawn", x, y, IVORY, false);
+            drawWardCard(g);
+        } else {
+            drawStations(g);
+            if (current == TABS && !ChestTabs.shop(mc().player) && message.isEmpty())
+                g.text(font(), "Daily wares open after your first night.", x, s.top() + s.h() - 13, DIM, false);
+        }
+        for (int i = 0; daily() && i < shop.offers().size(); i++) {
             var o = shop.offers().get(i);
             if (o.stack().isEmpty()) continue;
             int cx = cardX(i), cy = cardY(i), cw = cardW(), ch = cardH();

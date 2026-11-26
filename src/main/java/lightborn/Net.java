@@ -131,6 +131,58 @@ public final class Net {
         }
     }
 
+    public record DepositSlot(BlockPos chest, int slot, boolean single, ItemStack expected)
+            implements CustomPacketPayload {
+        public static final Type<DepositSlot> TYPE = new Type<>(ModItems.id("chest_deposit_slot"));
+        static final StreamCodec<RegistryFriendlyByteBuf, DepositSlot> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC,
+                DepositSlot::chest,
+                ByteBufCodecs.VAR_INT,
+                DepositSlot::slot,
+                ByteBufCodecs.BOOL,
+                DepositSlot::single,
+                ItemStack.OPTIONAL_UNTRUSTED_STREAM_CODEC,
+                DepositSlot::expected,
+                DepositSlot::new);
+
+        @Override
+        public Type<DepositSlot> type() {
+            return TYPE;
+        }
+    }
+
+    public record CraftItem(BlockPos chest, String item, int recipe) implements CustomPacketPayload {
+        public static final Type<CraftItem> TYPE = new Type<>(ModItems.id("chest_craft_item"));
+        static final StreamCodec<RegistryFriendlyByteBuf, CraftItem> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC,
+                CraftItem::chest,
+                ByteBufCodecs.stringUtf8(192),
+                CraftItem::item,
+                ByteBufCodecs.VAR_INT,
+                CraftItem::recipe,
+                CraftItem::new);
+
+        @Override
+        public Type<CraftItem> type() {
+            return TYPE;
+        }
+    }
+
+    public record CraftNotice(BlockPos chest, String message) implements CustomPacketPayload {
+        public static final Type<CraftNotice> TYPE = new Type<>(ModItems.id("chest_craft_notice"));
+        static final StreamCodec<RegistryFriendlyByteBuf, CraftNotice> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC,
+                CraftNotice::chest,
+                ByteBufCodecs.stringUtf8(220),
+                CraftNotice::message,
+                CraftNotice::new);
+
+        @Override
+        public Type<CraftNotice> type() {
+            return TYPE;
+        }
+    }
+
     /** Client -> server: how is this item made? */
     public record RecipeAsk(String item) implements CustomPacketPayload {
         public static final Type<RecipeAsk> TYPE = new Type<>(ModItems.id("recipe_ask"));
@@ -180,6 +232,18 @@ public final class Net {
         HomeMove.init();
         PayloadTypeRegistry.serverboundPlay().register(GiveOne.TYPE, GiveOne.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ChestMove.TYPE, ChestMove.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(DepositSlot.TYPE, DepositSlot.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(CraftItem.TYPE, CraftItem.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(CraftNotice.TYPE, CraftNotice.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(
+                DepositSlot.TYPE,
+                (p, ctx) -> Collection.depositSlot(ctx.player(), p.chest(), p.slot(), p.single(), p.expected()));
+        ServerPlayNetworking.registerGlobalReceiver(CraftItem.TYPE, (p, ctx) -> {
+            if (LightShop.near(ctx.player(), p.chest()))
+                ctx.responseSender()
+                        .sendPacket(new CraftNotice(
+                                p.chest(), ChestCrafting.craftShown(ctx.player(), p.chest(), p.item(), p.recipe())));
+        });
         PayloadTypeRegistry.serverboundPlay().register(LedgerAsk.TYPE, LedgerAsk.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(LedgerShow.TYPE, LedgerShow.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(RecipeAsk.TYPE, RecipeAsk.CODEC);

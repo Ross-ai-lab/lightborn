@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
  * Collection are there from the start; the rest appear as the game gets to them:
  * <ul>
  *   <li>Shop: after surviving one night (outdoors or in, from nightfall to dawn without dying);
- *   <li>Cleanse: after beating one Dark Fountain;
+ *   <li>Cleanse: after buying its tab;
  *   <li>Travel: after seven Minecraft days of player playtime;
  *   <li>Spirits: once the Book of Souls has been found (carried, or in a Spellstone).
  * </ul>
@@ -26,7 +26,7 @@ import net.minecraft.world.level.Level;
 public final class ChestTabs {
     private ChestTabs() {}
 
-    public static final int CLEANSE_FOUNTAINS = 1, SHOP_NIGHTS = 1;
+    public static final int SHOP_NIGHTS = 1;
     static final int TRAVEL_PLAY_TICKS = 7 * 24_000;
     public static final String TRAVEL_LOCKED =
             "Travel requires seven Minecraft days of playtime and the Travel unlock from the Shop.";
@@ -65,7 +65,7 @@ public final class ChestTabs {
     }
 
     public static boolean cleanse(Player p) {
-        return p.isCreative() || p.getAttachedOrElse(FOUNTAINS_BEATEN, 0) >= CLEANSE_FOUNTAINS;
+        return ChestStations.owned(p, ChestStations.Station.CLEANSE);
     }
 
     public static boolean travel(Player p) {

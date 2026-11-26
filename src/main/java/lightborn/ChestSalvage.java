@@ -54,7 +54,7 @@ public final class ChestSalvage {
     }
 
     static int exchange(ServerPlayer p, BlockPos chest, ItemStack expected) {
-        if (!LightShop.near(p, chest) || p.isSpectator()) return 0;
+        if (!LightShop.near(p, chest) || !ChestStations.owned(p, ChestStations.Station.ANVIL)) return 0;
         var held = p.getMainHandItem();
         if (!ItemStack.matches(held, expected)) return 0;
         int sparks = value(held);

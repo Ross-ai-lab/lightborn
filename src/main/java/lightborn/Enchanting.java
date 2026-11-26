@@ -38,6 +38,11 @@ public final class Enchanting {
         }
         player.getInventory().setChanged();
     }
+
+    public interface TablePower {
+        int lightborn$bookshelves();
+    }
+
     /** This data slot travels with the vanilla anvil's result and cost. */
     public interface AnvilPrice {
         int lightborn$lapis();

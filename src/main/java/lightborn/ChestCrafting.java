@@ -118,6 +118,19 @@ public final class ChestCrafting {
         });
     }
 
+    /** Craft exactly the recipe whose page the player is looking at in the Collection. */
+    static String craftShown(ServerPlayer player, BlockPos chest, String item, int index) {
+        if (!LightShop.near(player, chest) || !ChestStations.owned(player, ChestStations.Station.CRAFTING))
+            return "Unlock Crafting for 20 Sparks first";
+        var recipes = Collection.recipeOptions(player.level(), item);
+        if (index < 0 || index >= recipes.size()) return "Choose a crafting recipe";
+        var plan = automatic(player, stock(player), recipes.get(index).recipe());
+        if (plan == null || !Collection.idOf(plan.result().getItem()).equals(item)) return "Missing ingredients";
+        execute(player, plan);
+        return "Crafted " + plan.result().getCount() + " × "
+                + plan.result().getHoverName().getString();
+    }
+
     private record Stock(
             Map<String, ItemStack> byKey, Map<Holder<Item>, List<String>> simple, StackedItemContents contents) {}
 

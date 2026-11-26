@@ -68,6 +68,7 @@ final class SelfTestLightUpdate {
             SelfTest.check("collection_rounded_quarter_bonuses", rounded, null);
             stationsAndSalvage(level, at);
             embeddedStations(level, at);
+            stationUpgrades(level, at);
             var offers = LightShop.wares(level, 0);
             var again = LightShop.wares(level, 0);
             var tomorrow = LightShop.wares(level, 1);
@@ -448,8 +449,9 @@ final class SelfTestLightUpdate {
         var station = ChestStations.Station.FURNACE;
         p.getInventory().setItem(0, new ItemStack(ModItems.SPARK, 40));
         boolean closed = !ChestStations.owned(p, station)
-                && !ChestStations.purchase(p, chest, station.ordinal()).startsWith("Opened");
-        p.setAttached(ChestTabs.NIGHTS_SURVIVED, 1);
+                && !ChestStations.purchase(p, chest, ChestStations.Station.BLAST_FURNACE.ordinal())
+                        .startsWith("Opened")
+                && !ChestTabs.shop(p);
         boolean bought = ChestStations.purchase(p, chest, station.ordinal()).startsWith("Opened");
         ChestStations.purchase(p, chest, station.ordinal());
         SelfTest.check(
@@ -479,6 +481,8 @@ final class SelfTestLightUpdate {
                         && level.getBlockState(furnace.getBlockPos()) == before,
                 furnace.getItem(2));
 
+        p.getInventory().add(new ItemStack(ModItems.SPARK, ChestStations.PRICE));
+        ChestStations.purchase(p, chest, ChestStations.Station.ANVIL.ordinal());
         var loot = LootRoller.roll(p.getRandom(), LootRoller.Rarity.RARE, ModItems.Tier.IRON, ModItems.Kind.AXE);
         p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, loot);
         var original = loot.copy();
@@ -489,6 +493,103 @@ final class SelfTestLightUpdate {
                 "chest_salvage_prices_and_consumes_matching_held_gear",
                 refused && payout == 2 && LightShop.sparks(p) == 2 && ChestSalvage.exchange(p, chest, original) == 0,
                 payout);
+    }
+
+    private static void stationUpgrades(ServerLevel level, BlockPos chest) {
+        var p = FakePlayer.get(level, new GameProfile(UUID.randomUUID(), "StationUpgrades"));
+        p.setPos(chest.getX() + .5, chest.getY(), chest.getZ() + 2.5);
+        for (int slot = 10; slot < 15; slot++) p.getInventory().setItem(slot, new ItemStack(ModItems.SPARK, 64));
+        for (var station : List.of(
+                ChestStations.Station.FURNACE,
+                ChestStations.Station.BLAST_FURNACE,
+                ChestStations.Station.CRAFTING,
+                ChestStations.Station.CARTOGRAPHY,
+                ChestStations.Station.ANVIL,
+                ChestStations.Station.GRINDSTONE,
+                ChestStations.Station.ENCHANTING)) ChestStations.purchase(p, chest, station.ordinal());
+        var furnace = ChestStations.furnace(p);
+        furnace.setItem(0, new ItemStack(Items.RAW_IRON));
+        furnace.setItem(1, new ItemStack(Items.COAL));
+        for (int i = 0; i < 101; i++) furnace.tick();
+        boolean fastIron = furnace.getItem(2).is(Items.IRON_INGOT);
+        furnace.setItem(2, ItemStack.EMPTY);
+        furnace.setItem(0, new ItemStack(Items.BEEF));
+        for (int i = 0; i < 101; i++) furnace.tick();
+        boolean ordinaryFood = furnace.getItem(2).isEmpty();
+        ChestStations.purchase(p, chest, ChestStations.Station.SMOKER.ordinal());
+        for (int i = 0; i < 50; i++) furnace.tick();
+        SelfTest.check(
+                "furnace_upgrades_split_food_and_keep_progress",
+                fastIron && ordinaryFood && furnace.getItem(2).is(Items.COOKED_BEEF),
+                List.of(fastIron, ordinaryFood, furnace.getItem(2)));
+
+        p.getInventory().setItem(0, new ItemStack(Items.OAK_LOG, 7));
+        p.getInventory().setItem(1, new ItemStack(Items.OAK_LOG, 2));
+        var room = p.getInventory().getItem(0).copy();
+        boolean stored = Collection.depositSlot(p, chest, 0, true, room) == 1
+                && p.getInventory().getItem(0).getCount() == 6
+                && p.getInventory().getItem(1).getCount() == 2;
+        var plankRecipes = Collection.recipeOptions(level, "minecraft:oak_planks");
+        int recipe = -1;
+        for (int i = 0; i < plankRecipes.size(); i++)
+            if (plankRecipes.get(i).recipe().id().identifier().getPath().equals("oak_planks")) recipe = i;
+        String crafted = ChestCrafting.craftShown(p, chest, "minecraft:oak_planks", recipe);
+        SelfTest.check(
+                "deposit_slot_and_collection_recipe",
+                stored
+                        && crafted.startsWith("Crafted 4")
+                        && Collection.stored(p, "minecraft:oak_log").isEmpty()
+                        && p.getInventory().countItem(Items.OAK_LOG) == 8,
+                crafted);
+
+        var enchanting = ChestStations.Station.ENCHANTING;
+        var sword = new ItemStack(Items.DIAMOND_SWORD);
+        var lapis = new ItemStack(Items.LAPIS_LAZULI, 9);
+        p.getInventory().setItem(5, sword.copy());
+        p.getInventory().setItem(6, lapis.copy());
+        work(p, chest, enchanting, 0, ChestStationWork.PUT, "", sword);
+        work(p, chest, enchanting, 1, ChestStationWork.PUT_STACK, "", lapis);
+        var table = (net.minecraft.world.inventory.EnchantmentMenu) ChestStationWork.bench(p, enchanting, chest);
+        int basicPower = table.costs[2];
+        String bookshelves = ChestStations.purchase(p, chest, ChestStations.Station.BOOKSHELVES.ordinal());
+        ChestStationWork.bench(p, enchanting, chest);
+        SelfTest.check(
+                "embedded_enchanting_bookshelves_raises_power",
+                bookshelves.startsWith("Opened") && basicPower < 30 && table.costs[2] == 30,
+                bookshelves + " | " + ((Enchanting.TablePower) table).lightborn$bookshelves() + " shelves | "
+                        + basicPower + " -> " + table.costs[2]);
+        var enchanted = work(p, chest, enchanting, 2, ChestStationWork.ENCHANT, "", sword);
+        SelfTest.check(
+                "embedded_enchanting_spends_lapis",
+                enchanted.slots().getFirst().isEnchanted()
+                        && enchanted.slots().get(1).isEmpty(),
+                enchanted.slots());
+        work(
+                p,
+                chest,
+                enchanting,
+                0,
+                ChestStationWork.TAKE,
+                "",
+                enchanted.slots().getFirst());
+        var grindstone = ChestStations.Station.GRINDSTONE;
+        var grinding = work(
+                p,
+                chest,
+                grindstone,
+                0,
+                ChestStationWork.PUT,
+                "",
+                enchanted.slots().getFirst());
+        var ground = work(p, chest, grindstone, 2, ChestStationWork.TAKE, "", grinding.preview());
+        SelfTest.check(
+                "embedded_grindstone_strips_enchantments",
+                grinding.ready()
+                        && grinding.preview().is(Items.DIAMOND_SWORD)
+                        && !grinding.preview().isEnchanted()
+                        && ground.slots().getFirst().isEmpty(),
+                grinding.preview());
+        p.discard();
     }
 
     private static void embeddedStations(ServerLevel level, BlockPos chest) {

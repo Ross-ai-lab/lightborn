@@ -120,7 +120,7 @@ final class CraftingTab extends ChestTab {
     }
 
     private int top() {
-        return s.top() + HEAD;
+        return s.top() + HEAD + s.pageHeader(CollectionScreen.CRAFTING);
     }
 
     private int right() {

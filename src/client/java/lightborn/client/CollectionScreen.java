@@ -46,6 +46,8 @@ public class CollectionScreen extends Screen {
     /** One fixed tab: its code, name, colour and whether this player has it yet. */
     public static final int CRAFTING = -8, FURNACE = -9, ANVIL = -10, SMITHING = -11, BREWING = -12;
 
+    public static final int ENCHANTING = -13, SALVAGE = -14, CARTOGRAPHY = -15, GRINDSTONE = -16;
+
     private record Fixed(int code, String name, int color, Predicate<Player> open) {}
 
     /**
@@ -53,15 +55,29 @@ public class CollectionScreen extends Screen {
      * tab is gone).
      */
     private static final List<Fixed> FIXED = List.of(
-            new Fixed(UPGRADE_SPELLS, "Upgrade Spells", QUEST_RED, p -> true),
-            new Fixed(UPGRADE_GEAR, "Upgrade Gear", LIGHT_GOLD, p -> true),
+            new Fixed(
+                    UPGRADE_SPELLS,
+                    "Upgrade Spells",
+                    QUEST_RED,
+                    p -> ChestStations.owned(p, ChestStations.Station.SPELLS)),
+            new Fixed(
+                    UPGRADE_GEAR, "Upgrade Gear", LIGHT_GOLD, p -> ChestStations.owned(p, ChestStations.Station.GEAR)),
             new Fixed(CRAFTING, "Crafting", 0xFF74D8CE, p -> ChestStations.owned(p, ChestStations.Station.CRAFTING)),
             new Fixed(FURNACE, "Furnace", 0xFFFFA66C, p -> ChestStations.owned(p, ChestStations.Station.FURNACE)),
-            new Fixed(ANVIL, "Anvil", 0xFFB3BCD3, p -> ChestStations.owned(p, ChestStations.Station.ANVIL)),
-            new Fixed(SMITHING, "Smithing", 0xFFE9A0B3, p -> ChestStations.owned(p, ChestStations.Station.SMITHING)),
+            new Fixed(
+                    ANVIL,
+                    "Anvil",
+                    0xFFB3BCD3,
+                    p -> ChestStations.owned(p, ChestStations.Station.ANVIL)
+                            || ChestStations.owned(p, ChestStations.Station.SMITHING)),
             new Fixed(BREWING, "Brewing", 0xFFAED877, p -> ChestStations.owned(p, ChestStations.Station.BREWING)),
+            new Fixed(
+                    ENCHANTING,
+                    "Enchanting",
+                    0xFFD8ACF0,
+                    p -> ChestStations.owned(p, ChestStations.Station.ENCHANTING)),
             new Fixed(CLEANSE, "Cleanse", CLEANSE_VIOLET, ChestTabs::cleanse),
-            new Fixed(SHOP, "Shop", SHOP_BLUE, ChestTabs::shop),
+            new Fixed(SHOP, "Shop", SHOP_BLUE, p -> true),
             new Fixed(TRAVEL, "Travel", TRAVEL_GREEN, ChestTabs::travel),
             new Fixed(SPIRITS, "Spirits", SPIRIT_PURPLE, ChestTabs::spirits));
 
@@ -80,6 +96,18 @@ public class CollectionScreen extends Screen {
     private final Map<ChestStations.Station, ChestStationTab> stations =
             new java.util.EnumMap<>(ChestStations.Station.class);
     private final UnlockedWindow unlocked = new UnlockedWindow(this);
+    private final DepositWindow deposit = new DepositWindow(this);
+
+    private record Page(int code, String title, ChestStations.Station unlock) {}
+
+    private static final List<Page> PAGES = List.of(
+            new Page(ANVIL, "Anvil", null),
+            new Page(SALVAGE, "Salvage", null),
+            new Page(SMITHING, "Smithing", ChestStations.Station.SMITHING),
+            new Page(GRINDSTONE, "Grindstone", ChestStations.Station.GRINDSTONE),
+            new Page(CRAFTING, "Crafting", null),
+            new Page(CARTOGRAPHY, "Cartography", ChestStations.Station.CARTOGRAPHY));
+    private final Map<Integer, net.minecraft.client.gui.components.Button> pageButtons = new LinkedHashMap<>();
 
     /** The open tab: a fixed tab's code (negative), or a set's index in the Collection. */
     private int selected = Integer.MIN_VALUE;
@@ -97,7 +125,11 @@ public class CollectionScreen extends Screen {
         fixedTabs.put(CRAFTING, crafting);
         station(FURNACE, ChestStations.Station.FURNACE, 0xFFFFA66C);
         station(ANVIL, ChestStations.Station.ANVIL, 0xFFB3BCD3);
+        fixedTabs.put(SALVAGE, new SalvageTab(this));
         station(SMITHING, ChestStations.Station.SMITHING, 0xFFE9A0B3);
+        station(GRINDSTONE, ChestStations.Station.GRINDSTONE, 0xFFB7AAA0);
+        station(CARTOGRAPHY, ChestStations.Station.CARTOGRAPHY, 0xFFE4B86C);
+        station(ENCHANTING, ChestStations.Station.ENCHANTING, 0xFFD8ACF0);
         station(BREWING, ChestStations.Station.BREWING, 0xFFAED877);
         fixedTabs.put(CLEANSE, cleanse);
         fixedTabs.put(SHOP, shopTab);
@@ -140,6 +172,10 @@ public class CollectionScreen extends Screen {
 
     public void receiveCleanse(Cleanse.Show show) {
         cleanse.receive(show);
+    }
+
+    public void receiveCraftNotice(Net.CraftNotice notice) {
+        if (chest.equals(notice.chest())) collection.receiveCraftNotice(notice);
     }
 
     public void receiveCrafting(lightborn.ChestCrafting.Show show) {
@@ -236,6 +272,33 @@ public class CollectionScreen extends Screen {
         return selected >= 0 ? collection : fixedTabs.get(selected);
     }
 
+    private static int parent(int page) {
+        return switch (page) {
+            case SALVAGE, SMITHING, GRINDSTONE -> ANVIL;
+            case CARTOGRAPHY -> CRAFTING;
+            default -> page;
+        };
+    }
+
+    int pageHeader(int code) {
+        return parent(code) == ANVIL
+                        || parent(code) == CRAFTING
+                                && minecraft.player != null
+                                && ChestStations.owned(minecraft.player, ChestStations.Station.CARTOGRAPHY)
+                ? 19
+                : 0;
+    }
+
+    void showUnlocks() {
+        shopTab.showUnlocks();
+        select(SHOP);
+    }
+
+    void openDeposit() {
+        deposit.open();
+        setFocused(null);
+    }
+
     private int tabHeight() {
         return Math.clamp((h() - HEAD - HELP - 8) / (FIXED.size() + 1), 9, 16);
     }
@@ -245,7 +308,14 @@ public class CollectionScreen extends Screen {
      * has not reached yet).
      */
     public void select(int index) {
-        selected = index;
+        collection.endHold();
+        selected = index == ANVIL
+                        && minecraft != null
+                        && minecraft.player != null
+                        && !ChestStations.owned(minecraft.player, ChestStations.Station.ANVIL)
+                        && ChestStations.owned(minecraft.player, ChestStations.Station.SMITHING)
+                ? SMITHING
+                : index;
         if (index >= 0) collection.show(index);
         var tab = open();
         if (tab != null) tab.opened();
@@ -258,6 +328,14 @@ public class CollectionScreen extends Screen {
             Collection.build(minecraft.level.enabledFeatures(), minecraft.level.registryAccess());
         for (var tab : fixedTabs.values()) tab.init();
         collection.init();
+        pageButtons.clear();
+        for (var page : PAGES)
+            pageButtons.put(
+                    page.code(),
+                    add(net.minecraft.client.gui.components.Button.builder(
+                                    Component.literal(page.title()), b -> select(page.code()))
+                            .bounds(0, 0, 50, 14)
+                            .build()));
         built = true;
         ClientPlayNetworking.send(new LightShop.Ask(chest));
         // A fresh chest opens on the Shop once it is there, else on the Collection (owner, 2026-11-18: the Shop waits
@@ -273,6 +351,19 @@ public class CollectionScreen extends Screen {
         var open = open();
         for (var tab : fixedTabs.values()) tab.layout(tab == open);
         collection.layout(open == collection);
+        int x = gridX();
+        for (var page : PAGES) {
+            var button = pageButtons.get(page.code());
+            boolean permitted = page.unlock() == null || ChestStations.owned(minecraft.player, page.unlock());
+            if (page.code() == ANVIL || page.code() == SALVAGE)
+                permitted &= ChestStations.owned(minecraft.player, ChestStations.Station.ANVIL);
+            button.visible = permitted && parent(selected) == parent(page.code()) && pageHeader(page.code()) > 0;
+            if (!button.visible) continue;
+            button.setWidth(font.width(button.getMessage()) + 12);
+            button.setPosition(x, top() + HEAD);
+            button.active = selected != page.code();
+            x += button.getWidth() + 4;
+        }
     }
 
     @Override
@@ -298,9 +389,10 @@ public class CollectionScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
-        boolean blocked = unlocked.isOpen();
+        boolean blocked = unlocked.isOpen() || deposit.isOpen();
         page(g, blocked ? -1 : mouseX, blocked ? -1 : mouseY, partial);
-        if (blocked) unlocked.draw(g, mouseX, mouseY);
+        if (deposit.isOpen()) deposit.draw(g, mouseX, mouseY);
+        if (unlocked.isOpen()) unlocked.draw(g, mouseX, mouseY);
     }
 
     private void page(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
@@ -365,7 +457,7 @@ public class CollectionScreen extends Screen {
         var name = Component.literal(label);
         int x = left() + 6, height = tabHeight();
         boolean hover = mouseX >= x && mouseX < x + TAB_W && mouseY >= y && mouseY < y + height;
-        boolean on = index == selected || index == Integer.MAX_VALUE && selected >= 0;
+        boolean on = index == parent(selected) || index == Integer.MAX_VALUE && selected >= 0;
         if (on || hover)
             g.fill(
                     x,
@@ -423,7 +515,11 @@ public class CollectionScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (unlocked.isOpen()) return unlocked.click(event.x(), event.y());
-        if (super.mouseClicked(event, doubleClick)) return true;
+        if (deposit.isOpen()) return deposit.click(event);
+        if (super.mouseClicked(event, doubleClick)) {
+            if (selected >= 0) collection.beginHold(event);
+            return true;
+        }
         if (onBar(event.x(), event.y())) {
             dragBar = true;
             dragTo(event.y());
@@ -453,6 +549,10 @@ public class CollectionScreen extends Screen {
             unlocked.close();
             return true;
         }
+        if (deposit.isOpen()) {
+            if (event.isEscape()) deposit.close();
+            return true;
+        }
         if (selected >= 0 && event.isEscape() && collection.closeSearch()) return true;
         return super.keyPressed(event);
     }
@@ -464,19 +564,22 @@ public class CollectionScreen extends Screen {
             return true;
         }
         var tab = open();
-        return tab != null && tab.scroll(dy);
+        return deposit.isOpen() || tab != null && tab.scroll(dy);
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent e) {
         dragBar = false;
+        collection.endHold();
         if (unlocked.isOpen()) return true;
+        if (deposit.isOpen()) return deposit.release(e);
         return super.mouseReleased(e);
     }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
         if (unlocked.isOpen()) return true;
+        if (deposit.isOpen()) return deposit.drag();
         if (dragBar) {
             dragTo(e.y());
             return true;
@@ -548,7 +651,7 @@ public class CollectionScreen extends Screen {
     public List<String> cutLabels() {
         List<String> out = new ArrayList<>();
         for (var child : children()) {
-            if (!(child instanceof AbstractWidget b) || !b.visible) continue;
+            if (!(child instanceof net.minecraft.client.gui.components.Button b) || !b.visible) continue;
             int labelWidth =
                     b instanceof CollectionTab.DonationButton small ? small.labelWidth() : font.width(b.getMessage());
             if (labelWidth > b.getWidth() - 6)

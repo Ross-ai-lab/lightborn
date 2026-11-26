@@ -137,6 +137,9 @@ public class LightbornClient implements ClientModInitializer {
         LightChestBlock.giveOne = pos -> ClientPlayNetworking.send(new Net.GiveOne(pos));
         ClientPlayNetworking.registerGlobalReceiver(
                 Net.RecipeShow.TYPE, (payload, ctx) -> CollectionScreen.receive(payload));
+        ClientPlayNetworking.registerGlobalReceiver(Net.CraftNotice.TYPE, (notice, ctx) -> {
+            if (ctx.client().gui.screen() instanceof CollectionScreen screen) screen.receiveCraftNotice(notice);
+        });
         ClientPlayNetworking.registerGlobalReceiver(
                 DragonTalk.Reply.TYPE, (payload, ctx) -> ctx.client().gui.setScreen(new DragonDialogueScreen(payload)));
         ClientPlayNetworking.registerGlobalReceiver(

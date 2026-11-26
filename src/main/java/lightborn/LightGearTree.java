@@ -562,7 +562,9 @@ public final class LightGearTree {
     static void init() {
         PayloadTypeRegistry.serverboundPlay().register(Choose.TYPE, Choose.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Choose.TYPE, (u, ctx) -> {
-            if (LightShop.near(ctx.player(), u.chest())) choose(ctx.player(), u.slot(), u.tier(), u.choice());
+            if (LightShop.near(ctx.player(), u.chest())
+                    && ChestStations.owned(ctx.player(), ChestStations.Station.GEAR))
+                choose(ctx.player(), u.slot(), u.tier(), u.choice());
         });
     }
 

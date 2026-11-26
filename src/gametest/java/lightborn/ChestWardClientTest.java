@@ -82,7 +82,8 @@ public final class ChestWardClientTest implements FabricClientGameTest {
                 PlayerBonuses.apply(p);
                 p.getInventory().clearContent(); // the starting kit's off-hand tome would take the altar first
                 p.getInventory().setItem(3, new ItemStack(ModItems.TOMES.get(Spell.ARCANE_BOLT)));
-                p.getInventory().setItem(4, new ItemStack(ModItems.SPARK, 20)); // tier I costs 10 Sparks
+                p.getInventory().setItem(4, new ItemStack(ModItems.SPARK, 40));
+                ChestStations.purchase(p, chest, ChestStations.Station.SPELLS.ordinal());
                 check(
                         s.getAdvancements().getAllAdvancements().stream()
                                 .noneMatch(a -> a.id().getNamespace().equals("lightborn")

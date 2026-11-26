@@ -171,14 +171,18 @@ tab's footer (owner, 2026-11-17: moved out of the tab column, smaller). **Give a
 **One Sparks count** (owner, 2026-11-16): the chest's title bar shows the player's Sparks (carried plus stored) once,
 beside "Chest of Light", for every tab. No tab shows its own count.
 
-**Tabs.** Upgrade Spells (red), Upgrade Gear (pale gold), Crafting (teal), Furnace (copper), Anvil (silver),
-Smithing (rose), Brewing (lime), Cleanse (violet), Shop (blue), Travel (green), Spirits (purple), and Collection (gold). The Shop opens after surviving
-one full Overworld night. Cleanse opens after beating a Dark Fountain, and Spirits after carrying the Book of Souls.
-Crafting, Furnace, Travel, Anvil, Smithing and Brewing are permanent purchases at 20 Sparks each on the Shop's Stations page.
-Travel is available to buy after seven Minecraft days of recorded playtime (2 hours 20 minutes). The server checks
-unlocks before opening a station or accepting a tab's actions. Creative players have all tabs. The chest opens on the
-Shop when it is available and on Collection otherwise. Upgrade Spells and Upgrade Gear use the tab label as their
-heading. The recipe browser and the crafting grid use the space for their controls and previews.
+**Tabs.** Collection is available immediately. Shop provides **Unlock Tabs** from the start and opens Daily Wares after
+one full Overworld night. Upgrade Spells, Upgrade Gear, Crafting, Furnace, Anvil, Brewing, Enchanting, Cleanse, and
+Travel each cost **20 Sparks** as permanent purchases. Cleanse has no fountain prerequisite. Travel is available to
+buy after seven Minecraft days of recorded playtime (2 hours 20 minutes). Spirits appears after carrying the Book of
+Souls. The server checks purchases before accepting tab actions, and creative players have all pages.
+
+The Shop's **Workstation Upgrades** page sells these permanent additions for 20 Sparks each once their parent tab
+is unlocked. Furnace adds Blast Furnace (non-food recipes at double speed) and Smoker (food recipes at double
+speed). Crafting adds a Cartography page for expanding, copying and locking maps. Enchanting adds Bookshelves, for
+the full power of 15 shelves. Anvil opens on its normal workbench, with Salvage as page two and optional Smithing
+and Grindstone pages after it. A previously bought Smithing unlock still counts. The station pages remain inside the
+Chest of Light. Upgrade Spells and Upgrade Gear use their tab labels as headings.
 
 **The tome and gear selectors use 20-pixel item icons.** **Upgrade Spells sees the tomes inside a carried Spellstone** (owner, 2026-11-18), each in its stone's place in the
 strip on a violet rim, and upgrades them where they sit (`Spellstone.tomeAt`). **Upgrade Gear groups its strip by
@@ -194,7 +198,7 @@ gold), drawn at 92% size (owner, 2026-11-17: 40% bigger, then 10% more) and wrap
 set seen last and shows the given-of-all count in the tab list. The grid's rows take all the height down to the
 panel under it: that panel sits on the footer, half height for a set's milestones (the next milestone with the four
 quarter marks on its line, then what it gives) and the same height for an opened item (owner, 2026-11-17: they must
-match): its icon, name, given or not with the count kept, the Take 1 / Take all / Put in buttons under them, and the
+match): its icon, name, given or not with the count kept, the Take 1 / Take all / Craft buttons under them, and the
 recipe in small 13 px slots at the right with its kind and pager beside it. The grid's scrollbar can be dragged with
 the mouse as well as wheeled, and so can the Spirits list's, which scrolls when its kinds do not fit above the picked
 spirit's lines and buttons (owner, 2026-11-17: the Claim button hung over the frame). The visual test opens every tab
@@ -290,10 +294,16 @@ apparent width at any range, and by day it burns 1.6 times brighter so it reads 
 Each deposit holds matching item variants. Withdrawals split into ordinary Minecraft stacks. **Search** finds items across all sets by name or item ID. The Collection footer's
 **Deposit Sparks** button stores carried Sparks up to the same cap. The book has a tab per set
 with its reward, given items lit and the rest dimmed, the count kept shown on each, in a scrolling grid. Clicking an
-item opens it below the grid: Take 1, Take all (back into the inventory, dropped at your feet when full), Put in
-(every carried copy up to the stack), and how it is made, sent by the server from the recipe manager: crafting
+item opens it below the grid: Take 1, Take all (back into the inventory, dropped at your feet when full), and Craft.
+Holding Take 1 repeats after a short delay and accelerates to one item per game tick. Craft makes the displayed
+crafting recipe once using the same ingredient rules as the Crafting tab. The recipe manager shows ways to obtain
+the item: crafting
 (shaped or any order), furnace / smoker / blast furnace / campfire, stonecutter, smithing, up to 8 ways with page
 arrows, tag ingredients cycling each second. Taking an item out, or breaking the chest, never un-gives it.
+
+**Deposit items** opens the backpack and hotbar over Collection. Click or drag a stack onto the tray, right-click
+the tray to store one, or Shift-click an inventory slot to store the stack directly. It uses the same 999-per-item
+storage limit, matching variants and first-gift Spark rewards as the rest of Collection.
 
 **The catalogue covers survival items** (owner, 2026-11-24). It uses the enabled survival inventory and companion
 mod tabs, with technical and operator items, spawn eggs and the immovable Chest of Light excluded. Count and
@@ -358,7 +368,7 @@ player's Chest of Light first and then carried inventory. The manual grid choose
 as dyeing, maps or named materials. Grid slots are previews, and the server verifies the inputs and recipe again
 when the player crafts. Outputs and remainders such as milk buckets go into the player's inventory.
 
-### Furnace, Anvil, Smithing and Brewing
+### Workstations
 
 **Each station is drawn as itself** (owner, 2026-11-25: the one shared template, a row of labelled boxes over a
 floating item, was unreadable). They share only the item picker on the left: four columns of what fits the slot being
@@ -380,7 +390,8 @@ and keeps its items when the Chest closes. The screen quietly refreshes twice a 
   between them is as tall as the burn left. The cooking arrow fills toward the furnace mouth, where the item being
   made turns in the embers above the output slot. Under it: "Makes Iron Ingot", how many are left to smelt and ready,
   and the state. It cooks real furnace recipes and keeps its progress while the player
-  is online.
+  is online. Furnace upgrades halve recipe time for the matching food or non-food category, including a batch
+  already in progress. Food recipes have an edible input or output.
 - **Anvil** (silver): the name field over a dark iron anvil; gear and material lie on its face, the result at its end,
   and sparks fly off a ready result. "What it does" says in words what taking it changes: the repair ("Repairs it:
   61% → 100%"), each new or raised enchantment, the new name, and the price in lapis against the lapis carried (red
@@ -394,10 +405,14 @@ and keeps its items when the Chest closes. The screen quietly refreshes twice a 
   become.** The headline reads "Makes 3 × Awkward Potion", or why nothing brews; bubbles rise while it brews. Empty
   fuel and reagent slots show faint blaze powder and nether wart. Takes up to three bottles, a reagent, and blaze powder; brewing progress survives
   reloading and pauses while the player is signed out.
+- **Enchanting** (orchid) uses Minecraft's enchantment rolls with three lapis-priced offers. The virtual table
+  begins with zero shelves and reaches 15 with its upgrade, independent of where the chest stands.
+- **Cartography** uses the native filled-map recipe with paper, an empty map or a glass pane. **Grindstone** repairs
+  matching gear or removes ordinary enchantments, keeps curses, and pays no experience.
 
 ### Salvage gear
 
-Hold one rolled or upgraded item and choose **Salvage gear** on the Collection tab. Confirm the item and its payment
+Hold one rolled or upgraded item and open **Anvil → Salvage**. Confirm the previewed item and payment
 to trade it permanently for Sparks. Basic and Uncommon pay 1, Rare 2, Legendary 3, Mythic 5, plus 1 for diamond or 2
 for netherite and 1 per purchased upgrade tier. Ordinary unupgraded gear and the Dragon's unique gifts are ineligible.
 Salvage pays for the item itself and does not add it to the collection.
@@ -453,7 +468,7 @@ fades on its own after 3 minutes.
 
 ### Light's daily shop
 
-The Stations page sells the six permanent tab unlocks. The Daily Wares page keeps the six daily offers and the ward upgrade.
+Unlock Tabs sells permanent tabs. Workstation Upgrades sells additions to purchased stations. Daily Wares keeps the six daily offers and the ward upgrade.
 
 The blue Shop tab sells six offers for Sparks in three rows, read left to right: **one tome, one rolled staff, one
 drop (amethyst shards or Dark Shards), one exotic item, a map to a notable structure, then one exotic food** (owner,

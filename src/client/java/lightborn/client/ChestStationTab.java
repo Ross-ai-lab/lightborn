@@ -40,6 +40,7 @@ abstract class ChestStationTab extends ChestTab {
     private EditBox search;
     int slot;
     private int page, delay;
+    private int lastInput = -1, lastInputTick;
     /** The tick a player's own action (load, take, rename) was sent; -1 when none waits. Polls never set it. */
     int busyAt = -1;
 
@@ -52,7 +53,9 @@ abstract class ChestStationTab extends ChestTab {
             case FURNACE -> new FurnaceTab(screen, accent);
             case ANVIL -> new AnvilTab(screen, accent);
             case SMITHING -> new SmithingTab(screen, accent);
-            default -> new BrewingTab(screen, accent);
+            case BREWING -> new BrewingTab(screen, accent);
+            case GRINDSTONE, CARTOGRAPHY, ENCHANTING -> new UtilityStationTab(screen, station, accent);
+            default -> throw new IllegalArgumentException(station.name());
         };
     }
 
@@ -101,6 +104,7 @@ abstract class ChestStationTab extends ChestTab {
     @Override
     void opened() {
         busyAt = -1;
+        lastInput = -1;
         browse();
     }
 
@@ -191,7 +195,14 @@ abstract class ChestStationTab extends ChestTab {
     }
 
     int y() {
-        return s.top() + HEAD;
+        int code = switch (station) {
+            case ANVIL -> CollectionScreen.ANVIL;
+            case SMITHING -> CollectionScreen.SMITHING;
+            case GRINDSTONE -> CollectionScreen.GRINDSTONE;
+            case CARTOGRAPHY -> CollectionScreen.CARTOGRAPHY;
+            default -> 0;
+        };
+        return s.top() + HEAD + s.pageHeader(code);
     }
 
     int bottom() {
@@ -483,12 +494,21 @@ abstract class ChestStationTab extends ChestTab {
         for (int i = 0; i < labels.size(); i++) {
             int[] b = box(i);
             if (mx < b[0] - 1 || mx >= b[0] + b[2] + 1 || my < b[1] - 1 || my >= b[1] + b[2] + 1) continue;
-            if (i >= inputCount) take(i);
-            // Double-click a loaded slot and its item goes back to the bag (owner, 2026-11-25).
-            else if (doubleClick && !item(i).isEmpty()) take(i);
-            else if (slot != i) select(i);
+            if (i >= inputCount) {
+                lastInput = -1;
+                take(i);
+            } else {
+                // Custom slots have no widget focus. Track a second click on the same slot even if a slow frame
+                // prevented the screen from marking it as a double-click.
+                boolean repeat = lastInput == i && (doubleClick || s.ticks() - lastInputTick <= 7);
+                lastInput = repeat ? -1 : i;
+                lastInputTick = s.ticks();
+                if (repeat && !item(i).isEmpty()) take(i);
+                else if (slot != i) select(i);
+            }
             return true;
         }
+        lastInput = -1;
         if (view == null || view.slot() != slot) return false;
         int tile = tile(), gx = (int) (mx - tileX()), gy = (int) (my - tileY());
         if (mx < tileX() || my < tileY() || gx >= COLS * tile || gy >= ROWS * tile) return false;

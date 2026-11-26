@@ -110,7 +110,8 @@ public final class LightShop {
             if (near(ctx.player(), p.chest())) ctx.responseSender().sendPacket(snapshot(ctx.player(), p.chest(), ""));
         });
         ServerPlayNetworking.registerGlobalReceiver(Buy.TYPE, (p, ctx) -> {
-            if (!near(ctx.player(), p.chest()) || !ChestTabs.shop(ctx.player())) return;
+            if (!near(ctx.player(), p.chest())
+                    || p.index() < ChestStations.OFFER_START && !ChestTabs.shop(ctx.player())) return;
             String message = p.index() == GROW_WARD
                     ? LightWards.grow(ctx.player(), p.chest())
                     : p.index() >= ChestStations.OFFER_START

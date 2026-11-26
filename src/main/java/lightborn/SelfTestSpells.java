@@ -226,7 +226,7 @@ final class SelfTestSpells {
         boolean closed = !ChestTabs.shop(caster) && !ChestTabs.cleanse(caster) && !ChestTabs.travel(caster);
         caster.setAttached(ChestTabs.NIGHTS_SURVIVED, 1);
         caster.setAttached(ChestTabs.FOUNTAINS_BEATEN, 7);
-        boolean some = ChestTabs.shop(caster) && ChestTabs.cleanse(caster) && !ChestTabs.travel(caster);
+        boolean some = ChestTabs.shop(caster) && !ChestTabs.cleanse(caster) && !ChestTabs.travel(caster);
         ChestTabs.fountainBeaten(caster);
         var playTime = net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.PLAY_TIME);
         int originalTime = caster.getStats().getValue(playTime);
