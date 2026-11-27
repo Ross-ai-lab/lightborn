@@ -199,6 +199,7 @@ public final class FireSpells {
             Scheduler.later(tick, () -> {
                 Vec3 prev = start.lerp(t, fallCurve(tick - 1, fall));
                 Vec3 at = start.lerp(t, fallCurve(tick, fall));
+                StoryGlow.projectile(level, at, tick);
                 if (rock != null && !rock.isRemoved()) {
                     rock.setPos(at.x, at.y, at.z);
                     spin(rock, tick);
@@ -255,6 +256,7 @@ public final class FireSpells {
             Scheduler.later(i, () -> {
                 double t = tick / (double) ticks;
                 Vec3 at = from.lerp(to, t).add(0, 12 * t * (1 - t), 0);
+                StoryGlow.projectile(level, at, tick);
                 if (rock != null && !rock.isRemoved()) {
                     rock.setPos(at.x, at.y, at.z);
                     spin(rock, tick);

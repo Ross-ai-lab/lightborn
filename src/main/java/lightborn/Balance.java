@@ -118,13 +118,13 @@ public final class Balance {
     static final double SCOUT_SHARD_CHANCE = 0.075;
     /**
      * The ward (owner, 2026-11-16): it starts at radius 9, half the old 18, and grows only when bought with Sparks in
-     * the chest's Shop tab, five steps to 48. Gifts to the collection no longer grow it.
+     * the chest's Shop tab, five steps to 30. Gifts to the collection no longer grow it.
      */
     public static final int LIGHT_WARD_RADIUS = 9;
 
-    public static final int[] WARD_RADII = {9, 13, 18, 26, 36, 48};
+    public static final int[] WARD_RADII = {LIGHT_WARD_RADIUS, 13, 17, 21, 25, 30};
     /** Sparks for each step: WARD_PRICES[i] grows WARD_RADII[i] to WARD_RADII[i + 1]. */
-    public static final int[] WARD_PRICES = {40, 80, 160, 300, 500};
+    public static final int[] WARD_PRICES = {20, 40, 80, 150, 250};
     /**
      * Moving home (the chest's Travel tab): a flat price, any distance. The Light picks completely random ground up to
      * a million blocks out (far beyond that the game's own rendering starts to shake) and at least two thousand away,

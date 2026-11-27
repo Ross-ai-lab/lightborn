@@ -208,7 +208,7 @@ final class SelfTestLightUpdate {
                             && promoted.get(1).price() > offers.get(1).price()
                             && offers.getFirst().price() == 28
                             && offers.get(1).price() == 24
-                            && Balance.WARD_PRICES[0] == 40,
+                            && Balance.WARD_PRICES[0] == 20,
                     null);
             SelfTest.check(
                     "shop_rejects_stale_and_forged_offers",

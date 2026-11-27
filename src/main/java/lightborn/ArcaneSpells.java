@@ -339,7 +339,7 @@ public final class ArcaneSpells {
     static final List<Well> WELLS = new ArrayList<>();
 
     /**
-     * A collapsing star at the aimed point (32 blocks): for 3 s (upgraded 5) it drags every creature within 7 blocks
+     * A collapsing star at the aimed point (40 blocks): for 3 s (upgraded 5) it drags creatures within 8.75 blocks
      * into its heart, biting each half second, then implodes, hurling them skyward. Heavy monsters resist the pull.
      */
     static boolean gravityWell(ServerLevel level, ServerPlayer p, double dmg, int life) {
@@ -361,6 +361,7 @@ public final class ArcaneSpells {
             centred(core, 0.3f, new Quaternionf(), 0);
         }
         WELLS.add(w);
+        StoryGlow.near(level, c, 15, 6);
         sound(level, c, SoundEvents.WARDEN_SONIC_CHARGE, 2.0f, 1.3f);
         sound(level, p.position(), SoundEvents.EVOKER_CAST_SPELL, 1.0f, 0.6f);
         return true;
@@ -386,6 +387,7 @@ public final class ArcaneSpells {
                 }
             }
             Vec3 c = w.c;
+            if (w.age % 3 == 0 && w.age < w.life) StoryGlow.near(level, c, 15, 6);
             // The core swells and tumbles while the well lives.
             if (w.core != null && !w.core.isRemoved()) {
                 float t = Math.min(1f, w.age / (float) w.life);

@@ -213,8 +213,9 @@ and Buy a slot. **A kind not yet slain shows as "???"** (owner, 2026-11-16: no s
 ### The ward
 
 Each Chest of Light wards **9 blocks** in its dimension (owner, 2026-11-16: half the old 18). It grows only when its
-owner pays: the Shop tab's ward card's **Upgrade ward** button buys the next of five sizes, 9 → 13 → 18 → 26 → 36 → 48, for 40, 80,
-160, 300 and 500 Sparks. Gifts no longer grow it. The step bought is the player's and survives death. Overlapping wards cooperate, so the largest covering a position
+owner pays. The Shop's **Upgrade ward** button grows it through **9 → 13 → 17 → 21 → 25 → 30 blocks**.
+The five steps cost **20, 40, 80, 150, and 250 Sparks**. Existing wards keep their purchased step and use its new radius.
+The step survives death. Overlapping wards cooperate, so the largest covering a position
 protects it. Owner and radius save with the world, including when the owner is offline. The spawn hut's chest counts.
 Moving a home carries its ward and owner with it.
 
@@ -476,7 +477,7 @@ drop (amethyst shards or Dark Shards), one exotic item, a map to a notable struc
 2026-11-16: the armour piece and the second exotic item are gone). The fourth row is the **ward card**: the ward's
 size, the next size and price, a pip per size bought, and the Upgrade ward button. The
 food is always raw, never cooked, unless it only exists cooked (golden foods). Each Buy button spans its card and carries the price ("Buy · 24 Sparks", "Take · Free"); the ward card's
-button reads "Upgrade ward · 40 Sparks", and its line reads "Next: 13 blocks" (owner, 2026-11-17: no step count). The Buy
+button reads "Upgrade ward · 20 Sparks", and its line reads "Next: 13 blocks" (owner, 2026-11-17: no step count). The Buy
 text is blue. The world seed and Minecraft day determine the roster. It refreshes at dawn; the tab's one line of text says
 "New wares every dawn" (owner, 2026-11-16: no title, week, countdown or Spark count). Every card prefixes its name with the bundle quantity. The price pays for
 that entire bundle, not one item from it. Repeat purchases of ordinary wares need payment and inventory room each time. The shop hides
@@ -889,8 +890,10 @@ Rewind, Twincast).
 | Twincast | utility | - | 30 | none (owner, 2026-11-22) | 15 | the next spell you cast within 5 s is cast again 0.6 s later, free |
 | Eclipse | utility | - | 50 | 2 min | 15 | owner, 2026-11-22: Legendary, 20 s. Monsters lose sight of you and you turn invisible; any blow or spell that hurts a creature ends it (`BossTrophies.reveal`), while placing and breaking blocks, eating, opening chests and the rest do not |
 
-Ball Lightning, its orb from Arc's upgrade, and Arc's strikes create temporary block light. Arcane Bolt, Fireball,
-and the Blaze Form fireball also light their flight paths. These effects place temporary lights in open spaces.
+Spell projectiles light the blocks around them while in flight. This includes bolts, fireballs, Glacial Spike,
+Splinter, Halo Disc, Wisps, Boulder, meteors, falling stars, Wayglow, and Ball Lightning. Sunbeam, Arc, and travelling
+spell effects illuminate their paths. Gravity Well lights its core while active, including when it drifts.
+Passing lights fade quickly and use open space.
 
 **Upgrades** (tiers I and II, then the tier III perks):
 

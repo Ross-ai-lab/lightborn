@@ -353,7 +353,18 @@ public final class LightWards {
         static final Codec<Owner> CODEC = RecordCodecBuilder.create(i -> i.group(
                         UUIDUtil.CODEC.fieldOf("player").forGetter(Owner::player),
                         Codec.INT.fieldOf("radius").forGetter(Owner::radius))
-                .apply(i, Owner::new));
+                .apply(i, Owner::fromSave));
+
+        private static Owner fromSave(UUID player, int radius) {
+            int current = switch (radius) {
+                case 18 -> Balance.WARD_RADII[2];
+                case 26 -> Balance.WARD_RADII[3];
+                case 36 -> Balance.WARD_RADII[4];
+                case 48 -> Balance.WARD_RADII[5];
+                default -> radius;
+            };
+            return new Owner(player, current);
+        }
     }
 
     public static int tier(net.minecraft.world.entity.player.Player player) {

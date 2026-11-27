@@ -306,7 +306,8 @@ final class SelfTestCollection {
         p.setAttached(ModData.COLLECTION, List.of());
         p.setAttached(ModData.STORAGE, List.of());
         // The ward grows only when bought with Sparks (owner, 2026-11-16), never from gifts.
-        boolean growth = true;
+        boolean growth = java.util.Arrays.equals(Balance.WARD_RADII, new int[] {9, 13, 17, 21, 25, 30})
+                && java.util.Arrays.equals(Balance.WARD_PRICES, new int[] {20, 40, 80, 150, 250});
         p.setAttached(ModData.COLLECTION, Collection.all().subList(0, 500));
         LightWards.updateOwned(p);
         growth &= LightWards.radiusFor(p) == Balance.WARD_RADII[0];
@@ -325,6 +326,16 @@ final class SelfTestCollection {
         }
         growth &= LightWards.grow(p, chest).contains("as wide");
         check("collection_ward_growth_saved", growth, null);
+        int[] formerRadii = {9, 13, 18, 26, 36, 48};
+        boolean migrated = true;
+        var ops = net.minecraft.nbt.NbtOps.INSTANCE;
+        for (int tier = 0; tier < formerRadii.length; tier++) {
+            var saved = LightWards.Owner.CODEC.encodeStart(ops, new LightWards.Owner(p.getUUID(), formerRadii[tier]))
+                    .getOrThrow();
+            var loaded = LightWards.Owner.CODEC.parse(ops, saved).getOrThrow();
+            migrated &= loaded.player().equals(p.getUUID()) && loaded.radius() == Balance.WARD_RADII[tier];
+        }
+        check("existing_ward_radius_follows_purchased_tier", migrated, null);
         var small = FakePlayer.get(
                 level, new GameProfile(UUID.fromString("ba1c8a3e-c7b4-448d-9dba-d6628b914fa2"), "WardPartner"));
         var smallChest = chest.east(15);

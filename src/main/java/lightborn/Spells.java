@@ -324,7 +324,7 @@ public final class Spells {
         final CastContext.Cast cast = CastContext.elemental();
         final double damage;
         final double radius;
-        int life;
+        int life, age;
         int pierce, burnSeconds = 4;
         final java.util.Set<LivingEntity> pierced = new java.util.HashSet<>();
 
@@ -384,9 +384,7 @@ public final class Spells {
     }
 
     private static void trail(ServerLevel level, Projectile pr, Vec3 a, Vec3 b) {
-        if (Scheduler.now() % 3 == 0
-                && (pr.spell == Spell.ARCANE_BOLT || pr.spell == Spell.FIREBALL || pr.spell == Spell.BLAZE_FORM))
-            StoryGlow.near(level, b, 13, 6);
+        StoryGlow.projectile(level, b, ++pr.age);
         int steps = 4;
         Vec3 eye = pr.owner.getEyePosition();
         for (int i = 0; i < steps; i++) {
@@ -418,13 +416,8 @@ public final class Spells {
     }
 
     private static void impactNow(ServerLevel level, Projectile pr, Vec3 at, LivingEntity struck) {
-        if (pr.spell == Spell.ARCANE_BOLT
-                || pr.spell == Spell.FIREBALL
-                || pr.spell == Spell.BLAZE_FORM
-                || pr.owner.getMainHandItem().is(LightGear.ITEMS.get(5))) {
-            if (!StoryGlow.place(level, BlockPos.containing(at), 15, 60))
-                StoryGlow.place(level, BlockPos.containing(at).above(), 15, 60);
-        }
+        int linger = pr.spell == Spell.SPLINTER && !pr.owner.getMainHandItem().is(LightGear.ITEMS.get(5)) ? 8 : 60;
+        StoryGlow.near(level, at, 15, linger);
         if (pr.spell == Spell.SPLINTER) {
             level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 4, 0.1, 0.1, 0.1, 0.04);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 0.6f, 1.8f);

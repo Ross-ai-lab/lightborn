@@ -1266,6 +1266,7 @@ public final class WorkSpells {
         final Vec3 dir;
         final double reach;
         double travelled;
+        int age;
 
         Mote(ServerPlayer owner, Vec3 pos, Vec3 dir, double reach) {
             this.owner = owner;
@@ -1318,7 +1319,10 @@ public final class WorkSpells {
                         new DustParticleOptions(0xFFE08A, 1.2f), m.pos.x, m.pos.y, m.pos.z, 2, .05, .05, .05, 0);
                 m.level.sendParticles(ParticleTypes.END_ROD, m.pos.x, m.pos.y, m.pos.z, 1, 0, 0, 0, 0);
             }
-            if (cell == null) continue;
+            if (cell == null) {
+                StoryGlow.projectile(m.level, m.pos, ++m.age);
+                continue;
+            }
             it.remove();
             land(m, cell);
         }
@@ -1327,7 +1331,8 @@ public final class WorkSpells {
     private static void land(Mote m, BlockPos cell) {
         BlockState there = m.level.getBlockState(cell);
         boolean room =
-                (there.isAir() || there.canBeReplaced() && there.getFluidState().isEmpty())
+                (there.isAir() || there.canBeReplaced() && there.getFluidState().isEmpty()
+                                || StoryGlow.owns(m.level, cell, there))
                         && !there.is(GlowMote.MOTE)
                         && m.level.mayInteract(m.owner, cell);
         Vec3 c = Vec3.atCenterOf(cell);

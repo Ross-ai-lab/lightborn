@@ -1743,7 +1743,7 @@ public class VisualTest implements FabricClientGameTest {
             }
 
             if (scene("gravity_well")) {
-                fresh(ctx, sp, 6000, true);
+                fresh(ctx, sp, 18000, true);
                 sp.getServer().runOnServer(server -> {
                     ServerPlayer p = player(server);
                     for (int i = 0; i < 4; i++) {

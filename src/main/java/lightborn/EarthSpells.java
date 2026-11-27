@@ -300,6 +300,7 @@ public final class EarthSpells {
             BlockState ground = level.getBlockState(spot.below());
             if (!ground.isCollisionShapeFullBlock(level, spot.below())) ground = Blocks.STONE.defaultBlockState();
             spear(level, f.pos, 1.0f, true);
+            StoryGlow.projectile(level, f.pos.add(0, 1.2, 0), f.steps);
             if (f.wide) {
                 Vec3 side = new Vec3(-f.dir.z, 0, f.dir.x).scale(f.steps % 2 == 0 ? 0.9 : -0.9);
                 spear(level, f.pos.add(side), 0.75f, false);
@@ -723,7 +724,7 @@ public final class EarthSpells {
         final double dmg, radius;
         final boolean rolls, stuns, shatters;
         Vec3 pos, vel;
-        int life = 80, bounces;
+        int life = 80, bounces, age;
         float spin;
 
         Boulder(
@@ -824,6 +825,7 @@ public final class EarthSpells {
             b.spin += .35f;
             SpellKit.centred(b.stone, BOULDER_SIZE, new Quaternionf().rotateXYZ(b.spin, b.spin * .6f, 0), 1);
             b.stone.setPos(b.pos.x, b.pos.y, b.pos.z);
+            StoryGlow.projectile(b.level, b.pos, ++b.age);
             if (b.life % 2 == 0)
                 b.level.sendParticles(
                         new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COBBLESTONE.defaultBlockState()),
@@ -839,6 +841,7 @@ public final class EarthSpells {
     }
 
     private static void smash(Boulder b, Vec3 at, double dmg, double radius) {
+        StoryGlow.near(b.level, at.add(0, .5, 0), 13, 6);
         b.level.sendParticles(
                 new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COBBLESTONE.defaultBlockState()),
                 at.x,

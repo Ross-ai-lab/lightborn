@@ -10,7 +10,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.Vec3;
 
 /** Temporary world light for magic, with chunk records to clean up lights after a restart. */
 final class StoryGlow {
@@ -29,11 +31,28 @@ final class StoryGlow {
         place(level, at, 15, 60);
     }
 
-    static void near(ServerLevel level, net.minecraft.world.phys.Vec3 position, int strength, int ticks) {
+    /** Sample moving cast effects every few ticks. Each light fades shortly after the effect passes. */
+    static void projectile(ServerLevel level, Vec3 position, int age) {
+        if (Math.floorMod(age, 3) == 1) near(level, position, 13, 6);
+    }
+
+    /** A brief flash along a resolved beam, travelling through the route it already reached. */
+    static void beam(ServerLevel level, Vec3 from, Vec3 to) {
+        int sections = Math.max(1, (int) Math.ceil(from.distanceTo(to) / 6));
+        for (int i = 1; i <= sections; i++) near(level, from.lerp(to, (double) i / sections), 13, 6);
+    }
+
+    static void near(ServerLevel level, Vec3 position, int strength, int ticks) {
         var at = BlockPos.containing(position);
         if (place(level, at, strength, ticks)) return;
         for (var face : net.minecraft.core.Direction.values())
             if (place(level, at.relative(face), strength, ticks)) return;
+    }
+
+    static boolean owns(ServerLevel level, BlockPos at, BlockState state) {
+        if (!state.is(Blocks.LIGHT)) return false;
+        var glow = LIVE.get(new Site(level, at));
+        return glow != null && state.getValue(LightBlock.LEVEL) == glow.strength;
     }
 
     static boolean place(ServerLevel level, BlockPos at, int strength, int ticks) {
@@ -57,11 +76,18 @@ final class StoryGlow {
         var glow = new Glow(strength, expiry);
         if (extending && glow.equals(old)) return true;
         LIVE.put(site, glow);
-        level.setBlockAndUpdate(at, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, strength));
-        Scheduler.later((int) (expiry - Scheduler.now()), () -> {
-            if (LIVE.get(site) == glow) remove(site);
-        });
+        if (!extending || strength != old.strength)
+            level.setBlockAndUpdate(at, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, strength));
+        if (old == null) Scheduler.later(ticks, () -> expire(site));
         return true;
+    }
+
+    private static void expire(Site site) {
+        var glow = LIVE.get(site);
+        if (glow == null) return;
+        long left = glow.expires - Scheduler.now();
+        if (left > 0) Scheduler.later((int) left, () -> expire(site));
+        else remove(site);
     }
 
     private static void remove(Site site) {

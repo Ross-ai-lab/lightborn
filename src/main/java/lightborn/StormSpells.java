@@ -226,6 +226,7 @@ public final class StormSpells {
         final double half, range, dmg;
         final boolean undertow;
         double r = 0.6;
+        int age;
         final Set<UUID> struck = new HashSet<>();
         final Set<BlockPos> quenched = new HashSet<>();
 
@@ -292,6 +293,7 @@ public final class StormSpells {
                 continue;
             }
             double r0 = w.r;
+            w.age++;
             w.r = Math.min(w.range, w.r + WAVE_SPEED);
             // The front: an arc of deep blue water with a white crest, sinking as it spends itself.
             double crest = 1.4 - 0.7 * (w.r / w.range);
@@ -301,6 +303,8 @@ public final class StormSpells {
                 Vec3 q = w.origin.add(w.dir.yRot((float) a).scale(w.r));
                 BlockPos spot = EarthSpells.standing(level, q.add(0, 0.5, 0));
                 double y = spot != null ? spot.getY() : w.origin.y;
+                if (i == 0 || i == n / 2 || i == n)
+                    StoryGlow.projectile(level, new Vec3(q.x, y + crest, q.z), w.age);
                 level.sendParticles(new DustParticleOptions(0x1F5FC8, 1.8f), q.x, y + 0.25, q.z, 1, 0.1, 0.12, 0.1, 0);
                 level.sendParticles(
                         new DustParticleOptions(0x3F8CF0, 1.5f), q.x, y + crest * 0.6, q.z, 1, 0.1, 0.12, 0.1, 0);

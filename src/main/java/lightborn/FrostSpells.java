@@ -167,7 +167,7 @@ public final class FrostSpells {
         final Vec3 vel;
         final double dmg;
         final boolean splinter;
-        int life = 20;
+        int life = 20, age;
 
         Spike(ServerPlayer owner, ServerLevel level, Vec3 pos, Vec3 vel, double dmg, boolean splinter) {
             this.owner = owner;
@@ -217,6 +217,7 @@ public final class FrostSpells {
                     new ClipContext(s.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, s.owner));
             Vec3 end = block.getType() == HitResult.Type.MISS ? next : block.getLocation();
             LivingEntity struck = firstHit(s.owner, s.pos, end, 0.3, null);
+            StoryGlow.projectile(level, end, ++s.age);
             Vec3 eye = s.owner.getEyePosition();
             for (int i = 0; i < 5; i++) {
                 Vec3 q = s.pos.lerp(end, i / 5.0);
@@ -519,6 +520,7 @@ public final class FrostSpells {
 
     /** An ice shard flies from the crystal to {@code e}, strikes it and leaves it chilled. */
     private static void strike(Sentry s, Vec3 from, LivingEntity e, double dmg) {
+        StoryGlow.beam(s.level, from, chest(e));
         SpellKit.line(s.level, from, chest(e), ParticleTypes.SNOWFLAKE, .3);
         SpellKit.line(s.level, from, chest(e), ParticleTypes.END_ROD, 1.4);
         shardLanding = true;

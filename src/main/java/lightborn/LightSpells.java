@@ -292,6 +292,7 @@ public final class LightSpells {
             level.sendParticles(
                     ParticleTypes.END_ROD, e.getX(), e.getY() + e.getBbHeight() * .6, e.getZ(), 3, .2, .2, .2, .02);
         }
+        StoryGlow.beam(level, from, end);
         if (main) ray(level, p, end, width);
         else {
             // A Prism's split beam: a thin line of light from where it splits (never near the caster's eyes).
@@ -481,6 +482,7 @@ public final class LightSpells {
             }
             if (w.vel.length() > .8) w.vel = w.vel.normalize().scale(.8);
             w.pos = w.pos.add(w.vel);
+            StoryGlow.projectile(w.level, w.pos, w.life - w.index);
             w.level.sendParticles(
                     new DustParticleOptions(0xCFF4FF, 1.2f), w.pos.x, w.pos.y, w.pos.z, 1, .02, .02, .02, 0);
             if (w.life % 2 == 0)
@@ -524,7 +526,7 @@ public final class LightSpells {
         LivingEntity ricochet;
         final double reach, width, dmg;
         final Set<LivingEntity> hitOut = new HashSet<>(), hitBack = new HashSet<>();
-        int life = 160;
+        int life = 160, age;
 
         Disc(ServerPlayer owner, Vec3 pos, Vec3 dir, double reach, double width, double dmg) {
             this.owner = owner;
@@ -601,6 +603,7 @@ public final class LightSpells {
                 }
                 d.pos = d.pos.add(to.normalize().scale(Math.min(to.length(), DISC_SPEED * 1.2)));
             }
+            StoryGlow.projectile(d.level, d.pos, ++d.age);
             var hit = d.phase == 0 ? d.hitOut : d.hitBack;
             for (var e : d.level.getEntitiesOfClass(
                     LivingEntity.class,
@@ -732,6 +735,7 @@ public final class LightSpells {
             }
             s.t++;
             Vec3 a = s.from.lerp(s.to, (s.t - 1) / (double) STAR_FALL), b = s.from.lerp(s.to, s.t / (double) STAR_FALL);
+            StoryGlow.projectile(s.level, b, s.t);
             SpellKit.line(s.level, a, b, new DustParticleOptions(0xBFD8FF, 1.4f), .5);
             s.level.sendParticles(ParticleTypes.END_ROD, b.x, b.y, b.z, 2, .05, .05, .05, .01);
             if (s.t < STAR_FALL) continue;

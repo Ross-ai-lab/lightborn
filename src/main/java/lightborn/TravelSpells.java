@@ -428,7 +428,10 @@ public final class TravelSpells {
         Vec3 from = hand(p);
         if (!caught.isEmpty()) {
             PULLS.removeIf(u -> caught.contains(u.who));
-            for (var e : caught) PULLS.add(new Pull(p, e, null, speed));
+            for (var e : caught) {
+                PULLS.add(new Pull(p, e, null, speed));
+                StoryGlow.beam(level, from, chest(e));
+            }
         } else {
             Vec3 eye = p.getEyePosition();
             BlockHitResult hit = level.clip(new ClipContext(
@@ -444,6 +447,7 @@ public final class TravelSpells {
             }
             PULLS.removeIf(u -> u.who == p);
             PULLS.add(new Pull(p, p, hit.getLocation(), speed));
+            StoryGlow.beam(level, from, hit.getLocation());
             level.sendParticles(
                     ParticleTypes.END_ROD,
                     hit.getLocation().x,
