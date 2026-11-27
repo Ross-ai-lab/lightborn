@@ -169,7 +169,8 @@ tab's footer (owner, 2026-11-17: moved out of the tab column, smaller). **Give a
 **Give all new** and **Deposit Sparks** (owner, 2026-11-24). The footer uses compact buttons beside the Ctrl + right-click hint.
 
 **One Sparks count** (owner, 2026-11-16): the chest's title bar shows the player's Sparks (carried plus stored) once,
-beside "Chest of Light", for every tab. No tab shows its own count.
+beside "Chest of Light", for every tab. The chest remembers the last open tab for each player, including
+workstation pages and the Collection category.
 
 **Tabs.** Collection is available immediately. Shop provides **Unlock Tabs** from the start and opens Daily Wares after
 one full Overworld night. Upgrade Spells, Upgrade Gear, Crafting, Furnace, Anvil, Brewing, Enchanting, Cleanse, and
@@ -180,12 +181,12 @@ Souls. The server checks purchases before accepting tab actions, and creative pl
 The Shop's **Workstation Upgrades** page sells these permanent additions for 20 Sparks each once their parent tab
 is unlocked. Furnace adds Blast Furnace (non-food recipes at double speed) and Smoker (food recipes at double
 speed). Crafting adds a Cartography page for expanding, copying and locking maps. Enchanting adds Bookshelves, for
-the full power of 15 shelves. Anvil opens on its normal workbench, with Salvage as page two and optional Smithing
-and Grindstone pages after it. A previously bought Smithing unlock still counts. The station pages remain inside the
+the full power of 15 shelves. Station item pickers include worn armor and other equipped items. Anvil opens on its
+normal workbench, with Salvage as page two and optional Smithing and Grindstone pages after it. A previously bought Smithing unlock still counts. The station pages remain inside the
 Chest of Light. Upgrade Spells and Upgrade Gear use their tab labels as headings.
 
-**The tome and gear selectors use 20-pixel item icons.** **Upgrade Spells sees the tomes inside a carried Spellstone** (owner, 2026-11-18), each in its stone's place in the
-strip on a violet rim, and upgrades them where they sit (`Spellstone.tomeAt`). **Upgrade Gear groups its strip by
+**The tome and gear selectors use 20-pixel item icons.** Item tooltips label stat bonuses from the Upgrade Tree.
+**Upgrade Spells sees the tomes inside a carried Spellstone** (owner, 2026-11-18), each in its stone's place in the strip on a violet rim, and upgrades them where they sit (`Spellstone.tomeAt`). **Upgrade Gear groups its strip by
 kind** (owner, 2026-11-18: the staffs lay scattered): helms, chests, leggings, boots and so on together, each kind in
 carried order. The bar below each damageable gear icon shows its remaining durability. **Double-clicking an item in the Collection takes what the chest keeps of it** into the bag (owner,
 2026-11-18). **An item no hand can make says where it is found** in the recipe's place (owner, 2026-11-18): a Lightborn
@@ -269,12 +270,12 @@ apparent width at any range, and by day it burns 1.6 times brighter so it reads 
   whole section layers). The sections around a ward rebuild when it appears, moves or grows. The server still keeps
   its dim fill lights (level = blocks left to the wall), which also stop natural spawns; only their look is replaced.
 - **The threshold** (owner, 2026-11-15; 2026-11-16: five times longer, both ways, day and night): crossing the dome
-  is never seamless. Walking out, its light holds you like warm syrup for **5 seconds** (sprinting tears it twice as
+  holds a player on ordinary ground. Walking out, its light holds you like warm syrup for **5 seconds** (sprinting tears it twice as
   fast, owner 2026-11-16) (you barely advance while gold
   creeps in from the screen's edges), then it tears and you break free. **Walking in, the ward pulls you in**
   (owner, 2026-11-23: from a mine shaft below, its wall held you
   off the stairs): touching the membrane from outside flashes gold and draws you toward its centre. The inward pull
-  pauses for three seconds after you break out so it cannot immediately drag you back (owner, 2026-11-24). At night,
+  pauses for **15 seconds** after you leave. Stairs and climbable blocks cross freely, going uphill or downhill. At night,
   outside, a slow heartbeat sounds (no darkened screen and no red pulse: owner, 2026-11-23), and
   dark rain runs down the screen (owner, 2026-11-17: dark raindrops, not small dots): near-black beads that streak
   downward, a new one about every two thirds of a second, at most seven (owner, 2026-11-23: half). Coming home at
@@ -360,11 +361,10 @@ than merely the full-set prize. There is no generic footer help text.
 
 ### Crafting
 
-After buying Crafting, search recipes and select one to lay its ingredients on the plate. The result shows how many you
-already own across your inventory and the Chest of Light. Successful crafts send a brief burst of gold sparks
-around the result.
-Craft once or use Craft all (up to 64 operations per click). Ordinary crafting pulls ingredients from the
-player's Chest of Light first and then carried inventory. The manual grid chooses exact stacks for recipes such
+After buying Crafting, search recipes and select one to lay its ingredients on the plate. The result shows how
+many you own and how many more your inventory and the Chest of Light can make. Successful crafts send a burst of
+gold sparks around the result. Craft once or use Craft all (up to 64 operations per click). Ordinary crafting
+pulls ingredients from the Chest of Light first and then carried inventory. The manual grid chooses exact stacks for recipes such
 as dyeing, maps or named materials. Grid slots are previews, and the server verifies the inputs and recipe again
 when the player crafts. Outputs and remainders such as milk buckets go into the player's inventory.
 
@@ -412,8 +412,9 @@ and keeps its items when the Chest closes. The screen quietly refreshes twice a 
 
 ### Salvage gear
 
-Hold one rolled or upgraded item and open **Anvil → Salvage**. Confirm the previewed item and payment
-to trade it permanently for Sparks. Basic and Uncommon pay 1, Rare 2, Legendary 3, Mythic 5, plus 1 for diamond or 2
+In **Anvil → Salvage**, pick rolled or upgraded gear from the combined inventory and Chest of Light list.
+Identical variants share a tile and salvage uses chest storage first. Confirm the previewed item and payment
+to trade it for Sparks. Basic and Uncommon pay 1, Rare 2, Legendary 3, Mythic 5, plus 1 for diamond or 2
 for netherite and 1 per purchased upgrade tier. Ordinary unupgraded gear and the Dragon's unique gifts are ineligible.
 Salvage pays for the item itself and does not add it to the collection.
 
@@ -603,11 +604,10 @@ There are no levels and no experience (owner, 2026-11-16). A character grows onl
 - **Block-spawner monsters give no rolled gear, tomes or Sparks**; their vanilla ingredient drops stay.
   Spawner origin persists through saving, conversions and slime splitting, and prevents wild-boss promotion. Trial
   spawners pay in full.
-- **New worlds start with keep-inventory**, so gear stays through death. **Death costs half the Sparks carried**
-  (owner, 2026-11-16): of the Sparks in the inventory and off hand, half (rounded up) burn away for good with a puff
-  of flame, and the rest drop where you fell, as piles that stay on the ground until picked up. A chat line says how
-  many burned and how many lie there. Sparks stored in the Chest of Light are safe. This holds with or without
-  keep-inventory; without it vanilla drops the rest of the inventory as usual.
+- **New worlds start with keep-inventory**, so gear stays through death. Death splits carried Sparks, including
+  the off hand, into thirds. One third burns away, one third drops where you fell and stays until picked up,
+  and one third returns with you. Any one or two indivisible Sparks stay with you. Sparks stored in the Chest of
+  Light are safe. With keep-inventory disabled, the retained Sparks still return on respawn.
 
 ## 5. Spells and tomes
 
@@ -654,9 +654,9 @@ its key is held (the same wind ring and breath) and throws on release or at full
 - **A bag, like the bundle.** Click a tome or eligible totem onto it to fill the first free slot, or scroll over it
   to pick the exact slot. Right-click with an empty cursor to take out the picked or last-filled item.
 - **Its screen.** Use it from the main hand to arrange the same five slots above the inventory.
-- **Totems.** A Totem of Undying or Friends & Foes' Totem of Illusion occupies one of the five normal slots
-  and activates passively when the Spellstone is held. Native damage handling decides when to trigger each
-  kind and consumes the first matching stored totem. The casting HUD marks occupied totem slots `Auto`.
+- **Totems.** Undying, Illusion and Freezing totems each occupy one of the five normal slots. Held Spellstones
+  let native damage handling trigger the first eligible totem. Friends & Foes uses the first Illusion or Freezing
+  totem in spell-slot order. The casting HUD marks totem slots `Auto`.
 - Each stored tome keeps its upgrades, awakening and cooldown. Casting writes it back to the same slot.
 - **Look:** a pearl-white opal in a thin gold rim, gold-nugget size (owner), with a gold four-point rune and flecks
   of colour that shift across its face; a rainbow comet of light circles it like a tilted ring, in front of the stone
@@ -755,7 +755,7 @@ The **shop band** column in the tables below is the tier's band (`Spell.shopTier
 | Spell | Base dmg | Mana | Cooldown | Shop band (week) | Notes |
 |---|---|---|---|---|---|
 | Arcane Bolt | 3.375 | 8 | 0.6 s | 1 | fast projectile. Arcane Echo fires three in a tight spread every sixth cast |
-| Fireball | 10 | 10 | 1.6 s | 2 | explodes r 2, sets on fire, no block damage (owner, 2026-11-18: tier 2, a little stronger) |
+| Fireball | 10 | 10 | 2.5 s | 2 | explodes r 2, sets on fire, no block damage (owner, 2026-11-18: tier 2, a little stronger) |
 | Ice Nova | 7 | 20 | 7 s | 10 | ring r 6 around you; knocks what it hits back hard and freezes it solid in a block of ice for 3 s (owner, 2026-11-18: twice the old shove, 20 mana, 7 s, tier 3 for it). Frozen, it slides back with the shove, then cannot move, turn, target or strike, and a creeper's fuse winds back; it can still be hurt, and the ice shatters when the time is up or it dies. Bosses and the vanilla giants are only rooted. Ice Prison: 5 s (`Freeze`) |
 | Arc | 8 | 15 | 2 s | 10 | jumps to 4 more targets |
 | Comet | 37.5 | 25 | 6 s | 20 | a magma boulder falls straight down from 60 blocks overhead and lands 3 s after the cast (a boss's meteor still takes 1 s), inside a thick burning ring (r 3, upgrades widen it); blast, debris, shockwave and smoke all stay inside the ring, which clears within about a second |
@@ -774,7 +774,7 @@ when they have nothing useful to do. Light and Trees keep the item ids `tome_men
 | Trees | farming | - | 100 | 30 s | 5 | a sure bone-meal pulse on crops, stems, saplings, berries, cocoa, bamboo within 15 (never grass or moss); saplings pulse until they are trees; nether wart +1 stage |
 | Reap | farming | - | 10 | 3 s | 1 | harvests ripe crops, wart, cocoa, berries within 8; drops land at your feet, one seed replants |
 | Excavate | mining | - | 10 | 2 s | 5 | 3x3, 3 deep into the looked-at face (reach 6); mines like an iron pickaxe; skips obsidian-hard blocks, fluids, chests and spawners; drops at your feet |
-| Ore Sight | mining | - | 25 | 60 s | 10 | the nearest 80 ores within 15 glow through stone in their own colour for 10 minutes (at most 400 glowing at once; a mined ore's glow goes out) |
+| Ore Sight | mining | - | 100 | 240 s | 10 | up to 120 ores within 10 blocks glow through stone in their own colour for 4 minutes (at most 400 glowing at once; a mined ore's glow goes out) |
 | Felling | farming | - | 100 | 45 s | 1 | the looked-at tree's whole trunk (up to 256 logs, reach 6) falls, merged into stacks at your feet; refuses on logs with no natural leaves (a cabin wall) |
 | Herd Call | farming | - | 20 | 10 s | 1 | every grown animal within 10 falls in love as if fed |
 | Forge Fire | mining | - | 25 | 20 s | 5 | smelts up to 32 carried raw ores, ore blocks, raw meat, raw fish and potatoes; never logs or sand |
@@ -811,7 +811,7 @@ world turns into a Water Splash tome, wear and all, the moment it is in an inven
 
 | Spell | Kind | Base | Mana | Cooldown | Shop band (week) | Effect |
 |---|---|---|---|---|---|---|
-| Gravity Well | attack | 10 | 35 | 9 s | 15 | a spinning black star where you aim (32): drags every creature within 7 to its heart for 3 s (heavy ones resist by their knockback resistance), biting 30% of the damage each half second, then implodes for the full damage in r 4 and throws them up |
+| Gravity Well | attack | 7.5 | 50 | 13 s | 15 | aim up to 40 blocks away. Pulls creatures within 8.75 for 3 s, bites for 30% damage each half second, and implodes in a 5-block radius |
 | Glacial Spike | attack | 7 | 10 | 1 s | 5 | fast ice lance; chills what it hits (Slowness, 2.5 s); a target already slowed or frozen (a spike, Ice Nova, powder snow) shatters for x3 and the chill is spent. The rhythm: chill, shatter, chill |
 | Water Splash | attack | 8 | 20 | 3 s | 5 | a wave across a 70-degree arc, 8 blocks: strikes, puts out fire, throws back |
 | Earthshatter | attack | 12 | 25 | 6 s | 15 | the ground splits along your gaze, a block a tick, 14 long: stone spikes (pointed dripstone stacked base, frustum, tip, about 2.4 tall, leaning) burst up, stand 3 s and sink; every creature within 1.6 of the line is struck once and thrown up. Climbs a step, stops at a wall or cliff; needs solid ground under you |
@@ -883,7 +883,7 @@ Rewind, Twincast).
 | Tether | utility | - | 15 | 3 s | 5 | a line of light (24) pulls you to the block you aim at, past any creature in the way; pulling a creature to you is the Lasso perk and a soft landing the Soft Landing upgrade (owner, 2026-11-22) |
 | Thornfield | attack | 1 a second | 30 | 10 s | 5 | Roots grow for 8 s in an oval where you aim. The thicket gives off temporary light, slows monsters by 22.5%, and cuts them once a second. |
 | Lightbrand | attack | 3 a blow | 25 | 3 min | 5 | for a minute (owner, 2026-11-22) every weapon you hold (a sword, axe, mace or trident) spills light as the Light Sword does, seen by everyone (the synced `lightborn:lightbrand` flag), and lights the dark round you like one more piece of Light gear; each melee blow you land deals the brand's damage again as light and sets what it hits alight 3 s |
-| Ball Lightning | attack | 3 a zap | 30 | 6 s | 10 | a luminous orb passes through blocks for 8 s at 0.104 blocks per tick, zapping the three monsters nearest it within 5 every half second |
+| Ball Lightning | attack | 3 a zap | 30 | 6 s | 10 | a luminous orb passes through blocks for 8 s at 0.104 blocks per tick, zapping the three monsters nearest it within 5 every 12–13 ticks, 20% fewer zaps |
 | Blade Ring | attack | 4 a cut | 30 | 15 s | 10 | three glowing swords circle you 2.5 out for 10 s; a monster within the ring is cut every 10 ticks (more blades, more often) |
 | Rewind | defence | - | 30 | 60 s | 10 | marks where you stand; 10 s later (owner, 2026-11-22), counting down on the action bar as Homeward does, you are pulled back there, facing as you did, with the health you had then if it was more; a blow that would kill you meanwhile pulls you back at once instead; a lilac column marks the spot |
 | Twincast | utility | - | 30 | none (owner, 2026-11-22) | 15 | the next spell you cast within 5 s is cast again 0.6 s later, free |
@@ -1856,6 +1856,14 @@ it climbs, leaning with the wind, its billows rolling upward, fading out at the 
 boils off the core. The server tells each player the nearest ten fountains of their dimension within 768 blocks
 (`DarkNests.SMOKE`, synced per player); a fountain beyond the render distance stands on its true bearing at seven tenths
 of it, at the same apparent size (`NestSmokeView`, texture `tools/make_nest_smoke.py`).
+
+### Light Fountains
+
+Light Fountains are rare Overworld discoveries. The terrain is surveyed in at most one chunk per 48 × 48 chunk region,
+including existing worlds as their chunks load. They appear on open natural ground away from wards and nearby Dark
+Fountains. Their quartz, prismarine, and glowing core mark a peaceful place with one shared reward. Right-click the
+core to discover a cache of gold and amethyst, meet a traveling Pilgrim of the Light, or release a friendly wisp and
+receive a healing blessing. Every outcome grants Sparks. A claimed fountain stays lit and has given its reward.
 
 ## 10. Bosses
 

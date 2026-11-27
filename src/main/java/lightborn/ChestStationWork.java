@@ -31,7 +31,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.CartographyTableMenu;
@@ -604,7 +603,7 @@ public final class ChestStationWork {
         var chest = new ArrayList<Boolean>();
         var bag = new ArrayList<Boolean>();
         for (var stack : Collection.storage(p)) if (work.accepts(slot, stack)) merge(stacks, chest, bag, stack, true);
-        for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
             var stack = p.getInventory().getItem(i);
             if (work.accepts(slot, stack)) merge(stacks, chest, bag, stack, false);
         }
@@ -700,7 +699,7 @@ public final class ChestStationWork {
             taken = Collection.spendStored(p, id, count);
         boolean fromChest = taken > 0;
         var inventory = p.getInventory();
-        for (int i = 0; i < Inventory.INVENTORY_SIZE && taken < count; i++) {
+        for (int i = 0; i < inventory.getContainerSize() && taken < count; i++) {
             var stack = inventory.getItem(i);
             if (!ItemStack.isSameItemSameComponents(stack, want)) continue;
             int n = Math.min(count - taken, stack.getCount());

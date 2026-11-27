@@ -110,6 +110,8 @@ public final class ModData {
             id("boss_kills"), b -> b.persistent(BossKind.CODEC.listOf()).copyOnDeath());
     static final AttachmentType<Long> ECLIPSE_UNTIL = AttachmentRegistry.create(id("eclipse_until"));
     static final AttachmentType<Long> PLATE_NEXT = AttachmentRegistry.create(id("plate_next"));
+    static final AttachmentType<Integer> SPARKS_AFTER_RESPAWN = AttachmentRegistry.create(
+            id("sparks_after_respawn"), b -> b.persistent(Codec.INT).copyOnDeath());
     static final AttachmentType<Boolean> PLAYER_DEATH_SETTLED = AttachmentRegistry.create(id("player_death_settled"));
     public static final AttachmentType<Boolean> SPAWNER_MONSTER =
             AttachmentRegistry.create(id("spawner_monster"), b -> b.persistent(Codec.BOOL));

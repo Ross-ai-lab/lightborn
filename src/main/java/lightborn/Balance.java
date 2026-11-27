@@ -227,6 +227,4 @@ public final class Balance {
      */
     /** After dawn a Cleanse-cracked ward heals one crack this often (ten seconds; must be a multiple of 10). */
     public static final int SCAR_HEAL_TICKS = 200;
-    /** Share of the carried Sparks that burn away for good on death; the rest drop where you fell. */
-    public static final double DEATH_SPARK_LOSS = 0.5;
 }

@@ -427,7 +427,7 @@ public final class LightGearTree {
         int[] chosen = chosen(s);
         var b = ItemAttributeModifiers.builder();
         for (var e : base.modifiers()) {
-            if (!light && ours(e.modifier())) continue;
+            if (!light && isTreeModifier(e.modifier())) continue;
             if (e.display() == null) b.add(e.attribute(), e.modifier(), e.slot());
             else b.add(e.attribute(), e.modifier(), e.slot(), e.display());
         }
@@ -465,7 +465,7 @@ public final class LightGearTree {
         return true;
     }
 
-    private static boolean ours(AttributeModifier m) {
+    public static boolean isTreeModifier(AttributeModifier m) {
         return m.id().getNamespace().equals(Lightborn.MOD_ID)
                 && m.id().getPath().startsWith("light_tree_");
     }

@@ -6,7 +6,7 @@ import java.util.List;
  * The spells. Each lives in its own tome: hold the tome in the off hand and right-click with a staff.
  * Numbers are base values, before Spell Power and upgrades.
  * Mana and cooldowns are the owner's own per-spell numbers (bolt 8 / 1 s, fireball 16 / 2 s, frost nova 18 / 5 s,
- * chain 15 / 2 s, meteor 30 / 6 s, blink 40 / 10 s, Trees 30 s, Excavate 10 mana, Ore Sight 1 min). The other
+ * chain 15 / 2 s, meteor 30 / 6 s, blink 40 / 10 s, Trees 30 s, Excavate 10 mana). The other
  * non-combat spells carry first-pass numbers.
  * For defence spells baseDamage is their power (shield or heal), scaled exactly like damage.
  */
@@ -26,7 +26,7 @@ public enum Spell {
             "Fireball",
             "minecraft:fire_charge",
             10,
-            32,
+            50,
             10,
             2,
             true,
@@ -117,12 +117,12 @@ public enum Spell {
     ORE_SIGHT(
             "Ore Sight",
             "minecraft:spyglass",
-            25,
-            1200,
+            100,
+            4800,
             0,
             3,
             true,
-            "Ores within 15 blocks glow through stone for 10 minutes.",
+            "Ores within 10 blocks glow through stone for 4 minutes.",
             Kind.MINING),
     FELLING(
             "Felling",
@@ -191,12 +191,12 @@ public enum Spell {
     GRAVITY_WELL(
             "Gravity Well",
             "minecraft:crying_obsidian",
-            35,
-            180,
-            10,
+            50,
+            260,
+            7.5,
             4,
             true,
-            "A collapsing star where you aim: drags every creature within 7 blocks in for 3 s, then implodes and throws them up.",
+            "Aim up to 40 blocks away. The star pulls creatures within 8.75 blocks for 3 s, then implodes and throws them up.",
             Kind.ATTACK),
     GLACIAL_SPIKE(
             "Glacial Spike",
@@ -508,7 +508,7 @@ public enum Spell {
             3,
             true,
             "A shining orb drifts through walls for 8 seconds, zapping the three monsters nearest it (within"
-                    + " 5 blocks) every half second.",
+                    + " 5 blocks) about every 0.63 seconds.",
             Kind.ATTACK),
     BLADE_RING(
             "Blade Ring",

@@ -319,6 +319,8 @@ public class CollectionScreen extends Screen {
         if (index >= 0) collection.show(index);
         var tab = open();
         if (tab != null) tab.opened();
+        if (built && canRestore(selected) && selected != ChestTabs.lastTab(minecraft.player))
+            ClientPlayNetworking.send(new ChestTabs.Remember(chest, selected));
         layout();
     }
 
@@ -338,11 +340,23 @@ public class CollectionScreen extends Screen {
                             .build()));
         built = true;
         ClientPlayNetworking.send(new LightShop.Ask(chest));
-        // A fresh chest opens on the Shop once it is there, else on the Collection (owner, 2026-11-18: the Shop waits
-        // for the first night).
-        if (selected == Integer.MIN_VALUE)
-            selected = minecraft.player != null && ChestTabs.shop(minecraft.player) ? SHOP : collection.set;
+        if (selected == Integer.MIN_VALUE) {
+            int last = minecraft.player == null ? Integer.MIN_VALUE : ChestTabs.lastTab(minecraft.player);
+            if (canRestore(last)) select(last);
+            else select(minecraft.player != null && ChestTabs.shop(minecraft.player) ? SHOP : collection.set);
+        }
         layout();
+    }
+
+    private boolean canRestore(int code) {
+        if (minecraft == null || minecraft.player == null) return false;
+        if (code >= 0) return code < Collection.categories().size();
+        if (shownTabs().stream().noneMatch(tab -> tab.code() == parent(code))) return false;
+        for (var page : PAGES) {
+            if (page.code() == code && page.unlock() != null)
+                return ChestStations.owned(minecraft.player, page.unlock());
+        }
+        return code != SALVAGE || ChestStations.owned(minecraft.player, ChestStations.Station.ANVIL);
     }
 
     /** Every tab places its widgets: the open one shows them, the rest hide theirs. */

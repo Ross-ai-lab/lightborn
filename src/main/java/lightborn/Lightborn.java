@@ -31,6 +31,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -43,6 +44,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gamerules.GameRules;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -70,6 +72,7 @@ public class Lightborn implements ModInitializer {
         ModData.init();
         SteadyFood.init();
         ChestTabs.init();
+        LightFountains.init();
         SurfaceLights.init();
         WardCombat.init();
         NightSpawns.init();
@@ -296,6 +299,15 @@ public class Lightborn implements ModInitializer {
             StaffFlight.onDisconnect(handler.player);
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+            int sparks = newPlayer.getAttachedOrElse(ModData.SPARKS_AFTER_RESPAWN, 0);
+            newPlayer.removeAttached(ModData.SPARKS_AFTER_RESPAWN);
+            for (int remaining = sparks; remaining > 0; ) {
+                int count = Math.min(remaining, ModItems.SPARK.getDefaultMaxStackSize());
+                newPlayer
+                        .getInventory()
+                        .placeItemBackInInventory(new ItemStack(ModItems.SPARK, count), Prediction.SERVER_ONLY);
+                remaining -= count;
+            }
             PlayerBonuses.apply(newPlayer);
             clearExperience(newPlayer);
             newPlayer.setHealth(newPlayer.getMaxHealth());
@@ -337,7 +349,6 @@ public class Lightborn implements ModInitializer {
         ChestTravel.forget(player);
         Progression.setMana(player, (float) Progression.maxMana(player));
         CollectionLight.release(player);
-        dropSparks(player);
         Bosses.rememberDeath(player, source);
         Cleanse.onDeath(player);
         HexSpells.onDeath(player);
@@ -471,23 +482,27 @@ public class Lightborn implements ModInitializer {
         return Balance.KILL_SPARKS[monsterTier(dead)];
     }
 
-    /**
-     * On death half the Sparks the player carries burn away for good (rounded up) and the rest drop where they fell,
-     * kept on the ground until picked up (owner, 2026-11-16). Sparks stored in the Chest of Light are safe. Gear is
-     * kept as before; without kept gear vanilla drops the rest of the inventory. Returns the Sparks dropped.
-     */
-    static int dropSparks(ServerPlayer player) {
+    /** Split carried Sparks before vanilla drops the inventory. Remainders stay with the player. */
+    public static int dropSparks(ServerPlayer player) {
+        if (Boolean.TRUE.equals(player.getAttached(ModData.PLAYER_DEATH_SETTLED))) return 0;
         ServerLevel level = player.level();
         var inventory = player.getInventory();
         int total = 0;
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
-            if (!stack.is(ModItems.SPARK)) continue;
-            total += stack.getCount();
-            inventory.setItem(i, ItemStack.EMPTY);
+            if (stack.is(ModItems.SPARK)) total += stack.getCount();
         }
         if (total == 0) return 0;
-        int lost = (int) Math.ceil(total * Balance.DEATH_SPARK_LOSS), dropped = total - lost;
+        int lost = total / 3, dropped = total / 3, kept = total - lost - dropped;
+        boolean keepInventory = level.getGameRules().get(GameRules.KEEP_INVENTORY);
+        int remove = keepInventory ? lost + dropped : total;
+        for (int i = inventory.getContainerSize() - 1; i >= 0 && remove > 0; i--) {
+            ItemStack stack = inventory.getItem(i);
+            if (stack.is(ModItems.SPARK))
+                remove -= inventory.removeItem(i, remove).getCount();
+        }
+        if (!keepInventory) player.setAttached(ModData.SPARKS_AFTER_RESPAWN, kept);
+        if (lost == 0) return 0;
         for (int left = dropped; left > 0; ) {
             int n = Math.min(left, ModItems.SPARK.getDefaultMaxStackSize());
             ItemEntity drop = new ItemEntity(
@@ -499,9 +514,9 @@ public class Lightborn implements ModInitializer {
         }
         level.sendParticles(
                 ParticleTypes.SMALL_FLAME, player.getX(), player.getY() + 1, player.getZ(), 20, .4, .6, .4, .02);
-        player.sendSystemMessage(Component.literal(lost + (lost == 1 ? " Spark" : " Sparks") + " burned away"
-                        + (dropped > 0 ? "; " + dropped + " lie where you fell." : "."))
-                .withStyle(ChatFormatting.GOLD));
+        player.sendSystemMessage(
+                Component.literal("Sparks · " + lost + " burned, " + dropped + " dropped, " + kept + " kept.")
+                        .withStyle(ChatFormatting.GOLD));
         return dropped;
     }
 

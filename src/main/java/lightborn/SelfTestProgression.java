@@ -49,7 +49,7 @@ final class SelfTestProgression {
 
     /**
      * There is no experience (owner, 2026-11-16): nothing raises vanilla's level or points, no orb ever appears, and a
-     * death drops every carried Spark while gear is kept.
+     * death divides carried Sparks between the ground, the player, and the Sparks that burn away.
      */
     static void testExperience() {
         FakePlayer p = FakePlayer.get(
@@ -109,7 +109,7 @@ final class SelfTestProgression {
                 .size();
         check("grindstone_no_xp", !ground.isEmpty() && orbs == 0, ground.isEmpty() ? "no result" : orbs + " orbs");
 
-        // Death burns half the carried Sparks (rounded up) and drops the rest where the player fell; gear stays.
+        // Death splits carried Sparks into thirds and keeps the leftover indivisible Sparks.
         var rules = level.getGameRules();
         boolean keptByDefault = rules.get(GameRules.KEEP_INVENTORY);
         rules.set(GameRules.KEEP_INVENTORY, true, level.getServer());
@@ -126,16 +126,30 @@ final class SelfTestProgression {
         int onGround = piles.stream().mapToInt(e -> e.getItem().getCount()).sum();
         boolean kept = piles.stream().allMatch(e -> e.getAge() < 0);
         check(
-                "death_burns_half_the_sparks_keeps_gear",
+                "death_splits_sparks_into_thirds_and_keeps_gear",
                 keptByDefault
-                        && dropped == 5
-                        && onGround == 5
+                        && dropped == 3
+                        && onGround == 3
                         && kept
-                        && Enchanting.count(p, ModItems.SPARK) == 0
+                        && Enchanting.count(p, ModItems.SPARK) == 4
                         && p.getInventory().getItem(0).is(Items.DIAMOND_SWORD),
                 "keep gear=" + keptByDefault + ", dropped " + dropped + ", on ground " + onGround + ", kept " + kept
                         + ", left " + Enchanting.count(p, ModItems.SPARK));
         piles.forEach(Entity::discard);
+        rules.set(GameRules.KEEP_INVENTORY, false, level.getServer());
+        int withoutKeepInventory = Lightborn.dropSparks(p);
+        check(
+                "death_saves_retained_sparks_for_respawn_without_keep_inventory",
+                withoutKeepInventory == 1
+                        && Enchanting.count(p, ModItems.SPARK) == 0
+                        && p.getAttachedOrElse(ModData.SPARKS_AFTER_RESPAWN, 0) == 2,
+                withoutKeepInventory);
+        p.removeAttached(ModData.SPARKS_AFTER_RESPAWN);
+        level.getEntitiesOfClass(
+                        ItemEntity.class,
+                        new AABB(lostAt).inflate(3),
+                        e -> e.getItem().is(ModItems.SPARK))
+                .forEach(Entity::discard);
         rules.set(GameRules.KEEP_INVENTORY, keptByDefault, level.getServer());
     }
 

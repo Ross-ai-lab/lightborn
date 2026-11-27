@@ -317,7 +317,7 @@ final class SelfTestSpells {
         // The owner's per-spell numbers (mana / cooldown), and regen a third of the first version's then +40%.
         int[][] want = {
             {8, 12},
-            {10, 32},
+            {10, 50}, // Fireball
             {20, 140}, // Frost Nova: 20 mana, 7 s (owner, 2026-11-18)
             {15, 40},
             {25, 120},
@@ -327,14 +327,14 @@ final class SelfTestSpells {
             {100, 600},
             {10, 60},
             {10, 40},
-            {25, 1200},
+            {100, 4800}, // Ore Sight
             {100, 900}, // Felling (owner, 2026-11-23: 100 mana, 45 s)
             {20, 200},
             {25, 400},
             {10, 100},
             {100, 3600},
             {40, 1200},
-            {35, 180},
+            {50, 260}, // Gravity Well
             {10, 20},
             {20, 60},
             {25, 120},

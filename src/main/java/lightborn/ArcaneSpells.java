@@ -310,7 +310,7 @@ public final class ArcaneSpells {
     // ---------------------------------------------------------------- Gravity Well
 
     static final int WELL_TICKS = 60;
-    static final double WELL_RANGE = 32, WELL_PULL = 7, WELL_BURST = 4;
+    static final double WELL_RANGE = 40, WELL_PULL = 8.75, WELL_BURST = 5;
     /** Each half second inside the well costs this share of the spell's damage; the collapse costs the whole. */
     static final double WELL_TICK_SHARE = 0.3;
 
@@ -346,7 +346,7 @@ public final class ArcaneSpells {
         Vec3 aim = aimPoint(p, WELL_RANGE);
         if (aim == null) {
             p.sendSystemMessage(
-                    Component.literal("Too far: aim at the ground within 32 blocks")
+                    Component.literal("Too far: aim at the ground within 40 blocks")
                             .withStyle(ChatFormatting.GRAY),
                     true);
             return false;

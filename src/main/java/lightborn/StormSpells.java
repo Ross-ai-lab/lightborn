@@ -383,6 +383,7 @@ public final class StormSpells {
 
     static final double ORB_SPEED = .104, ORB_ZAP = 5;
     static final int ORB_TICKS = 160, ORB_TARGETS = 3;
+    private static final int ORB_ZAP_RATE = 2, ORB_ZAP_PERIOD = 25;
 
     static final class Orb {
         final CastContext.Cast cast = CastContext.elemental();
@@ -407,7 +408,7 @@ public final class StormSpells {
 
     static final List<Orb> ORBS = new ArrayList<>();
 
-    /** A crackling orb drifts slowly along your aim, zapping the nearest monsters round it every half second. */
+    /** A crackling orb drifts slowly along your aim, zapping the nearest monsters around it twice every 25 ticks. */
     static boolean ballLightning(ServerLevel level, ServerPlayer p, double dmg) {
         Vec3 look = p.getLookAngle();
         ORBS.add(new Orb(
@@ -453,7 +454,7 @@ public final class StormSpells {
             }
             o.pos = next;
             if (o.age % 4 == 1) StoryGlow.near(o.level, o.pos, 15, 10);
-            if (o.age % 10 == 0) {
+            if (o.age * ORB_ZAP_RATE / ORB_ZAP_PERIOD > (o.age - 1) * ORB_ZAP_RATE / ORB_ZAP_PERIOD) {
                 var prey = Perks.nearestMonsters(o.owner, null, o.pos, o.zap, o.targets);
                 for (var e : prey) {
                     zigzag(o.level, o.pos, chest(e));

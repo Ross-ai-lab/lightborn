@@ -330,7 +330,12 @@ final class CraftingTab extends ChestTab {
                 var item = view.output().getItem();
                 int owned = mc().player.getInventory().countItem(item)
                         + Collection.stored(mc().player, Collection.idOf(item)).getCount();
-                centered(g, "Owned: " + owned, rx, ry + 49, DIM);
+                String count = "Owned: " + owned + "  ·  Can craft: " + view.craftable();
+                if (font().width(count) <= labelWidth) centered(g, count, rx, ry + 49, DIM);
+                else {
+                    centered(g, "Owned: " + owned, rx, ry + 47, DIM);
+                    centered(g, "Can craft: " + view.craftable(), rx, ry + 57, GOLD);
+                }
             }
             if (mx >= rx - 26 && mx <= rx + 26 && my >= ry - 43 && my <= ry + 23) hovered = view.output();
         }

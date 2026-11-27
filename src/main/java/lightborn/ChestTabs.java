@@ -4,7 +4,13 @@ import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
@@ -94,7 +100,38 @@ public final class ChestTabs {
     private static Boolean wasNight;
 
     /** Loads the class at start-up, so its saved attachments are registered before any player loads. */
-    static void init() {}
+    private static final AttachmentType<Integer> LAST_TAB = AttachmentRegistry.<Integer>create(
+            ModData.id("last_chest_tab"),
+            b -> b.persistent(Codec.INT)
+                    .copyOnDeath()
+                    .syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+
+    public record Remember(BlockPos chest, int tab) implements CustomPacketPayload {
+        public static final Type<Remember> TYPE = new Type<>(ModData.id("remember_chest_tab"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Remember> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, Remember::chest, ByteBufCodecs.VAR_INT, Remember::tab, Remember::new);
+
+        @Override
+        public Type<Remember> type() {
+            return TYPE;
+        }
+    }
+
+    public static int lastTab(Player player) {
+        return player.getAttachedOrElse(LAST_TAB, Integer.MIN_VALUE);
+    }
+
+    static void init() {
+        PayloadTypeRegistry.serverboundPlay().register(Remember.TYPE, Remember.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Remember.TYPE, (remember, context) -> {
+            var player = context.player();
+            int tab = remember.tab();
+            if (tab >= -16
+                    && tab < Collection.categories().size()
+                    && lastTab(player) != tab
+                    && LightShop.near(player, remember.chest())) player.setAttached(LAST_TAB, tab);
+        });
+    }
 
     /** Once a second: the night watch, and whether the Book of Souls has turned up in a player's bag. */
     static void tick(MinecraftServer server) {

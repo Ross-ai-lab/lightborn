@@ -78,6 +78,7 @@ public final class ChestCrafting {
             int page,
             int pages,
             int crafted,
+            int craftable,
             String message)
             implements CustomPacketPayload {
         public static final Type<Show> TYPE = new Type<>(ModItems.id("craft_show"));
@@ -98,6 +99,8 @@ public final class ChestCrafting {
                 Show::pages,
                 ByteBufCodecs.VAR_INT,
                 Show::crafted,
+                ByteBufCodecs.VAR_INT,
+                Show::craftable,
                 ByteBufCodecs.stringUtf8(220),
                 Show::message,
                 Show::new);
@@ -299,7 +302,19 @@ public final class ChestCrafting {
                 page,
                 pages,
                 created,
+                craftable(stock, preview, ask.manual()),
                 message);
+    }
+
+    private static int craftable(Stock stock, Plan preview, boolean manual) {
+        if (preview == null) return 0;
+        int batches = manual
+                ? preview.used().entrySet().stream()
+                        .mapToInt(entry -> stock.byKey().get(entry.getKey()).getCount() / entry.getValue())
+                        .min()
+                        .orElse(0)
+                : stock.contents().getBiggestCraftableStack(preview.recipe().value(), null);
+        return batches * preview.result().getCount();
     }
 
     private static ItemStack stockForCell(ServerPlayer player, String key) {

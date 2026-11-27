@@ -25,7 +25,7 @@ abstract class SpellstoneTotemMixin {
     @Mixin(LivingEntity.class)
     abstract static class Hands {
         @ModifyReturnValue(method = "getItemInHand", at = @At("RETURN"))
-        private ItemStack lightborn$illusionTotem(ItemStack actual, InteractionHand hand) {
+        private ItemStack lightborn$companionTotem(ItemStack actual, InteractionHand hand) {
             return Spellstone.damageHand((LivingEntity) (Object) this, hand, actual, false);
         }
 

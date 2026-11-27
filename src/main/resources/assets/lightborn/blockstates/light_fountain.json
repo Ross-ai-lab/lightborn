@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "spent=false": {
+      "model": "lightborn:block/light_fountain"
+    },
+    "spent=true": {
+      "model": "lightborn:block/light_fountain"
+    }
+  }
+}

@@ -567,7 +567,7 @@ final class SelfTest {
                         && WorkSpells.verdantRadius() == 15
                         && WorkSpells.reapRadius() == 8
                         && WorkSpells.excavateDepth() == 3
-                        && WorkSpells.oreSightRadius() == 15
+                        && WorkSpells.oreSightRadius() == 10
                         && WorkSpells.forgeBudget() == 32
                         && WorkSpells.gatherRadius() == 16
                         && TravelSpells.homewardTicks() == 200,

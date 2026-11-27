@@ -489,7 +489,8 @@ public class VisualTest implements FabricClientGameTest {
                             lightborn.ChestStations.Station.CRAFTING,
                             lightborn.ChestStations.Station.CARTOGRAPHY,
                             lightborn.ChestStations.Station.ENCHANTING,
-                            lightborn.ChestStations.Station.BOOKSHELVES))
+                            lightborn.ChestStations.Station.BOOKSHELVES,
+                            lightborn.ChestStations.Station.ANVIL))
                         lightborn.ChestStations.purchase(p, chestAt, station.ordinal());
                     p.setAttached(ModData.STORAGE, List.of(new ItemStack(ModItems.SPARK, 100)));
                     p.getInventory().setItem(0, new ItemStack(Items.OAK_LOG, 4));
@@ -619,6 +620,54 @@ public class VisualTest implements FabricClientGameTest {
                         ctx.computeOnClient(mc -> chest.outOfFrame().isEmpty()
                                 && chest.cutLabels().isEmpty()),
                         "Enchanting overflowed its frame or clipped a button");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var fromChest = lightborn.LootRoller.roll(
+                            p.getRandom(), lightborn.LootRoller.Rarity.RARE, ModItems.Tier.IRON, ModItems.Kind.AXE);
+                    var fromBag = lightborn.LootRoller.roll(
+                            p.getRandom(), lightborn.LootRoller.Rarity.RARE, ModItems.Tier.IRON, ModItems.Kind.SWORD);
+                    p.setAttached(ModData.STORAGE, List.of(fromChest));
+                    p.getInventory().setItem(17, fromBag);
+                });
+                ctx.runOnClient(mc -> chest.select(CollectionScreen.ANVIL));
+                ctx.waitTicks(6);
+                chestButton(ctx, "Salvage");
+                ctx.waitTicks(8);
+                var first = ctx.computeOnClient(mc -> {
+                    var search = mc.gui.screen().children().stream()
+                            .filter(net.minecraft.client.gui.components.EditBox.class::isInstance)
+                            .map(net.minecraft.client.gui.components.EditBox.class::cast)
+                            .filter(net.minecraft.client.gui.components.EditBox::isVisible)
+                            .findFirst()
+                            .orElseThrow();
+                    return new double[] {search.getX() + (search.getWidth() - 88) / 2.0 + 10, search.getY() + 31};
+                });
+                clickGui(ctx, first);
+                ctx.waitTicks(4);
+                ctx.runOnClient(mc -> mc.gui.toastManager().clear());
+                ctx.getInput().setCursorPos(15, 15);
+                ctx.takeScreenshot("lightborn_chest_salvage_picker");
+                chestButton(ctx, "Salvage gear");
+                chestButton(ctx, "Confirm salvage");
+                ctx.waitTicks(8);
+                Soft.require(
+                        sp.getServer().computeOnServer(server -> {
+                            var p = player(server);
+                            return Collection.stored(p, "minecraft:iron_axe").isEmpty()
+                                    && !p.getInventory().getItem(17).isEmpty()
+                                    && lightborn.ChestTabs.lastTab(p) == CollectionScreen.SALVAGE;
+                        }),
+                        "Salvage did not consume the selected stored gear or remember the tab");
+                ctx.setScreen(() -> null);
+                ctx.runOnClient(mc -> mc.gui.setScreen(new CollectionScreen(chestAt)));
+                ctx.waitTicks(8);
+                Soft.require(
+                        ctx.computeOnClient(mc -> mc.gui.screen().children().stream()
+                                .filter(Button.class::isInstance)
+                                .map(Button.class::cast)
+                                .anyMatch(b ->
+                                        b.visible && b.getMessage().getString().equals("Salvage gear"))),
+                        "The Chest of Light did not reopen on Salvage");
                 ctx.setScreen(() -> null);
             }
 
@@ -1989,6 +2038,32 @@ public class VisualTest implements FabricClientGameTest {
                                         && lightborn.TomeItem.spellOf(slots.getFirst()) == Spell.ARCANE_BOLT;
                             }),
                             "A low-health hit did not trigger the stored Totem of Illusion");
+                    Soft.require(
+                            sp.getServer().computeOnServer(server -> {
+                                var p = player(server);
+                                var stone = p.getOffhandItem();
+                                var freezing = new ItemStack(BuiltInRegistries.ITEM.getValue(
+                                        Identifier.parse("friendsandfoes:totem_of_freezing")));
+                                var slots = lightborn.Spellstone.tomes(stone);
+                                slots.set(3, freezing);
+                                lightborn.Spellstone.store(stone, slots);
+                                p.removeAllEffects();
+                                p.setAbsorptionAmount(0);
+                                p.damageCooldownTime = 0;
+                                p.setHealth(7);
+                                var zombie = EntityTypes.ZOMBIE.create(p.level(), EntitySpawnReason.COMMAND);
+                                zombie.setPos(p.position().add(2, 0, 0));
+                                p.level().addFreshEntity(zombie);
+                                p.hurtServer(p.level(), p.damageSources().mobAttack(zombie), 1);
+                                boolean frosted = zombie.getTicksFrozen() > 0;
+                                zombie.discard();
+                                return lightborn.Spellstone.isTotem(freezing)
+                                        && frosted
+                                        && lightborn.Spellstone.tomes(stone)
+                                                .get(3)
+                                                .isEmpty();
+                            }),
+                            "A stored Totem of Freezing did not apply its native freeze and consume its spell slot");
                 }
             }
 

@@ -8,18 +8,19 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Crossing the ward's edge is never seamless (owner, 2026-11-15; 2026-11-16: five times as long, the same both ways,
- * day and night). Pressing through, the dome's light holds you like warm syrup: for about five seconds you barely
- * advance while gold creeps in from the edges of the screen, then it tears and you break through. Coming home is the
- * other way round: the ward pulls you in (owner, 2026-11-23: climbing into it from a mine below left you stuck). Leaving
+ * The membrane holds outbound players on ordinary ground for about five seconds, with a faster sprint-through.
+ * Stairs and climbable blocks let players pass freely. Coming home, the ward pulls you in after the exit grace period.
+ * Leaving
  * at night, you hear a slow heartbeat (sound only) and dark rain runs down the screen (owner, 2026-11-17: dark raindrops, not small
  * dots; 2026-11-23: half as many, and no darkened screen). Coming home at night ends in a soft chime.
  *
@@ -34,7 +35,7 @@ final class WardThreshold {
     /** Ticks of pressing through before the ward lets go: five seconds, either way. */
     private static final float HOLD_TICKS = 100;
 
-    private static final int REENTRY_DELAY = 60;
+    private static final int REENTRY_DELAY = 15 * 20;
     /**
      * The membrane is a band SKIN either side of the ward's radius: you are held from the side you came from, and sink
      * at most SINK into it (just past the radius) before it tears.
@@ -115,7 +116,15 @@ final class WardThreshold {
 
         // Coming home, the ward pulls you in (owner, 2026-11-23): from a mine shaft below, its wall held you off the
         // stairs. Each tick in the membrane draws you toward its centre, with the tear's flash on first touch.
-        if (ward != null && side < 0 && reentryDelay == 0 && !inside && !beyond) {
+        boolean stairs = ward != null && !inside && !beyond && onStairs(mc);
+        if (stairs) {
+            pressure = 0;
+            lastPressure = 0;
+            if (side > 0 && d >= r) {
+                reentryDelay = REENTRY_DELAY;
+                side = -1;
+            }
+        } else if (ward != null && side < 0 && reentryDelay == 0 && !inside && !beyond) {
             Vec3 in = ward.position().subtract(body).normalize();
             if (pressure == 0) {
                 flash = 8;
@@ -190,6 +199,18 @@ final class WardThreshold {
             heartbeat = 0;
         }
         wasOutside = exposed;
+    }
+
+    private static boolean onStairs(Minecraft mc) {
+        var player = mc.player;
+        if (player.onClimbable()) return true;
+        var feet = player.getBoundingBox().deflate(.001);
+        var low = BlockPos.containing(feet.minX, feet.minY - .65, feet.minZ);
+        var high = BlockPos.containing(feet.maxX, feet.minY + .15, feet.maxZ);
+        for (var pos : BlockPos.betweenClosed(low, high)) {
+            if (mc.level.getBlockState(pos).is(BlockTags.STAIRS)) return true;
+        }
+        return false;
     }
 
     private static void breakThrough(Minecraft mc, Vec3 through, boolean night) {

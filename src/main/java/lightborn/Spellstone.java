@@ -57,12 +57,12 @@ public final class Spellstone {
     private Spellstone() {}
 
     public static final int SLOTS = 5;
-    private static final Identifier ILLUSION_TOTEM = Identifier.parse("friendsandfoes:totem_of_illusion");
+    private static final java.util.Set<Identifier> COMPANION_TOTEMS = java.util.Set.of(
+            Identifier.parse("friendsandfoes:totem_of_illusion"), Identifier.parse("friendsandfoes:totem_of_freezing"));
 
     public static boolean isTotem(ItemStack stack) {
         return stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)
-                || !stack.isEmpty()
-                        && BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(ILLUSION_TOTEM);
+                || !stack.isEmpty() && COMPANION_TOTEMS.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
     private static boolean accepts(ItemStack stack) {
@@ -141,7 +141,7 @@ public final class Spellstone {
     private record TotemSlot(int slot, ItemStack item) {}
 
     private record Totems(
-            ServerPlayer owner, InteractionHand hand, ItemStack stone, TotemSlot illusion, TotemSlot undying) {}
+            ServerPlayer owner, InteractionHand hand, ItemStack stone, TotemSlot companion, TotemSlot undying) {}
 
     private static final ThreadLocal<Totems> DAMAGE_TOTEMS = new ThreadLocal<>();
 
@@ -152,25 +152,25 @@ public final class Spellstone {
         var hand = is(player.getOffhandItem()) ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         var stone = hand == InteractionHand.OFF_HAND ? player.getOffhandItem() : player.getMainHandItem();
         if (!is(stone)) return hurt.getAsBoolean();
-        TotemSlot illusion = null, undying = null;
+        TotemSlot companion = null, undying = null;
         var stored = tomes(stone);
         for (int i = 0; i < SLOTS; i++) {
             var item = stored.get(i);
             if (!isTotem(item)) continue;
             if (item.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) {
                 if (undying == null) undying = new TotemSlot(i, item.copy());
-            } else if (illusion == null) {
-                illusion = new TotemSlot(i, item.copy());
+            } else if (companion == null) {
+                companion = new TotemSlot(i, item.copy());
             }
         }
-        if (illusion == null && undying == null) return hurt.getAsBoolean();
-        DAMAGE_TOTEMS.set(new Totems(player, hand, stone, illusion, undying));
+        if (companion == null && undying == null) return hurt.getAsBoolean();
+        DAMAGE_TOTEMS.set(new Totems(player, hand, stone, companion, undying));
         try {
             return hurt.getAsBoolean();
         } finally {
             if (previous == null) DAMAGE_TOTEMS.remove();
             else DAMAGE_TOTEMS.set(previous);
-            if (consumeStored(player, stone, illusion) | consumeStored(player, stone, undying))
+            if (consumeStored(player, stone, companion) | consumeStored(player, stone, undying))
                 player.getInventory().setChanged();
         }
     }
@@ -192,7 +192,7 @@ public final class Spellstone {
         if (use == null || use.owner != entity || use.hand != hand) return held;
         var physical = hand == InteractionHand.OFF_HAND ? entity.getOffhandItem() : entity.getMainHandItem();
         if (physical != use.stone) return held;
-        var totem = vanilla ? use.undying : use.illusion;
+        var totem = vanilla ? use.undying : use.companion;
         return totem == null || totem.item.isEmpty() ? physical : totem.item;
     }
 

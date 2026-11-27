@@ -10,9 +10,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-/** A deliberate exchange of one held piece of loot for a few Sparks. */
+/** A deliberate exchange of one selected piece of loot for a few Sparks. */
 public final class ChestSalvage {
     private ChestSalvage() {}
 
@@ -55,16 +56,29 @@ public final class ChestSalvage {
 
     static int exchange(ServerPlayer p, BlockPos chest, ItemStack expected) {
         if (!LightShop.near(p, chest) || !ChestStations.owned(p, ChestStations.Station.ANVIL)) return 0;
-        var held = p.getMainHandItem();
-        if (!ItemStack.matches(held, expected)) return 0;
-        int sparks = value(held);
-        if (sparks <= 0) return 0;
-        held.shrink(1);
+        if (expected.getCount() != 1) return 0;
+        int sparks = value(expected);
+        if (sparks == 0 || !removeOne(p, expected)) return 0;
         var payment = new ItemStack(ModItems.SPARK, sparks);
         if (!p.getInventory().add(payment) && !payment.isEmpty()) p.spawnAtLocation(p.level(), payment);
         p.getInventory().setChanged();
         p.containerMenu.broadcastChanges();
         return sparks;
+    }
+
+    /** Identical variants are interchangeable; use storage first, like the station pickers. */
+    private static boolean removeOne(ServerPlayer player, ItemStack expected) {
+        String id = Collection.idOf(expected.getItem());
+        if (ItemStack.isSameItemSameComponents(Collection.stored(player, id), expected))
+            return Collection.spendStored(player, id, 1) == 1;
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
+            if (ItemStack.isSameItemSameComponents(inventory.getItem(slot), expected)) {
+                inventory.removeItem(slot, 1);
+                return true;
+            }
+        }
+        return false;
     }
 
     static void init() {
@@ -75,7 +89,7 @@ public final class ChestSalvage {
                     .sendOverlayMessage(Component.literal(
                             sparks > 0
                                     ? "Gear given to the Light · +" + sparks + " Sparks"
-                                    : "Hold the eligible gear you want to give to the Light."));
+                                    : "That piece is no longer available to salvage."));
         });
     }
 }

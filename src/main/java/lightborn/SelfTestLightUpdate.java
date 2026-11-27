@@ -33,6 +33,29 @@ final class SelfTestLightUpdate {
         try {
             for (BlockPos b : BlockPos.betweenClosed(at.offset(-5, 0, -5), at.offset(5, 5, 5)))
                 level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
+            var fountain = at.offset(0, 1, -11);
+            for (var ground : BlockPos.betweenClosed(fountain.offset(-2, -1, -2), fountain.offset(2, -1, 2))) {
+                level.getChunk(ground.getX() >> 4, ground.getZ() >> 4);
+                level.setBlockAndUpdate(ground, Blocks.STONE.defaultBlockState());
+                for (int height = 1; height <= 3; height++)
+                    level.setBlockAndUpdate(ground.above(height), Blocks.AIR.defaultBlockState());
+            }
+            boolean placed = LightFountains.place(level, fountain);
+            int beforeGift = p.getInventory().countItem(ModItems.SPARK);
+            boolean firstGift = LightFountains.claim(p, fountain), repeated = LightFountains.claim(p, fountain);
+            int gift = p.getInventory().countItem(ModItems.SPARK) - beforeGift;
+            SelfTest.check(
+                    "light_fountain_places_and_pays_one_surprise",
+                    placed
+                            && firstGift
+                            && !repeated
+                            && gift >= 8
+                            && gift <= 24
+                            && level.getBlockState(fountain).getValue(LightFountains.SPENT),
+                    fountain + " placed=" + placed + " first=" + firstGift + " repeated=" + repeated + " gift=" + gift
+                            + ", core=" + level.getBlockState(fountain));
+            p.getInventory().clearContent();
+            p.removeAllEffects();
             level.clockManager().setTotalTicks(clock, 6000);
             level.setBlockAndUpdate(
                     at,
@@ -484,15 +507,23 @@ final class SelfTestLightUpdate {
         p.getInventory().add(new ItemStack(ModItems.SPARK, ChestStations.PRICE));
         ChestStations.purchase(p, chest, ChestStations.Station.ANVIL.ordinal());
         var loot = LootRoller.roll(p.getRandom(), LootRoller.Rarity.RARE, ModItems.Tier.IRON, ModItems.Kind.AXE);
-        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, loot);
+        p.getInventory().setItem(17, loot);
+        p.setAttached(ModData.STORAGE, List.of(loot.copy()));
         var original = loot.copy();
         var mismatched = new ItemStack(Items.IRON_AXE);
         boolean refused = ChestSalvage.exchange(p, chest, mismatched) == 0;
-        int payout = ChestSalvage.exchange(p, chest, original);
+        int fromChest = ChestSalvage.exchange(p, chest, original);
+        boolean bagUntouched = ItemStack.matches(p.getInventory().getItem(17), original);
+        int fromBag = ChestSalvage.exchange(p, chest, original);
         SelfTest.check(
-                "chest_salvage_prices_and_consumes_matching_held_gear",
-                refused && payout == 2 && LightShop.sparks(p) == 2 && ChestSalvage.exchange(p, chest, original) == 0,
-                payout);
+                "chest_salvage_consumes_exact_variants_in_storage_then_inventory",
+                refused
+                        && fromChest == 2
+                        && fromBag == 2
+                        && bagUntouched
+                        && LightShop.sparks(p) == 4
+                        && ChestSalvage.exchange(p, chest, original) == 0,
+                fromChest + " and " + fromBag);
     }
 
     private static void stationUpgrades(ServerLevel level, BlockPos chest) {
@@ -533,6 +564,9 @@ final class SelfTestLightUpdate {
         int recipe = -1;
         for (int i = 0; i < plankRecipes.size(); i++)
             if (plankRecipes.get(i).recipe().id().identifier().getPath().equals("oak_planks")) recipe = i;
+        var craftQuote = ChestCrafting.handle(
+                p, new ChestCrafting.Ask(chest, false, "", "minecraft:oak_planks", List.of(), 0, ChestCrafting.BROWSE));
+        SelfTest.check("crafting_counts_output_across_storage_and_inventory", craftQuote.craftable() == 36, craftQuote);
         String crafted = ChestCrafting.craftShown(p, chest, "minecraft:oak_planks", recipe);
         SelfTest.check(
                 "deposit_slot_and_collection_recipe",
@@ -545,6 +579,19 @@ final class SelfTestLightUpdate {
         var enchanting = ChestStations.Station.ENCHANTING;
         var sword = new ItemStack(Items.DIAMOND_SWORD);
         var lapis = new ItemStack(Items.LAPIS_LAZULI, 9);
+        var boots = new ItemStack(Items.DIAMOND_BOOTS);
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, boots.copy());
+        var gearPicker = work(p, chest, enchanting, 0, ChestStationWork.BROWSE, "", ItemStack.EMPTY);
+        var loadedBoots = work(p, chest, enchanting, 0, ChestStationWork.PUT, "", boots);
+        SelfTest.check(
+                "enchanting_picker_loads_worn_gear",
+                gearPicker.choices().stream()
+                                .anyMatch(c -> c.count() == 1 && c.item().is(Items.DIAMOND_BOOTS))
+                        && loadedBoots.slots().getFirst().is(Items.DIAMOND_BOOTS)
+                        && p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET)
+                                .isEmpty(),
+                null);
+        work(p, chest, enchanting, 0, ChestStationWork.TAKE, "", boots);
         p.getInventory().setItem(5, sword.copy());
         p.getInventory().setItem(6, lapis.copy());
         work(p, chest, enchanting, 0, ChestStationWork.PUT, "", sword);

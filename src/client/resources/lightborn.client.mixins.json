@@ -35,6 +35,7 @@
     "NoExperienceBarMixin",
     "MinionTintMixin",
     "SpellstoneSlotMixin",
+    "GearUpgradeTooltipMixin",
     "ChainedMoonMixin",
     "HollowLookMixin",
     "OwlSightMixin",

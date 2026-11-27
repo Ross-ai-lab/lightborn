@@ -151,6 +151,7 @@ public final class ChestWardClientTest implements FabricClientGameTest {
                             "Remote upgrade accepted"));
 
             checkWardReentry(ctx, sp, chest);
+            checkWardStairs(ctx, sp, chest);
 
             BlockPos surface = chest.offset(60, 0, 0),
                     cave =
@@ -349,6 +350,41 @@ public final class ChestWardClientTest implements FabricClientGameTest {
             ctx.getInput().lookAt(chest.offset(12, -1, 6));
             ctx.waitTicks(5);
             ctx.takeScreenshot("golden_ward_from_inside");
+            var fountain = chest.offset(-18, 0, 1);
+            sp.getServer().runOnServer(s -> {
+                var l = s.overworld();
+                for (var ground : BlockPos.betweenClosed(fountain.offset(-2, -1, -2), fountain.offset(2, -1, 2))) {
+                    l.setBlockAndUpdate(ground, Blocks.GRASS_BLOCK.defaultBlockState());
+                    for (int y = 1; y <= 3; y++) l.setBlockAndUpdate(ground.above(y), Blocks.AIR.defaultBlockState());
+                }
+                check(LightFountains.place(l, fountain), "The Light Fountain did not place on suitable terrain");
+            });
+            sp.getServer().runCommand("time set 10500");
+            teleport(sp, Vec3.atBottomCenterOf(fountain).add(-3.25, .75, -4));
+            ctx.waitTicks(15);
+            ctx.getInput().lookAt(fountain);
+            ctx.waitTicks(20);
+            ctx.takeScreenshot("lightborn_light_fountain");
+            sp.getServer().runOnServer(server -> {
+                var player = server.getPlayerList().getPlayers().getFirst();
+                player.setGameMode(GameType.CREATIVE);
+                player.getInventory().setItem(7, new ItemStack(ModItems.STARTER_STAFF));
+                check(LightGearTree.choose(player, 7, 0, 0) == null, "Could not buy Spell Power for the tooltip test");
+            });
+            ctx.waitTicks(10);
+            check(
+                    ctx.computeOnClient(mc -> mc
+                            .player
+                            .getInventory()
+                            .getItem(7)
+                            .getTooltipLines(
+                                    net.minecraft.world.item.Item.TooltipContext.of(mc.level),
+                                    mc.player,
+                                    net.minecraft.world.item.TooltipFlag.Default.NORMAL)
+                            .stream()
+                            .anyMatch(line -> line.getString().contains("Spell Power")
+                                    && line.getString().contains("Upgrade Tree"))),
+                    "The native tooltip did not label Spell Power from the Upgrade Tree");
             System.out.println(
                     "LIGHTBORN CHEST WARD CLIENT PASS: native skill allocation, remote rejection, bestiary/Farmer removal, surface+cave+magical night lighting, dawn recovery, walk/teleport/top barrier, first-person dialogue");
         }
@@ -368,6 +404,36 @@ public final class ChestWardClientTest implements FabricClientGameTest {
                     int actual = new ItemStack(BuiltInRegistries.ITEM.getValue(id)).getMaxDamage();
                     check(actual == 4 * material.durability(), tier + " paxel has durability " + actual);
                 });
+    }
+
+    private static void checkWardStairs(ClientGameTestContext ctx, TestSingleplayerContext sp, BlockPos chest) {
+        Soft.step("ward stairs");
+        var center = Vec3.atBottomCenterOf(chest);
+        int radius = Balance.LIGHT_WARD_RADIUS;
+        var first = chest.offset(radius - 2, 0, 0);
+        var stairs =
+                Blocks.OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, net.minecraft.core.Direction.EAST);
+        sp.getServer().runOnServer(server -> {
+            var level = server.overworld();
+            level.setBlockAndUpdate(first, stairs);
+            level.setBlockAndUpdate(first.offset(1, 0, 0), Blocks.OAK_PLANKS.defaultBlockState());
+            level.setBlockAndUpdate(first.offset(2, 0, 0), Blocks.OAK_PLANKS.defaultBlockState());
+            level.setBlockAndUpdate(first.offset(2, 1, 0), stairs);
+        });
+        teleport(sp, center.add(radius - 3, 0, 0));
+        ctx.waitTicks(8);
+        ctx.getInput().lookAt(chest.offset(18, 1, 0));
+        ctx.getInput().holdKey(o -> o.keyUp);
+        ctx.waitTicks(40);
+        ctx.getInput().releaseKey(o -> o.keyUp);
+        check(
+                ctx.computeOnClient(mc -> mc.player.getX() > center.x + radius),
+                "Walking up the stairs stuck in the ward boundary");
+        sp.getServer().runOnServer(server -> {
+            var level = server.overworld();
+            for (int x = 0; x < 3; x++) level.setBlockAndUpdate(first.offset(x, 0, 0), Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(first.offset(2, 1, 0), Blocks.AIR.defaultBlockState());
+        });
     }
 
     private static void checkWardReentry(ClientGameTestContext ctx, TestSingleplayerContext sp, BlockPos chest) {
@@ -395,7 +461,11 @@ public final class ChestWardClientTest implements FabricClientGameTest {
         check(
                 ctx.computeOnClient(mc -> mc.player.getX() > center.x + radius + .25),
                 "The ward pulled inward immediately after breaking out");
-        ctx.waitTicks(60);
+        ctx.waitTicks(225);
+        check(
+                ctx.computeOnClient(mc -> mc.player.getX() > center.x + radius + .25),
+                "The inward pull returned before the end of the 15-second grace period");
+        ctx.waitTicks(90);
         check(
                 ctx.computeOnClient(mc -> mc.player.getX() < center.x + radius - .3),
                 "The inward pull did not return after the exit grace period");

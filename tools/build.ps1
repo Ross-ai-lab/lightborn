@@ -50,9 +50,14 @@ function Invoke-Watched([string]$name, [string[]]$gradleArgs, [string]$log, [int
         -RedirectStandardOutput $log -RedirectStandardError "$log.err" -NoNewWindow -PassThru
     $null = $proc.Handle  # keeps the exit code readable after the process ends
     $why = $null
+    $clientLaunched = $null
     while (-not $proc.WaitForExit(5000)) {
         $all = Get-CimInstance Win32_Process
-        foreach ($d in @(Get-Descendants $proc.Id $all)) {
+        $descendants = @(Get-Descendants $proc.Id $all)
+        if ($heartbeat -and -not $clientLaunched -and ($descendants | Where-Object { $_.Name -like 'java*' -and $_.CommandLine -match 'KnotClient' })) {
+            $clientLaunched = Get-Date
+        }
+        foreach ($d in $descendants) {
             # Below-normal priority: the owner's desktop and games stay responsive while a test runs.
             try { $gp = Get-Process -Id $d.ProcessId -ErrorAction Stop; if ($gp.PriorityClass -ne 'BelowNormal' -and $gp.PriorityClass -ne 'Idle') { $gp.PriorityClass = 'BelowNormal' } } catch {}
         }
@@ -62,11 +67,16 @@ function Invoke-Watched([string]$name, [string[]]$gradleArgs, [string]$log, [int
             if (Test-Path -LiteralPath $heartbeat) {
                 $quiet = ((Get-Date) - (Get-Item -LiteralPath $heartbeat).LastWriteTime).TotalSeconds
                 if ($quiet -gt $StallLimit) { $why = "stalled: no heartbeat for $([int]$quiet) s"; break }
-            } elseif ($elapsed -gt $BootLimit) { $why = "never reached the tests in $BootLimit s (stuck while booting)"; break }
+            } elseif ($clientLaunched -and ((Get-Date) - $clientLaunched).TotalSeconds -gt $BootLimit) {
+                $why = "never reached the tests in $BootLimit s (stuck while booting)"; break
+            } elseif (-not $clientLaunched -and $elapsed -gt $BootLimit) {
+                $why = "Gradle did not start the client in $BootLimit s"; break
+            }
         }
     }
     if ($why) {
-        $where = if ($heartbeat -and (Test-Path -LiteralPath $heartbeat)) { 'last at ' + (Get-Content -LiteralPath $heartbeat -Raw).Trim() } else { 'no heartbeat' }
+        $lastStep = if ($heartbeat -and (Test-Path -LiteralPath $heartbeat)) { ([string](Get-Content -LiteralPath $heartbeat -Raw)).Trim() }
+        $where = if ($lastStep) { 'last at ' + $lastStep } else { 'before the first step' }
         $dump = Join-Path $root 'build\test-hang.txt'
         $jcmd = Join-Path $env:JAVA_HOME 'bin\jcmd.exe'
         $all = Get-CimInstance Win32_Process

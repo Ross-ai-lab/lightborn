@@ -196,8 +196,7 @@ public class EconomyTest implements FabricClientGameTest {
             sp.getServer().runOnServer(server -> {
                 var level = server.overworld();
                 var p = server.getPlayerList().getPlayers().getFirst();
-                // A real death keeps the gear, burns half the carried Sparks (17 -> 9 rounded up) and drops the other
-                // 8.
+                // A real death burns five, drops five and keeps seven of 17 Sparks.
                 boolean keep = level.getGameRules().get(GameRules.KEEP_INVENTORY);
                 level.getGameRules().set(GameRules.KEEP_INVENTORY, true, server);
                 p.getInventory().clearContent();
@@ -213,17 +212,42 @@ public class EconomyTest implements FabricClientGameTest {
                 int dropped =
                         sparks.stream().mapToInt(e -> e.getItem().getCount()).sum();
                 require(
-                        dropped == 8
+                        dropped == 5
                                 && sparks.stream().allMatch(e -> e.getAge() < 0)
-                                && Enchanting.count(p, ModItems.SPARK) == 0
+                                && Enchanting.count(p, ModItems.SPARK) == 7
                                 && p.getInventory().getItem(0).is(Items.DIAMOND_SWORD),
-                        "Death did not drop exactly half the carried Sparks (8): " + dropped);
+                        "Death did not drop exactly one third of the carried Sparks (5): " + dropped);
                 require(
                         level.getEntitiesOfClass(
                                         ExperienceOrb.class, p.getBoundingBox().inflate(4))
                                 .isEmpty(),
                         "Death dropped experience orbs");
+                sparks.forEach(net.minecraft.world.entity.Entity::discard);
                 level.getGameRules().set(GameRules.KEEP_INVENTORY, keep, server);
+            });
+            ctx.waitTicks(25);
+            ctx.runOnClient(mc -> mc.player.respawn());
+            ctx.waitTicks(40);
+            sp.getServer().runOnServer(server -> {
+                var p = server.getPlayerList().getPlayers().getFirst();
+                require(
+                        p.isAlive() && Enchanting.count(p, ModItems.SPARK) == 7,
+                        "The retained Sparks did not survive respawn");
+                p.level().getGameRules().set(GameRules.KEEP_INVENTORY, false, server);
+                p.kill(p.level());
+                require(p.getInventory().isEmpty(), "Vanilla inventory drops ran incorrectly");
+            });
+            ctx.waitTicks(25);
+            ctx.runOnClient(mc -> mc.player.respawn());
+            ctx.waitTicks(40);
+            sp.getServer().runOnServer(server -> {
+                var p = server.getPlayerList().getPlayers().getFirst();
+                require(
+                        p.isAlive()
+                                && Enchanting.count(p, ModItems.SPARK) == 3
+                                && Enchanting.count(p, Items.DIAMOND_SWORD) == 0,
+                        "With keep-inventory off, respawn should restore only the retained Sparks");
+                p.level().getGameRules().set(GameRules.KEEP_INVENTORY, true, server);
             });
             System.out.println("LIGHTBORN PHASE5 REAL DEATH SPARKS PASS");
         }

@@ -872,11 +872,11 @@ public final class WorkSpells {
     // ---------------------------------------------------------------- Ore Sight
 
     static int oreSightRadius() {
-        return SpellUpgrades.scaleInt(Spell.ORE_SIGHT, SpellUpgrades.Stat.AREA, 15);
+        return SpellUpgrades.scaleInt(Spell.ORE_SIGHT, SpellUpgrades.Stat.AREA, 10);
     }
 
-    /** Ten minutes, the owner's number; the glow also goes out the moment its ore is mined. */
-    static final int ORE_SIGHT_TICKS = 12000;
+    /** Four minutes, or until its ore is mined. */
+    static final int ORE_SIGHT_TICKS = 4 * 60 * 20;
 
     /** Marks an ore glow, so one saved into a chunk is removed when it loads again. */
     static final String ORE_TAG = "lightborn_ore_glow";
