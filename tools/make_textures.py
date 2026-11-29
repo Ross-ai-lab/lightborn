@@ -369,6 +369,11 @@ TOMES = {
     # The eighth shelf (owner, 2026-11-23; Bounty and Exile deleted the same day).
     "comet_dash": ((20, 30, 70), (255, 150, 50), (255, 240, 190), ["....#", "..o##", ".o##.", "o#...", "o...."]),
     "doom": ((40, 10, 50), (140, 40, 180), (220, 160, 255), [".###.", "#o#o#", "#####", ".#.#.", ".o.o."]),
+    "eye_of_winter": ((21, 43, 82), (101, 208, 255), (226, 252, 255), ["..#..", ".#o#.", "#ooo#", ".#o#.", "..#.."]),
+    "orb_of_storms": ((39, 37, 82), (155, 137, 254), (238, 235, 255), [".###.", "#..#.", "#oo##", ".#..#", ".###."]),
+    "bonestorm": ((60, 48, 44), (216, 185, 152), (255, 249, 213), ["#.#.#", "#.#.#", ".ooo.", ".###.", "..#.."]),
+    "frost_bomb": ((19, 65, 80), (90, 219, 235), (225, 255, 252), ["..#..", ".#o#.", "#ooo#", ".###.", "#.#.#"]),
+    "flame_wall": ((75, 32, 22), (255, 142, 61), (255, 223, 117), [".#.#.", "#####", "#o#o#", "#####", ".###."]),
     "lifebloom": ((40, 70, 30), (240, 130, 200), (255, 220, 240), [".#.#.", "#o#o#", ".#o#.", "..#..", ".###."]),
 }
 
@@ -475,6 +480,32 @@ def tome_models(name):
         "cases": [{"when": HAND_CONTEXTS, "model": {"type": "minecraft:model", "model": f"lightborn:item/{name}_open"}}],
         "fallback": {"type": "minecraft:model", "model": f"lightborn:item/{name}"}}
     write_json(f"items/{name}.json", {"model": intact})  # tomes never wear (owner, 2026-11-16)
+
+
+def winter_eye():
+    """A pale almond with a cyan iris, dark pupil, and a bright icy glint."""
+    sprite = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            side = abs(x - 7.5)
+            height = 4.65 * (1 - side / 7.5) ** .65
+            row = abs(y - 7.5)
+            if row > height:
+                continue
+            iris = (x - 7.5) ** 2 + (y - 7.5) ** 2
+            if (x, y) in ((7, 6), (7, 7), (8, 6)):
+                rgb = (247, 255, 255)
+            elif iris < 4:
+                rgb = (17, 40, 82)
+            elif iris < 10:
+                rgb = (51, 170, 225) if y < 8 else (34, 106, 172)
+            elif height - row < .85:
+                rgb = (90, 175, 216)
+            else:
+                rgb = (223, 252, 255) if y < 8 else (159, 222, 251)
+            sprite.putpixel((x, y), rgb + (255,))
+    save(sprite, "textures/item/winter_eye.png")
+    item_model("winter_eye", "minecraft:item/generated")
 
 
 # A small sun with four rays and four glints, for the chest's sides (owner, 2026-11-18: never draw runes).
@@ -1216,6 +1247,7 @@ def main():
         save(tome(cover, glow, core, emblem), f"textures/item/tome_{spell}.png")
         save(open_tome(cover, glow, core, emblem), f"textures/item/tome_{spell}_open.png")
         tome_models(f"tome_{spell}")
+    winter_eye()
     light_chest()
     tree_wood()
     tree_rosette()

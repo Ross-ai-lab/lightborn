@@ -109,7 +109,7 @@ final class SpellBench {
         final List<Mob> dummies = new ArrayList<>();
         final List<Vec3> marks = new ArrayList<>();
         Vec3 stand;
-        int tick, casts;
+        int tick, casts, heldTicks;
 
         Lane(int index, BlockPos at, FakePlayer caster) {
             this.index = index;
@@ -207,6 +207,7 @@ final class SpellBench {
                 : SpellBalance.PROFILES.get(job.spell());
         lane.tick = 0;
         lane.casts = 0;
+        lane.heldTicks = 0;
         lane.stand = Vec3.atBottomCenterOf(lane.at);
         FakePlayer c = lane.caster;
         c.setPos(lane.stand);
@@ -310,8 +311,12 @@ final class SpellBench {
         boolean once = aimKind == SpellBalance.Aim.FORM || aimKind == SpellBalance.Aim.MELEE;
         if (spell != null && (!once || lane.tick == 0)) {
             ItemStack tome = c.getOffhandItem();
-            if (!c.getCooldowns().isOnCooldown(tome) && Progression.mana(c) >= spell.mana && Spells.cast(c, tome))
-                lane.casts++;
+            if (!c.getCooldowns().isOnCooldown(tome) && Progression.mana(c) >= spell.mana) {
+                if (StaffItem.chargeTicks(spell) == 0 || ++lane.heldTicks >= StaffItem.chargeTicks(spell)) {
+                    if (Spells.cast(c, tome, lane.heldTicks)) lane.casts++;
+                    lane.heldTicks = 0;
+                }
+            } else lane.heldTicks = 0;
         }
         if (aimKind == SpellBalance.Aim.FORM && lane.tick > 0) FormSpells.power(c);
         if (once && lane.tick % SWING_TICKS == SWING_TICKS - 1) swing(lane);

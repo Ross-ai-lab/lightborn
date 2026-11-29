@@ -1,4 +1,9 @@
 {
+  "item.lightborn.tome_eye_of_winter": "Tome of Eye of Winter",
+  "item.lightborn.tome_orb_of_storms": "Tome of Orb of Storms",
+  "item.lightborn.tome_bonestorm": "Tome of Bonestorm",
+  "item.lightborn.tome_frost_bomb": "Tome of Frost Bomb",
+  "item.lightborn.tome_flame_wall": "Tome of Flame Wall",
   "block.lightborn.light_fountain": "Light Fountain",
   "attribute.name.movement_speed": "Movement Speed",
   "container.repair.cost": "%s lapis",

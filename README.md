@@ -1,7 +1,7 @@
 # Lightborn
 
 A Minecraft Java mod for **Minecraft 26.3 on Fabric** that turns survival into *Path of Exile 2, in Minecraft*:
-nearly 90 spells in twelve schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
+93 spells in twelve schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
 chasing; a Chest of Light that is both your home's ward and a collection book; and a chained Light Dragon with a story
 of his own.
 
@@ -623,13 +623,13 @@ ticking, clearing and the shared damage hooks fan out from `SpellSchools`:
 | School | Class | Spells |
 |---|---|---|
 | Arcane | `ArcaneSpells` | Arcane Bolt, Gravity Well, Trap, Mirror Ward, Rewind, Twincast, Mana Tempest, Time Stop |
-| Fire | `FireSpells` | Fireball, Comet, Emberwalk |
-| Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash |
-| Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk |
+| Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall |
+| Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash, Orb of Storms |
+| Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb |
 | Earth | `EarthSpells` | Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal |
 | Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify |
 | Light | `LightSpells` | Light, Sunbeam, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Lightbrand, Blade Ring, Ward, Light Bridge, Light Steed |
-| Hex | `HexSpells` | Essence Drain, Contagion, Chain Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt |
+| Hex | `HexSpells` | Essence Drain, Contagion, Chain Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt, Bonestorm |
 | Travel | `TravelSpells` | Blink, Tether, Transpose, Moongate, Homeward, Updraft, Comet Dash, Flight |
 | Form | `FormSpells` | Wolf, Bear, Spider, Blaze and Warden Form, Spirit Walk, Shrinking, Gills, Gigantify |
 | Summon | `SummonSpells` | Spirit Wolves, Giant Golem, Book of Souls (and the thralls) |
@@ -643,7 +643,8 @@ Book of Souls (`Souls`) and Eclipse (`BossTrophies`). The casting engine (mana, 
 `Spells`.
 
 **Every spell lives in a tome.** Hold the tome in the off hand and a staff in the main hand, then right-click
-(holding the button repeats). A shield or torch in the off hand works as normal.
+(holding the button repeats most spells). Updraft and Bonestorm charge while held and cast on release or
+at full charge. A shield or torch in the off hand works as normal.
 
 **The Spellstone** (owner, 2026-11-18; first named the Codex, renamed with a clean break: a Codex in an older world
 is gone) has **five slots** for tomes or totems. It casts from the off hand, with a staff in the main hand: slot 1 on
@@ -742,8 +743,7 @@ Dragon's Mythic place). The eighth shelf's Comet Dash, Doom and Lifebloom filled
 in on trial; the owner deleted Bounty and Exile). Glacial Spike's deletion on 2026-11-29 opened
 an Uncommon place, and Comet Dash took it the same day (owner: demoted from Legendary to balance it). Splinter's
 deletion the same day opened a Basic place. Then the caps rose and Cyclone (measured weak) moved down to Uncommon and
-Chain Link (no damage) to Rare, the same day: **Basic 19, Uncommon 21, Rare 20, Legendary 18 of 25, Mythic 10 of
-12**.
+Chain Link (no damage) to Rare, the same day: **Basic 19, Uncommon 21, Rare 24, Legendary 19 of 25, Mythic 10 of 12** after the five new tomes.
 `spell_rarity_caps` fails the build otherwise.
 Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was set (Moongate had just moved down).
 
@@ -751,8 +751,8 @@ Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was 
 |---|---|---|
 | 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Spirit Walk (19) |
 | 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Lightbrand, Trap, Owl Sight, Moongate, Comet Dash, Cyclone (21) |
-| 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Updraft, Book of Souls, Sunbeam, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link (20) |
-| 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom (18) |
+| 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Updraft, Book of Souls, Sunbeam, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall (24) |
+| 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter (19) |
 | 5 | Mythic | Comet, Flight, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form (10) |
 
 The **shop band** column in the tables below is the tier's band (`Spell.shopTier`).
@@ -1161,6 +1161,29 @@ raised by a form's strength), and the same blows with no spell are subtracted, s
 dealt double, Dawnbreak 1.5 times and set them alight). Radiant Pulse's Searing Light perk now sets every monster in
 sight alight, not just the undead. Two undead rules stay on purpose: Doom's Poison curse gives the undead Wither
 instead, since poison cannot touch them (parity, not a bonus), and Sunfire Edge is a sword gear perk, not a spell.
+
+### Eye of Winter, Orb of Storms, Bonestorm, Frost Bomb, and Flame Wall
+
+All five tomes follow the standard crafting, shop and tiered drop rules. The table gives damage in play at neutral
+Spell Power, before crits and upgrades. The radius, reach and durations here are base values.
+
+| Tome | Rarity | Mana | Cooldown | Damage and behavior |
+|---|---|---:|---:|---|
+| Eye of Winter | Legendary | 30 | 8 s | A seeking eye flies for 3 s and sends icy shards at up to two monsters each half second. Each shard slows and deals 2.75 health. The eye stops at walls. |
+| Orb of Storms | Rare | 25 | 8 s | Place one stationary orb up to 20 blocks away. For 6 s it strikes the nearest visible monster within 6 blocks each second for 3.2 health. A different Storm cast within the orb's reach can trigger a half-power strike once a second. |
+| Bonestorm | Rare | 30 | 6 s | A tap fires one spike. Hold for up to 1.2 s to gather five, then release or fire automatically at full charge. Each spike deals 3 health. Works with the staff and all five Spellstone controls. |
+| Frost Bomb | Rare | 25 | 6 s | An ice crystal rises from the aimed ground up to 20 blocks away. Three pulses deal a quarter of the burst damage and slow monsters within 3.5 blocks. It bursts for 4.5 health after 2 s. |
+| Flame Wall | Rare | 30 | 9 s | A seven-block wall rises across the aimed ground up to 18 blocks away. It lasts 5 s and deals 2.5 health per second to monsters within 1.65 blocks of the flame line. Your arrows and spell shots passing through it catch fire. |
+
+Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20% shorter cooldown**.
+
+| Tome | Tier II | Tier III |
+|---|---|---|
+| Eye of Winter | 4 s duration · 35% wider search · Slowness II | Frozen Wake slows monsters around the eye · Twin Eyes sends two reduced-power eyes · Last Flurry fires at up to four enemies |
+| Orb of Storms | 30% wider · 8 s duration · each strike slows | Forked Storm chains to a second enemy · Thunderclap bursts when the orb expires · Storm Surge makes bonus strikes full-power |
+| Bonestorm | 25% farther · one extra spike · each hit slows | Marrow Lance pierces once · Bone Shrapnel hits nearby enemies · Marrow Leech heals on direct hits |
+| Frost Bomb | 30% wider · 30% farther cast · Slowness II | Crystal Lock roots on the burst · Shatter Ring throws targets outward · Ice Aftershock bursts a second time |
+| Flame Wall | 40% wider · 7 s duration · the wall slows | Kindled Shots adds direct damage to shots through it · Cinder Wake leaves targets burning · Cross Wall adds a perpendicular wall |
 
 ### Night Vision is scarce
 
@@ -2547,16 +2570,11 @@ Faults the owner has asked to have fixed, oldest first.
 The owner's list (2026-11-23), after comparing Lightborn with Path of Exile 2's classic spells. Not built yet; each
 needs a design pass (school, tier, numbers, three upgrade tiers) before it is added. Lightborn already covers Fireball,
 Ice Nova, Arc, Ball Lightning, Comet, Essence Drain, Contagion, Bone Cage (Cage), Enfeeble (Weaken), minions (Book of
-Souls) and the wolf and bear shapeshifts.
+Souls), the wolf and bear shapeshifts, and the five tomes documented under Eye of Winter.
 
 | Spell | In Path of Exile 2 | Likely school |
 |---|---|---|
 | Incinerate | a held cone of fire that grows hotter the longer it is channelled | Fire |
-| Frost Bomb | a slow orb that pulses cold and bursts | Frost |
-| Flame Wall | a wall of fire; shots passing through it burn | Fire |
 | Spark | a spray of erratic sparks that bounce along the ground | Storm |
-| Eye of Winter | a seeking eye that sprays frost shards as it flies | Frost |
 | Ember Fusillade | a volley of embers held over you, then fired together | Fire |
-| Bonestorm | bone spikes gathered while held, then flung | Hex |
-| Orb of Storms | a lingering orb that strikes monsters near it with lightning | Storm |
 | Frostbolt | a slow piercing bolt of ice that chills | Frost |

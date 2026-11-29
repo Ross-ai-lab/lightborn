@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_lazuli",
+    "minecraft:lapis_lazuli",
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:diamond",
+    "minecraft:lightning_rod",
+    "minecraft:copper_bulb",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "lightborn:tome_orb_of_storms",
+    "count": 1
+  }
+}

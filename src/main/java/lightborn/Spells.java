@@ -46,6 +46,10 @@ public final class Spells {
      * its mana cost, cooldown and power here; each spell reads its own upgraded numbers in {@link #performNow}.
      */
     public static boolean cast(ServerPlayer player, ItemStack tome) {
+        return cast(player, tome, StaffItem.chargeTicks(TomeItem.spellOf(tome)));
+    }
+
+    static boolean cast(ServerPlayer player, ItemStack tome, int heldTicks) {
         Spell spell = TomeItem.spellOf(tome);
         if (spell == null || !player.isAlive() || player.isSpectator()) return false;
         if (!ModItems.isStaff(player.getMainHandItem()) || LightGear.broken(player.getMainHandItem())) {
@@ -113,11 +117,13 @@ public final class Spells {
                 basePower,
                 false,
                 charge == null ? null : charge.element(),
+                heldTicks,
                 () -> perform(player, spell))) return false;
         if (charge != null) charge.commit(staff);
         // From the mana left after the cast, so mana a spell gave back as it landed (Mana Leech) is kept.
         Progression.setMana(player, (float) Math.max(0, Progression.mana(player) - cost));
-        ArcaneSpells.afterCast(player, spell, tome, basePower); // Twincast
+        ArcaneSpells.afterCast(player, spell, tome, basePower, heldTicks); // Twincast
+        StormSpells.feedStormOrb(player, spell);
         if (echo) {
             Perks.spendFree(player, spell);
             return true;
@@ -131,8 +137,8 @@ public final class Spells {
     }
 
     /** Twincast's echo: the spell again, from a copy of the tome, at the given power, with no mana or cooldown. */
-    static void recast(ServerPlayer player, Spell spell, ItemStack tome, double power) {
-        CastContext.perform(player, spell, tome, power, true, () -> perform(player, spell));
+    static void recast(ServerPlayer player, Spell spell, ItemStack tome, double power, int heldTicks) {
+        CastContext.perform(player, spell, tome, power, true, null, heldTicks, () -> perform(player, spell));
     }
 
     /** The tome's cooldown: the spell's own, shortened by its cooldown upgrades and the player's Cooldown Speed. */
@@ -321,16 +327,19 @@ public final class Spells {
         final Spell spell;
         Vec3 pos;
         final Vec3 vel;
-        final CastContext.Cast cast = CastContext.elemental();
+        final CastContext.Cast cast;
         final double damage;
         final double radius;
         int life, age;
-        int pierce, burnSeconds = 4;
+        int pierce, heat, burnSeconds = 4;
         final java.util.Set<LivingEntity> pierced = new java.util.HashSet<>();
 
         Projectile(ServerPlayer owner, Spell spell, Vec3 pos, Vec3 vel, double damage, double radius, int life) {
             this.owner = owner;
             this.spell = spell;
+            this.cast = spell == Spell.BONESTORM || spell == Spell.EYE_OF_WINTER
+                    ? CastContext.current()
+                    : CastContext.elemental();
             this.pos = pos;
             this.vel = vel;
             this.damage = damage;
@@ -365,6 +374,10 @@ public final class Spells {
                     }
                 }
             }
+            Vec3 heatEnd = struck == null || pr.pierce > 0
+                    ? end
+                    : pr.pos.add(end.subtract(pr.pos).normalize().scale(Math.sqrt(bestDist)));
+            pr.heat = Math.max(pr.heat, FireSpells.passingHeat(pr.owner, pr.pos, heatEnd));
             trail(level, pr, pr.pos, end);
             if (struck != null) {
                 impact(level, pr, struck.position().add(0, struck.getBbHeight() * 0.5, 0), struck);
@@ -391,7 +404,23 @@ public final class Spells {
             Vec3 p = a.lerp(b, (double) i / steps);
             // Nothing right at the caster's eyes: up close, trail particles fill the screen.
             if (p.distanceToSqr(eye) < 2.5 * 2.5) continue;
-            if (pr.spell == Spell.ARCANE_BOLT) {
+            if (pr.heat > 0 && i % 2 == 0)
+                level.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 1, .05, .05, .05, .015);
+            if (pr.spell == Spell.EYE_OF_WINTER || pr.spell == Spell.BONESTORM) {
+                int color = pr.spell == Spell.EYE_OF_WINTER ? 0xA3EDFF : 0xF4DDC4;
+                level.sendParticles(new DustParticleOptions(color, .95f), p.x, p.y, p.z, 1, .02, .02, .02, 0);
+                if (i == 1)
+                    level.sendParticles(
+                            pr.spell == Spell.EYE_OF_WINTER ? ParticleTypes.SNOWFLAKE : ParticleTypes.END_ROD,
+                            p.x,
+                            p.y,
+                            p.z,
+                            1,
+                            .02,
+                            .02,
+                            .02,
+                            .015);
+            } else if (pr.spell == Spell.ARCANE_BOLT) {
                 level.sendParticles(new DustParticleOptions(0xB98CFF, 1.3f), p.x, p.y, p.z, 1, 0.02, 0.02, 0.02, 0);
                 if (i == 0) level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.03, 0.03, 0.03, 0.005);
             } else {
@@ -413,7 +442,22 @@ public final class Spells {
     }
 
     private static void impactNow(ServerLevel level, Projectile pr, Vec3 at, LivingEntity struck) {
+        if (pr.spell == Spell.EYE_OF_WINTER || pr.spell == Spell.BONESTORM) {
+            boolean frost = pr.spell == Spell.EYE_OF_WINTER;
+            StoryGlow.near(level, at, 13, 8);
+            level.sendParticles(
+                    frost ? ParticleTypes.SNOWFLAKE : ParticleTypes.CRIT, at.x, at.y, at.z, 7, .18, .18, .18, .06);
+            if (struck == null) return;
+            if (pr.heat > 0) struck.igniteForSeconds(3);
+            double damage = pr.damage * (pr.heat == 2 ? 1.25 : 1);
+            if (frost) FrostSpells.winterShardHit(pr.owner, struck, damage);
+            else HexSpells.boneHit(pr.owner, struck, damage);
+            return;
+        }
         StoryGlow.near(level, at, 15, 60);
+        int burn = Math.max(pr.burnSeconds, pr.heat > 0 ? 3 : 0);
+        double damage = pr.damage * (pr.heat == 2 ? 1.25 : 1);
+        if (struck != null && pr.heat > 0) struck.igniteForSeconds(3);
         if (pr.spell == Spell.BLAZE_FORM) {
             level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 16, 0.25, 0.25, 0.25, 0.04);
             level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 2, 0.2, 0.2, 0.2, 0);
@@ -422,11 +466,11 @@ public final class Spells {
                 // The ball bursts and burns everything round where it lands (wider with Bursting Flame).
                 level.sendParticles(
                         ParticleTypes.FLAME, at.x, at.y, at.z, 30, pr.radius / 2.5, 0.3, pr.radius / 2.5, 0.03);
-                areaHit(pr.owner, at, pr.radius, pr.damage, e -> e.igniteForSeconds(pr.burnSeconds));
+                areaHit(pr.owner, at, pr.radius, damage, e -> e.igniteForSeconds(burn));
             }
             if (struck != null && (pr.radius <= 0 || !canHitArea(pr.owner, struck))) {
-                hit(pr.owner, struck, pr.damage);
-                struck.igniteForSeconds(pr.burnSeconds);
+                hit(pr.owner, struck, damage);
+                struck.igniteForSeconds(burn);
             }
         } else if (pr.spell == Spell.ARCANE_BOLT) {
             ParticleOptions burst = new DustParticleOptions(0xD4B8FF, 1.5f);
@@ -434,7 +478,7 @@ public final class Spells {
             level.sendParticles(ParticleTypes.WITCH, at.x, at.y, at.z, 6, 0.2, 0.2, 0.2, 0.05);
             level.playSound(
                     null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.8f, 1.5f);
-            if (struck != null) hit(pr.owner, struck, pr.damage);
+            if (struck != null) hit(pr.owner, struck, damage);
         } else {
             level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 3, 0.6, 0.6, 0.6, 0);
             // Flames stay inside the blast radius so the visual matches the area that takes damage.
@@ -443,11 +487,11 @@ public final class Spells {
                     level, new Vec3(at.x, at.y - 0.4, at.z), pr.radius, new DustParticleOptions(0xFF7A1A, 1.0f), 28);
             level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 8, 0.5, 0.3, 0.5, 0);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.2f, 1.3f);
-            areaHit(pr.owner, at, pr.radius, pr.damage, e -> e.igniteForSeconds(pr.burnSeconds));
+            areaHit(pr.owner, at, pr.radius, damage, e -> e.igniteForSeconds(burn));
             if (pr.spell == Spell.FIREBALL && SpellUpgrades.perk(pr.owner, Spell.FIREBALL, "Lingering Flames"))
                 Perks.firePatch(pr.owner, Spell.FIREBALL, at, pr.radius, 80, pr.damage * .2);
             // The direct target is hit even if it is a non-hostile creature the player aimed at.
-            if (struck != null && !canHitArea(pr.owner, struck)) hit(pr.owner, struck, pr.damage);
+            if (struck != null && !canHitArea(pr.owner, struck)) hit(pr.owner, struck, damage);
         }
     }
 

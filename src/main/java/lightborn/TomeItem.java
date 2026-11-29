@@ -118,6 +118,11 @@ public class TomeItem extends Item {
                                         case SIPHON -> " a pulse to each, half healed back";
                                         case CONTAGION -> " a second for 8 s";
                                         case SPIRIT_WOLVES -> " a bite";
+                                        case EYE_OF_WINTER -> " per shard";
+                                        case ORB_OF_STORMS -> " per strike";
+                                        case BONESTORM -> " per spike";
+                                        case FROST_BOMB -> " in the burst, 25% each pulse";
+                                        case FLAME_WALL -> " each second inside the wall";
                                         default -> "";
                                     })
                             .withStyle(ChatFormatting.RED);
@@ -136,7 +141,11 @@ public class TomeItem extends Item {
                 .withStyle(ChatFormatting.BLUE));
         TomeAwakening.tooltip(stack, out);
         SpellUpgrades.tooltip(stack, out);
-        out.accept(Component.literal("Off hand + staff: right-click to cast").withStyle(ChatFormatting.DARK_GRAY));
+        out.accept(Component.literal(
+                        spell == Spell.BONESTORM
+                                ? "Off hand + staff: hold and release"
+                                : "Off hand + staff: right-click to cast")
+                .withStyle(ChatFormatting.DARK_GRAY));
         Player viewer = viewerPlayer == null ? null : viewerPlayer.get();
         if (spell == Spell.SOULS && viewer != null)
             for (Component line : Souls.tooltip(viewer, stack)) out.accept(line);

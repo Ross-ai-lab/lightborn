@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_lazuli",
+    "minecraft:lapis_lazuli",
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:diamond",
+    "minecraft:bone_block",
+    "minecraft:bone",
+    "minecraft:soul_sand"
+  ],
+  "result": {
+    "id": "lightborn:tome_bonestorm",
+    "count": 1
+  }
+}

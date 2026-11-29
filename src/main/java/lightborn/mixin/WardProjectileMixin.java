@@ -1,10 +1,12 @@
 package lightborn.mixin;
 
+import lightborn.FireSpells;
 import lightborn.LightWards;
 import lightborn.WardCombat;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.phys.HitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
@@ -22,12 +24,19 @@ abstract class WardProjectileMixin {
     @Inject(method = "tick", at = @At("HEAD"))
     private void lightborn$stopAtWard(CallbackInfo ci) {
         var p = (Projectile) (Object) this;
-        if (!p.level().isClientSide()) LightWards.intercept(p, p.position().add(p.getDeltaMovement()));
+        if (p.level().isClientSide()) return;
+        var next = p.position().add(p.getDeltaMovement());
+        if (!LightWards.intercept(p, next) && p instanceof AbstractArrow arrow)
+            FireSpells.kindleArrow(arrow, p.position(), next);
     }
 
     @Inject(method = "hitTargetOrDeflectSelf", at = @At("HEAD"), cancellable = true)
     private void lightborn$wardBeforeImpact(HitResult hit, CallbackInfoReturnable<ProjectileDeflection> result) {
-        if (LightWards.intercept((Projectile) (Object) this, hit.getLocation()))
+        var projectile = (Projectile) (Object) this;
+        if (LightWards.intercept(projectile, hit.getLocation())) {
             result.setReturnValue(ProjectileDeflection.NONE);
+        } else if (!projectile.level().isClientSide() && projectile instanceof AbstractArrow arrow) {
+            FireSpells.kindleArrow(arrow, arrow.position(), hit.getLocation());
+        }
     }
 }

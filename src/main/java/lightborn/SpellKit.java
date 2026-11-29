@@ -108,6 +108,14 @@ public final class SpellKit {
         return hr.getType() == HitResult.Type.MISS ? null : hr.getLocation();
     }
 
+    /** A ground spell's aimed point must have a floor and room for its effect. */
+    static Vec3 groundAim(ServerPlayer p, double range) {
+        Vec3 aim = aimPoint(p, range);
+        if (aim == null) return null;
+        BlockPos feet = EarthSpells.standing(p.level(), aim);
+        return feet == null ? null : new Vec3(aim.x, feet.getY(), aim.z);
+    }
+
     /** A line of particles from a to b, one every {@code spacing} blocks. */
     static void line(ServerLevel level, Vec3 a, Vec3 b, ParticleOptions particle, double spacing) {
         double len = a.distanceTo(b);

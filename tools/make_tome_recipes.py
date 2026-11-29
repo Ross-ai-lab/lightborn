@@ -117,6 +117,11 @@ SPELLS = {
     "comet_dash": (2, ["firework_rocket"] * 2 + ["feather"]),
     "doom": (4, ["wither_rose", "bone", "soul_sand", "ink_sac"]),
     "lifebloom": (4, ["flowering_azalea", "glow_berries", "bone_meal", "golden_carrot"]),
+    "eye_of_winter": (4, ["ender_eye", "blue_ice", "prismarine_crystals", "snowball"]),
+    "orb_of_storms": (3, ["lightning_rod", "copper_bulb", "amethyst_shard"]),
+    "bonestorm": (3, ["bone_block", "bone", "soul_sand"]),
+    "frost_bomb": (3, ["packed_ice", "snow_block", "gunpowder"]),
+    "flame_wall": (3, ["magma_cream", "blaze_powder", "fire_charge"]),
 }
 
 

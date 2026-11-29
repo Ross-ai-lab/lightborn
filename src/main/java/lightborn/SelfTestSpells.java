@@ -412,7 +412,12 @@ final class SelfTestSpells {
             {100, 6000}, // Warden Form, in The Dragon's place (2026-11-23)
             {40, 300}, // Comet Dash (2026-11-23)
             {40, 900}, // Doom (owner, 2026-11-23: 40 mana, 45 s)
-            {50, 900} // Lifebloom
+            {50, 900}, // Lifebloom
+            {30, 160}, // Eye of Winter
+            {25, 160}, // Orb of Storms
+            {30, 120}, // Bonestorm
+            {25, 120}, // Frost Bomb
+            {30, 180} // Flame Wall
         };
         boolean balance = Math.abs(Balance.MANA_REGEN_PER_SECOND - 5.6) < 1e-9;
         List<String> off = new ArrayList<>();

@@ -102,6 +102,7 @@ public final class SpellUpgrades {
 
     static {
         eighthShelf();
+        ninthShelf();
         // Owner, 2026-11-17: never two of one kind in a tier; every tier III node is a perk, a new thing the spell does
         // (the model is Twin Stars' second meteor), never a bigger number. Owner, 2026-11-23: one aspect per tree, so
         // no stat is raised in both tier I and tier II; where a spell had no other number left, its tier II holds small
@@ -1232,6 +1233,64 @@ public final class SpellUpgrades {
      * not have is a coding slip, so it throws, and the self-test's casts catch it.
      */
     /** The eighth shelf's Legendary spells (owner, 2026-11-23). */
+    private static void ninthShelf() {
+        spell(
+                Spell.EYE_OF_WINTER,
+                u("More Damage", "+20% damage per shard.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                u("Lasts Longer", "The eye lasts 4 seconds.", DURATION, 1d / 3),
+                u("Wider Search", "The eye looks 35% farther for enemies.", AREA, .35),
+                perk("Deep Chill", "Shards inflict Slowness II."),
+                perk("Frozen Wake", "Each volley also slows monsters within 3.5 blocks of the eye."),
+                perk("Twin Eyes", "Two eyes fly out, each firing shards at 65% damage."),
+                perk("Last Flurry", "The final volley can fire at four enemies."));
+        spell(
+                Spell.ORB_OF_STORMS,
+                u("More Damage", "+20% damage per strike.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                u("Wider Area", "Strikes reach 30% farther.", AREA, .30),
+                u("Lasts Longer", "The orb lasts 8 seconds.", DURATION, 1d / 3),
+                perk("Conduction", "Each strike slows its target for a second."),
+                perk("Forked Storm", "Each strike branches to a second enemy for half damage."),
+                perk("Thunderclap", "The orb ends with a burst for half damage to nearby enemies."),
+                perk("Storm Surge", "Bonus strikes from other Storm spells deal full damage."));
+        spell(
+                Spell.BONESTORM,
+                u("More Damage", "+20% damage per spike.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                u("Longer Reach", "Spikes fly 25% farther.", REACH, .25),
+                u("More Spikes", "Every volley fires one additional spike.", COUNT, 1),
+                perk("Bone Dust", "Each spike slows its target for 2 seconds."),
+                perk("Marrow Lance", "Each spike can pierce one creature."),
+                perk("Bone Shrapnel", "A hit throws fragments at up to two other nearby monsters for 25% damage."),
+                perk("Marrow Leech", "Each direct hit restores half a heart."));
+        spell(
+                Spell.FROST_BOMB,
+                u("More Damage", "+20% pulse and burst damage.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                u("Wider Area", "Pulses and the burst reach 30% farther.", AREA, .30),
+                u("Longer Reach", "Place the crystal 30% farther away.", REACH, .30),
+                perk("Deep Frost", "Pulses and the burst inflict Slowness II."),
+                perk("Crystal Lock", "The final burst roots monsters for 2 seconds."),
+                perk("Shatter Ring", "The final burst throws monsters away from the centre."),
+                perk("Ice Aftershock", "A second burst follows one second later at half damage."));
+        spell(
+                Spell.FLAME_WALL,
+                u("More Damage", "+20% damage to monsters in the wall.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                u("Wider Wall", "The wall is 40% wider.", AREA, .40),
+                u("Lasts Longer", "The wall lasts 7 seconds.", DURATION, .40),
+                perk("Hot Foot", "The wall slows monsters it burns for 2 seconds."),
+                perk("Kindled Shots", "Arrows and spell shots kindled by the wall deal 25% more direct damage."),
+                perk("Cinder Wake", "Monsters struck by the wall stay on fire for 2 seconds."),
+                perk("Cross Wall", "A second wall crosses the first at a right angle."));
+    }
+
     private static void eighthShelf() {
         spell(
                 Spell.COMET_DASH,

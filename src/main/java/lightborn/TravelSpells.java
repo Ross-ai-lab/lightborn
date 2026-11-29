@@ -304,8 +304,6 @@ public final class TravelSpells {
      * height goes with the square of the launch speed, so the speed takes the square root: half a charge, half the
      * height.
      */
-    static float updraftCharge = 1f;
-
     /**
      * A pillar of wind throws you about 40 blocks up (upgraded about 60) and a little forward, scatters monsters
      * within 4 blocks, and lets you drift down on Slow Falling for 20 s (upgraded 30). For cliffs, walls, escapes
@@ -316,6 +314,8 @@ public final class TravelSpells {
         Vec3 flat = new Vec3(look.x, 0, look.z);
         boolean tailwind = SpellUpgrades.perk(p, Spell.UPDRAFT, "Tailwind");
         flat = flat.lengthSqr() < 1e-4 ? Vec3.ZERO : flat.normalize().scale(tailwind ? 2.4 : 0.6);
+        float updraftCharge =
+                Math.clamp(CastContext.heldTicks(Spell.UPDRAFT) / (float) StaffItem.UPDRAFT_CHARGE_TICKS, .15f, 1f);
         double lift = (upgraded ? UPDRAFT_HIGH : UPDRAFT_LIFT) * Math.sqrt(updraftCharge);
         p.setDeltaMovement(flat.x * updraftCharge, lift, flat.z * updraftCharge);
         p.connection.send(new ClientboundSetEntityMotionPacket(p));

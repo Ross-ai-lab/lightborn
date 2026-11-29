@@ -55,6 +55,7 @@ public final class HexSpells {
     static boolean perform(ServerLevel level, ServerPlayer p, Spell spell, double dmg) {
         return switch (spell) {
             case SIPHON -> siphon(level, p, dmg, SpellUpgrades.add(spell, COUNT, 3));
+            case BONESTORM -> bonestorm(level, p, dmg);
             case CONTAGION -> contagion(level, p, dmg, SpellUpgrades.scaleInt(spell, REACH, SPREAD));
             case SOUL_LINK -> soulLink(level, p);
             case DOOM -> doom(level, p);
@@ -68,6 +69,33 @@ public final class HexSpells {
             case TAUNT -> Taunt.cast(p);
             default -> throw new IllegalArgumentException(spell + " is not a hex");
         };
+    }
+
+    static final int BONE_CHARGE_TICKS = 24;
+
+    static boolean bonestorm(ServerLevel level, ServerPlayer p, double damage) {
+        int count = SpellUpgrades.add(
+                Spell.BONESTORM, COUNT, 1 + 4 * CastContext.heldTicks(Spell.BONESTORM) / BONE_CHARGE_TICKS);
+        int life = SpellUpgrades.scaleInt(Spell.BONESTORM, REACH, 16);
+        Vec3 aim = p.getLookAngle();
+        Vec3 from = p.getEyePosition().add(aim.scale(.7));
+        boolean lance = SpellUpgrades.perk(p, Spell.BONESTORM, "Marrow Lance");
+        for (int i = 0; i < count; i++) {
+            Vec3 direction = aim.yRot((float) ((i - (count - 1) / 2.0) * .048));
+            Spells.shoot(p, Spell.BONESTORM, from, direction.scale(1.45), damage, 0, life).pierce = lance ? 1 : 0;
+        }
+        sound(level, from, SoundEvents.SKELETON_SHOOT, 1.2f, .75f);
+        return true;
+    }
+
+    static void boneHit(ServerPlayer p, LivingEntity target, double damage) {
+        Spells.hit(p, target, damage);
+        if (SpellUpgrades.perk(p, Spell.BONESTORM, "Bone Dust"))
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0), p);
+        if (SpellUpgrades.perk(p, Spell.BONESTORM, "Bone Shrapnel"))
+            for (var other : Perks.nearestMonsters(p, target, target.position(), 3, 2))
+                Spells.hit(p, other, damage * .25);
+        if (SpellUpgrades.perk(p, Spell.BONESTORM, "Marrow Leech")) p.heal(1);
     }
 
     static void tick(MinecraftServer server) {

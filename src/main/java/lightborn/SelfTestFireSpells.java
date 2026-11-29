@@ -20,11 +20,36 @@ final class SelfTestFireSpells {
 
     static void run() {
         try {
+            flameWall();
             emberwalk();
         } finally {
             clean();
             faceFresh();
         }
+    }
+
+    private static void flameWall() {
+        faceFresh();
+        lookDown(6);
+        boolean cast = cast(Spell.FLAME_WALL, new int[] {-1, -1, 0});
+        var from = caster.getEyePosition();
+        var endpoint = from.add(9, 0, 0);
+        int heat = FireSpells.passingHeat(caster, from, endpoint);
+        int clear = FireSpells.passingHeat(caster, from, from.add(2, 0, 0));
+        var foe = tough(8, 0);
+        var bolt = Spells.shoot(caster, Spell.ARCANE_BOLT, from, new net.minecraft.world.phys.Vec3(2.2, 0, 0), 2, 0, 6);
+        for (int i = 0; i < 5; i++) Spells.tickProjectiles();
+        check(
+                "flame_wall_kindles_spells_only_after_they_cross",
+                cast
+                        && heat == 2
+                        && clear == 0
+                        && bolt.heat == 2
+                        && foe.getRemainingFireTicks() > 0
+                        && foe.getHealth() < foe.getMaxHealth(),
+                heat + "/" + clear);
+        Spells.PROJECTILES.remove(bolt);
+        clean();
     }
 
     /** Lava under the walker hardens; once they leave, it melts back to lava. */

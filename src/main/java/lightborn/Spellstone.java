@@ -87,7 +87,7 @@ public final class Spellstone {
      */
     private static final Map<UUID, int[]> PICKED = new ConcurrentHashMap<>();
 
-    /** Client to server: cast the tome in slot {@code slot} (1 to 4); {@code charge} is Updraft's held ticks. */
+    /** Client to server: cast slot {@code slot} (1 to 4) with {@code charge} ticks held for a charged spell. */
     public record Cast(int slot, int charge) implements CustomPacketPayload {
         public static final Type<Cast> TYPE = new Type<>(ModItems.id("spellstone_cast"));
         static final StreamCodec<RegistryFriendlyByteBuf, Cast> CODEC = StreamCodec.composite(
@@ -297,15 +297,7 @@ public final class Spellstone {
         var tome = tomes(p.getOffhandItem()).get(slot);
         Spell spell = TomeItem.spellOf(tome);
         if (spell == null) return;
-        if (spell == Spell.UPDRAFT)
-            TravelSpells.updraftCharge = Math.clamp(charge / (float) StaffItem.UPDRAFT_CHARGE_TICKS, .15f, 1f);
-        try {
-            if (Spells.cast(p, tome)) {
-                writeBack(p, slot, tome);
-            }
-        } finally {
-            TravelSpells.updraftCharge = 1f;
-        }
+        if (Spells.cast(p, tome, charge)) writeBack(p, slot, tome);
     }
 
     // ---- The bag ----

@@ -35,6 +35,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -46,6 +47,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
 
 /**
  * Storm spells: lightning, wind and water. Chain Lightning, Ball Lightning, Tempest, Cyclone and Water Splash.
@@ -60,6 +62,7 @@ public final class StormSpells {
                 yield chainLightning(level, p, dmg, SpellUpgrades.add(spell, COUNT, 4 + stormcaller));
             }
             case BALL_LIGHTNING -> ballLightning(level, p, dmg);
+            case ORB_OF_STORMS -> orbOfStorms(level, p, dmg);
             case TEMPEST -> tempest(level, p, dmg);
             case CYCLONE -> cyclone(level, p, dmg);
             case WATER_SPLASH ->
@@ -71,6 +74,7 @@ public final class StormSpells {
     static void tick(MinecraftServer server) {
         tickWaves();
         tickOrbs();
+        tickStormOrbs();
         tickGales();
         tickTempests();
     }
@@ -78,6 +82,8 @@ public final class StormSpells {
     static void clear() {
         WAVES.clear();
         ORBS.clear();
+        STORM_ORBS.values().forEach(orb -> drop(orb.core));
+        STORM_ORBS.clear();
         GALES.clear();
         TEMPESTS.clear();
     }
@@ -91,6 +97,119 @@ public final class StormSpells {
             case "tempests" -> TEMPESTS.size();
             default -> -1;
         };
+    }
+
+    private static final Map<ServerPlayer, StormOrb> STORM_ORBS = new HashMap<>();
+
+    private static final class StormOrb {
+        final ServerPlayer owner;
+        final ServerLevel level;
+        final CastContext.Cast cast = CastContext.current();
+        final Vec3 at;
+        final double damage, radius;
+        final int life;
+        final boolean slow, fork, clap, surge;
+        final Display.BlockDisplay core;
+        int age, bonusReady;
+
+        StormOrb(ServerPlayer owner, Vec3 at, double damage) {
+            this.owner = owner;
+            this.level = owner.level();
+            this.at = at;
+            this.damage = damage;
+            radius = SpellUpgrades.scale(Spell.ORB_OF_STORMS, AREA, 6);
+            life = SpellUpgrades.scaleInt(Spell.ORB_OF_STORMS, DURATION, 120);
+            slow = perk(owner, Spell.ORB_OF_STORMS, "Conduction");
+            fork = perk(owner, Spell.ORB_OF_STORMS, "Forked Storm");
+            clap = perk(owner, Spell.ORB_OF_STORMS, "Thunderclap");
+            surge = perk(owner, Spell.ORB_OF_STORMS, "Storm Surge");
+            var display = EntityTypes.BLOCK_DISPLAY.create(level, EntitySpawnReason.COMMAND);
+            if (display != null) {
+                display.setBlockState(Blocks.AMETHYST_BLOCK.defaultBlockState());
+                display.setBrightnessOverride(new net.minecraft.util.Brightness(15, 15));
+                centred(display, .47f, new Quaternionf(), 0);
+                track(level, display, at);
+            }
+            core = display;
+        }
+    }
+
+    static boolean orbOfStorms(ServerLevel level, ServerPlayer p, double damage) {
+        Vec3 base = groundAim(p, 20);
+        if (base == null) return false;
+        Vec3 at = base.add(0, 1.25, 0);
+        var previous = STORM_ORBS.put(p, new StormOrb(p, at, damage));
+        if (previous != null) drop(previous.core);
+        StoryGlow.near(level, at, 15, 8);
+        sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1, .8f);
+        return true;
+    }
+
+    static void feedStormOrb(ServerPlayer p, Spell spell) {
+        var orb = STORM_ORBS.get(p);
+        if (orb == null
+                || spell == Spell.ORB_OF_STORMS
+                || SpellSchools.school(spell) != SpellSchools.School.STORM
+                || orb.level != p.level()
+                || orb.age >= orb.life
+                || orb.age < orb.bonusReady
+                || p.position().distanceToSqr(orb.at) > orb.radius * orb.radius) return;
+        if (stormStrike(orb, orb.surge ? 1 : .5)) orb.bonusReady = orb.age + 20;
+    }
+
+    static void tickStormOrbs() {
+        for (var it = STORM_ORBS.values().iterator(); it.hasNext(); ) {
+            var orb = it.next();
+            var level = orb.level;
+            if (!orb.owner.isAlive() || orb.owner.level() != level || !level.hasChunkAt(BlockPos.containing(orb.at))) {
+                drop(orb.core);
+                it.remove();
+                continue;
+            }
+            orb.age++;
+            if (orb.core != null) centred(orb.core, .47f, new Quaternionf().rotateYXZ(orb.age * .19f, .62f, .4f), 1);
+            if (orb.age % 3 == 1) StoryGlow.near(level, orb.at, 15, 6);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, orb.at.x, orb.at.y, orb.at.z, 4, .34, .34, .34, .05);
+            if (orb.age % 20 == 0) {
+                Bosses.ring(level, orb.at.add(0, -1.15, 0), orb.radius, new DustParticleOptions(0xB6ADFF, .75f), 26);
+                stormStrike(orb, 1);
+            }
+            if (orb.age < orb.life) continue;
+            if (orb.clap) {
+                for (var target : stormTargets(orb, 16))
+                    Spells.hit(orb.owner, target, orb.damage * .5, Spell.ORB_OF_STORMS, orb.cast);
+                StoryGlow.near(level, orb.at, 15, 10);
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, orb.at.x, orb.at.y, orb.at.z, 28, .45, .45, .45, .18);
+            }
+            drop(orb.core);
+            it.remove();
+        }
+    }
+
+    private static List<LivingEntity> stormTargets(StormOrb orb, int max) {
+        return Perks.nearestMonsters(orb.owner, null, orb.at, orb.radius, 24).stream()
+                .filter(e -> orb.level
+                                .clip(new ClipContext(
+                                        orb.at,
+                                        chest(e),
+                                        ClipContext.Block.COLLIDER,
+                                        ClipContext.Fluid.NONE,
+                                        orb.owner))
+                                .getType()
+                        == HitResult.Type.MISS)
+                .limit(max)
+                .toList();
+    }
+
+    private static boolean stormStrike(StormOrb orb, double share) {
+        var targets = stormTargets(orb, orb.fork ? 2 : 1);
+        for (int i = 0; i < targets.size(); i++) {
+            var enemy = targets.get(i);
+            bolt(orb.level, orb.at, chest(enemy));
+            Spells.hit(orb.owner, enemy, orb.damage * share * (i == 0 ? 1 : .5), Spell.ORB_OF_STORMS, orb.cast);
+            if (orb.slow) enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 0), orb.owner);
+        }
+        return !targets.isEmpty();
     }
 
     /** Water Splash's tier II branch, acting once as it is cast: Ride the Wave carries you forward. */

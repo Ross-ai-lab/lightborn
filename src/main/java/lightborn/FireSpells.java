@@ -40,9 +40,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -59,16 +61,19 @@ public final class FireSpells {
         return switch (spell) {
             case FIREBALL -> fireball(level, p, spell, dmg);
             case METEOR -> meteor(level, p, dmg, SpellUpgrades.scale(spell, AREA, METEOR_RADIUS));
+            case FLAME_WALL -> flameWall(level, p, dmg);
             case EMBERWALK -> emberwalk(level, p);
             default -> throw new IllegalArgumentException(spell + " is not a fire spell");
         };
     }
 
     static void tick(MinecraftServer server) {
+        tickFlameWalls();
         tickWalks();
     }
 
     static void clear() {
+        FLAME_WALLS.clear();
         WALKS.clear();
     }
 
@@ -78,6 +83,127 @@ public final class FireSpells {
             case "walks" -> WALKS.size();
             default -> -1;
         };
+    }
+
+    private static final Map<ServerPlayer, FlameWall> FLAME_WALLS = new IdentityHashMap<>();
+    private static final String KINDLED_ARROW = "lightborn_wall_kindled";
+
+    private static final class FlameWall {
+        final ServerPlayer owner;
+        final ServerLevel level;
+        final CastContext.Cast cast = CastContext.current();
+        final Vec3 at, normal, along;
+        final int life, heat;
+        final double damage, halfWidth;
+        final AABB bounds;
+        final boolean slow, wake, cross;
+        int age;
+
+        FlameWall(ServerPlayer owner, Vec3 at, Vec3 normal, double damage) {
+            this.owner = owner;
+            this.level = owner.level();
+            this.at = at;
+            this.normal = normal;
+            this.along = new Vec3(-normal.z, 0, normal.x);
+            this.damage = damage;
+            halfWidth = SpellUpgrades.scale(Spell.FLAME_WALL, AREA, 3.5);
+            life = SpellUpgrades.scaleInt(Spell.FLAME_WALL, DURATION, 100);
+            heat = perk(owner, Spell.FLAME_WALL, "Kindled Shots") ? 2 : 1;
+            slow = perk(owner, Spell.FLAME_WALL, "Hot Foot");
+            wake = perk(owner, Spell.FLAME_WALL, "Cinder Wake");
+            cross = perk(owner, Spell.FLAME_WALL, "Cross Wall");
+            bounds = new AABB(-halfWidth, -.15, -1.65, halfWidth, 2.5, 1.65);
+        }
+
+        private Vec3 local(Vec3 point, Vec3 side, Vec3 forward) {
+            Vec3 offset = point.subtract(at);
+            return new Vec3(offset.dot(side), offset.y, offset.dot(forward));
+        }
+
+        private boolean intersects(Vec3 from, Vec3 to, Vec3 side, Vec3 forward) {
+            Vec3 a = local(from, side, forward), b = local(to, side, forward);
+            return bounds.contains(a) || bounds.contains(b) || bounds.clip(a, b).isPresent();
+        }
+
+        boolean touches(Vec3 from, Vec3 to) {
+            return intersects(from, to, along, normal) || cross && intersects(from, to, normal, along);
+        }
+    }
+
+    static boolean flameWall(ServerLevel level, ServerPlayer p, double damage) {
+        Vec3 at = groundAim(p, 18);
+        if (at == null) return false;
+        Vec3 horizontal = Vec3.directionFromRotation(0, p.getYRot());
+        FLAME_WALLS.put(p, new FlameWall(p, at, horizontal, damage));
+        sound(level, at, SoundEvents.FIRECHARGE_USE, 1.2f, .85f);
+        return true;
+    }
+
+    static int passingHeat(ServerPlayer p, Vec3 from, Vec3 to) {
+        var wall = FLAME_WALLS.get(p);
+        return wall != null && wall.level == p.level() && wall.age < wall.life && wall.touches(from, to)
+                ? wall.heat
+                : 0;
+    }
+
+    public static void kindleArrow(AbstractArrow arrow, Vec3 from, Vec3 to) {
+        if (!(arrow.getOwner() instanceof ServerPlayer p)
+                || p.level() != arrow.level()
+                || arrow.entityTags().contains(KINDLED_ARROW)) return;
+        int heat = passingHeat(p, from, to);
+        if (heat == 0) return;
+        arrow.addTag(KINDLED_ARROW);
+        arrow.igniteForSeconds(5);
+        if (heat == 2) arrow.setBaseDamage(((lightborn.mixin.ArrowDamageAccessor) arrow).lightborn$baseDamage() * 1.25);
+    }
+
+    static void tickFlameWalls() {
+        for (var it = FLAME_WALLS.values().iterator(); it.hasNext(); ) {
+            var wall = it.next();
+            if (!wall.owner.isAlive()
+                    || wall.owner.level() != wall.level
+                    || !wall.level.hasChunkAt(BlockPos.containing(wall.at))
+                    || ++wall.age > wall.life) {
+                it.remove();
+                continue;
+            }
+            if (wall.age % 3 == 1) {
+                showWall(wall, wall.along);
+                if (wall.cross) showWall(wall, wall.normal);
+            }
+            if (wall.age % 20 != 0) continue;
+            for (var enemy : Perks.nearestMonsters(wall.owner, null, wall.at, wall.halfWidth + 3, 64)) {
+                Vec3 base = enemy.position(), top = base.add(0, enemy.getBbHeight(), 0);
+                if (!wall.touches(base, top)) continue;
+                Spells.hit(wall.owner, enemy, wall.damage, Spell.FLAME_WALL, wall.cast);
+                if (wall.wake) enemy.igniteForSeconds(2);
+                if (wall.slow) enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0), wall.owner);
+            }
+        }
+    }
+
+    private static void showWall(FlameWall wall, Vec3 along) {
+        int columns = (int) Math.ceil(wall.halfWidth * 4);
+        for (int i = 0; i <= columns; i++) {
+            Vec3 at = wall.at.add(along.scale(wall.halfWidth * (2.0 * i / columns - 1)));
+            if (i == 0 || i == columns / 2 || i == columns) StoryGlow.near(wall.level, at.add(0, 1, 0), 15, 6);
+            wall.level.sendParticles(ParticleTypes.FLAME, at.x, at.y + .8, at.z, 4, .11, .42, .11, .065);
+            wall.level.sendParticles(ParticleTypes.FLAME, at.x, at.y + 1.85, at.z, 2, .08, .27, .08, .045);
+            if (i % 2 == 0) {
+                Vec3 across = new Vec3(-along.z, 0, along.x);
+                wall.level.sendParticles(
+                        ParticleTypes.SMALL_FLAME,
+                        at.x,
+                        at.y + .3,
+                        at.z,
+                        3,
+                        .08 + Math.abs(across.x) * .61,
+                        .16,
+                        .08 + Math.abs(across.z) * .61,
+                        .035);
+            }
+            if (i % 3 == 0) wall.level.sendParticles(ParticleTypes.LAVA, at.x, at.y + .16, at.z, 1, .06, .06, .06, .01);
+        }
     }
 
     // ---------------------------------------------------------------- Fireball

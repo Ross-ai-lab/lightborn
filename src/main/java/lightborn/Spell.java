@@ -957,7 +957,57 @@ public enum Spell {
             "A flowering tree of light grows where you look for 20 seconds, its ring of reach glowing on the ground."
                     + " Every 2 seconds it heals players, pets and villagers inside by 2 and lifts one harmful effect"
                     + " from each.",
-            Kind.DEFENCE);
+            Kind.DEFENCE),
+    EYE_OF_WINTER(
+            "Eye of Winter",
+            "minecraft:blue_ice",
+            30,
+            160,
+            5.5,
+            4,
+            true,
+            "A seeking eye drifts forward for 3 seconds, firing icy shards at up to two nearby monsters. The shards slow what they hit.",
+            Kind.ATTACK),
+    ORB_OF_STORMS(
+            "Orb of Storms",
+            "minecraft:lightning_rod",
+            25,
+            160,
+            6.4,
+            3,
+            true,
+            "Place a storm orb where you aim. It strikes the closest monster each second for 6 seconds. Casting other storm spells nearby calls extra strikes.",
+            Kind.ATTACK),
+    BONESTORM(
+            "Bonestorm",
+            "minecraft:bone_block",
+            30,
+            120,
+            6,
+            3,
+            true,
+            "Hold the cast to gather up to five bone spikes over 1.2 seconds. Release to hurl them in a tight fan, or throw automatically when full.",
+            Kind.ATTACK),
+    FROST_BOMB(
+            "Frost Bomb",
+            "minecraft:packed_ice",
+            25,
+            120,
+            9,
+            3,
+            true,
+            "Raise an ice crystal from the ground where you aim. Three pulses slow and hurt nearby monsters, then the crystal bursts after 2 seconds.",
+            Kind.ATTACK),
+    FLAME_WALL(
+            "Flame Wall",
+            "minecraft:magma_cream",
+            30,
+            180,
+            5,
+            3,
+            true,
+            "Raise a seven-block wall of flame for 5 seconds. It burns monsters in its path and kindles your arrows and spell projectiles passing through.",
+            Kind.ATTACK);
 
     /** What a spell is for; only ATTACK spells deal damage. */
     public enum Kind {

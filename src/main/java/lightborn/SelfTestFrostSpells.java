@@ -19,6 +19,7 @@ final class SelfTestFrostSpells {
 
     static void run() {
         try {
+            winterSpells();
             sentinel();
             blizzard();
             frostwalk();
@@ -27,6 +28,44 @@ final class SelfTestFrostSpells {
             clean();
             faceFresh();
         }
+    }
+
+    private static void winterSpells() {
+        faceFresh();
+        var target = tough(7, 0);
+        boolean eye = cast(Spell.EYE_OF_WINTER);
+        for (int tick = 0; tick < 28; tick++) {
+            FrostSpells.tickWinterEyes();
+            Spells.tickProjectiles();
+        }
+        check(
+                "eye_of_winter_shards_seek_and_slow",
+                eye && target.getHealth() < target.getMaxHealth() && target.hasEffect(MobEffects.SLOWNESS),
+                target.getHealth());
+        Spells.PROJECTILES.removeIf(pr -> pr.owner == caster && pr.spell == Spell.EYE_OF_WINTER);
+        clean();
+
+        faceFresh();
+        lookDown(6);
+        var aim = SpellKit.groundAim(caster, 20);
+        var foundation = aim != null
+                ? BlockPos.containing(aim).below()
+                : caster.blockPosition().below();
+        var before = level.getBlockState(foundation);
+        boolean bomb = cast(Spell.FROST_BOMB);
+        var foe = tough(6, 1);
+        for (int tick = 0; tick < 30; tick++) FrostSpells.tickFrostBombs();
+        float pulse = foe.getHealth();
+        for (int tick = 0; tick < 10; tick++) FrostSpells.tickFrostBombs();
+        check(
+                "frost_bomb_rises_then_bursts_without_breaking_terrain",
+                aim != null
+                        && bomb
+                        && pulse < foe.getMaxHealth()
+                        && foe.getHealth() < pulse
+                        && level.getBlockState(foundation) == before,
+                pulse + " before burst, " + foe.getHealth() + " after");
+        clean();
     }
 
     /** An ice crystal rises where you look; each second it shoots the monster it sees, which is then chilled. */

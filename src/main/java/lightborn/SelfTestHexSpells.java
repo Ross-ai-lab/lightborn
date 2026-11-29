@@ -17,6 +17,7 @@ final class SelfTestHexSpells {
 
     static void run() {
         try {
+            bonestorm();
             soulLink();
             enfeeble();
             fright();
@@ -25,6 +26,30 @@ final class SelfTestHexSpells {
             clean();
             faceFresh();
         }
+    }
+
+    private static void bonestorm() {
+        faceFresh();
+        var tome = new net.minecraft.world.item.ItemStack(ModItems.TOMES.get(Spell.BONESTORM));
+        caster.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, tome);
+        Spells.forget(caster);
+        Progression.setMana(caster, (float) Progression.maxMana(caster));
+        boolean tap = Spells.cast(caster, tome, 0);
+        long tapped = Spells.PROJECTILES.stream()
+                .filter(pr -> pr.owner == caster && pr.spell == Spell.BONESTORM)
+                .count();
+        Spells.PROJECTILES.removeIf(pr -> pr.owner == caster && pr.spell == Spell.BONESTORM);
+        boolean cooldown = !Spells.cast(caster, tome, HexSpells.BONE_CHARGE_TICKS);
+        boolean full = cast(Spell.BONESTORM);
+        long charged = Spells.PROJECTILES.stream()
+                .filter(pr -> pr.owner == caster && pr.spell == Spell.BONESTORM)
+                .count();
+        check(
+                "bonestorm_charge_controls_volley",
+                tap && tapped == 1 && cooldown && full && charged == 5,
+                tapped + " tapped, " + charged + " charged");
+        Spells.PROJECTILES.removeIf(pr -> pr.owner == caster && pr.spell == Spell.BONESTORM);
+        clean();
     }
 
     /**

@@ -17,6 +17,7 @@ final class SelfTestStormSpells {
 
     static void run() {
         try {
+            orbOfStorms();
             ballLightning();
             cyclone();
             tempest();
@@ -24,6 +25,23 @@ final class SelfTestStormSpells {
             clean();
             faceFresh();
         }
+    }
+
+    private static void orbOfStorms() {
+        faceFresh();
+        lookDown(5);
+        boolean cast = cast(Spell.ORB_OF_STORMS);
+        var target = tough(5, 1);
+        StormSpells.feedStormOrb(caster, Spell.CHAIN_LIGHTNING);
+        float bonus = target.getHealth();
+        StormSpells.feedStormOrb(caster, Spell.CHAIN_LIGHTNING);
+        boolean limited = target.getHealth() == bonus;
+        for (int i = 0; i < 20; i++) StormSpells.tickStormOrbs();
+        check(
+                "storm_orb_has_its_own_pulse_and_limits_bonus_strikes",
+                cast && bonus < target.getMaxHealth() && limited && target.getHealth() < bonus,
+                bonus + " then " + target.getHealth());
+        clean();
     }
 
     /** The orb zaps a monster near it and spares the cow. */

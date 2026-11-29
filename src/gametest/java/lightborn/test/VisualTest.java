@@ -151,6 +151,7 @@ public class VisualTest implements FabricClientGameTest {
             "water_splash",
             "earthshatter",
             "gravity_well",
+            "five_new_tomes",
             "frost_nova",
             "moon",
             "spirit_wolves",
@@ -1759,6 +1760,90 @@ public class VisualTest implements FabricClientGameTest {
                 ctx.waitTicks(30);
                 ctx.takeScreenshot("lightborn_gravity_well");
                 ctx.waitTicks(40);
+            }
+
+            if (scene("five_new_tomes")) {
+                for (var spell :
+                        List.of(Spell.FROST_BOMB, Spell.FLAME_WALL, Spell.ORB_OF_STORMS, Spell.EYE_OF_WINTER)) {
+                    fresh(ctx, sp, 18000, true);
+                    sp.getServer().runOnServer(server -> lightborn.SpellSchools.clear());
+                    ctx.waitTicks(18);
+                    lineUp(
+                            sp,
+                            List.<EntityType<? extends Mob>>of(EntityTypes.HUSK, EntityTypes.HUSK, EntityTypes.HUSK),
+                            (i, p) -> p.position().add(6, 0, (i - 1) * 1.5));
+                    ctx.getInput().lookAt(-90f, spell == Spell.EYE_OF_WINTER ? 0f : 15f);
+                    ctx.waitTicks(3);
+                    castGreater(sp, spell);
+                    ctx.waitTicks(spell == Spell.ORB_OF_STORMS ? 22 : 16);
+                    ctx.runOnClient(mc -> mc.gui.toastManager().clear());
+                    ctx.takeScreenshot("lightborn_" + spell.name().toLowerCase(java.util.Locale.ROOT));
+                }
+
+                fresh(ctx, sp, 18000, true);
+                ctx.waitTicks(18);
+                sp.getServer().runOnServer(server -> {
+                    lightborn.SpellSchools.clear();
+                    var p = player(server);
+                    p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TOMES.get(Spell.BONESTORM)));
+                    Progression.setMana(p, (float) Progression.maxMana(p));
+                });
+                ctx.waitTicks(5);
+                ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+                ctx.waitTicks(15);
+                Soft.require(ctx.computeOnClient(mc -> mc.player.isUsingItem()), "Bonestorm did not start charging");
+                ctx.takeScreenshot("lightborn_bonestorm_charge");
+                ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+                ctx.waitTicks(2);
+                ctx.takeScreenshot("lightborn_bonestorm_volley");
+                Soft.require(
+                        sp.getServer().computeOnServer(server -> {
+                            var p = player(server);
+                            return !p.isUsingItem() && p.getCooldowns().isOnCooldown(p.getOffhandItem());
+                        }),
+                        "Bonestorm did not release and start its cooldown");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var stone = new ItemStack(lightborn.Spellstone.ITEM);
+                    lightborn.Spellstone.store(
+                            stone,
+                            List.of(
+                                    new ItemStack(ModItems.TOMES.get(Spell.EYE_OF_WINTER)),
+                                    new ItemStack(ModItems.TOMES.get(Spell.ORB_OF_STORMS)),
+                                    new ItemStack(ModItems.TOMES.get(Spell.BONESTORM)),
+                                    new ItemStack(ModItems.TOMES.get(Spell.FROST_BOMB)),
+                                    new ItemStack(ModItems.TOMES.get(Spell.FLAME_WALL))));
+                    p.setItemInHand(InteractionHand.MAIN_HAND, stone);
+                    p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+                    stone.getItem().use(p.level(), p, InteractionHand.MAIN_HAND);
+                });
+                ctx.waitTicks(8);
+                ctx.takeScreenshot("lightborn_five_new_tomes");
+                ctx.runOnClient(mc -> mc.player.closeContainer());
+                ctx.waitTicks(4);
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var stone = p.getMainHandItem();
+                    var tome = lightborn.Spellstone.tomes(stone).get(2);
+                    p.setItemInHand(InteractionHand.MAIN_HAND, staff.copy());
+                    p.setItemInHand(InteractionHand.OFF_HAND, stone);
+                    p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(tome));
+                    Progression.setMana(p, (float) Progression.maxMana(p));
+                });
+                ctx.waitTicks(5);
+                ctx.getInput().holdKey(o -> o.keyDrop);
+                ctx.waitTicks(12);
+                ctx.getInput().releaseKey(o -> o.keyDrop);
+                ctx.waitTicks(5);
+                Soft.require(
+                        sp.getServer().computeOnServer(server -> {
+                            var p = player(server);
+                            return lightborn.Spellstone.is(p.getOffhandItem())
+                                    && p.getCooldowns()
+                                            .isOnCooldown(lightborn.Spellstone.tomes(p.getOffhandItem())
+                                                    .get(2));
+                        }),
+                        "Bonestorm did not charge and release from the Spellstone key");
             }
 
             if (scene("spirit_wolves")) {

@@ -686,21 +686,18 @@ public final class ArcaneSpells {
     }
 
     /** After a cast: a waiting twin echoes it, once more (or twice, with Triple Cast). */
-    static void afterCast(ServerPlayer p, Spell spell, ItemStack tome, double power) {
+    static void afterCast(ServerPlayer p, Spell spell, ItemStack tome, double power, int heldTicks) {
         var twin = TWINS.get(p);
         if (twin == null || NO_ECHO.contains(spell)) return;
         if (--twin.charges <= 0) TWINS.remove(p);
         ItemStack copy = tome.copy();
         double echo = power * (SpellUpgrades.perk(p, Spell.TWINCAST, "Empowered Echo") ? 1.25 : 1);
         int times = SpellUpgrades.perk(p, Spell.TWINCAST, "Triple Cast") ? 2 : 1;
-        for (int k = 1; k <= times; k++) ECHOES.add(new Echo(p, spell, copy, echo, twin.delay * k));
+        for (int k = 1; k <= times; k++)
+            ECHOES.add(new Echo(p, spell, copy, echo, heldTicks, new int[] {twin.delay * k}));
     }
 
-    record Echo(ServerPlayer p, Spell spell, ItemStack tome, double power, int[] left) {
-        Echo(ServerPlayer p, Spell spell, ItemStack tome, double power, int ticks) {
-            this(p, spell, tome, power, new int[] {ticks});
-        }
-    }
+    record Echo(ServerPlayer p, Spell spell, ItemStack tome, double power, int heldTicks, int[] left) {}
 
     static final List<Echo> ECHOES = new ArrayList<>();
 
@@ -717,7 +714,7 @@ public final class ArcaneSpells {
             if (p.isRemoved() || !p.isAlive()) continue;
             atFeet(p, new DustParticleOptions(0xD59BFF, 1f), ParticleTypes.WITCH, 8);
             sound(p.level(), p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, .8f, 2f);
-            Spells.recast(p, e.spell(), e.tome(), e.power());
+            Spells.recast(p, e.spell(), e.tome(), e.power(), e.heldTicks());
             if (SpellUpgrades.perk(p, Spell.TWINCAST, "Mana Echo")) Perks.mana(p, 5);
             if (SpellUpgrades.perk(p, Spell.TWINCAST, "Echo Ward"))
                 p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 200, 0, false, false, true));

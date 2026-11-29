@@ -91,6 +91,17 @@ final class SpellBalance {
         p(Spell.CONTAGION, Aim.LOOK, 8, 24, 1, .1, "instant; leaps on a death (the dummies never die)");
         p(Spell.SUNBEAM, Aim.LOOK, 8, 24, 1, 0, "held beam charging 1% to 100% over 6 s");
         p(Spell.BALL_LIGHTNING, Aim.LOOK, 5, 16, .9, 0, "slow orb zapping the nearest");
+        p(
+                Spell.ORB_OF_STORMS,
+                Aim.GROUND,
+                7,
+                20,
+                .92,
+                .08,
+                "stationary strikes; other Storm casts can trigger a bonus strike");
+        p(Spell.BONESTORM, Aim.LOOK, 7, 23, .9, 0, "charged fan of bone spikes");
+        p(Spell.FROST_BOMB, Aim.GROUND, 7, 20, .8, .08, "placed pulses and a delayed ice burst; slows");
+        p(Spell.FLAME_WALL, Aim.GROUND, 6, 18, .8, .12, "placed narrow wall; kindles passing shots");
         p(Spell.BLADE_RING, Aim.AROUND, 1.8, 2.5, 1, 0, "blades round you");
         p(Spell.CYCLONE, Aim.GROUND, 5, 12, .85, .1, "travelling funnel; lifts and flings");
         // Legendary
@@ -100,6 +111,7 @@ final class SpellBalance {
         p(Spell.SPIRIT_WOLVES, Aim.LOOK, 6, 16, 1, .1, "two wolves that also take hits");
         p(Spell.STARFALL, Aim.GROUND, 8, 32, .85, 0, "stars over an area");
         p(Spell.SENTINEL, Aim.GROUND, 6, 16, 1, .15, "turret; chilled take 30% more from everything else");
+        p(Spell.EYE_OF_WINTER, Aim.LOOK, 7, 20, .88, .07, "seeking eye; its shards slow nearby enemies");
         p(Spell.BLIZZARD, Aim.GROUND, 8, 32, .9, .15, "storm; Slowness III and freezing");
         p(Spell.BANISH, Aim.LOOK, 8, 32, 1, 0, "one huge instant blow");
         p(Spell.WOLF_FORM, Aim.FORM, 3, 12, 1, .1, "pounce and 1.5x melee; speed and jump");

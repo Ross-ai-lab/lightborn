@@ -32,7 +32,7 @@ public final class SpellstoneView {
 
     /** A held key recasts this often, like a held right-click. */
     private static final int REPEAT = 4;
-    /** Ticks each slot's key has been held; -1 waits for a release after Updraft threw at full charge. */
+    /** Ticks each slot's key has been held; -1 waits for a release after a spell casts at full charge. */
     private static final int[] HELD = new int[Spellstone.SLOTS];
 
     /** The slot picked by scrolling over a Spellstone, and the menu slot that stone sits in; -1 for none. */
@@ -51,8 +51,7 @@ public final class SpellstoneView {
     /**
      * At the start of each tick, before the game reads its own keys: with a staff and a Spellstone in hand, R, Q, C and V
      * cast slots two to five and are used up here, so Q never drops the staff and R and V call no Dragon power. A held
-     * key recasts like a held right-click; Updraft gathers while its key is held and throws on release, or at full
-     * charge.
+     * key recasts ordinary spells like a held right-click. Updraft and Bonestorm gather until release or full charge.
      */
     static void tick(Minecraft mc) {
         var p = mc.player;
@@ -75,12 +74,14 @@ public final class SpellstoneView {
             boolean clicked = false;
             while (key.consumeClick()) clicked = true;
             boolean down = key.isDown();
-            if (TomeItem.spellOf(slots.get(i)) == Spell.UPDRAFT) {
+            Spell spell = TomeItem.spellOf(slots.get(i));
+            int duration = lightborn.StaffItem.chargeTicks(spell);
+            if (duration > 0) {
                 if (HELD[i] < 0) {
                     if (!down) HELD[i] = 0;
                 } else if (down) {
-                    gather(mc, ++HELD[i]);
-                    if (HELD[i] >= lightborn.StaffItem.UPDRAFT_CHARGE_TICKS) {
+                    gather(mc, spell, ++HELD[i], duration);
+                    if (HELD[i] >= duration) {
                         send(i, HELD[i]);
                         HELD[i] = -1;
                     }
@@ -96,21 +97,21 @@ public final class SpellstoneView {
     }
 
     /**
-     * Updraft gathering on a key: the same tightening ring of wind and rising breath as on the staff's right-click
-     * (StaffItem.onUseTick), drawn here, since the server hears of a key cast only on its release.
+     * Draw the charging effect locally while the slot key is held. The server receives the cast on release.
      */
-    private static void gather(Minecraft mc, int held) {
-        if (held % 3 != 0 || held > lightborn.StaffItem.UPDRAFT_CHARGE_TICKS) return;
+    private static void gather(Minecraft mc, Spell spell, int held, int duration) {
+        if (held % 3 != 0 || held > duration) return;
         var p = mc.player;
-        float charge = Math.min(1f, held / (float) lightborn.StaffItem.UPDRAFT_CHARGE_TICKS);
-        double r = 2.2 - 1.4 * charge;
+        float charge = Math.min(1f, held / (float) duration);
+        boolean bone = spell == Spell.BONESTORM;
+        double r = bone ? 1.05 + charge * .5 : 2.2 - 1.4 * charge;
         int n = 6 + (int) (8 * charge);
         for (int k = 0; k < n; k++) {
             double a = k * Math.PI * 2 / n;
             mc.level.addParticle(
-                    net.minecraft.core.particles.ParticleTypes.SMALL_GUST,
+                    lightborn.StaffItem.chargeParticle(spell),
                     p.getX() + Math.cos(a) * r,
-                    p.getY() + .15,
+                    p.getY() + (bone ? p.getEyeHeight() + .72 : .15),
                     p.getZ() + Math.sin(a) * r,
                     0,
                     0,
@@ -120,7 +121,7 @@ public final class SpellstoneView {
                 p.getX(),
                 p.getY(),
                 p.getZ(),
-                net.minecraft.sounds.SoundEvents.BREEZE_INHALE,
+                bone ? net.minecraft.sounds.SoundEvents.SKELETON_STEP : net.minecraft.sounds.SoundEvents.BREEZE_INHALE,
                 net.minecraft.sounds.SoundSource.PLAYERS,
                 .5f + .4f * charge,
                 .7f + .8f * charge,

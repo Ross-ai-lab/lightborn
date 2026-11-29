@@ -45,9 +45,9 @@ public final class SpellSchools {
         return switch (spell) {
             case ARCANE_BOLT, GRAVITY_WELL, RUNE_SNARE, MIRROR_WARD, REWIND, TWINCAST, WELLSPRING, TIME_STOP ->
                 School.ARCANE;
-            case FIREBALL, METEOR, EMBERWALK -> School.FIRE;
-            case CHAIN_LIGHTNING, BALL_LIGHTNING, TEMPEST, CYCLONE, WATER_SPLASH -> School.STORM;
-            case FROST_NOVA, BLIZZARD, SENTINEL, FROSTWALK -> School.FROST;
+            case FIREBALL, METEOR, EMBERWALK, FLAME_WALL -> School.FIRE;
+            case CHAIN_LIGHTNING, BALL_LIGHTNING, TEMPEST, CYCLONE, WATER_SPLASH, ORB_OF_STORMS -> School.STORM;
+            case FROST_NOVA, BLIZZARD, SENTINEL, FROSTWALK, FROST_BOMB, EYE_OF_WINTER -> School.FROST;
             case STONESKIN, STONE_WALL, EARTHSHATTER, BOULDER, CRYSTAL_SHELL -> School.EARTH;
             case THORNFIELD, LIFEBLOOM, RENEWAL, PURIFY -> School.NATURE;
             case MENDING_LIGHT,
@@ -62,7 +62,7 @@ public final class SpellSchools {
                     SANCTUARY,
                     LIGHT_BRIDGE,
                     SPIRIT_STEED -> School.LIGHT;
-            case SIPHON, CONTAGION, SOUL_LINK, DOOM, ENFEEBLE, FRIGHT, ECLIPSE, CAGE, TAUNT -> School.HEX;
+            case SIPHON, CONTAGION, SOUL_LINK, DOOM, ENFEEBLE, FRIGHT, ECLIPSE, CAGE, TAUNT, BONESTORM -> School.HEX;
             case BLINK, TETHER, TRANSPOSE, MOONGATE, HOMEWARD, UPDRAFT, COMET_DASH, FLIGHT -> School.TRAVEL;
             case WOLF_FORM, BEAR_FORM, SPIDER_FORM, BLAZE_FORM, WARDEN_FORM, SPIRIT_WALK, SHRINKING, GILLS, ASCENSION ->
                 School.FORM;

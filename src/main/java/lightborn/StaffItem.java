@@ -2,6 +2,8 @@ package lightborn;
 
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -22,13 +24,24 @@ import net.minecraft.world.level.Level;
 
 /**
  * A mage staff: right-click casts the spell of the tome in the off hand, or of the first slot of a {@link Spellstone} held
- * there (owner, 2026-11-18). Holding the button repeats the cast, except
- * for Updraft, which gathers wind while held and throws you on release (owner, 2026-11-16): the longer the hold, up
- * to {@link #UPDRAFT_CHARGE_TICKS}, the higher the throw.
+ * there. Updraft and Bonestorm gather their charge while held and cast on release or at full charge.
+ * Holding the button repeats ordinary spells.
  */
 public class StaffItem extends Item {
     /** A full Updraft charge: 1.5 s. Held that long, it throws at once. */
     public static final int UPDRAFT_CHARGE_TICKS = 30;
+
+    public static int chargeTicks(Spell spell) {
+        if (spell == Spell.UPDRAFT) return UPDRAFT_CHARGE_TICKS;
+        if (spell == Spell.BONESTORM) return HexSpells.BONE_CHARGE_TICKS;
+        return 0;
+    }
+
+    private static final DustParticleOptions BONE_CHARGE = new DustParticleOptions(0xEDCCA6, .65f);
+
+    public static ParticleOptions chargeParticle(Spell spell) {
+        return spell == Spell.BONESTORM ? BONE_CHARGE : ParticleTypes.SMALL_GUST;
+    }
 
     private static final int USE_FOREVER = 72_000;
 
@@ -73,7 +86,7 @@ public class StaffItem extends Item {
             }
             return stone ? InteractionResult.FAIL : InteractionResult.PASS;
         }
-        if (TomeItem.spellOf(tome) == Spell.UPDRAFT) {
+        if (chargeTicks(TomeItem.spellOf(tome)) > 0) {
             if (player.getCooldowns().isOnCooldown(tome) && !skipsCooldown(player)) return InteractionResult.FAIL;
             player.startUsingItem(hand);
             return InteractionResult.CONSUME;
@@ -86,13 +99,13 @@ public class StaffItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    private static boolean chargesUpdraft(LivingEntity e) {
-        return e instanceof Player p && TomeItem.spellOf(Spellstone.rightClick(p)) == Spell.UPDRAFT;
+    private static Spell chargedSpell(LivingEntity e) {
+        return e instanceof Player p ? TomeItem.spellOf(Spellstone.rightClick(p)) : null;
     }
 
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity entity) {
-        return chargesUpdraft(entity) ? USE_FOREVER : 0;
+        return chargeTicks(chargedSpell(entity)) > 0 ? USE_FOREVER : 0;
     }
 
     @Override
@@ -100,43 +113,44 @@ public class StaffItem extends Item {
         return ItemUseAnimation.NONE;
     }
 
-    /** The wind gathers at your feet, tighter and higher-pitched as the charge fills; full, it throws at once. */
+    /** Animate the current charge and release it as soon as it fills. */
     @Override
     public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int left) {
+        Spell spell = chargedSpell(entity);
+        int duration = chargeTicks(spell);
+        if (duration == 0) {
+            entity.stopUsingItem();
+            return;
+        }
         int held = USE_FOREVER - left;
-        if (level instanceof ServerLevel sl && held % 3 == 0 && held <= UPDRAFT_CHARGE_TICKS) {
-            float charge = Math.min(1f, held / (float) UPDRAFT_CHARGE_TICKS);
+        if (level instanceof ServerLevel sl && held % 3 == 0 && held <= duration) {
+            float charge = Math.min(1f, held / (float) duration);
+            boolean bone = spell == Spell.BONESTORM;
             Bosses.ring(
                     sl,
-                    entity.position().add(0, 0.15, 0),
-                    2.2 - 1.4 * charge,
-                    ParticleTypes.SMALL_GUST,
+                    entity.position().add(0, bone ? entity.getEyeHeight() + .72 : .15, 0),
+                    bone ? 1.05 + charge * .5 : 2.2 - 1.4 * charge,
+                    chargeParticle(spell),
                     6 + (int) (8 * charge));
             sl.playSound(
                     null,
                     entity.getX(),
                     entity.getY(),
                     entity.getZ(),
-                    SoundEvents.BREEZE_INHALE,
+                    bone ? SoundEvents.SKELETON_STEP : SoundEvents.BREEZE_INHALE,
                     SoundSource.PLAYERS,
                     0.5f + 0.4f * charge,
                     0.7f + 0.8f * charge);
         }
-        if (held >= UPDRAFT_CHARGE_TICKS) entity.releaseUsingItem();
+        if (held >= duration) entity.releaseUsingItem();
     }
 
     @Override
     public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int left) {
-        if (!(entity instanceof ServerPlayer p) || !chargesUpdraft(p)) return false;
-        int held = USE_FOREVER - left;
-        TravelSpells.updraftCharge = Math.clamp(held / (float) UPDRAFT_CHARGE_TICKS, 0.15f, 1f);
-        try {
-            var tome = Spellstone.rightClick(p);
-            boolean cast = Spells.cast(p, tome);
-            if (cast) Spellstone.writeBack(p, 0, tome);
-            return cast;
-        } finally {
-            TravelSpells.updraftCharge = 1f;
-        }
+        if (!(entity instanceof ServerPlayer p) || chargeTicks(chargedSpell(p)) == 0) return false;
+        var tome = Spellstone.rightClick(p);
+        boolean cast = Spells.cast(p, tome, USE_FOREVER - left);
+        if (cast) Spellstone.writeBack(p, 0, tome);
+        return cast;
     }
 }
