@@ -967,7 +967,7 @@ public enum Spell {
             5.5,
             4,
             true,
-            "A slow frost vortex flies straight for 3 seconds, shedding a spiral of ice shards. The shards slow their targets and sometimes freeze them for 2 seconds.",
+            "A slow frost vortex flies straight for 6 seconds, shedding a spiral of ice shards. The shards slow their targets. Each monster hit has a 35% chance per cast to freeze for 2 seconds.",
             Kind.ATTACK),
     ORB_OF_STORMS(
             "Orb of Storms",
@@ -997,7 +997,7 @@ public enum Spell {
             9,
             3,
             true,
-            "Raise an ice crystal from the ground where you aim. Three pulses slow and hurt nearby monsters, then the crystal bursts after 6 seconds.",
+            "Raise an ice crystal from the ground where you aim. Three pulses slow and hurt nearby monsters, then the crystal bursts after 5 seconds.",
             Kind.ATTACK),
     FLAME_WALL(
             "Flame Wall",
@@ -1013,11 +1013,11 @@ public enum Spell {
             "Spark",
             "minecraft:lightning_rod",
             18,
-            45,
+            28,
             3,
             2,
             true,
-            "Scatter seven sparks that skitter along the ground and ricochet off walls. Each spark vanishes when it strikes a monster or after 2 seconds.",
+            "Scatter seven airborne sparks that zigzag ahead and ricochet off blocks. Each spark vanishes when it strikes a monster or after 5 seconds.",
             Kind.ATTACK);
 
     /** What a spell is for; only ATTACK spells deal damage. */

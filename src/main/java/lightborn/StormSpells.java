@@ -242,7 +242,7 @@ public final class StormSpells {
 
     private static final DustParticleOptions SPARK_CORE = new DustParticleOptions(0xE2EFFF, .42f);
     private static final DustParticleOptions SPARK_EDGE = new DustParticleOptions(0x6D89FF, .66f);
-    private static final List<GroundSpark> SPARKS = new ArrayList<>();
+    private static final List<FlyingSpark> SPARKS = new ArrayList<>();
 
     private record SparkVolley(
             ServerPlayer owner,
@@ -254,14 +254,15 @@ public final class StormSpells {
             boolean liveWire,
             boolean aftershock) {}
 
-    private static final class GroundSpark {
+    private static final class FlyingSpark {
         final SparkVolley volley;
         final double phase;
         Vec3 at, heading;
-        int life, age, heat;
+        final int life;
+        int age, heat;
         double speed;
 
-        GroundSpark(SparkVolley volley, Vec3 at, Vec3 heading, int life, double phase) {
+        FlyingSpark(SparkVolley volley, Vec3 at, Vec3 heading, int life, double phase) {
             this.volley = volley;
             this.at = at;
             this.heading = heading;
@@ -272,11 +273,10 @@ public final class StormSpells {
     }
 
     private static boolean spark(ServerLevel level, ServerPlayer p, double damage) {
-        Vec3 heading = Vec3.directionFromRotation(0, p.getYRot());
-        Vec3 origin = sparkGround(level, p, p.position().add(0, .24, 0), .45);
-        if (origin == null) return false;
+        Vec3 heading = p.getLookAngle();
+        Vec3 origin = p.getEyePosition().add(0, -.36, 0);
         int count = SpellUpgrades.add(Spell.SPARK, COUNT, 7);
-        int life = SpellUpgrades.scaleInt(Spell.SPARK, DURATION, 40);
+        int life = SpellUpgrades.scaleInt(Spell.SPARK, DURATION, 100);
         var volley = new SparkVolley(
                 p,
                 level,
@@ -288,7 +288,7 @@ public final class StormSpells {
                 perk(p, Spell.SPARK, "Ground Surge"));
         for (int i = 0; i < count; i++) {
             double centered = i - (count - 1) / 2.0;
-            SPARKS.add(new GroundSpark(volley, origin, heading.yRot((float) (centered * .13)), life, centered * 2.13));
+            SPARKS.add(new FlyingSpark(volley, origin, heading.yRot((float) (centered * .13)), life, centered * 2.13));
         }
         StoryGlow.near(level, origin, 15, 7);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, origin.x, origin.y, origin.z, 12, .2, .13, .2, .08);
@@ -300,7 +300,7 @@ public final class StormSpells {
         SPARKS.removeIf(shot -> !advanceSpark(shot));
     }
 
-    private static boolean advanceSpark(GroundSpark shot) {
+    private static boolean advanceSpark(FlyingSpark shot) {
         var v = shot.volley;
         if (!v.owner.isAlive() || v.owner.level() != v.level || ++shot.age > shot.life) return false;
         Vec3 from = shot.at;
@@ -309,23 +309,12 @@ public final class StormSpells {
         if (!v.level.hasChunkAt(BlockPos.containing(ahead))) return false;
 
         BlockHitResult wall = sparkClip(v.level, v.owner, from, ahead);
-        Vec3 to;
+        Vec3 to = ahead;
         if (wall.getType() != HitResult.Type.MISS) {
-            // Rise over slabs and stair steps, but reflect off a full wall.
-            Vec3 upper = from.add(0, .58, 0), upperAhead = ahead.add(0, .58, 0);
-            if (sparkClip(v.level, v.owner, from, upper).getType() == HitResult.Type.MISS
-                    && sparkClip(v.level, v.owner, upper, upperAhead).getType() == HitResult.Type.MISS) {
-                to = sparkGround(v.level, v.owner, upperAhead, 1.7);
-                if (to == null) return false;
-            } else {
-                Vec3 normal = wall.getDirection().getUnitVec3();
-                shot.heading = drift.subtract(normal.scale(2 * drift.dot(normal)));
-                if (v.liveWire) shot.speed = .40;
-                to = wall.getLocation().add(normal.scale(.025));
-            }
-        } else {
-            to = sparkGround(v.level, v.owner, ahead, 1.1);
-            if (to == null) return false;
+            Vec3 normal = wall.getDirection().getUnitVec3();
+            shot.heading = drift.subtract(normal.scale(2 * drift.dot(normal)));
+            if (v.liveWire) shot.speed = .40;
+            to = wall.getLocation().add(normal.scale(.025));
         }
         shot.heat = Math.max(shot.heat, FireSpells.passingHeat(v.owner, from, to));
         shot.at = to;
@@ -365,15 +354,7 @@ public final class StormSpells {
         return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
     }
 
-    /** Find the actual collision surface so sparks clear steps and partial blocks. */
-    private static Vec3 sparkGround(ServerLevel level, ServerPlayer owner, Vec3 at, double searchDepth) {
-        var floor = sparkClip(level, owner, at, at.add(0, -searchDepth, 0));
-        return floor.getType() == HitResult.Type.MISS
-                ? null
-                : floor.getLocation().add(0, .24, 0);
-    }
-
-    private static void sparkImpact(GroundSpark shot, LivingEntity target) {
+    private static void sparkImpact(FlyingSpark shot, LivingEntity target) {
         var v = shot.volley;
         double damage = v.damage * (shot.heat == 2 ? 1.25 : 1);
         Spells.hit(v.owner, target, damage, Spell.SPARK, v.cast);

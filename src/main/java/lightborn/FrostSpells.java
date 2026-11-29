@@ -109,7 +109,8 @@ public final class FrostSpells {
     private static final DustParticleOptions WINTER_TRACE = new DustParticleOptions(0xD0F0FF, .48f);
     private static final List<WinterEye> WINTER_EYES = new ArrayList<>();
     private static final List<FrostBomb> FROST_BOMBS = new ArrayList<>();
-    private static final int FROST_BOMB_TICKS = 120;
+    private static final int FROST_BOMB_TICKS = 100;
+    private static final int WINTER_EYE_TICKS = 120;
     private static final double WINTER_EYE_SPEED = .31 * .30;
 
     private static final class WinterEye {
@@ -132,7 +133,7 @@ public final class FrostSpells {
             this.heading = heading;
             this.freezeAttempts = freezeAttempts;
             this.damage = damage;
-            life = SpellUpgrades.scaleInt(Spell.EYE_OF_WINTER, DURATION, 60);
+            life = SpellUpgrades.scaleInt(Spell.EYE_OF_WINTER, DURATION, WINTER_EYE_TICKS);
             shardLife = SpellUpgrades.scaleInt(Spell.EYE_OF_WINTER, REACH, 7);
             wake = perk(owner, Spell.EYE_OF_WINTER, "Frozen Wake");
             flurry = perk(owner, Spell.EYE_OF_WINTER, "Last Flurry");
@@ -218,7 +219,7 @@ public final class FrostSpells {
                 && target instanceof net.minecraft.world.entity.monster.Enemy
                 && freezeAttempts != null
                 && freezeAttempts.add(target)
-                && owner.getRandom().nextFloat() < .20f) Freeze.freeze(owner.level(), owner, target, 40);
+                && owner.getRandom().nextFloat() < .35f) Freeze.freeze(owner.level(), owner, target, 40);
     }
 
     private static final class FrostBomb {

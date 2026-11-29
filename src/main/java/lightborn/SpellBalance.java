@@ -78,7 +78,7 @@ final class SpellBalance {
         p(Spell.HALO_DISC, Aim.LOOK, 6, 14, .9, 0, "out-and-back blade");
         p(Spell.THORNFIELD, Aim.GROUND, 6, 16, .9, .05, "placed thicket; slows");
         p(Spell.LIGHTBRAND, Aim.MELEE, 2.5, 3, 1, 0, "adds to weapon hits; its burn is measured");
-        p(Spell.SPARK, Aim.LOOK, 5, 11, .85, 0, "ground sparks scatter and bank off walls");
+        p(Spell.SPARK, Aim.LOOK, 5, 29, .85, 0, "airborne sparks scatter and bank off blocks");
         p(
                 Spell.RUNE_SNARE,
                 Aim.GROUND,
@@ -112,7 +112,7 @@ final class SpellBalance {
         p(Spell.SPIRIT_WOLVES, Aim.LOOK, 6, 16, 1, .1, "two wolves that also take hits");
         p(Spell.STARFALL, Aim.GROUND, 8, 32, .85, 0, "stars over an area");
         p(Spell.SENTINEL, Aim.GROUND, 6, 16, 1, .15, "turret; chilled take 30% more from everything else");
-        p(Spell.EYE_OF_WINTER, Aim.LOOK, 7, 12, .80, .10, "slow, straight vortex; shards can freeze");
+        p(Spell.EYE_OF_WINTER, Aim.LOOK, 7, 18, .80, .15, "slow, straight vortex with freezing shards");
         p(Spell.BLIZZARD, Aim.GROUND, 8, 32, .9, .15, "storm; Slowness III and freezing");
         p(Spell.BANISH, Aim.LOOK, 8, 32, 1, 0, "one huge instant blow");
         p(Spell.WOLF_FORM, Aim.FORM, 3, 12, 1, .1, "pounce and 1.5x melee; speed and jump");

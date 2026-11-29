@@ -47,6 +47,20 @@ final class SelfTestFrostSpells {
                 "eye_of_winter_flies_straight_and_shards_slow",
                 eye && straight && target.getHealth() < target.getMaxHealth() && target.hasEffect(MobEffects.SLOWNESS),
                 straight + ", target HP " + target.getHealth());
+        for (int tick = 28; tick < 120; tick++) {
+            FrostSpells.tickWinterEyes();
+            Spells.tickProjectiles();
+        }
+        boolean atEnd = SpellKit.DISPLAYS.stream()
+                .filter(d -> d.entityTags().contains("lightborn_winter_vortex"))
+                .anyMatch(d -> Math.abs(d.getX() - caster.getX() - 11.91) < .01);
+        FrostSpells.tickWinterEyes();
+        check(
+                "eye_of_winter_lasts_six_seconds",
+                atEnd
+                        && SpellKit.DISPLAYS.stream()
+                                .noneMatch(d -> d.entityTags().contains("lightborn_winter_vortex")),
+                atEnd);
         Spells.PROJECTILES.removeIf(pr -> pr.owner == caster && pr.spell == Spell.EYE_OF_WINTER);
         clean();
 
@@ -59,17 +73,16 @@ final class SelfTestFrostSpells {
         var before = level.getBlockState(foundation);
         boolean bomb = cast(Spell.FROST_BOMB);
         var foe = tough(6, 1);
-        for (int tick = 0; tick < 119; tick++) FrostSpells.tickFrostBombs();
-        float pulse = foe.getHealth();
-        FrostSpells.tickFrostBombs();
+        boolean timed = true;
+        for (int tick = 1; tick <= 100; tick++) {
+            float health = foe.getHealth();
+            FrostSpells.tickFrostBombs();
+            timed &= (foe.getHealth() < health) == (tick % 25 == 0);
+        }
         check(
                 "frost_bomb_rises_then_bursts_without_breaking_terrain",
-                aim != null
-                        && bomb
-                        && Math.abs(foe.getMaxHealth() - pulse - .75 * Spells.damage(caster, Spell.FROST_BOMB)) < .01
-                        && foe.getHealth() < pulse
-                        && level.getBlockState(foundation) == before,
-                pulse + " before burst, " + foe.getHealth() + " after");
+                aim != null && bomb && timed && level.getBlockState(foundation) == before,
+                "timed=" + timed + ", after burst HP=" + foe.getHealth());
         clean();
     }
 

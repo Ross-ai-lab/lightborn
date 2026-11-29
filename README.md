@@ -1178,23 +1178,23 @@ Spell Power, before crits and upgrades. The radius, reach and durations here are
 
 | Tome | Rarity | Mana | Cooldown | Damage and behavior |
 |---|---|---:|---:|---|
-| Eye of Winter | Legendary | 30 | 8 s | A luminous frost vortex advances straight at 0.093 blocks per tick for 3 s and stops at walls. Its rotating shards deal 2.75 health and slow. Each monster hit has one 20% roll per cast to freeze for 2 s. Mighty enemies are rooted instead. |
+| Eye of Winter | Legendary | 30 | 8 s | A luminous frost vortex advances straight at 0.093 blocks per tick for 6 s and stops at walls. Its rotating shards deal 2.75 health and slow. Each monster hit has one 35% roll per cast to freeze for 2 s. Mighty enemies are rooted instead. |
 | Orb of Storms | Rare | 25 | 8 s | Place one stationary orb up to 20 blocks away. Its visible blue aura marks the six-block radius. For 6 s it strikes every monster within its six-block radius each second for 1.5 health each. A different Storm cast within reach can trigger a half-power strike across the same area once a second. |
 | Bonestorm | Rare | 30 | 6 s | A tap fires one spike. Hold for up to 5 s while 35 3D bone spikes gather in layers. On release or full charge they launch from those positions. Each spike deals 0.7 health. Works with the staff and all five Spellstone controls. |
-| Frost Bomb | Rare | 25 | 6 s | An ice crystal rises from the aimed ground up to 20 blocks away. Three expanding waves deal a quarter of the burst damage and slow monsters within 3.5 blocks. The waves arrive at 1.5, 3 and 4.5 s. The bomb bursts for 4.5 health after 6 s. |
+| Frost Bomb | Rare | 25 | 6 s | An ice crystal rises from the aimed ground up to 20 blocks away. Three expanding waves deal a quarter of the burst damage and slow monsters within 3.5 blocks. The waves arrive at 1.25, 2.5 and 3.75 s. The bomb bursts for 4.5 health after 5 s. |
 | Flame Wall | Rare | 30 | 9 s | A seven-block wall rises across the aimed ground up to 18 blocks away. It lasts 5 s and deals 2.5 health per second to monsters within 1.65 blocks of the flame line. Your arrows and spell shots passing through it catch fire. |
-| Spark | Uncommon | 18 | 2.25 s | Seven white-blue sparks turn and flicker as they follow the ground, illuminating nearby blocks and bouncing off walls. Each lasts up to 2 s and disappears on hitting a monster, dealing 1.5 health. |
+| Spark | Uncommon | 18 | 1.4 s | Seven white-blue sparks launch from chest height and zigzag where you aim, lighting nearby blocks and ricocheting on contact. Each lasts up to 5 s and disappears on hitting a monster, dealing 1.5 health. |
 
 Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20% shorter cooldown**.
 
 | Tome | Tier II | Tier III |
 |---|---|---|
-| Eye of Winter | 4 s duration · shards fly 40% farther · Slowness II | Frozen Wake slows monsters around the eye · Twin Eyes sends two reduced-power vortices · Last Flurry releases a ten-shard final spiral |
+| Eye of Winter | 8 s duration · shards fly 40% farther · Slowness II | Frozen Wake slows monsters around the eye · Twin Eyes sends two reduced-power vortices · Last Flurry releases a ten-shard final spiral |
 | Orb of Storms | 30% wider · 8 s duration · each strike slows | Forked Storm arcs to one enemy within 3 blocks beyond the aura for half damage · Thunderclap bursts when the orb expires · Storm Surge makes bonus strikes full-power |
 | Bonestorm | 25% farther · one extra spike · each hit slows | Marrow Lance pierces once · Bone Shrapnel hits nearby enemies · Marrow Leech heals on direct hits |
 | Frost Bomb | 30% wider · 30% farther cast · Slowness II | Crystal Lock roots on the burst · Shatter Ring throws targets outward · Ice Aftershock bursts a second time |
 | Flame Wall | 40% wider · 7 s duration · the wall slows | Kindled Shots adds direct damage to shots through it · Cinder Wake leaves targets burning · Cross Wall adds a perpendicular wall |
-| Spark | two extra sparks · sparks last 3 s · Static Shock slows on hit | Fork on Hit arcs to a nearby monster for half damage · Live Wire speeds up bounced sparks · Ground Surge leaves a small delayed burst at each hit |
+| Spark | two extra sparks · sparks last 7.5 s · Static Shock slows on hit | Fork on Hit arcs to a nearby monster for half damage · Live Wire speeds up bounced sparks · Ground Surge leaves a small delayed burst at each hit |
 
 ### Night Vision is scarce
 

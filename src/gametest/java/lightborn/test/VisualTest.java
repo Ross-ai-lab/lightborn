@@ -1773,15 +1773,16 @@ public class VisualTest implements FabricClientGameTest {
                             sp,
                             List.<EntityType<? extends Mob>>of(EntityTypes.HUSK, EntityTypes.HUSK, EntityTypes.HUSK),
                             (i, p) -> p.position().add(6, 0, (i - 1) * 1.5));
-                    ctx.getInput().lookAt(-90f, spell == Spell.EYE_OF_WINTER ? 0f : 15f);
+                    ctx.getInput().lookAt(-90f, spell == Spell.EYE_OF_WINTER || spell == Spell.SPARK ? 0f : 15f);
                     ctx.waitTicks(3);
                     castGreater(sp, spell);
-                    if (spell == Spell.ORB_OF_STORMS || spell == Spell.SPARK)
+                    if (spell == Spell.ORB_OF_STORMS)
                         ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
                     ctx.waitTicks(
                             switch (spell) {
                                 case ORB_OF_STORMS -> 22;
-                                case FROST_BOMB -> 32;
+                                case FROST_BOMB -> 27;
+                                case SPARK -> 16;
                                 default -> 15;
                             });
                     String model = switch (spell) {

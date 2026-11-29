@@ -63,22 +63,35 @@ final class SelfTestStormSpells {
                 .toList();
         var states = corners.stream().map(level::getBlockState).toList();
         try {
-            for (var pos : corners)
-                level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+            for (var pos : corners) if (pos.getY() == bank.getY()) level.setBlockAndUpdate(pos, stone);
+            var aboveCover = tough(4, 0);
+            boolean flew = cast(Spell.SPARK);
+            for (int i = 0; i < 20; i++) StormSpells.tickSparks();
+            check(
+                    "spark_flies_over_one_block_cover",
+                    flew && aboveCover.getHealth() < aboveCover.getMaxHealth(),
+                    aboveCover.getHealth());
+            clean();
+
+            for (var pos : corners) level.setBlockAndUpdate(pos, stone);
             // Behind the caster. A forward shot can only reach it after reflecting.
             var reflected = tough(-1, 0);
             var screened = tough(4, 0);
             boolean cast = cast(Spell.SPARK);
             boolean seven = StormSpells.live("sparks") == 7;
-            for (int i = 0; i < 41; i++) StormSpells.tickSparks();
+            for (int i = 0; i < 100; i++) StormSpells.tickSparks();
+            boolean lasted = StormSpells.live("sparks") > 0;
+            StormSpells.tickSparks();
             check(
                     "spark_ricochets_and_does_not_pass_through_wall",
                     cast
                             && seven
                             && reflected.getHealth() < reflected.getMaxHealth()
                             && screened.getHealth() == screened.getMaxHealth()
+                            && lasted
                             && StormSpells.live("sparks") == 0,
-                    reflected.getHealth() + " reflected / " + screened.getHealth() + " screened");
+                    reflected.getHealth() + " reflected / " + screened.getHealth() + " screened, lasted=" + lasted);
         } finally {
             for (int i = 0; i < corners.size(); i++) level.setBlockAndUpdate(corners.get(i), states.get(i));
             clean();
