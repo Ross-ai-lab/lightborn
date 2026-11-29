@@ -628,8 +628,8 @@ ticking, clearing and the shared damage hooks fan out from `SpellSchools`:
 | Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk |
 | Earth | `EarthSpells` | Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal |
 | Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify |
-| Light | `LightSpells` | Light, Sunbeam, Wisps, Halo Disc, Starfall, Splinter, Smite, Dawnbreak, Lightbrand, Blade Ring, Ward, Light Bridge, Light Steed |
-| Hex | `HexSpells` | Essence Drain, Contagion, Soul Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt |
+| Light | `LightSpells` | Light, Sunbeam, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Lightbrand, Blade Ring, Ward, Light Bridge, Light Steed |
+| Hex | `HexSpells` | Essence Drain, Contagion, Chain Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt |
 | Travel | `TravelSpells` | Blink, Tether, Transpose, Moongate, Homeward, Updraft, Comet Dash, Flight |
 | Form | `FormSpells` | Wolf, Bear, Spider, Blaze and Warden Form, Spirit Walk, Shrinking, Gills, Gigantify |
 | Summon | `SummonSpells` | Spirit Wolves, Giant Golem, Book of Souls (and the thralls) |
@@ -740,17 +740,18 @@ were full at 20, and Basic (the seventh shelf) and Mythic (the sixth) filled the
 only be Legendary (17 of 20 since 2026-11-23: Spirit Walk moved to Basic in Haste's place, and Warden Form took The
 Dragon's Mythic place). The eighth shelf's Comet Dash, Doom and Lifebloom filled it to 20 on 2026-11-23 (five went
 in on trial; the owner deleted Bounty and Exile). Glacial Spike's deletion on 2026-11-29 opened
-an Uncommon place, and Comet Dash took it the same day (owner: demoted from Legendary to balance it), so **the one
-open place is Legendary's** (19 of 20).
+an Uncommon place, and Comet Dash took it the same day (owner: demoted from Legendary to balance it). Splinter's
+deletion the same day opened a Basic place, so **the open places are one Basic (19 of 20) and one Legendary (19 of
+20)**.
 `spell_rarity_caps` fails the build otherwise.
 Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was set (Moongate had just moved down).
 
 | Tier | Rarity | Spells |
 |---|---|---|
-| 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Splinter, Boulder, Frostwalk, Fright, Spirit Walk (20) |
+| 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Spirit Walk (19) |
 | 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Lightbrand, Trap, Owl Sight, Moongate, Comet Dash (20) |
 | 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Updraft, Book of Souls, Sunbeam, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Cyclone, Emberwalk, Ice Crystal, Light Bore (20) |
-| 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Soul Link, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom (19) |
+| 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Chain Link, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom (19) |
 | 5 | Mythic | Comet, Flight, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form (10) |
 
 The **shop band** column in the tables below is the tier's band (`Spell.shopTier`).
@@ -815,10 +816,10 @@ world turns into a Water Splash tome, wear and all, the moment it is in an inven
 | Spell | Kind | Base | Mana | Cooldown | Shop band (week) | Effect |
 |---|---|---|---|---|---|---|
 | Gravity Well | attack | 7.5 | 50 | 13 s | 15 | aim up to 40 blocks away. Pulls creatures within 8.75 for 3 s, bites for 30% damage each half second, and implodes in a 5-block radius |
-| Water Splash | attack | 8 | 20 | 3 s | 5 | a wave across a 70-degree arc, 8 blocks: strikes, puts out fire, throws back |
+| Water Splash | attack | 7.5 | 20 | 4 s | 5 | owner, 2026-11-29: 4 s and 3.75 a hit in play (was 3 s, 4); a wave across a 70-degree arc, 8 blocks: strikes, puts out fire, throws back |
 | Earthshatter | attack | 12 | 25 | 6 s | 15 | the ground splits along your gaze, a block a tick, 14 long: stone spikes (pointed dripstone stacked base, frustum, tip, about 2.4 tall, leaning) burst up, stand 3 s and sink; every creature within 1.6 of the line is struck once and thrown up. Climbs a step, stops at a wall or cliff; needs solid ground under you |
 | Essence Drain | attack | 2.66 a pulse | 40 | 8 s | 15 | blood-red threads on up to 3 creatures in sight within 12 (the one you look at first, then monsters nearest): a pulse each half second for 4 s, half of what it takes heals you; a thread snaps past 18 or out of sight |
-| Contagion | attack | 2.5 a second | 20 | 6 s | 10 | a green plague on the looked-at creature (24) and monsters within 2.5 of it, 8 s; when a sick creature dies, it leaps to every monster within 5 with a fresh 8 s. Only ever spreads to monsters |
+| Contagion | attack | 2 a second | 20 | 8 s | 10 | owner, 2026-11-29: 8 s (was 6 s), which changed nothing since the 8 s plague ran on anyway, then a weaker plague, 1 a time in play (was 1.25); a green plague on the looked-at creature (24) and monsters within 2.5 of it, 8 s; when a sick creature dies, it leaps to every monster within 5 with a fresh 8 s. Only ever spreads to monsters |
 | Spirit Wolves | attack | 6 a bite | 40 | 45 s | 15 | 2 glowing spirit wolves that stay until they die |
 | Mirror Ward | defence | 5 | 30 | 20 s | 15 | 8 s: hits from creatures (blows, arrows, blasts) do half, and the striker takes 150% of the full hit plus the power back as spell damage; falls and fire are not halved |
 | Updraft | utility | - | 10 | 5 s | 10 | hold to gather the wind, release to be thrown up to about 42 blocks |
@@ -844,7 +845,7 @@ and after a restart they leave air. The Light Steed is never saved with the worl
 | Sunbeam | attack | 2.4 a pulse, charging 1% to 100% | 4 a pulse | none | 10 | held, it pours: a beam from the book to the first wall (24) strikes every creature on it each fifth of a second, the undead no harder (owner, 2026-11-29: the double is gone). **It charges** (owner, 2026-11-29: no cooldown; power rises as you pour and the beam thickens): a fresh pour strikes for 1% of its power and half its width, an unbroken one reaches its full power and twice its width after 6 s (30 pulses; owner, 2026-11-29: first 25% to 150% over 3 s, which measured 2.9 times too strong, then 1% to 100% over 3 s, 1.75 times); a gap of more than half a second starts it over. A pulse never comes sooner than 4 ticks after the last, so fast clicking cannot outpour a held button (`LightSpells.POURS`) |
 | Ward (was Sanctuary; owner, 2026-11-22) | defence | - | 35 | 2 min | 10 | a ward 5 round where you stand, 20 s, drawn as the Chest of Light's own dome (a `ward_aura` marked as a spell's: no membrane holds you crossing it, and it lights the blocks inside as the chest's ward does, owner 2026-11-22): monsters are thrust out and cannot step in, and any shot not a player's stops at its edge. Its tome keeps the id `tome_sanctuary`, so tomes already found stay good |
 | Light Steed (was Spirit Steed; owner, 2026-11-22) | utility | - | 100 | 4 min | 10 | a tame, saddled horse of light, as swift as the swiftest horse, for 2 minutes: only you ride and steer it, it takes no fall and no player's blow, cannot breed, opens no inventory and drops nothing; at night it lights the ground round its rider like one more piece of Light gear (`LightGear.radiance`); it fades the moment you leave it, and casting again calls a fresh one. Its tome keeps the id `tome_spirit_steed` |
-| Starfall | attack | 14 a star | 40 | 15 s | 15 | owner, 2026-11-29: double damage, 15 s (was 7, 10 s); for 6 s (owner, 2026-11-22), twenty-four small stars fall over the place you aim at (32), within 6 of it, each bursting in r 1.8 |
+| Starfall | attack | 14 a star | 40 | 15 s | 15 | owner, 2026-11-29: double damage, 15 s (was 7, 10 s); for 6 s (owner, 2026-11-22), forty-three small stars (owner, 2026-11-29: 30% more, then 40% more again; it was twenty-four) fall over the place you aim at (32), within 6 of it, each bursting in r 1.8 |
 
 **Upgrades** (tiers I and II, then the tier III perks):
 
@@ -887,13 +888,13 @@ Rewind, Twincast).
 | Thornfield | attack | 1.8 a second | 30 | 20 s | 5 | owner, 2026-11-29: lasts the whole fight, 20 s on a 20 s cooldown, 0.9 a second in play (was 8 s, 10 s, 0.5). Roots grow for 20 s in an oval where you aim. The thicket gives off temporary light, slows monsters by 22.5%, and cuts them once a second. |
 | Lightbrand | attack | 4 a blow | 25 | 1 min | 5 | owner, 2026-11-29: 1 min cooldown, as long as it lasts, so it is up whenever you recast, and 2 a blow in play (was 3 min, 1.5); for a minute (owner, 2026-11-22) every weapon you hold (a sword, axe, mace or trident) spills light as the Light Sword does, seen by everyone (the synced `lightborn:lightbrand` flag), and lights the dark round you like one more piece of Light gear; each melee blow you land deals the brand's damage again as light and sets what it hits alight 3 s |
 | Ball Lightning | attack | 3 a zap | 30 | 6 s | 10 | a luminous orb passes through blocks for 8 s at 0.104 blocks per tick, zapping the three monsters nearest it within 5 every 12–13 ticks, 20% fewer zaps |
-| Blade Ring | attack | 4 a cut | 30 | 30 s | 10 | owner, 2026-11-29: 30 s, once a fight (was 15 s); three glowing swords circle you 2.5 out for 10 s; a monster within the ring is cut every 10 ticks (more blades, more often) |
+| Blade Ring | attack | 4 a cut | 30 | 30 s | 10 | owner, 2026-11-29: 30 s, once a fight (was 15 s), then an 8 s spin (was 10 s); three glowing swords circle you 2.5 out for 8 s; a monster within the ring is cut every 10 ticks (more blades, more often) |
 | Rewind | defence | - | 30 | 60 s | 10 | marks where you stand; 10 s later (owner, 2026-11-22), counting down on the action bar as Homeward does, you are pulled back there, facing as you did, with the health you had then if it was more; a blow that would kill you meanwhile pulls you back at once instead; a lilac column marks the spot |
 | Twincast | utility | - | 30 | none (owner, 2026-11-22) | 15 | the next spell you cast within 5 s is cast again 0.6 s later, free |
 | Eclipse | utility | - | 50 | 2 min | 15 | owner, 2026-11-22: Legendary, 20 s. Monsters lose sight of you and you turn invisible; any blow or spell that hurts a creature ends it (`BossTrophies.reveal`), while placing and breaking blocks, eating, opening chests and the rest do not |
 
 Spell projectiles light the blocks around them while in flight. This includes bolts, fireballs,
-Splinter, Halo Disc, Wisps, Boulder, meteors, falling stars, Wayglow, and Ball Lightning. Sunbeam, Arc, and travelling
+Halo Disc, Wisps, Boulder, meteors, falling stars, Wayglow, and Ball Lightning. Sunbeam, Arc, and travelling
 spell effects illuminate their paths. Gravity Well lights its core while active, including when it drifts.
 Passing lights fade quickly and use open space.
 
@@ -937,7 +938,7 @@ Emberwalk, Ice Crystal, Quickening or Light Bore (a second would undo, refresh o
 | Emberwalk | defence | - | 30 | 3 min (owner, 2026-11-22) | 10 | a minute of Fire Resistance with fire put out each tick; a monster that strikes you, up close or from afar, catches fire 4 s; lava within 1.3 of your feet hardens into crust, which melts 3 s after nobody stands on it |
 | Ice Crystal | defence | - | 50 | 80 s | 10 | 5 s sealed in crystal, with a wider first-person view, no damage, no walking or jumping, and 2 health a second. It clears harmful effects and fire as it closes and shatters. The shatter throws back and freezes monsters within 8 blocks for 3 s |
 | Moongate | utility | - | 100 | 60 s | 5 | a portal 2.5 ahead of you and one where you aim (100, room to stand needed, at least 3 apart), for a minute: upright ovals of swirling green light you cannot see through (`PortalView` draws them full-bright on an empty item display named `lightborn:moongate`; art from `tools/make_moongate.py`). Both face the way from the near portal to the far one, so they work as one doorway: players, peaceful creatures and dropped items walking into one walk on out of the far side of the other, still going and facing the same way; a far portal set against a wall turns round to open out of it. Monsters, riders and mounts cannot pass |
-| Dawnbreak | attack | 40 | 80 | 35 s | 20 | owner, 2026-11-29: 20 a monster in play (was 7), 80 mana, 35 s (was 60 s), and no undead bonus (it was 1.5 times and set them alight); its tome shows a sun rising over a horizon on a rose cover (owner, 2026-11-22: it had Sunbeam's emblem); 1.5 s of gathering light, then every monster within 16 is struck and thrown out (harder the nearer) |
+| Dawnbreak | attack | 50 | 80 | 35 s | 20 | owner, 2026-11-29: 25 a monster in play (was 7, then 20), 80 mana, 35 s (was 60 s), and no undead bonus (it was 1.5 times and set only them alight), and now everything struck burns 10 s; its tome shows a sun rising over a horizon on a rose cover (owner, 2026-11-22: it had Sunbeam's emblem); 1.5 s of gathering light, then every monster within 16 is struck, thrown out (harder the nearer) and set alight 10 s |
 
 **Upgrades** (tiers I and II, then the tier III perks):
 
@@ -985,8 +986,8 @@ pass, and no spell costs more than the 100 mana a player starts with.
 
 Chill, Fierce Tempest and Free Fall are read in the damage hook (`SpellSchools.incoming`). Time Stop tags what it holds
 (`lightborn_time_stopped`): a creature saved while held wakes when it loads again. The Giant Golem is a thrall (takes
-command room, glows as a minion, never hurts its master) that crumbles when its time is up. Soul Link and Gigantify's
-shake also act on a killing blow: Fabric's AFTER_DAMAGE skips the blow that kills, so an ALLOW_DEATH listener calls
+command room, glows as a minion, never hurts its master) that crumbles when its time is up. Gigantify's
+shake also acts on a killing blow: Fabric's AFTER_DAMAGE skips the blow that kills, so an ALLOW_DEATH listener calls
 the same code. A cast's mana is taken from what is left after the spell lands (2026-11-22), so mana a spell gives back
 as it lands is kept.
 
@@ -996,9 +997,9 @@ as it lands is kept.
 | Blizzard | attack | 2 a bite | 50 | 25 s | 15 | Legendary. A snowstorm of radius 6 where you aim (32) for 8 s: monsters in it are bitten every half second, slowed hard (Slowness III) and frozen through as powder snow leaves them |
 | Mana Tempest | utility | - | 0 | 3 min | 15 | Legendary. For 15 s every spell costs no mana, counting down on the action bar |
 | Smite | attack | 120 | 60 | 70 s | 15 | Legendary. A pillar of light strikes the one monster you look at (32) for a huge blow, 60 in play (owner, 2026-11-29; was 24); nothing else is struck. 70 s since 2026-11-23 (owner) |
-| Soul Link | attack | 4 | 40 | 30 s | 15 | Legendary. Chains of light bind the monster you look at (24) and the 5 monsters nearest it within 8 for 10 s, striking each once; 60% of the harm you do to one is dealt to each of the rest |
+| Chain Link (was Soul Link; owner, 2026-11-29) | defence | - | 30 | 45 s | 15 | Legendary. Iron chains bind the monster you look at (24) to the 4 monsters nearest it within 8, for 8 s: each chain is real chain links (item displays, full-bright) laid from the centre's chest to the chained one's, every other link a quarter turn. The chains drag the chained in toward the centre (0.12 a tick, until 1.6 away; bosses and giants will not budge) and keep all of them, centre too, at Slowness II. No damage (it was 4 and shared 60% of your harm to one with the rest). A monster in an older chain of yours moves to the new one. Its tome keeps the id `tome_soul_link` |
 | Time Stop | defence | - | 100 | 3 min | 20 | Mythic. For 10 s (owner) every monster within 24 and every shot in the air (not players' own) hangs where it is: no AI, no gravity, pinned in place; shots fly on as they were when it ends. Bosses get Slowness IV instead |
-| Tempest | attack | 9 a bolt | 50 | 1 min | 20 | Mythic (owner, 2026-11-29: 50 mana, 1 min, 15 s of storm; was 100, 2 min, 12 s). For 15 s a dark cloud turns over you and each second lightning (a visual-only bolt; the harm is the spell's own) strikes the 3 monsters nearest you within 20, setting them alight 3 s |
+| Tempest | attack | 5.4 a bolt | 50 | 1 min | 20 | Mythic (owner, 2026-11-29: 50 mana, 1 min, 15 s of storm, 2.7 a bolt in play; was 100, 2 min, 12 s, 4.5). For 15 s a dark cloud turns over you and each second lightning (a visual-only bolt; the harm is the spell's own) strikes the 3 monsters nearest you within 20, setting them alight 3 s |
 | Giant Golem | attack | 12 a blow | 100 | 4 min | 20 | Mythic. An iron golem at twice its size (200 health, its blow the spell's power) rises beside you and fights for you for 25 s (owner); every 4 s it slams the ground, striking monsters within 4 for half and throwing them back. Needs command room and space to stand |
 | Gigantify | utility | - | 100 | 4 min | 20 | Mythic. For 30 s you stand three times as tall (above; owner, 2026-11-23, was five), deal double melee damage, have Resistance I, and each melee blow strikes the monsters within 3 of your target for half of it |
 | Golden Apple | defence | - | 100 | 10 min | 20 | Mythic. Regeneration II 5 s and Absorption I 2 min, as a golden apple gives |
@@ -1013,7 +1014,7 @@ neither has the stats to fill them):
 | Blizzard | +20% damage · 30% less mana · 40% wider | rages 50% longer · Snowblind (monsters in the storm as it gathers lose track of you) · 35% shorter cooldown | Hailstones (a hailstone a second for triple) · Whiteout (monsters in it lose the players they were after) · Eye of the Storm (centred on you, goes where you go) |
 | Mana Tempest | 25% longer · 15% shorter cooldown · Light Feet (Speed I) | Spell Ward (absorption I while it lasts) · Mana Surge (when it ends, your mana is full) · Free Fall (while it lasts you take no fall damage) | Swift Hands (cooldowns halved while it lasts) · Fierce Tempest (spells 25% harder while it lasts) · Second Wind (Regeneration I) |
 | Smite | +20% damage · 30% less mana · 50% farther | 35% shorter cooldown · Stunning Light (the smitten monster is rooted for 2 seconds) · Holy Ground (monsters within 3 blocks of the pillar are thrown back) | Execution (double against a monster below half health) · Soul Price (20 mana back if it kills) · Searing Light (burns 6 s and glows 10 s if it lives) |
-| Soul Link | +20% damage · 30% less mana · 50% longer | gathers from 40% farther · binds 3 more monsters · 35% shorter cooldown | Full Share (the whole harm) · Chained Fall (a bound one dying strikes the rest for 6) · Dragging Chains (the bound are slowed) |
+| Chain Link | 30% less mana · the chains hold 50% longer · reaches 50% farther | gathers from 40% farther · chains 2 more monsters · 35% shorter cooldown | Short Leash (drags twice as hard) · Anchor (the centre is held all but still) · Choking Chains (the chained deal 30% less harm) |
 | Time Stop | 25% longer · 30% less mana · 40% farther | Time Runner (speed II while time stands still) · 35% shorter cooldown · Timeless Rest (regeneration I while time stands still) | Stored Blows (harm done to the held lands again at half when time runs on) · Shattered Hour (every held monster struck for 10 as it ends) · Frozen Bosses (bosses held for half as long) |
 | Tempest | +20% damage · 30% less mana · 40% farther | rages 50% longer · strikes 2 more monsters each second · Storm Ward (resistance I while the storm rages) | Chain Bolts (each leaps to a monster within 5 for half) · Charged Air (2 mana a bolt) · Thunderclap (struck monsters slowed hard 2 s) |
 | Giant Golem | +20% damage · 30% less mana · 50% longer | Swift Golem (the golem moves with Speed II) · 35% shorter cooldown · Iron Will (resistance I while the golem stands) | Guardian (monsters within 12 after you turn on it) · Stoneheart (Resistance II) · Earthshaker (slam reaches twice as far) |
@@ -1054,7 +1055,6 @@ crash, logout or death still returns you; the body is a vanilla mannequin wearin
 | Ender Pocket | utility | - | 100 | none | Basic | opens your ender chest (owner, 2026-11-23: 100 mana, no cooldown) |
 | Workbench | utility | - | 100 | 2 s | Basic | opens the station you used last (a crafting table at first) where you stand. The crafting table is always there; each other station (stonecutter, smithing table, grindstone, loom, cartography table, anvil, enchanting table) is an upgrade, and with one upgrade in use per tier a tome holds at most four stations (owner, 2026-11-23: "3 tiers + crafting bench"). The arrows beside the window, or the left and right keys, step among them (none drawn with the crafting table alone). Stepping keeps the screen open with no close between, and what is left in a station comes back to you as the real block gives it back (`Workbench`, `BenchView`). The enchanting table counts real bookshelves round you |
 | Weaken (was Enfeeble) | defence | - | 15 | 25 s | Basic | the monster you look at (24) deals half its harm and has Slowness I for 10 s. Renamed with its tome, and 25 s, on 2026-11-23 (owner); the enum and item keep `ENFEEBLE` / `tome_enfeeble` |
-| Splinter | attack | 3 a splinter | 10 | 1.5 s | Basic | five splinters of light in a fan about 8 degrees apart, 12 blocks, each striking the first creature in its way |
 | Boulder | attack | 10.6 | 15 | 6 s | Basic | a heavy cobblestone boulder thrown in a steep arc; it smashes every monster within 3.5 of where it lands (owner, 2026-11-29: a bigger smash, 5.3 in play within 3.5, was 4.5 within 2) and throws them back. 0.75 blocks across (owner, 2026-11-23: down from 1.26, then 0.88, "but still as heavy"), thrown slow (0.8, up 0.18) and falling hard (gravity 0.09), so it lands near |
 | Frostwalk | utility | - | 100 | 60 s | Basic | 60 s of Frost Walker: still water within 5 under your feet becomes frosted ice, which melts as vanilla's does. Owner, 2026-11-23: a quick jump fell through, so it is wider (was 3), freezes the water up to 4 below you in the air, and freezes round where you will be 3 ticks on. The ice is placed without the block's "placed" step (`FrostSpells.frost`): the Sounds mod plays a client sound from that step on the server thread, and dozens a tick crashed the sound engine |
 | Fright | defence | - | 40 | 40 s | Basic | every monster within 7 forgets you and runs from you for 3 s; no effect on bosses (owner, 2026-11-23) |
@@ -1074,7 +1074,6 @@ crash, logout or death still returns you; the body is a vanilla mannequin wearin
 | Ender Pocket | 30% less mana · Gathering Pocket (dropped items within 8 go in first) · Stow Plants (seeds, saplings, flowers, crops) | Stow Potions (every potion in your pack (not your hotbar) goes in first) · Stow Blocks (every stack of blocks in your pack (not your hotbar) goes in first) · Stow Food (everything you can eat in your pack goes in first) | Stow Ores · Stow Monster Loot · Stow All (everything in the pack, never the hotbar) |
 | Workbench | Stonecutter · Smithing Table · Grindstone | Loom (A loom joins the stations) · Cartography Table (A cartography table joins the stations) · costs 40% less mana | Anvil · Enchanting Table · Safe Crafting (no creature harms you while a station is open) |
 | Weaken | 25% longer · 30% less mana · 50% farther | Brittle (the weakened monster takes 15% more harm) · 40% shorter cooldown · Heavy Limbs (slowness II instead of Slowness I) | Spreading Weakness (monsters within 4 too) · Sapping (5 mana each time it strikes you) · Disarm (no harm at all for its first 3 s) |
-| Splinter | +20% damage · 30% less mana · two more splinters | fly 50% farther · Chilling Splinters (struck monsters are slowed for 2 seconds) · 40% shorter cooldown | Piercing Splinters (through one creature) · Bleeding Splinters (1 a second for 3 s) · Mana Splinters (1 mana a hit) |
 | Boulder | +20% damage · 30% less mana · smashes 40% wider | 35% shorter cooldown · Quake (monsters round where it lands are slowed hard for 3 seconds) · Long Throw (it flies half again as far) | Rolling Boulder (rolls on and smashes once more) · Stunning Boulder (struck slowed hard 2 s) · Shatterstone (stones strike the 3 nearest within 5 for half) |
 | Frostwalk | 25% longer · 30% less mana · 35% wider | Warm Heart (cold never freezes you while it lasts) · 40% shorter cooldown · Ice Armour (resistance I while you stand on ice) | Ice Skates (Speed II on ice) · Lasting Ice (melts three times as slowly) · Chill Steps (monsters within 3 slowed) |
 | Fright | 35% farther · 30% less mana · 50% longer | Marked Prey (frightened monsters glow while they run) · 40% shorter cooldown · Fleet Foot (speed I for 5 seconds) | Cowering (half harm while afraid) · Scattering Blow (struck for 3 and thrown back) · Dread (Weakness and Slowness 5 s after) |
@@ -1126,8 +1125,10 @@ Target   = Basic target x 1.25^(tier - 1)           Balance = Strength / Target
   regenerating mana as a player does. So mana cost, cooldown, cast delays, damage over time, burns, shatter combos,
   summons and Arcane Echo all count, exactly as the code plays them. The dummies are vindicators (monsters, not
   undead) with 1,000 health that hold their marks, so nothing dies and every point counts (never above 1,024:
-  Minecraft caps health there and `Monsters.overflow` then shrinks every hit to match). Held dummies undercount
-  Cyclone, whose funnel carries real monsters along (no-AI dummies are not carried even when let go). Spell and
+  Minecraft caps health there and `Monsters.overflow` then shrinks every hit to match). **Cyclone's dummies are let go** (owner,
+  2026-11-29): a no-AI dummy never moves itself, so the bench moves it by its own motion with a monster's gravity
+  and drag, and walks it back to its mark once it comes to rest, so the funnel carries it as it carries a monster
+  (`SpellBench.CARRIED`). Spell and
   weapon crits are off. **Every fight is fought three times and averaged**, since Starfall's stars land at random
   spots (one fight swung its pack damage from 28 to 189); spells without chance repeat exactly. **Rounds are 6 s
   apart and the lanes cleared twice**, since a Comet cast late in a fight landed on the next fight's dummies in that
@@ -1186,7 +1187,7 @@ keyed to vanilla's synced frozen ticks, so powder snow frosts a mob the same way
 |---|---|---|
 | 1 | 100 | Rune Snare's Frost Rune (Ice Nova bit too until it lost its damage, 2026-11-29) |
 | 2 | 50 | Water Splash's Freezing Wave, Sentinel's Chilling Rise |
-| 3 | 34 | Sentinel's shards, Splinter's Chilling Splinters |
+| 3 | 34 | Sentinel's shards |
 | 4 | 25 | Spirit Wolves' Frost Fangs |
 | 5 | 20 | each half second in a Blizzard, or by a Frostwalker's chill |
 
@@ -1210,6 +1211,7 @@ in this list the same day. Their tomes vanish from worlds that held them (an unk
 | Bounty | 2026-11-23 | for 40 s your kills dropped their loot twice and half again their Sparks |
 | Exile | 2026-11-23 | sent the monster you looked at and its 3 nearest packmates 48 blocks away |
 | Glacial Spike | 2026-11-29 | a fast ice lance that chilled, then shattered a chilled target for triple; deleted as unoriginal, a copy of Arcane Bolt |
+| Splinter | 2026-11-29 | a Basic fan of five splinters of light; deleted as not unique, the same projectile as Arcane Bolt with no flavour |
 
 ### Tome awakening
 

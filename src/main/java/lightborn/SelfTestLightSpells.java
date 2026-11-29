@@ -33,7 +33,6 @@ final class SelfTestLightSpells {
             bladeRing();
             dawnbreak();
             banish();
-            splinter();
         } finally {
             clean();
             faceFresh();
@@ -251,7 +250,7 @@ final class SelfTestLightSpells {
         clean();
     }
 
-    /** After the gathering, the sun bursts: the zombie is struck, no harder for being undead (owner, 2026-11-29). */
+    /** After the gathering, the sun bursts: the zombie is struck, no harder for being undead, and burns (owner, 2026-11-29). */
     private static void dawnbreak() {
         face();
         double dmg = Spells.damage(caster, Spell.DAWNBREAK);
@@ -262,10 +261,11 @@ final class SelfTestLightSpells {
         boolean gathering = zombie.getHealth() == z0;
         for (int i = 0; i < LightSpells.DAWN_GATHER; i++) LightSpells.tickDawns();
         float lost = z0 - zombie.getHealth();
+        boolean burning = zombie.getRemainingFireTicks() > 0;
         check(
                 "spell_dawnbreak_bursts_after_gathering",
-                cast && gathering && lost >= Math.min(dmg, z0) - 1e-3,
-                "lost " + lost + " of " + dmg);
+                cast && gathering && lost >= Math.min(dmg, z0) - 1e-3 && burning,
+                "lost " + lost + " of " + dmg + " burning=" + burning);
         clean();
     }
 
@@ -285,23 +285,6 @@ final class SelfTestLightSpells {
                 "spell_smite_strikes_one_hard",
                 cast && lost >= dmg - 1e-3 && near.getHealth() == n0,
                 "lost " + lost + " of " + dmg + " neighbour lost " + (n0 - near.getHealth()));
-        clean();
-    }
-
-    private static void splinter() {
-        faceFresh();
-        double dmg = Spells.damage(caster, Spell.SPLINTER);
-        var zombie = mob(EntityTypes.ZOMBIE, 5, 0);
-        float z0 = zombie.getHealth();
-        int before = Spells.liveProjectiles();
-        boolean cast = cast(Spell.SPLINTER);
-        int flying = Spells.liveProjectiles() - before;
-        for (int i = 0; i < 10; i++) Spells.tickProjectiles();
-        float lost = z0 - zombie.getHealth();
-        check(
-                "spell_splinter_fans_out",
-                cast && flying == LightSpells.SPLINTERS && lost >= dmg - 1e-3,
-                "splinters=" + flying + " lost " + lost + " of " + dmg);
         clean();
     }
 }

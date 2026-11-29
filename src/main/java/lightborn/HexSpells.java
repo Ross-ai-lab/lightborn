@@ -46,7 +46,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Hexes: curses, fear and binding laid on monsters. Siphon, Contagion, Soul Link, Doom, Weaken and Fright
+ * Hexes: curses, fear and binding laid on monsters. Siphon, Contagion, Chain Link, Doom, Weaken and Fright
  * (Eclipse, Cage and Taunt live in their own classes and are dispatched from here).
  */
 public final class HexSpells {
@@ -56,7 +56,7 @@ public final class HexSpells {
         return switch (spell) {
             case SIPHON -> siphon(level, p, dmg, SpellUpgrades.add(spell, COUNT, 3));
             case CONTAGION -> contagion(level, p, dmg, SpellUpgrades.scaleInt(spell, REACH, SPREAD));
-            case SOUL_LINK -> soulLink(level, p, dmg);
+            case SOUL_LINK -> soulLink(level, p);
             case DOOM -> doom(level, p);
             case ENFEEBLE -> enfeeble(level, p);
             case FRIGHT -> fright(level, p);
@@ -82,6 +82,7 @@ public final class HexSpells {
     static void clear() {
         TETHERS.clear();
         INFECTED.clear();
+        LINKS.forEach(Link::drop);
         LINKS.clear();
         ENFEEBLED.clear();
         AFRAID.clear();
@@ -102,24 +103,6 @@ public final class HexSpells {
         };
     }
 
-    /** Soul Link: harm you do to one of a bound pack is shared with the rest. */
-    static void soulLinkStruck(LivingEntity entity, ServerPlayer by, float taken) {
-        if (sharing) return;
-        for (var l : List.copyOf(LINKS)) {
-            if (l.owner != by || !l.bound.contains(entity)) continue;
-            sharing = true;
-            try {
-                for (var e : List.copyOf(l.bound))
-                    if (e != entity && e.isAlive()) {
-                        SpellKit.line(l.level, chest(entity), chest(e), new DustParticleOptions(0xB9FFF4, 1f), .35);
-                        Spells.hit(by, e, taken * l.share, Spell.SOUL_LINK, l.cast);
-                    }
-            } finally {
-                sharing = false;
-            }
-        }
-    }
-
     /**
      * Before armour: an enfeebled monster deals half (none while disarmed, and Sapping gives you mana back); a
      * Brittle one takes more; a frightened monster with Cowering deals half.
@@ -128,6 +111,7 @@ public final class HexSpells {
         var weak = ENFEEBLED.get(target);
         if (weak != null && weak.brittle() && target.level().getGameTime() < weak.until()) amount *= 1.15f;
         if (source.getEntity() instanceof LivingEntity attacker && attacker != target) {
+            if (choked(attacker)) amount *= LINK_CHOKE;
             var f = ENFEEBLED.get(attacker);
             long now = attacker.level().getGameTime();
             if (f != null && now < f.until()) {
@@ -426,67 +410,94 @@ public final class HexSpells {
         if (caught > 0) sound(level, at, SoundEvents.PUFFER_FISH_BLOW_UP, 1.0f, 0.8f);
     }
 
-    // ---------------------------------------------------------------- Soul Link
+    // ---------------------------------------------------------------- Chain Link
 
-    static final double LINK_REACH = 24, LINK_GATHER = 8, LINK_SHARE = .6;
-    static final int LINK_MORE = 5, LINK_TICKS = 200;
+    /*
+     * Owner, 2026-11-29: Soul Link became Chain Link. One monster is chained to the 4 nearest it; the chains drag them
+     * in toward it and slow them all, for 8 s. No damage. The enum keeps SOUL_LINK so old tomes still work.
+     */
+    static final double LINK_REACH = 24, LINK_GATHER = 8, LINK_PULL = .12, LINK_CLOSE = 1.6, LINK_SEGMENT = .7;
+    static final int LINK_MORE = 4, LINK_TICKS = 160, LINK_SEGMENTS = 14, LINK_SLOW = 1;
+    static final float LINK_WIDTH = .6f;
+    /** Choking Chains: the chained deal this share of their harm. */
+    static final float LINK_CHOKE = .7f;
 
     static final class Link {
-        final CastContext.Cast cast = CastContext.elemental();
         final ServerPlayer owner;
         final ServerLevel level;
+        final LivingEntity centre;
+        /** The monsters chained to the centre (never the centre itself). */
         final Set<LivingEntity> bound = new LinkedHashSet<>();
-        final double share;
-        final boolean fall, drag;
+        /** Each chained monster's chain: item displays of iron chain laid end to end from the centre to it. */
+        final Map<LivingEntity, List<Display.ItemDisplay>> chains = new IdentityHashMap<>();
+
+        final double pull;
+        final boolean anchor, choke;
         int ticks, age;
 
-        Link(ServerPlayer owner, double share, int ticks, boolean fall, boolean drag) {
+        Link(ServerPlayer owner, LivingEntity centre, double pull, int ticks, boolean anchor, boolean choke) {
             this.owner = owner;
             this.level = owner.level();
-            this.share = share;
+            this.centre = centre;
+            this.pull = pull;
             this.ticks = ticks;
-            this.fall = fall;
-            this.drag = drag;
+            this.anchor = anchor;
+            this.choke = choke;
+        }
+
+        void unchain(LivingEntity e) {
+            var chain = chains.remove(e);
+            if (chain != null) chain.forEach(SpellKit::drop);
+        }
+
+        void drop() {
+            chains.values().forEach(c -> c.forEach(SpellKit::drop));
+            chains.clear();
         }
     }
 
     static final List<Link> LINKS = new ArrayList<>();
-    private static boolean sharing;
 
-    /** Chains of light bind a pack together: harm you do to one is shared with the rest. */
-    static boolean soulLink(ServerLevel level, ServerPlayer p, double dmg) {
-        LivingEntity first = Spells.lookTarget(p, SpellUpgrades.scale(Spell.SOUL_LINK, REACH, LINK_REACH));
-        if (first == null || !monster(p, first)) {
-            say(p, "Look at a monster to bind its pack");
+    /** Chains bind the looked-at monster to the ones nearest it; they are dragged in toward it and slowed. */
+    static boolean soulLink(ServerLevel level, ServerPlayer p) {
+        LivingEntity centre = Spells.lookTarget(p, SpellUpgrades.scale(Spell.SOUL_LINK, REACH, LINK_REACH));
+        if (centre == null || !monster(p, centre)) {
+            say(p, "Look at a monster to chain its pack");
             return false;
         }
         var link = new Link(
                 p,
-                SpellUpgrades.perk(p, Spell.SOUL_LINK, "Full Share") ? 1 : LINK_SHARE,
+                centre,
+                SpellUpgrades.perk(p, Spell.SOUL_LINK, "Short Leash") ? LINK_PULL * 2 : LINK_PULL,
                 SpellUpgrades.scaleInt(Spell.SOUL_LINK, DURATION, LINK_TICKS),
-                SpellUpgrades.perk(p, Spell.SOUL_LINK, "Chained Fall"),
-                SpellUpgrades.perk(p, Spell.SOUL_LINK, "Dragging Chains"));
-        link.bound.add(first);
+                SpellUpgrades.perk(p, Spell.SOUL_LINK, "Anchor"),
+                SpellUpgrades.perk(p, Spell.SOUL_LINK, "Choking Chains"));
         link.bound.addAll(Perks.nearestMonsters(
                 p,
-                first,
-                first.position(),
+                centre,
+                centre.position(),
                 SpellUpgrades.scale(Spell.SOUL_LINK, AREA, LINK_GATHER),
                 SpellUpgrades.add(Spell.SOUL_LINK, COUNT, LINK_MORE)));
-        // A monster bound by an older chain of yours moves to this one.
-        for (var old : LINKS) if (old.owner == p) old.bound.removeAll(link.bound);
-        LINKS.add(link);
-        sharing = true; // the binding strike lands on each once, never shared
-        try {
-            for (var e : link.bound) {
-                SpellKit.line(level, chest(first), chest(e), new DustParticleOptions(0x7FE8DA, 1.2f), .25);
-                Spells.hit(p, e, dmg, Spell.SOUL_LINK);
+        // A monster in an older chain of yours moves to this one, and an older chain round this centre ends.
+        for (Iterator<Link> it = LINKS.iterator(); it.hasNext(); ) {
+            var old = it.next();
+            if (old.owner != p) continue;
+            if (old.centre == centre || link.bound.contains(old.centre)) {
+                old.drop();
+                it.remove();
+                continue;
             }
-        } finally {
-            sharing = false;
+            for (var e : List.copyOf(old.bound))
+                if (e == centre || link.bound.contains(e)) {
+                    old.bound.remove(e);
+                    old.unchain(e);
+                }
         }
-        sound(level, first.position(), SoundEvents.CHAIN_PLACE, 1.5f, .6f);
-        sound(level, first.position(), SoundEvents.SOUL_ESCAPE.value(), 1.2f, .8f);
+        LINKS.add(link);
+        slow(link);
+        drawChains(link, 0);
+        sound(level, centre.position(), SoundEvents.CHAIN_PLACE, 1.5f, .6f);
+        sound(level, centre.position(), SoundEvents.CHAIN_BREAK, .8f, .5f);
         return true;
     }
 
@@ -494,47 +505,92 @@ public final class HexSpells {
         for (Iterator<Link> it = LINKS.iterator(); it.hasNext(); ) {
             var l = it.next();
             l.age++;
-            List<LivingEntity> fallen = new ArrayList<>();
-            for (Iterator<LivingEntity> bt = l.bound.iterator(); bt.hasNext(); ) {
-                var e = bt.next();
-                if (!e.isAlive() || e.isRemoved()) {
-                    if (!e.isAlive()) fallen.add(e);
-                    bt.remove();
+            for (var e : List.copyOf(l.bound))
+                if (!e.isAlive() || e.isRemoved() || e.level() != l.level) {
+                    l.bound.remove(e);
+                    l.unchain(e);
                 }
-            }
-            if (l.fall && !l.owner.isRemoved() && !fallen.isEmpty()) {
-                sharing = true; // each takes Chained Fall's strike once
-                try {
-                    for (var dead : fallen)
-                        for (var e : List.copyOf(l.bound)) {
-                            SpellKit.line(l.level, chest(dead), chest(e), new DustParticleOptions(0x7FE8DA, 1f), .3);
-                            Spells.hit(l.owner, e, Perks.flat(l.owner, 6), Spell.SOUL_LINK, l.cast);
-                        }
-                } finally {
-                    sharing = false;
-                }
-            }
-            if (l.owner.isRemoved() || --l.ticks < 0 || l.bound.size() < 2) {
+            if (l.owner.isRemoved() || --l.ticks < 0 || !l.centre.isAlive() || l.centre.isRemoved()) {
+                l.drop();
                 it.remove();
                 continue;
             }
-            if (l.drag && l.age % 10 == 0)
-                for (var e : l.bound) e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 15, 1), l.owner);
-            if (l.age % 4 != 0) continue;
-            // Chains: each bound monster to the next, round the pack.
-            List<LivingEntity> ring = List.copyOf(l.bound);
-            for (int i = 0; i < ring.size(); i++) {
-                var a = ring.get(i);
-                var b = ring.get((i + 1) % ring.size());
-                if (ring.size() == 2 && i == 1) break;
-                SpellKit.line(l.level, chest(a), chest(b), new DustParticleOptions(0x7FE8DA, .8f), .45);
+            if (l.age % 10 == 0) slow(l);
+            pull(l);
+            if (l.age % 2 == 0) drawChains(l, 2);
+            if (l.age % 20 == 0) sound(l.level, l.centre.position(), SoundEvents.CHAIN_STEP, .6f, .7f);
+        }
+    }
+
+    /** Slowness II on the centre and every chained monster (Anchor: the centre is held all but still). */
+    private static void slow(Link l) {
+        l.centre.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 15, l.anchor ? 6 : LINK_SLOW), l.owner);
+        for (var e : l.bound) e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 15, LINK_SLOW), l.owner);
+    }
+
+    /** Each chained monster is dragged toward the centre until it is close; bosses and giants will not budge. */
+    private static void pull(Link l) {
+        Vec3 c = l.centre.position();
+        for (var e : l.bound) {
+            if (e instanceof Mob m && Cage.mighty(m)) continue;
+            Vec3 d = new Vec3(c.x - e.getX(), 0, c.z - e.getZ());
+            double dist = d.length();
+            if (dist <= LINK_CLOSE) continue;
+            e.move(net.minecraft.world.entity.MoverType.SELF, d.scale(Math.min(l.pull, dist - LINK_CLOSE) / dist));
+        }
+    }
+
+    /** Lays each chain from the centre's chest to the chained monster's, as iron chain links end to end. */
+    private static void drawChains(Link l, int interpolate) {
+        Vec3 a = chest(l.centre);
+        for (var e : l.bound) {
+            Vec3 b = chest(e);
+            double dist = a.distanceTo(b);
+            int n = (int) Math.clamp(Math.ceil(dist / LINK_SEGMENT), 1, LINK_SEGMENTS);
+            var chain = l.chains.computeIfAbsent(e, k -> new ArrayList<>());
+            while (chain.size() > n) SpellKit.drop(chain.removeLast());
+            while (chain.size() < n) {
+                var d = EntityTypes.ITEM_DISPLAY.create(l.level, EntitySpawnReason.MOB_SUMMONED);
+                if (d == null) break;
+                d.setItemStack(new ItemStack(Items.IRON_CHAIN));
+                d.setItemTransform(ItemDisplayContext.NONE);
+                chain.add(SpellKit.track(l.level, d, a));
+            }
+            Vec3 dir = dist < 1e-4 ? new Vec3(0, 1, 0) : b.subtract(a).scale(1 / dist);
+            float length = (float) (dist / n);
+            for (int i = 0; i < chain.size(); i++) {
+                var d = chain.get(i);
+                Vec3 at = a.lerp(b, (i + .5) / n);
+                d.setPos(at.x, at.y, at.z);
+                // The chain item stands upright: turn its length onto the line, every other link a quarter turn
+                // about it, as real chain links lie.
+                var rot = new Quaternionf()
+                        .rotationTo(new Vector3f(0, 1, 0), new Vector3f((float) dir.x, (float) dir.y, (float) dir.z))
+                        .rotateY(i % 2 == 0 ? 0 : (float) Math.PI / 2);
+                d.setTransformation(new Transformation(
+                        new Vector3f(), rot, new Vector3f(LINK_WIDTH, length, LINK_WIDTH), new Quaternionf()));
+                d.setTransformationInterpolationDelay(0);
+                d.setTransformationInterpolationDuration(interpolate);
             }
         }
     }
 
-    /** Whether {@code e} is bound in one of {@code owner}'s chains, for the self-test. */
+    /** Whether {@code e} is held in a chain, as the centre or chained to it, for the self-test. */
     static boolean linked(LivingEntity e) {
-        for (var l : LINKS) if (l.bound.contains(e)) return true;
+        for (var l : LINKS) if (l.centre == e || l.bound.contains(e)) return true;
+        return false;
+    }
+
+    /** How many chain links are drawn, for the self-test. */
+    static int chainLinks() {
+        int n = 0;
+        for (var l : LINKS) for (var c : l.chains.values()) n += c.size();
+        return n;
+    }
+
+    /** Choking Chains: a monster held in such a chain deals less harm. */
+    private static boolean choked(LivingEntity e) {
+        for (var l : LINKS) if (l.choke && (l.centre == e || l.bound.contains(e))) return true;
         return false;
     }
 

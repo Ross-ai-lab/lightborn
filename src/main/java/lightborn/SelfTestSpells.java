@@ -335,10 +335,10 @@ final class SelfTestSpells {
             {100, 3600},
             {40, 1200},
             {50, 260}, // Gravity Well
-            {20, 60},
+            {20, 80}, // Water Splash (owner, 2026-11-29: 4 s)
             {25, 120},
             {40, 160},
-            {20, 120},
+            {20, 160}, // Contagion (owner, 2026-11-29: 8 s)
             {40, 900},
             {30, 400},
             {10, 100}, // Updraft: 5 s (owner, 2026-11-18)
@@ -386,7 +386,7 @@ final class SelfTestSpells {
             {50, 500}, // Blizzard
             {0, 3600}, // Mana Tempest
             {60, 1400}, // Smite (owner, 2026-11-23: 70 s)
-            {40, 600}, // Soul Link
+            {30, 900}, // Chain Link, was Soul Link (owner, 2026-11-29: 30 mana, 45 s)
             {100, 3600}, // Time Stop (100 is all the mana a player starts with)
             {50, 1200}, // Tempest (owner, 2026-11-29: 50 mana, 1 min)
             {100, 4800}, // Giant Golem (owner: 4 min)
@@ -406,7 +406,6 @@ final class SelfTestSpells {
             {100, 0}, // Ender Pocket (owner, 2026-11-23: 100 mana, no cooldown)
             {100, 40}, // Workbench (owner, 2026-11-23)
             {15, 500}, // Weaken (owner, 2026-11-23: 25 s)
-            {10, 30}, // Splinter
             {15, 120}, // Boulder (owner, 2026-11-23: 6 s)
             {100, 1200}, // Frostwalk (owner, 2026-11-23)
             {40, 800}, // Fright (owner, 2026-11-23: 40 mana, 40 s)

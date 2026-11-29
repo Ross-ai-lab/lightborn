@@ -355,7 +355,11 @@ final class SelfTest {
         own.put(Spell.BANISH, EnumSet.of(SpellUpgrades.Stat.REACH));
         own.put(
                 Spell.SOUL_LINK,
-                EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT));
+                EnumSet.of(
+                        SpellUpgrades.Stat.DURATION,
+                        SpellUpgrades.Stat.AREA,
+                        SpellUpgrades.Stat.COUNT,
+                        SpellUpgrades.Stat.REACH));
         own.put(Spell.TIME_STOP, EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.AREA));
         own.put(
                 Spell.TEMPEST,
@@ -372,7 +376,6 @@ final class SelfTest {
         own.put(Spell.GILLS, EnumSet.of(SpellUpgrades.Stat.DURATION));
         own.put(Spell.PURIFY, EnumSet.of(SpellUpgrades.Stat.DURATION));
         own.put(Spell.ENFEEBLE, EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.REACH));
-        own.put(Spell.SPLINTER, EnumSet.of(SpellUpgrades.Stat.COUNT, SpellUpgrades.Stat.REACH));
         own.put(Spell.BOULDER, EnumSet.of(SpellUpgrades.Stat.AREA));
         own.put(Spell.FROSTWALK, EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.AREA));
         own.put(Spell.FRIGHT, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.DURATION));

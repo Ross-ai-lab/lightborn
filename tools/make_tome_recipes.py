@@ -109,7 +109,6 @@ SPELLS = {
     "ender_pocket": (1, ["ender_pearl", "chest", "string", "leather"] + ["obsidian"] * 2),
     "workbench": (1, ["crafting_table"] + ["stick"] * 2 + ["oak_planks"] * 3),
     "enfeeble": (1, ["fermented_spider_eye", "spider_eye", "bone", "sugar"] + ["rotten_flesh"] * 2),
-    "splinter": (1, ["prismarine_shard"] * 2 + ["flint"] * 2 + ["stick"] * 2),
     "boulder": (1, ["cobblestone"] * 4 + ["stone"] * 2),
     "frostwalk": (1, ["packed_ice", "ice", "leather_boots"] + ["snowball"] * 3),
     "fright": (1, ["carved_pumpkin", "rotten_flesh", "gunpowder", "ink_sac"] + ["bone"] * 2),

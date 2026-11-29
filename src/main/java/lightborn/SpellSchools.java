@@ -55,7 +55,6 @@ public final class SpellSchools {
                     WISPS,
                     HALO_DISC,
                     STARFALL,
-                    SPLINTER,
                     BANISH,
                     DAWNBREAK,
                     LIGHTBRAND,
@@ -183,13 +182,12 @@ public final class SpellSchools {
     }
 
     /**
-     * A blow that lands, killing or not (AFTER_DAMAGE skips a killing blow, so ALLOW_DEATH calls this too): Soul Link
-     * shares it and Gigantify's blows shake the monsters round the target.
+     * A blow that lands, killing or not (AFTER_DAMAGE skips a killing blow, so ALLOW_DEATH calls this too):
+     * Gigantify's blows shake the monsters round the target.
      */
     private static void struck(LivingEntity entity, DamageSource source, float taken) {
         ServerPlayer by = source.getEntity() == null ? null : WardCombat.owner(source.getEntity());
         if (by == null) return;
-        HexSpells.soulLinkStruck(entity, by, taken);
         FormSpells.giantStruck(entity, source, by, taken);
     }
 }

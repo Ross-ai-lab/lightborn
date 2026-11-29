@@ -853,15 +853,15 @@ public final class SpellUpgrades {
                 perk("Searing Light", "A monster that lives through it burns for 6 seconds and glows for 10."));
         spell(
                 Spell.SOUL_LINK,
-                u("More Damage", "+20% damage.", POWER, .20),
                 u("Less Mana", "Costs 30% less mana.", COST, -.30),
-                u("Lasts Longer", "Binds 50% longer.", DURATION, .50),
+                u("Lasts Longer", "The chains hold 50% longer.", DURATION, .50),
+                u("Farther Reach", "Reaches a monster 50% farther away.", REACH, .50),
                 u("Wider Area", "Gathers from 40% farther.", AREA, .40),
-                u("More Chains", "Binds 3 more monsters.", COUNT, 3),
+                u("More Chains", "Chains 2 more monsters.", COUNT, 2),
                 u("Shorter Cooldown", "35% shorter cooldown.", COOLDOWN, -.35),
-                perk("Full Share", "They share the whole of the harm, not 60%."),
-                perk("Chained Fall", "When a bound monster dies, the rest are struck for 6."),
-                perk("Dragging Chains", "The bound are slowed while they are chained."));
+                perk("Short Leash", "The chains drag twice as hard."),
+                perk("Anchor", "The monster at the centre is held all but still."),
+                perk("Choking Chains", "Chained monsters deal 30% less harm."));
         spell(
                 Spell.TIME_STOP,
                 u("Lasts Longer", "Holds 25% longer.", DURATION, .25),
@@ -1059,17 +1059,6 @@ public final class SpellUpgrades {
                 perk("Spreading Weakness", "Monsters within 4 blocks of it are weakened too."),
                 perk("Sapping", "Each time it strikes you, you get 5 mana back."),
                 perk("Disarm", "For its first 3 seconds it deals no harm at all."));
-        spell(
-                Spell.SPLINTER,
-                u("More Damage", "+20% damage.", POWER, .20),
-                u("Less Mana", "Costs 30% less mana.", COST, -.30),
-                u("More Splinters", "Two more splinters.", COUNT, 2),
-                u("Longer Reach", "Fly 50% farther.", REACH, .50),
-                perk("Chilling Splinters", "Struck monsters are slowed for 2 seconds."),
-                u("Shorter Cooldown", "40% shorter cooldown.", COOLDOWN, -.40),
-                perk("Piercing Splinters", "Each splinter passes through one creature to strike the next."),
-                perk("Bleeding Splinters", "What they strike bleeds, 1 a second for 3 seconds."),
-                perk("Mana Splinters", "Each splinter that strikes gives you 1 mana back."));
         spell(
                 Spell.BOULDER,
                 u("More Damage", "+20% damage.", POWER, .20),

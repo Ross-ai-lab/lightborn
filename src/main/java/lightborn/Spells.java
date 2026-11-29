@@ -391,10 +391,7 @@ public final class Spells {
             Vec3 p = a.lerp(b, (double) i / steps);
             // Nothing right at the caster's eyes: up close, trail particles fill the screen.
             if (p.distanceToSqr(eye) < 2.5 * 2.5) continue;
-            if (pr.spell == Spell.SPLINTER) {
-                level.sendParticles(new DustParticleOptions(0xFFF0B0, .9f), p.x, p.y, p.z, 1, 0.01, 0.01, 0.01, 0);
-                if (i == 0) level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0, 0, 0, 0);
-            } else if (pr.spell == Spell.ARCANE_BOLT) {
+            if (pr.spell == Spell.ARCANE_BOLT) {
                 level.sendParticles(new DustParticleOptions(0xB98CFF, 1.3f), p.x, p.y, p.z, 1, 0.02, 0.02, 0.02, 0);
                 if (i == 0) level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.03, 0.03, 0.03, 0.005);
             } else {
@@ -416,16 +413,8 @@ public final class Spells {
     }
 
     private static void impactNow(ServerLevel level, Projectile pr, Vec3 at, LivingEntity struck) {
-        int linger = pr.spell == Spell.SPLINTER && !pr.owner.getMainHandItem().is(LightGear.ITEMS.get(5)) ? 8 : 60;
-        StoryGlow.near(level, at, 15, linger);
-        if (pr.spell == Spell.SPLINTER) {
-            level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 4, 0.1, 0.1, 0.1, 0.04);
-            level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 0.6f, 1.8f);
-            if (struck != null) {
-                hit(pr.owner, struck, pr.damage);
-                LightSpells.splinterHit(pr.owner, struck);
-            }
-        } else if (pr.spell == Spell.BLAZE_FORM) {
+        StoryGlow.near(level, at, 15, 60);
+        if (pr.spell == Spell.BLAZE_FORM) {
             level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 16, 0.25, 0.25, 0.25, 0.04);
             level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 2, 0.2, 0.2, 0.2, 0);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8f, 1.3f);
@@ -463,7 +452,7 @@ public final class Spells {
     }
 
     /**
-     * A spell projectile of {@code spell}'s look (Splinter's light, Blaze Form's fire) from {@code from}, flying
+     * A spell projectile of {@code spell}'s look (Arcane Bolt's light, Blaze Form's fire) from {@code from}, flying
      * {@code vel} a tick for {@code life} ticks; returned so the caller can set its pierce.
      */
     static Projectile shoot(ServerPlayer p, Spell spell, Vec3 from, Vec3 vel, double dmg, double radius, int life) {

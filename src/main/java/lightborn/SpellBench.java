@@ -9,9 +9,11 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.core.BlockPos;
@@ -62,6 +64,14 @@ final class SpellBench {
      * plus {@link #SWORD} for the iron sword, raised by a form's strength. The same blows with no spell are subtracted.
      */
     private static final int SWING_TICKS = 13;
+    /**
+     * Spells whose worth is in carrying monsters along (owner, 2026-11-29: Cyclone read 0.24 because its funnel
+     * passed pinned dummies by). Their dummies are let go: the bench moves them by their own motion (a no-AI mob never
+     * moves itself), with a monster's gravity and drag, and walks them back to their marks once they come to rest.
+     */
+    private static final Set<Spell> CARRIED = EnumSet.of(Spell.CYCLONE);
+    /** How fast a let-go dummy walks back to its mark, in blocks a tick (about a vindicator's walk). */
+    private static final double WALK_BACK = .2;
 
     private static final double SWORD = 5;
     /** Under Minecraft's 1024 health cap: above it {@link Monsters#overflow} shrinks every hit to match. */
@@ -269,10 +279,15 @@ final class SpellBench {
             c.setDeltaMovement(Vec3.ZERO);
         }
         c.resetFallDistance();
+        boolean carried = CARRIED.contains(spell);
         for (int i = 0; i < lane.dummies.size(); i++) {
             Mob m = lane.dummies.get(i);
             if (!m.isAlive()) continue;
             Vec3 mark = lane.marks.get(i);
+            if (carried) {
+                carry(m, mark);
+                continue;
+            }
             m.setPos(mark.x, mark.y, mark.z);
             m.setDeltaMovement(Vec3.ZERO);
             m.resetFallDistance();
@@ -293,6 +308,31 @@ final class SpellBench {
         if (aimKind == SpellBalance.Aim.FORM && lane.tick > 0) FormSpells.power(c);
         if (once && lane.tick % SWING_TICKS == SWING_TICKS - 1) swing(lane);
         lane.tick++;
+    }
+
+    /**
+     * One tick of a let-go dummy: it moves by its motion as a monster would (gravity 0.08, air drag 0.91, ground
+     * friction 0.546), and once at rest on the ground it walks back toward its mark.
+     */
+    private static void carry(Mob m, Vec3 mark) {
+        // Flung off the edge of the floor, a dummy would fall a few hundred blocks, harm no real fight has (the first
+        // run read Cyclone at 2.64 from it): it lands back on its mark instead.
+        if (m.getY() < mark.y - 1.5) {
+            m.setPos(mark.x, mark.y, mark.z);
+            m.setDeltaMovement(Vec3.ZERO);
+            m.resetFallDistance();
+            return;
+        }
+        Vec3 v = m.getDeltaMovement();
+        if (m.onGround() && v.horizontalDistanceSqr() < .05 * .05) {
+            Vec3 home = new Vec3(mark.x - m.getX(), 0, mark.z - m.getZ());
+            double d = home.length();
+            if (d > .1) m.move(MoverType.SELF, home.scale(Math.min(WALK_BACK, d) / d));
+            v = new Vec3(0, v.y, 0);
+        }
+        m.move(MoverType.SELF, v);
+        double drag = m.onGround() ? .546 : .91;
+        m.setDeltaMovement(v.x * drag, (v.y - .08) * .98, v.z * drag);
     }
 
     /** Looks where the spell wants: the target's chest, the ground under it, or flat ahead. */

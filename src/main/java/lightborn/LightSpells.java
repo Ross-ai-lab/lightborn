@@ -59,7 +59,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Light spells: radiance that strikes, guards and carries. Light, Sunbeam, Wisps, Halo Disc, Starfall, Splinter,
+ * Light spells: radiance that strikes, guards and carries. Light, Sunbeam, Wisps, Halo Disc, Starfall,
  * Smite, Dawnbreak, Lightbrand, Blade Ring, Ward, Light Bridge and Light Steed.
  */
 public final class LightSpells {
@@ -75,7 +75,6 @@ public final class LightSpells {
             case WISPS -> wisps(level, p, dmg);
             case HALO_DISC -> haloDisc(level, p, dmg);
             case STARFALL -> starfall(level, p, dmg);
-            case SPLINTER -> splinter(level, p, dmg);
             case BANISH -> smite(level, p, dmg);
             case DAWNBREAK -> dawnbreak(level, p, dmg);
             case LIGHTBRAND -> lightbrand(level, p, dmg);
@@ -696,7 +695,9 @@ public final class LightSpells {
     // ---------------------------------------------------------------- Starfall
 
     static final double STAR_AREA = 6, STAR_BURST = 1.8;
-    static final int STAR_TICKS = 120, STAR_COUNT = 24, STAR_FALL = 10;
+    static final int STAR_TICKS = 120,
+            STAR_COUNT = 43,
+            STAR_FALL = 10; // owner, 2026-11-29: 30% more stars, then 40% more again (was 24)
     // owner, 2026-11-22: 6 s, was 3
 
     static final class Star {
@@ -1262,7 +1263,7 @@ public final class LightSpells {
     // ---------------------------------------------------------------- Blade Ring
 
     static final double RING_RADIUS = 2.5;
-    static final int RING_TICKS = 200, RING_BLADES = 3;
+    static final int RING_TICKS = 160, RING_BLADES = 3; // owner, 2026-11-29: 8 s (was 10 s)
 
     static final class Ring {
         final CastContext.Cast cast = CastContext.elemental();
@@ -1413,7 +1414,7 @@ public final class LightSpells {
     // ---------------------------------------------------------------- Dawnbreak
 
     static final double DAWN_RADIUS = 16;
-    static final int DAWN_GATHER = 30, SUN_TICKS = 120;
+    static final int DAWN_GATHER = 30, SUN_TICKS = 120, DAWN_BURN = 10;
 
     static final class Dawn {
         final CastContext.Cast cast = CastContext.elemental();
@@ -1532,7 +1533,9 @@ public final class LightSpells {
         for (var e :
                 level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(radius), e -> monster(p, e))) {
             if (e.distanceToSqr(p) > radius * radius) continue;
-            Spells.hit(p, e, d.dmg, Spell.DAWNBREAK, d.cast); // no undead bonus since 2026-11-29 (owner)
+            // Owner, 2026-11-29: no undead bonus, and everything struck burns 10 s.
+            Spells.hit(p, e, d.dmg, Spell.DAWNBREAK, d.cast);
+            e.igniteForSeconds(DAWN_BURN);
             double near = 1 - Math.min(1, e.distanceTo(p) / radius);
             throwFrom(e, at, .6 + near * 1.2, .35 + near * .3);
             if (blind && e.isAlive()) {
@@ -1627,40 +1630,5 @@ public final class LightSpells {
         }
         Spells.ring(level, at.add(0, .1, 0), 1.2, new DustParticleOptions(0xFFE27A, 1.4f));
         level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + height / 2, at.z, 40, .3, height / 3, .3, .25);
-    }
-
-    // ---------------------------------------------------------------- Splinter
-
-    static final int SPLINTERS = 5;
-    static final double SPLINTER_REACH = 12, SPLINTER_SPEED = 2;
-
-    /** A fan of five splinters of light. */
-    static boolean splinter(ServerLevel level, ServerPlayer p, double dmg) {
-        int n = SPLINTERS + SpellUpgrades.add(Spell.SPLINTER, COUNT, 0);
-        int life = (int) Math.ceil(SpellUpgrades.scale(Spell.SPLINTER, REACH, SPLINTER_REACH) / SPLINTER_SPEED);
-        Vec3 look = p.getLookAngle(), eye = p.getEyePosition();
-        Vec3 side = look.cross(new Vec3(0, 1, 0));
-        side = side.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : side.normalize();
-        int pierce = perk(p, Spell.SPLINTER, "Piercing Splinters") ? 1 : 0;
-        for (int i = 0; i < n; i++) {
-            double off = i - (n - 1) / 2.0;
-            // About eight degrees between splinters.
-            Vec3 dir = look.add(side.scale(off * .14)).normalize();
-            Spells.shoot(p, Spell.SPLINTER, eye.add(look.scale(.6)), dir.scale(SPLINTER_SPEED), dmg, 0, life).pierce =
-                    pierce;
-        }
-        sound(level, p.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.8f);
-        sound(level, p.position(), SoundEvents.ARROW_SHOOT, .8f, 1.4f);
-        return true;
-    }
-
-    /** Splinter's perks on each struck creature: Bleeding Splinters and Mana Splinters. */
-    static void splinterHit(ServerPlayer p, LivingEntity e) {
-        if (perk(p, Spell.SPLINTER, "Bleeding Splinters")) FormSpells.bleed(p, e, 60);
-        if (perk(p, Spell.SPLINTER, "Mana Splinters")) Perks.mana(p, 1);
-        if (perk(p, Spell.SPLINTER, "Chilling Splinters") && e.isAlive()) {
-            e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0, false, true, true));
-            Frostbite.add(e, p, 34);
-        }
     }
 }

@@ -200,8 +200,8 @@ public enum Spell {
             "Water Splash",
             "minecraft:water_bucket",
             20,
-            60,
-            8,
+            80, // owner, 2026-11-29: 4 s and 3.75 a hit in play (was 3 s, 4)
+            7.5,
             2,
             true,
             "A wave bursts from you in an arc: it strikes and throws back everything in front, puts out fire, and turns lava to stone.",
@@ -230,8 +230,8 @@ public enum Spell {
             "Contagion",
             "minecraft:fermented_spider_eye",
             20,
-            120,
-            2.5,
+            160, // owner, 2026-11-29: 8 s (was 6 s), then a weaker plague, 1 a time in play (was 1.25)
+            2,
             3,
             true,
             "A plague on the creature you look at and its pack. When a sick monster dies, it leaps to every monster near.",
@@ -510,7 +510,7 @@ public enum Spell {
             4,
             3,
             true,
-            "Three blades of light circle you for 10 seconds, cutting every monster that comes within 2.5 blocks.",
+            "Three blades of light circle you for 8 seconds, cutting every monster that comes within 2.5 blocks.",
             Kind.ATTACK),
     REWIND(
             "Rewind",
@@ -557,17 +557,18 @@ public enum Spell {
             "Sets a rune trap on the ground you look at. When a monster steps on it, it bursts: every monster near it"
                     + " is struck, thrown up, blinded and dazed. Up to 3 traps wait until something sets them off.",
             Kind.ATTACK),
-    // Owner, 2026-11-29: 20 a monster in play (base 40; it was 7), 80 mana, 35 s, and no undead bonus (was 1.5x).
+    // Owner, 2026-11-29: 25 a monster in play (base 50; it was 7, then 20), 80 mana, 35 s, no undead bonus (was 1.5x),
+    // and everything struck burns 10 s.
     DAWNBREAK(
             "Dawnbreak",
             "minecraft:sunflower",
             80,
             700,
-            40,
+            50,
             5,
             true,
             "You gather the light for a moment, then a sun bursts from you: every monster within 16 blocks is struck"
-                    + " hard and thrown back.",
+                    + " hard, thrown back and set alight.",
             Kind.ATTACK),
     EMBERWALK(
             "Emberwalk",
@@ -678,17 +679,18 @@ public enum Spell {
             "A pillar of light strikes the monster you look at, up to 32 blocks away, for a huge blow. Only that one"
                     + " monster is struck.",
             Kind.ATTACK),
+    // Owner, 2026-11-29: Soul Link became Chain Link: no damage, 30 mana, 45 s, 8 s of chains (was 40, 30 s, 10 s).
     SOUL_LINK(
-            "Soul Link",
+            "Chain Link",
             "minecraft:iron_chain",
-            40,
-            600,
-            4,
+            30,
+            900,
+            0,
             4,
             true,
-            "Chains of light bind the monster you look at, up to 24 blocks away, to the 5 monsters nearest it within"
-                    + " 8 blocks, for 10 seconds. Harm you do to one of them is shared with the rest, at 60%.",
-            Kind.ATTACK),
+            "Chains bind the monster you look at, up to 24 blocks away, to the 4 monsters nearest it within 8 blocks,"
+                    + " for 8 seconds. The chains drag them in toward it and slow them all.",
+            Kind.DEFENCE),
     TIME_STOP(
             "Time Stop",
             "minecraft:clock",
@@ -705,7 +707,7 @@ public enum Spell {
             "minecraft:lightning_rod",
             50, // owner, 2026-11-29: 50 mana, 1 min, 15 s of storm (was 100, 2 min, 12 s)
             1200,
-            9,
+            5.4, // owner, 2026-11-29: 2.7 a bolt in play (was 4.5), so the longer, cheaper storm stays on target
             5,
             true,
             "A storm gathers over you for 15 seconds: every second lightning strikes the 3 monsters nearest you"
@@ -876,16 +878,6 @@ public enum Spell {
             true,
             "The monster you look at, up to 24 blocks away, deals half its harm and moves slower for 10 seconds.",
             Kind.DEFENCE),
-    SPLINTER(
-            "Splinter",
-            "minecraft:prismarine_shard",
-            10,
-            30,
-            3,
-            1,
-            true,
-            "A fan of five splinters of light flies where you look, each striking the first creature in its way.",
-            Kind.ATTACK),
     BOULDER(
             "Boulder",
             "minecraft:cobblestone",

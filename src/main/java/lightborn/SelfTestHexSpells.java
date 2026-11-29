@@ -27,22 +27,30 @@ final class SelfTestHexSpells {
         }
     }
 
-    /** A blow to one of a bound pack is shared with the rest. */
+    /**
+     * Chain Link (owner, 2026-11-29): the looked-at monster is chained to those near it, which are dragged in toward
+     * it and slowed, chains drawn between them, and nobody is harmed.
+     */
     private static void soulLink() {
         faceHealed();
         var first = mob(EntityTypes.ZOMBIE, 6, 0);
-        var second = mob(EntityTypes.ZOMBIE, 7.5, 2);
-        var third = mob(EntityTypes.ZOMBIE, 7.5, -2);
+        var second = mob(EntityTypes.ZOMBIE, 6, 5);
+        var third = mob(EntityTypes.ZOMBIE, 6, -5);
+        float h0 = first.getHealth() + second.getHealth() + third.getHealth();
+        double d0 = second.distanceTo(first) + third.distanceTo(first);
         boolean cast = cast(Spell.SOUL_LINK);
         boolean bound = HexSpells.linked(first) && HexSpells.linked(second) && HexSpells.linked(third);
-        float f0 = first.getHealth(), s0 = second.getHealth(), t0 = third.getHealth();
-        int links = HexSpells.live("links");
-        Spells.hit(caster, first, 10, Spell.ARCANE_BOLT);
-        float shared = Math.min(s0 - second.getHealth(), t0 - third.getHealth());
+        int drawn = HexSpells.chainLinks();
+        for (int i = 0; i < 20; i++) HexSpells.tickLinks();
+        double pulled = d0 - (second.distanceTo(first) + third.distanceTo(first));
+        boolean slowed = second.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS)
+                && first.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS);
+        float harmed = h0 - (first.getHealth() + second.getHealth() + third.getHealth());
         check(
-                "spell_soul_link_shares_harm",
-                cast && bound && shared >= 10 * HexSpells.LINK_SHARE - .5,
-                "bound=" + bound + " links=" + links + " first lost " + (f0 - first.getHealth()) + " shared " + shared);
+                "spell_chain_link_drags_and_slows",
+                cast && bound && drawn >= 2 && pulled > 2 && slowed && harmed == 0,
+                "bound=" + bound + " links drawn=" + drawn + " pulled " + String.format("%.2f", pulled) + " slowed="
+                        + slowed + " harmed " + harmed);
         clean();
     }
 

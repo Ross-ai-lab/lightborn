@@ -19,7 +19,7 @@ import net.minecraft.world.entity.LivingEntity;
  * kinds, anyone in leather) is spared ({@link #coldProof}).
  *
  * <p>Chill per blow: Frost Rune {@code 100} (one hit), Freezing Wave and Chilling Rise
- * {@code 50} (two), Sentinel's shards and Chilling Splinters {@code 34} (three), Frost Fangs {@code 25}
+ * {@code 50} (two), Sentinel's shards {@code 34} (three), Frost Fangs {@code 25}
  * (four), and each half second in a Blizzard or by a Frostwalker's chill {@code 20} (five).
  */
 public final class Frostbite {

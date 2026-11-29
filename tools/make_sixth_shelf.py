@@ -17,13 +17,13 @@ sys.path.insert(0, str(ROOT / "tools"))
 import make_textures as mt  # noqa: E402  (reads its jar and root from argv)
 
 NAMES = {"sentinel": "Sentinel", "blizzard": "Blizzard", "wellspring": "Freedom", "banish": "Smite",
-         "soul_link": "Soul Link", "time_stop": "Time Stop", "tempest": "Tempest", "colossus": "the Giant Golem",
+         "soul_link": "Chain Link", "time_stop": "Time Stop", "tempest": "Tempest", "colossus": "the Giant Golem",
          "ascension": "Gigantify", "renewal": "the Golden Apple", "transmute": "Transmute",
          # The seventh shelf (owner, 2026-11-22).
          "wolf_form": "the Wolf", "bear_form": "the Bear", "spider_form": "the Spider", "blaze_form": "the Blaze",
          "spirit_walk": "Spirit Walk", "shrinking": "Shrinking", "gills": "Gills", "purify": "Purify",
          "ender_pocket": "the Ender Pocket", "workbench": "the Workbench", "enfeeble": "Weaken",
-         "splinter": "Splinters", "boulder": "the Boulder", "frostwalk": "Frostwalk",
+         "boulder": "the Boulder", "frostwalk": "Frostwalk",
          "fright": "Fright",
          # In The Dragon's place (owner, 2026-11-23); Haste went the same day.
          "warden_form": "Warden Form", "comet_dash": "Comet Dash", "doom": "Doom", "lifebloom": "Lifebloom"}

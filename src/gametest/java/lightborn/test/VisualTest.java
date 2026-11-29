@@ -2885,7 +2885,7 @@ public class VisualTest implements FabricClientGameTest {
                 ctx.waitTicks(3);
                 ctx.takeScreenshot("lightborn_spell_banish");
 
-                // Soul Link: chains of light across a pack.
+                // Chain Link (was Soul Link): iron chains drag a pack in toward one monster.
                 sp.getServer().runOnServer(server -> lightborn.SpellSchools.clear());
                 sp.getServer().runCommand("kill @e[type=iron_golem]");
                 fresh(ctx, sp, 6000, true);
@@ -3061,15 +3061,6 @@ public class VisualTest implements FabricClientGameTest {
                 ctx.takeScreenshot("lightborn_spell_shrinking");
                 ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
                 sp.getServer().runOnServer(server -> lightborn.FormSpells.unshrink(player(server)));
-
-                // Splinter: the fan of light in flight.
-                fresh(ctx, sp, 13000, true);
-                lineUp(sp, pack, (i, p) -> p.position().add(11, 0, -3 + i * 2));
-                ctx.getInput().lookAt(-90f, 2f);
-                ctx.waitTicks(3);
-                castGreater(sp, Spell.SPLINTER);
-                ctx.waitTicks(3);
-                ctx.takeScreenshot("lightborn_spell_splinter");
 
                 // Boulder: the stone in the air on its way to a pack.
                 fresh(ctx, sp, 6000, true);

@@ -70,7 +70,6 @@ final class SpellBalance {
     static {
         // Basic
         p(Spell.ARCANE_BOLT, Aim.LOOK, 8, 32, .9, 0, "fast projectile");
-        p(Spell.SPLINTER, Aim.LOOK, 6, 12, .9, 0, "fan of projectiles");
         p(Spell.BOULDER, Aim.LOOK, 6, 6, .8, .05, "slow arc; throws back");
         // Uncommon
         p(Spell.FIREBALL, Aim.LOOK, 8, 32, .9, 0, "projectile; its burn is measured");
@@ -103,14 +102,13 @@ final class SpellBalance {
         p(Spell.SENTINEL, Aim.GROUND, 6, 16, 1, .15, "turret; chilled take 30% more from everything else");
         p(Spell.BLIZZARD, Aim.GROUND, 8, 32, .9, .15, "storm; Slowness III and freezing");
         p(Spell.BANISH, Aim.LOOK, 8, 32, 1, 0, "one huge instant blow");
-        p(Spell.SOUL_LINK, Aim.LOOK, 8, 24, 1, .15, "60% of your other damage to one spreads to the bound");
         p(Spell.WOLF_FORM, Aim.FORM, 3, 12, 1, .1, "pounce and 1.5x melee; speed and jump");
         p(Spell.BEAR_FORM, Aim.FORM, 3, 5, 1, .2, "roar and 2x melee; +10 hearts, Resistance");
         p(Spell.BLAZE_FORM, Aim.FORM, 3, 24, .9, .1, "bursting fireball volleys; fire and fall immunity");
         p(Spell.COMET_DASH, Aim.LOOK, 4, 14, .95, .1, "dash through the pack; also moves you");
         // Mythic
         p(Spell.METEOR, Aim.GROUND, 8, 32, .7, 0, "lands 3 s after the cast");
-        p(Spell.DAWNBREAK, Aim.AROUND, 6, 16, 1, .05, "burst round you after 1.5 s; throws out");
+        p(Spell.DAWNBREAK, Aim.AROUND, 6, 16, 1, .05, "burst round you after 1.5 s; throws out; its burn is measured");
         p(Spell.TEMPEST, Aim.AROUND, 8, 20, 1, 0, "bolts on the nearest each second");
         p(Spell.COLOSSUS, Aim.LOOK, 6, 16, 1, .15, "a 200-health golem that also takes hits");
         p(Spell.WARDEN_FORM, Aim.FORM, 3, 16, 1, .25, "sonic boom and 2x melee; +20 hearts, Resistance");
