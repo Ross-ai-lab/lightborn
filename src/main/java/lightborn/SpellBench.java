@@ -59,7 +59,8 @@ final class SpellBench {
      */
     private static final int TRIALS = 3, RANDOM_TRIALS = 8;
 
-    private static final Set<Spell> RANDOM = EnumSet.of(Spell.STARFALL);
+    private static final Set<Spell> RANDOM =
+            EnumSet.of(Spell.STARFALL, Spell.COLOSSUS); // the golem picks its own targets
 
     private static int trials(Spell s) {
         return s != null && RANDOM.contains(s) ? RANDOM_TRIALS : TRIALS;

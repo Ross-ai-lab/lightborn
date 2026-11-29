@@ -718,7 +718,7 @@ public enum Spell {
             "minecraft:iron_block",
             100,
             4800,
-            12,
+            14, // owner, 2026-11-29: a bit stronger, 7 a blow in play (was 6)
             5,
             true,
             "A giant golem of light rises beside you and fights for you for 25 seconds, slamming the ground among"
