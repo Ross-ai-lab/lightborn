@@ -34,20 +34,24 @@ public final class LightArmsView {
             double s = firstPerson ? .05 : .2;
             // Fine sparks of ivory, gold and teal, drifting down off the blade: small enough to read as light
             // spilling over even this close to the eye; now and then a bright mote away from the eye.
-            int colour = switch (rnd.nextInt(3)) {
-                case 0 -> 0xFFF6D8;
-                case 1 -> 0xF4C860;
-                default -> 0x9AF4EC;
-            };
+            int colour = branded
+                    ? (rnd.nextBoolean() ? 0xFFD16F : 0xFFF1A5)
+                    : switch (rnd.nextInt(3)) {
+                        case 0 -> 0xFFF6D8;
+                        case 1 -> 0xF4C860;
+                        default -> 0x9AF4EC;
+                    };
             mc.level.addParticle(
                     new net.minecraft.core.particles.DustParticleOptions(
-                            colour, (firstPerson ? .2f : .3f) + rnd.nextFloat() * .15f),
+                            colour, (branded ? .42f : firstPerson ? .2f : .3f) + rnd.nextFloat() * .15f),
                     at.x + (rnd.nextDouble() - .5) * s,
                     at.y + (rnd.nextDouble() - .5) * s,
                     at.z + (rnd.nextDouble() - .5) * s,
                     0,
                     -.03 - rnd.nextDouble() * .03,
                     0);
+            if (branded && rnd.nextInt(3) == 0)
+                mc.level.addParticle(ParticleTypes.SMALL_FLAME, at.x, at.y + .05, at.z, 0, .025, 0);
             if (!firstPerson && rnd.nextInt(5) == 0)
                 mc.level.addParticle(ParticleTypes.END_ROD, at.x, at.y, at.z, 0, -.01, 0);
         }

@@ -41,6 +41,9 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -72,19 +75,151 @@ public final class HexSpells {
     }
 
     static final int BONE_CHARGE_TICKS = 24;
+    private static final Map<ServerPlayer, BoneCharge> BONE_CHARGES = new IdentityHashMap<>();
+
+    private static final class BoneCharge {
+        final ServerLevel level;
+        final int slot;
+        final long start;
+        final List<Display.ItemDisplay> spikes = new ArrayList<>();
+
+        BoneCharge(ServerPlayer player, int slot) {
+            this.level = player.level();
+            this.slot = slot;
+            this.start = level.getGameTime();
+        }
+
+        void clear() {
+            spikes.forEach(SpellKit::drop);
+        }
+    }
+
+    static void startBoneKey(ServerPlayer p, int slot, ItemStack tome) {
+        var old = BONE_CHARGES.put(p, new BoneCharge(p, slot));
+        if (old != null) old.clear();
+        previewBones(p, BONE_CHARGES.get(p), tome, 0);
+    }
+
+    static void previewBoneStaff(ServerPlayer p, ItemStack tome, int held) {
+        var charge = BONE_CHARGES.get(p);
+        if (charge == null || charge.slot != 0 || charge.level != p.level()) {
+            if (charge != null) charge.clear();
+            charge = new BoneCharge(p, 0);
+            BONE_CHARGES.put(p, charge);
+        }
+        previewBones(p, charge, tome, held);
+    }
+
+    static int releaseBoneKey(ServerPlayer p, int slot, int requested) {
+        var charge = BONE_CHARGES.get(p);
+        if (charge == null || charge.slot != slot || charge.level != p.level()) return 0;
+        int held = Math.clamp(charge.level.getGameTime() - charge.start + 2, 0, BONE_CHARGE_TICKS);
+        cancelBoneCharge(p, slot);
+        return Math.clamp(requested, 0, held);
+    }
+
+    static void cancelBoneCharge(ServerPlayer p, int slot) {
+        var charge = BONE_CHARGES.get(p);
+        if (charge != null && charge.slot == slot) BONE_CHARGES.remove(p).clear();
+    }
+
+    private static void tickBoneCharges() {
+        for (var it = BONE_CHARGES.entrySet().iterator(); it.hasNext(); ) {
+            var entry = it.next();
+            var p = entry.getKey();
+            var charge = entry.getValue();
+            int held = Math.clamp(charge.level.getGameTime() - charge.start, 0, BONE_CHARGE_TICKS + 12);
+            if (p.level() != charge.level
+                    || !p.isAlive()
+                    || p.isRemoved()
+                    || !ModItems.isStaff(p.getMainHandItem())
+                    || charge.slot == 0 && !p.isUsingItem()
+                    || charge.slot != 0 && (!Spellstone.casting(p) || held >= BONE_CHARGE_TICKS + 12)) {
+                charge.clear();
+                it.remove();
+                continue;
+            }
+            ItemStack tome = charge.slot == 0
+                    ? Spellstone.rightClick(p)
+                    : Spellstone.tomes(p.getOffhandItem()).get(charge.slot);
+            if (TomeItem.spellOf(tome) != Spell.BONESTORM) {
+                charge.clear();
+                it.remove();
+            } else if (charge.slot != 0) previewBones(p, charge, tome, held);
+        }
+    }
+
+    private static void previewBones(ServerPlayer owner, BoneCharge charge, ItemStack tome, int held) {
+        int count = boneCount(held) + (int) SpellUpgrades.total(Spell.BONESTORM, SpellUpgrades.chosen(tome), COUNT);
+        while (charge.spikes.size() > count) drop(charge.spikes.removeLast());
+        for (int i = 0; i < count; i++) {
+            Vec3 at = boneAnchor(owner, i);
+            Vec3 dir = boneDirection(owner, at);
+            if (i == charge.spikes.size()) {
+                charge.spikes.add(boneDisplay(charge.level, at, dir));
+                charge.level.sendParticles(
+                        new DustParticleOptions(0x8FD4A9, .7f), at.x, at.y, at.z, 7, .15, .12, .12, .04);
+                sound(charge.level, at, SoundEvents.SKELETON_STEP, .65f, 1.05f + .13f * i);
+            }
+            var model = charge.spikes.get(i);
+            if (model == null) continue;
+            model.setPos(at.x, at.y, at.z);
+            orientBone(model, dir, .85f + .15f * Math.min(1, held / (float) BONE_CHARGE_TICKS));
+        }
+    }
+
+    private static int boneCount(int held) {
+        return 1 + 4 * Math.clamp(held, 0, BONE_CHARGE_TICKS) / BONE_CHARGE_TICKS;
+    }
+
+    private static Vec3 boneAnchor(ServerPlayer p, int index) {
+        Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
+        Vec3 side = Vec3.directionFromRotation(0, p.getYRot() + 90);
+        int wing = (index + 1) / 2;
+        double offset = wing == 3 ? 0 : (index % 2 == 0 ? 1 : -1) * wing * .57;
+        Vec3 at = eye.add(look.scale(2.05 - wing * .12))
+                .add(side.scale(offset))
+                .add(0, wing == 3 ? 1 : .39 + wing * .13, 0);
+        var hit = p.level().clip(new ClipContext(eye, at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+        Vec3 end = hit.getType() == HitResult.Type.MISS ? at : hit.getLocation();
+        for (var target : p.level()
+                .getEntitiesOfClass(
+                        LivingEntity.class, new AABB(eye, end).inflate(.45), e -> Spells.canHitDirect(p, e))) {
+            var contact = target.getBoundingBox().inflate(.35).clip(eye, end);
+            if (contact.isPresent()) end = contact.get();
+        }
+        return end == at ? at : end.subtract(at.subtract(eye).normalize().scale(.17));
+    }
+
+    private static Vec3 boneDirection(ServerPlayer p, Vec3 from) {
+        return p.getEyePosition().add(p.getLookAngle().scale(7)).subtract(from).normalize();
+    }
+
+    static Display.ItemDisplay boneDisplay(ServerLevel level, Vec3 at, Vec3 direction) {
+        var model = effectItem(level, at, Items.BONE, "bonestorm_spike");
+        if (model != null) orientBone(model, direction, 1);
+        return model;
+    }
+
+    private static void orientBone(Display.ItemDisplay model, Vec3 dir, float scale) {
+        poseItem(
+                model,
+                new Quaternionf().rotationTo(0, 0, 1, (float) dir.x, (float) dir.y, (float) dir.z),
+                scale,
+                scale,
+                scale * 1.45f);
+    }
 
     static boolean bonestorm(ServerLevel level, ServerPlayer p, double damage) {
-        int count = SpellUpgrades.add(
-                Spell.BONESTORM, COUNT, 1 + 4 * CastContext.heldTicks(Spell.BONESTORM) / BONE_CHARGE_TICKS);
+        int count = SpellUpgrades.add(Spell.BONESTORM, COUNT, boneCount(CastContext.heldTicks(Spell.BONESTORM)));
         int life = SpellUpgrades.scaleInt(Spell.BONESTORM, REACH, 16);
-        Vec3 aim = p.getLookAngle();
-        Vec3 from = p.getEyePosition().add(aim.scale(.7));
         boolean lance = SpellUpgrades.perk(p, Spell.BONESTORM, "Marrow Lance");
         for (int i = 0; i < count; i++) {
-            Vec3 direction = aim.yRot((float) ((i - (count - 1) / 2.0) * .048));
-            Spells.shoot(p, Spell.BONESTORM, from, direction.scale(1.45), damage, 0, life).pierce = lance ? 1 : 0;
+            Vec3 at = boneAnchor(p, i);
+            Vec3 direction = boneDirection(p, at);
+            Spells.shoot(p, Spell.BONESTORM, at, direction.scale(1.45), damage, 0, life).pierce = lance ? 1 : 0;
         }
-        sound(level, from, SoundEvents.SKELETON_SHOOT, 1.2f, .75f);
+        sound(level, p.getEyePosition(), SoundEvents.SKELETON_SHOOT, 1.2f, .75f);
         return true;
     }
 
@@ -99,6 +234,7 @@ public final class HexSpells {
     }
 
     static void tick(MinecraftServer server) {
+        tickBoneCharges();
         tickTethers();
         tickInfections();
         tickLinks();
@@ -108,6 +244,8 @@ public final class HexSpells {
     }
 
     static void clear() {
+        BONE_CHARGES.values().forEach(BoneCharge::clear);
+        BONE_CHARGES.clear();
         TETHERS.clear();
         INFECTED.clear();
         LINKS.forEach(Link::drop);

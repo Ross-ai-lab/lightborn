@@ -35,6 +35,8 @@ public final class SpellstoneView {
     /** Ticks each slot's key has been held; -1 waits for a release after a spell casts at full charge. */
     private static final int[] HELD = new int[Spellstone.SLOTS];
 
+    private static final boolean[] CHARGING_BONES = new boolean[Spellstone.SLOTS];
+
     /** The slot picked by scrolling over a Spellstone, and the menu slot that stone sits in; -1 for none. */
     private static int pickedMenuSlot = -1, picked = -1;
 
@@ -60,11 +62,11 @@ public final class SpellstoneView {
             while (mc.options.keyDrop.consumeClick()) returning = true;
             if (returning)
                 ClientPlayNetworking.send(new lightborn.DragonStory.Power(lightborn.DragonStory.RETURN_SPIRIT));
-            Arrays.fill(HELD, 0);
+            resetCharge(p != null);
             return;
         }
         if (p == null || mc.gui.screen() != null || !Spellstone.casting(p)) {
-            Arrays.fill(HELD, 0);
+            resetCharge(p != null);
             while (LightbornClient.spellstoneFour.consumeClick()) {}
             return;
         }
@@ -75,18 +77,32 @@ public final class SpellstoneView {
             while (key.consumeClick()) clicked = true;
             boolean down = key.isDown();
             Spell spell = TomeItem.spellOf(slots.get(i));
+            boolean bones = spell == Spell.BONESTORM;
+            if (!bones && CHARGING_BONES[i]) {
+                send(i, Spellstone.CANCEL_BONESTORM);
+                CHARGING_BONES[i] = false;
+                HELD[i] = 0;
+            }
             int duration = lightborn.StaffItem.chargeTicks(spell);
             if (duration > 0) {
                 if (HELD[i] < 0) {
                     if (!down) HELD[i] = 0;
                 } else if (down) {
-                    gather(mc, spell, ++HELD[i], duration);
+                    if (bones && !CHARGING_BONES[i]) {
+                        send(i, Spellstone.BEGIN_BONESTORM);
+                        CHARGING_BONES[i] = true;
+                        HELD[i] = 0;
+                    }
+                    HELD[i]++;
+                    if (!bones) gatherWind(mc, HELD[i], duration);
                     if (HELD[i] >= duration) {
                         send(i, HELD[i]);
+                        CHARGING_BONES[i] = false;
                         HELD[i] = -1;
                     }
                 } else if (HELD[i] > 0 || clicked) {
                     send(i, HELD[i]);
+                    CHARGING_BONES[i] = false;
                     HELD[i] = 0;
                 }
                 continue;
@@ -96,22 +112,26 @@ public final class SpellstoneView {
         }
     }
 
-    /**
-     * Draw the charging effect locally while the slot key is held. The server receives the cast on release.
-     */
-    private static void gather(Minecraft mc, Spell spell, int held, int duration) {
+    private static void resetCharge(boolean connected) {
+        if (connected)
+            for (int slot = 1; slot < CHARGING_BONES.length; slot++)
+                if (CHARGING_BONES[slot]) send(slot, Spellstone.CANCEL_BONESTORM);
+        Arrays.fill(CHARGING_BONES, false);
+        Arrays.fill(HELD, 0);
+    }
+
+    private static void gatherWind(Minecraft mc, int held, int duration) {
         if (held % 3 != 0 || held > duration) return;
         var p = mc.player;
         float charge = Math.min(1f, held / (float) duration);
-        boolean bone = spell == Spell.BONESTORM;
-        double r = bone ? 1.05 + charge * .5 : 2.2 - 1.4 * charge;
+        double r = 2.2 - 1.4 * charge;
         int n = 6 + (int) (8 * charge);
         for (int k = 0; k < n; k++) {
             double a = k * Math.PI * 2 / n;
             mc.level.addParticle(
-                    lightborn.StaffItem.chargeParticle(spell),
+                    net.minecraft.core.particles.ParticleTypes.SMALL_GUST,
                     p.getX() + Math.cos(a) * r,
-                    p.getY() + (bone ? p.getEyeHeight() + .72 : .15),
+                    p.getY() + .15,
                     p.getZ() + Math.sin(a) * r,
                     0,
                     0,
@@ -121,7 +141,7 @@ public final class SpellstoneView {
                 p.getX(),
                 p.getY(),
                 p.getZ(),
-                bone ? net.minecraft.sounds.SoundEvents.SKELETON_STEP : net.minecraft.sounds.SoundEvents.BREEZE_INHALE,
+                net.minecraft.sounds.SoundEvents.BREEZE_INHALE,
                 net.minecraft.sounds.SoundSource.PLAYERS,
                 .5f + .4f * charge,
                 .7f + .8f * charge,

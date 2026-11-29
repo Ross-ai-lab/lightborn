@@ -33,15 +33,19 @@ final class SelfTestFrostSpells {
     private static void winterSpells() {
         faceFresh();
         var target = tough(7, 0);
+        tough(3, 3);
         boolean eye = cast(Spell.EYE_OF_WINTER);
         for (int tick = 0; tick < 28; tick++) {
             FrostSpells.tickWinterEyes();
             Spells.tickProjectiles();
         }
+        boolean straight = SpellKit.DISPLAYS.stream()
+                .filter(d -> d.entityTags().contains("lightborn_winter_vortex"))
+                .anyMatch(d -> d.getX() > caster.getX() + 8 && Math.abs(d.getZ() - caster.getZ()) < .01);
         check(
-                "eye_of_winter_shards_seek_and_slow",
-                eye && target.getHealth() < target.getMaxHealth() && target.hasEffect(MobEffects.SLOWNESS),
-                target.getHealth());
+                "eye_of_winter_flies_straight_and_shards_slow",
+                eye && straight && target.getHealth() < target.getMaxHealth() && target.hasEffect(MobEffects.SLOWNESS),
+                straight + ", target HP " + target.getHealth());
         Spells.PROJECTILES.removeIf(pr -> pr.owner == caster && pr.spell == Spell.EYE_OF_WINTER);
         clean();
 

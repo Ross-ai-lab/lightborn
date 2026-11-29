@@ -445,13 +445,13 @@ final class SpellBench {
             double single = Math.max(0, d[0] - (melee ? BASELINE[0] : 0));
             double pack = Math.max(0, d[1] - (melee ? BASELINE[1] : 0));
             int cd = Spells.cooldownTicks(c, s, new ItemStack(ModItems.TOMES.get(s)));
-            strengths.put(s, SpellBalance.strength(single, pack, cd, p));
+            strengths.put(s, SpellBalance.strength(single, pack, s, cd, p));
             rows.add(new Row(
                     s,
                     single,
                     pack,
                     Math.round(CASTS.get(s)[0] / (float) trials(s)),
-                    SpellBalance.availability(cd),
+                    SpellBalance.availability(s, cd),
                     strengths.get(s),
                     0,
                     ""));

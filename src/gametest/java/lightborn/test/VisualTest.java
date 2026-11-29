@@ -1767,7 +1767,8 @@ public class VisualTest implements FabricClientGameTest {
                         List.of(Spell.FROST_BOMB, Spell.FLAME_WALL, Spell.ORB_OF_STORMS, Spell.EYE_OF_WINTER)) {
                     fresh(ctx, sp, 18000, true);
                     sp.getServer().runOnServer(server -> lightborn.SpellSchools.clear());
-                    ctx.waitTicks(18);
+                    ctx.waitTicks(34);
+                    sp.getServer().runCommand("kill @e[type=minecraft:item,distance=..24]");
                     lineUp(
                             sp,
                             List.<EntityType<? extends Mob>>of(EntityTypes.HUSK, EntityTypes.HUSK, EntityTypes.HUSK),
@@ -1775,13 +1776,26 @@ public class VisualTest implements FabricClientGameTest {
                     ctx.getInput().lookAt(-90f, spell == Spell.EYE_OF_WINTER ? 0f : 15f);
                     ctx.waitTicks(3);
                     castGreater(sp, spell);
-                    ctx.waitTicks(spell == Spell.ORB_OF_STORMS ? 22 : 16);
+                    if (spell == Spell.ORB_OF_STORMS)
+                        ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+                    ctx.waitTicks(spell == Spell.ORB_OF_STORMS ? 22 : 15);
+                    String model = switch (spell) {
+                        case ORB_OF_STORMS -> "storm_aura";
+                        case FROST_BOMB -> "frost_ripple";
+                        case EYE_OF_WINTER -> "winter_eye";
+                        default -> "";
+                    };
+                    if (!model.isEmpty())
+                        Soft.require(
+                                ctx.computeOnClient(mc -> spellDisplayCount(mc, model)) > 0,
+                                spell.label + " did not render " + model);
                     ctx.runOnClient(mc -> mc.gui.toastManager().clear());
                     ctx.takeScreenshot("lightborn_" + spell.name().toLowerCase(java.util.Locale.ROOT));
                 }
 
                 fresh(ctx, sp, 18000, true);
-                ctx.waitTicks(18);
+                ctx.waitTicks(34);
+                sp.getServer().runCommand("kill @e[type=minecraft:item,distance=..24]");
                 sp.getServer().runOnServer(server -> {
                     lightborn.SpellSchools.clear();
                     var p = player(server);
@@ -1792,9 +1806,15 @@ public class VisualTest implements FabricClientGameTest {
                 ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
                 ctx.waitTicks(15);
                 Soft.require(ctx.computeOnClient(mc -> mc.player.isUsingItem()), "Bonestorm did not start charging");
+                Soft.require(
+                        ctx.computeOnClient(mc -> spellDisplayCount(mc, "bonestorm_spike")) >= 2,
+                        "Bonestorm staff charge had no visible group of spikes");
                 ctx.takeScreenshot("lightborn_bonestorm_charge");
                 ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);
-                ctx.waitTicks(2);
+                ctx.waitTicks(4);
+                Soft.require(
+                        ctx.computeOnClient(mc -> spellDisplayCount(mc, "bonestorm_spike")) >= 2,
+                        "Released Bonestorm had no visible flying spikes");
                 ctx.takeScreenshot("lightborn_bonestorm_volley");
                 Soft.require(
                         sp.getServer().computeOnServer(server -> {
@@ -1832,7 +1852,11 @@ public class VisualTest implements FabricClientGameTest {
                 });
                 ctx.waitTicks(5);
                 ctx.getInput().holdKey(o -> o.keyDrop);
-                ctx.waitTicks(12);
+                ctx.waitTicks(14);
+                Soft.require(
+                        ctx.computeOnClient(mc -> spellDisplayCount(mc, "bonestorm_spike")) >= 2,
+                        "Bonestorm Spellstone charge had no visible group of spikes");
+                ctx.takeScreenshot("lightborn_bonestorm_spellstone_charge");
                 ctx.getInput().releaseKey(o -> o.keyDrop);
                 ctx.waitTicks(5);
                 Soft.require(
@@ -1844,6 +1868,38 @@ public class VisualTest implements FabricClientGameTest {
                                                     .get(2));
                         }),
                         "Bonestorm did not charge and release from the Spellstone key");
+
+                fresh(ctx, sp, 18000, true);
+                sp.getServer().runOnServer(server -> {
+                    lightborn.SpellSchools.clear();
+                    var p = player(server);
+                    p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TOMES.get(Spell.SUNBEAM)));
+                    Progression.setMana(p, (float) Progression.maxMana(p));
+                });
+                ctx.getInput().lookAt(-90f, 2f);
+                ctx.waitTicks(6);
+                ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+                ctx.waitTicks(18);
+                ctx.takeScreenshot("lightborn_incinerate_start");
+                ctx.waitTicks(110);
+                ctx.takeScreenshot("lightborn_incinerate_charged");
+                ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+
+                fresh(ctx, sp, 18000, true);
+                ctx.waitTicks(28);
+                castGreater(sp, Spell.LIGHTBRAND);
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.getInventory().setItem(1, new ItemStack(Items.DIAMOND_SWORD));
+                });
+                ctx.waitTicks(4);
+                ctx.getInput().pressKey(InputConstants.KEY_2);
+                ctx.waitTicks(8);
+                Soft.require(
+                        ctx.computeOnClient(mc -> Boolean.TRUE.equals(mc.player.getAttached(ModData.BRANDED))
+                                && mc.player.getMainHandItem().is(Items.DIAMOND_SWORD)),
+                        "Lightbrand did not reach the player after equipping a weapon");
+                ctx.takeScreenshot("lightborn_lightbrand_equip");
             }
 
             if (scene("spirit_wolves")) {
@@ -3472,6 +3528,17 @@ public class VisualTest implements FabricClientGameTest {
             Spells.cast(p, p.getOffhandItem());
             p.setItemInHand(InteractionHand.OFF_HAND, before);
         });
+    }
+
+    private static int spellDisplayCount(net.minecraft.client.Minecraft mc, String model) {
+        return mc.level
+                .getEntitiesOfClass(
+                        net.minecraft.world.entity.Display.ItemDisplay.class,
+                        mc.player.getBoundingBox().inflate(30),
+                        display -> Identifier.fromNamespaceAndPath("lightborn", model)
+                                .equals(display.getItemStack()
+                                        .get(net.minecraft.core.component.DataComponents.ITEM_MODEL)))
+                .size();
     }
 
     private static ServerPlayer player(MinecraftServer server) {

@@ -305,7 +305,7 @@ TOMES = {
     "taunt": ((120, 92, 30), (255, 226, 120), (255, 255, 230), [".###.", "##o##", ".#o#.", ".#o#.", ".###."]),
     # The third shelf (owner, 2026-11-21; drawn by make_third_shelf.py): a rayed sun, three motes, a spinning halo,
     # falling stars, a brick wall, a dome, a stair of light, an owl's eyes, a sprout over furrows, a horse's head.
-    "sunbeam": ((120, 90, 20), (255, 220, 90), (255, 255, 220), ["#.#.#", ".ooo.", "#ooo#", ".ooo.", "#.#.#"]),
+    "sunbeam": ((91, 34, 21), (250, 130, 63), (255, 244, 176), ["....#", "...#o", ".#oo#", "#oo#.", "##..."]),
     "wisps": ((30, 60, 90), (170, 230, 255), (255, 255, 255), ["o...#", "..#..", "#...o", "..o..", ".#..."]),
     "halo_disc": ((110, 80, 20), (255, 210, 90), (255, 250, 210), [".#o#.", "o...#", "#...#", "#...o", ".#o#."]),
     "starfall": ((20, 24, 60), (170, 190, 255), (255, 255, 255), ["#..#.", ".o..o", "..#..", "#..o.", ".o..#"]),
@@ -482,30 +482,71 @@ def tome_models(name):
     write_json(f"items/{name}.json", {"model": intact})  # tomes never wear (owner, 2026-11-16)
 
 
-def winter_eye():
-    """A pale almond with a cyan iris, dark pupil, and a bright icy glint."""
-    sprite = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            side = abs(x - 7.5)
-            height = 4.65 * (1 - side / 7.5) ** .65
-            row = abs(y - 7.5)
-            if row > height:
-                continue
-            iris = (x - 7.5) ** 2 + (y - 7.5) ** 2
-            if (x, y) in ((7, 6), (7, 7), (8, 6)):
-                rgb = (247, 255, 255)
-            elif iris < 4:
-                rgb = (17, 40, 82)
-            elif iris < 10:
-                rgb = (51, 170, 225) if y < 8 else (34, 106, 172)
-            elif height - row < .85:
-                rgb = (90, 175, 216)
-            else:
-                rgb = (223, 252, 255) if y < 8 else (159, 222, 251)
-            sprite.putpixel((x, y), rgb + (255,))
-    save(sprite, "textures/item/winter_eye.png")
-    item_model("winter_eye", "minecraft:item/generated")
+def spell_effects():
+    """Original sprites and stepped models for Lightborn's spell displays."""
+    eye = Image.new("RGBA", (48, 48))
+    orb = Image.new("RGBA", (48, 48))
+    for y in range(48):
+        for x in range(48):
+            dx, dy = (x - 23.5) / 23, (y - 23.5) / 23
+            a, r = math.atan2(dy, dx), math.hypot(dx, dy)
+            lens = abs(dx) ** 1.5 + abs(dy * 1.75) ** 1.35
+            if lens < 1:
+                crest = (1 + math.sin(dx * 15 - dy * 9)) / 2
+                white = min(1, 1.3 - abs(dy) * 3 + crest * .3)
+                edge = 1 - lens
+                eye.putpixel((x, y), (int(132 + 123 * white), int(199 + 56 * white), 255,
+                                      int(min(1, edge * 4) * (94 + 153 * crest))))
+            if r < 1:
+                swirl = (1 + math.sin(a * 4 - r * 21 + math.sin(a * 3))) / 2
+                flare = max(0, 1 - r * 2.2)
+                alpha = int((1 - r) * (65 + 185 * max(swirl * .65, flare)))
+                orb.putpixel((x, y), (int(103 + 151 * flare), int(122 + 132 * flare), 255, alpha))
+    for name, sprite in (("winter_eye", eye), ("storm_orb", orb)):
+        save(sprite, f"textures/item/{name}.png")
+        item_model(name, "minecraft:item/generated")
+
+    for storm, name in ((True, "storm_aura"), (False, "frost_ripple")):
+        disc = Image.new("RGBA", (128, 128))
+        for y in range(128):
+            for x in range(128):
+                dx, dy = (x - 63.5) / 62, (y - 63.5) / 62
+                a, r = math.atan2(dy, dx), math.hypot(dx, dy)
+                if r > 1:
+                    continue
+                wobble = .013 * math.sin(a * 23) + .007 * math.sin(a * 43)
+                edge = max(0, 1 - abs(r - .965 - wobble) * (32 if storm else 21))
+                inner = max(0, 1 - abs(r - (.86 if storm else .75)) * 25)
+                forks = max(0, math.cos(a * (17 if storm else 11) + r * 19)) ** 10
+                alpha = min(244, int((12 if storm else 0) * (1 - r) + edge * 208
+                                     + inner * (36 if storm else 91) + forks * r ** 4 * 48))
+                color = (117 + int(112 * edge), 138 + int(96 * edge), 255) if storm else (168, 228, 255)
+                disc.putpixel((x, y), (*color, alpha))
+        save(disc, f"textures/item/{name}.png")
+        item_model(name, "minecraft:item/generated")
+
+    faces = {side: {"texture": "#material"} for side in ("north", "east", "south", "west", "up", "down")}
+    shapes = {
+        "bonestorm_spike": ("minecraft:block/bone_block_side", [
+            ([5.5, 5.5, 0], [10.5, 10.5, 3]),
+            ([6.2, 6.2, 3], [9.8, 9.8, 8]),
+            ([6.8, 6.8, 8], [9.2, 9.2, 12.7]),
+            ([7.5, 7.5, 12.7], [8.6, 8.6, 16]),
+            ([5.3, 7.1, 3], [7.3, 9.3, 6]),
+        ]),
+        "frost_bomb_crystal": ("minecraft:block/blue_ice", [
+            ([4.5, 0, 4.5], [11.5, 5, 11.5]),
+            ([5, 5, 5], [11, 10, 11]),
+            ([6, 10, 6], [10, 13.5, 10]),
+            ([7, 13.5, 7], [9, 16, 9]),
+            ([2.2, 1, 6], [6, 7.6, 9.8]),
+            ([10, 1, 7], [13.6, 9.5, 10.6]),
+        ]),
+    }
+    for name, (texture, pieces) in shapes.items():
+        write_json(f"models/item/{name}.json", {"textures": {"material": texture, "particle": "#material"},
+                   "elements": [{"from": low, "to": high, "faces": faces} for low, high in pieces]})
+        write_json(f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"lightborn:item/{name}"}})
 
 
 # A small sun with four rays and four glints, for the chest's sides (owner, 2026-11-18: never draw runes).
@@ -1247,7 +1288,7 @@ def main():
         save(tome(cover, glow, core, emblem), f"textures/item/tome_{spell}.png")
         save(open_tome(cover, glow, core, emblem), f"textures/item/tome_{spell}_open.png")
         tome_models(f"tome_{spell}")
-    winter_eye()
+    spell_effects()
     light_chest()
     tree_wood()
     tree_rosette()

@@ -628,7 +628,7 @@ ticking, clearing and the shared damage hooks fan out from `SpellSchools`:
 | Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb |
 | Earth | `EarthSpells` | Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal |
 | Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify |
-| Light | `LightSpells` | Light, Sunbeam, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Lightbrand, Blade Ring, Ward, Light Bridge, Light Steed |
+| Light | `LightSpells` | Light, Incinerate, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Lightbrand, Blade Ring, Ward, Light Bridge, Light Steed |
 | Hex | `HexSpells` | Essence Drain, Contagion, Chain Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt, Bonestorm |
 | Travel | `TravelSpells` | Blink, Tether, Transpose, Moongate, Homeward, Updraft, Comet Dash, Flight |
 | Form | `FormSpells` | Wolf, Bear, Spider, Blaze and Warden Form, Spirit Walk, Shrinking, Gills, Gigantify |
@@ -751,7 +751,7 @@ Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was 
 |---|---|---|
 | 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Spirit Walk (19) |
 | 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Lightbrand, Trap, Owl Sight, Moongate, Comet Dash, Cyclone (21) |
-| 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Updraft, Book of Souls, Sunbeam, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall (24) |
+| 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Updraft, Book of Souls, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall (24) |
 | 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter (19) |
 | 5 | Mythic | Comet, Flight, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form (10) |
 
@@ -843,7 +843,7 @@ and after a restart they leave air. The Light Steed is never saved with the worl
 | Halo Disc | attack | 3.7 a cut | 24 | 3 s | 5 | owner, 2026-11-29: 24 mana, 3 s (was 12, 1.5 s), then lighter cuts, 1.85 in play (was 3); a spinning blade of light flies 14 blocks (or to a wall) and back, cutting each creature once going and once coming |
 | Stone Wall | defence | - | 10 | 10 s | 5 | a wall 8 wide (owner, 2026-11-22) and 3 high rises across your gaze where you look (12), row by row, pushing aside what stands there; crumbles after 10 s |
 | Light Bridge | utility | - | 20 | 5 s | 5 | a path of light runs 24 blocks from your feet along your gaze, two blocks a tick, a block up or down in every two as you look: over gaps, water, lava and goo, stopping at a wall; it stands 30 s |
-| Sunbeam | attack | 2.4 a pulse, charging 1% to 100% | 4 a pulse | none | 10 | held, it pours: a beam from the book to the first wall (24) strikes every creature on it each fifth of a second, the undead no harder (owner, 2026-11-29: the double is gone). **It charges** (owner, 2026-11-29: no cooldown; power rises as you pour and the beam thickens): a fresh pour strikes for 1% of its power and half its width, an unbroken one reaches its full power and twice its width after 6 s (30 pulses; owner, 2026-11-29: first 25% to 150% over 3 s, which measured 2.9 times too strong, then 1% to 100% over 3 s, 1.75 times); a gap of more than half a second starts it over. A pulse never comes sooner than 4 ticks after the last, so fast clicking cannot outpour a held button (`LightSpells.POURS`) |
+| Incinerate | attack | 2.4 a pulse, charging 1% to 100% | 4 a pulse | none | 10 | Hold for a stream of fire that hits through creatures up to the first wall, with a base reach of 24 blocks. Each pulse is at least 4 ticks apart. It starts at 1% power and half width, and reaches full power and double width after 6 s of uninterrupted casting. A gap of more than half a second resets the charge. Existing tomes keep the item ID `tome_sunbeam`. |
 | Ward (was Sanctuary; owner, 2026-11-22) | defence | - | 35 | 2 min | 10 | a ward 5 round where you stand, 20 s, drawn as the Chest of Light's own dome (a `ward_aura` marked as a spell's: no membrane holds you crossing it, and it lights the blocks inside as the chest's ward does, owner 2026-11-22): monsters are thrust out and cannot step in, and any shot not a player's stops at its edge. Its tome keeps the id `tome_sanctuary`, so tomes already found stay good |
 | Light Steed (was Spirit Steed; owner, 2026-11-22) | utility | - | 100 | 4 min | 10 | a tame, saddled horse of light, as swift as the swiftest horse, for 2 minutes: only you ride and steer it, it takes no fall and no player's blow, cannot breed, opens no inventory and drops nothing; at night it lights the ground round its rider like one more piece of Light gear (`LightGear.radiance`); it fades the moment you leave it, and casting again calls a fresh one. Its tome keeps the id `tome_spirit_steed` |
 | Starfall | attack | 15.5 a star | 40 | 18 s | 15 | owner, 2026-11-29: double damage, 15 s (was 7, 10 s), then 35 stars at 7.75 a star in play on an 18 s cooldown; for 6 s (owner, 2026-11-22), thirty-five small stars (owner, 2026-11-29; it was twenty-four) fall over the place you aim at (32), within 6 of it, each bursting in r 1.8 |
@@ -852,7 +852,7 @@ and after a restart they leave air. The Light Steed is never saved with the worl
 
 | Spell | I | II | III (perks) |
 |---|---|---|---|
-| Sunbeam | +20% damage · 30% less mana · reach 36 | Blinding Beam (struck monsters lose track of you) · the beam is 75% wider · Solar Mana (1 mana back for each monster struck) | Prism (splits at the first creature into two side beams at half) · Kindling Light (sets on fire 3 s) · Sun's Gift (a pulse that strikes heals a quarter of a heart) |
+| Incinerate | +20% damage · 30% less mana · reach 36 | Blinding Beam (struck monsters lose track of you) · the beam is 75% wider · Solar Mana (1 mana back for each monster struck) | Prism (splits at the first creature into two side beams at half) · Kindling Light (sets on fire 3 s) · Sun's Gift (a pulse that strikes heals a quarter of a heart) |
 | Wisps | +20% damage · 30% less mana · 25% shorter cooldown | seven wisps instead of five · wisps last 50% longer · Glowing Wisps (struck monsters glow for 5 seconds) | Bursting Wisps (bursts r 2 for half) · Leeching Motes (2 mana a strike) · Splitting Light (a killing wisp splits in two) |
 | Halo Disc | +20% damage · 30% less mana · 40% farther | 35% shorter cooldown · the blade is half as wide again · Dazzling Halo (struck monsters are slowed hard for 2 seconds) | Twin Halos · Ricochet (darts to the nearest monster within 8 first) · Bleeding Edge (a fifth of the hit a second for 4 s) |
 | Starfall | +20% damage · 30% less mana · 25% shorter cooldown | the stars fall over a place 40% wider · stars fall half as long again, and half as many more · Stardazed (struck monsters lose track of you) | Shooting Star (a great star at the end, triple) · Stardust (struck monsters slowed hard 2 s) · Guiding Stars (each star on a monster) |
@@ -862,7 +862,7 @@ and after a restart they leave air. The Light Steed is never saved with the worl
 | Owl Sight | 50% longer · 30% less mana · 25% shorter cooldown | reaches 48 blocks instead of 32 · Owl's Glide (slow Falling while it lasts) · Owl's Calm (regeneration I while it lasts) | Hunter's Mark (shown monsters take 15% more from your spells) · Night Stalker (Speed I) · Watchful (a chime when a shown monster turns on you) |
 | Light Steed | 50% longer · 30% less mana · 25% shorter cooldown | Swift Steed (the steed runs with Speed II) · it leaps far higher · Healing Ride (while you ride, you heal a heart every 3 seconds) | Trample (galloping into monsters strikes and throws them) · Ice Hooves (water freezes under it) · Steadfast (30% less damage while riding) |
 
-- **Sunbeam** pours because a held right-click (or Spellstone key) recasts a tome every 4 ticks: four mana a pulse is
+- **Incinerate** pours because a held right-click (or Spellstone key) recasts a tome every 4 ticks: four mana a pulse is
   20 a second, about six seconds of a full bar, and once the bar runs dry the trickle of regenerated mana pulses too
   seldom to keep the charge. It is drawn as a real beam (owner, 2026-11-22: "less smoky, more like a light
   beam"): a white core inside a gold glow, two block displays stretched from 1.4 blocks out of the book to where it
@@ -879,7 +879,7 @@ from the set because Excavate's Vein Follower perk already does it. Wayglow's mo
 (`lightborn:glow_mote`, light 15, no item, no drops, a touch breaks them) and stay for good, like torches. The Blade
 Ring's swords are item displays that are never saved with the world. Twincast's echo is the same spell again from a copy
 of the tome, at the cast's power, with no mana or cooldown; it skips spells whose second cast would be wasted (a steed, a
-sight, a brand, a ward, Homeward, Flight, Updraft, Skies, the Book of Souls, Spirit Wolves, Eclipse, Sunbeam's pulse,
+sight, a brand, a ward, Homeward, Flight, Updraft, Skies, the Book of Souls, Spirit Wolves, Eclipse, Incinerate's pulse,
 Rewind, Twincast).
 
 | Spell | Kind | Base | Mana | Cooldown | Shop band (week) | Effect |
@@ -887,7 +887,7 @@ Rewind, Twincast).
 | Wayglow | mining | - | 4 | 0.5 s | 1 | a mote of light flies up to 32 blocks and stays where it lands, or where its flight ends, lighting the place like a torch for good; a Bright Mote is the same block at twice the size (`large=true`) |
 | Tether | utility | - | 15 | 3 s | 5 | a line of light (24) pulls you to the block you aim at, past any creature in the way; pulling a creature to you is the Lasso perk and a soft landing the Soft Landing upgrade (owner, 2026-11-22) |
 | Thornfield | attack | 1.8 a second | 30 | 20 s | 5 | owner, 2026-11-29: lasts the whole fight, 20 s on a 20 s cooldown, 0.9 a second in play (was 8 s, 10 s, 0.5). Roots grow for 20 s in an oval where you aim. The thicket gives off temporary light, slows monsters by 22.5%, and cuts them once a second. |
-| Lightbrand | attack | 4 a blow | 25 | 1 min | 5 | owner, 2026-11-29: 1 min cooldown, as long as it lasts, so it is up whenever you recast, and 2 a blow in play (was 3 min, 1.5); for a minute (owner, 2026-11-22) every weapon you hold (a sword, axe, mace or trident) spills light as the Light Sword does, seen by everyone (the synced `lightborn:lightbrand` flag), and lights the dark round you like one more piece of Light gear; each melee blow you land deals the brand's damage again as light and sets what it hits alight 3 s |
+| Lightbrand | attack | 4 base, 2 extra damage in play | 100 | 3 min | 5 | The brand lasts 3 min. Equipped swords, axes, maces and tridents shed golden light and embers. Equipping a weapon while the spell is active gives a golden flash, a chime, and an action-bar cue. Each melee blow adds 2 damage at neutral Spell Power and ignites the target for 3 s. |
 | Ball Lightning | attack | 3 a zap | 30 | 6 s | 10 | a luminous orb passes through blocks for 8 s at 0.104 blocks per tick, zapping the three monsters nearest it within 5 every 12–13 ticks, 20% fewer zaps |
 | Blade Ring | attack | 4 a cut | 30 | 30 s | 10 | owner, 2026-11-29: 30 s, once a fight (was 15 s), then an 8 s spin (was 10 s); three glowing swords circle you 2.5 out for 8 s; a monster within the ring is cut every 10 ticks (more blades, more often) |
 | Rewind | defence | - | 30 | 60 s | 10 | marks where you stand; 10 s later (owner, 2026-11-22), counting down on the action bar as Homeward does, you are pulled back there, facing as you did, with the health you had then if it was more; a blow that would kill you meanwhile pulls you back at once instead; a lilac column marks the spot |
@@ -895,7 +895,7 @@ Rewind, Twincast).
 | Eclipse | utility | - | 50 | 2 min | 15 | owner, 2026-11-22: Legendary, 20 s. Monsters lose sight of you and you turn invisible; any blow or spell that hurts a creature ends it (`BossTrophies.reveal`), while placing and breaking blocks, eating, opening chests and the rest do not |
 
 Spell projectiles light the blocks around them while in flight. This includes bolts, fireballs,
-Halo Disc, Wisps, Boulder, meteors, falling stars, Wayglow, and Ball Lightning. Sunbeam, Arc, and travelling
+Halo Disc, Wisps, Boulder, meteors, falling stars, Wayglow, and Ball Lightning. Incinerate, Arc, and travelling
 spell effects illuminate their paths. Gravity Well lights its core while active, including when it drifts.
 Passing lights fade quickly and use open space.
 
@@ -939,7 +939,7 @@ Emberwalk, Ice Crystal, Quickening or Light Bore (a second would undo, refresh o
 | Emberwalk | defence | - | 30 | 3 min (owner, 2026-11-22) | 10 | a minute of Fire Resistance with fire put out each tick; a monster that strikes you, up close or from afar, catches fire 4 s; lava within 1.3 of your feet hardens into crust, which melts 3 s after nobody stands on it |
 | Ice Crystal | defence | - | 50 | 80 s | 10 | 5 s sealed in crystal, with a wider first-person view, no damage, no walking or jumping, and 2 health a second. It clears harmful effects and fire as it closes and shatters. The shatter throws back and freezes monsters within 8 blocks for 3 s |
 | Moongate | utility | - | 100 | 60 s | 5 | a portal 2.5 ahead of you and one where you aim (100, room to stand needed, at least 3 apart), for a minute: upright ovals of swirling green light you cannot see through (`PortalView` draws them full-bright on an empty item display named `lightborn:moongate`; art from `tools/make_moongate.py`). Both face the way from the near portal to the far one, so they work as one doorway: players, peaceful creatures and dropped items walking into one walk on out of the far side of the other, still going and facing the same way; a far portal set against a wall turns round to open out of it. Monsters, riders and mounts cannot pass |
-| Dawnbreak | attack | 50 | 80 | 35 s | 20 | owner, 2026-11-29: 25 a monster in play (was 7, then 20), 80 mana, 35 s (was 60 s), and no undead bonus (it was 1.5 times and set only them alight), and now everything struck burns 10 s; its tome shows a sun rising over a horizon on a rose cover (owner, 2026-11-22: it had Sunbeam's emblem); 1.5 s of gathering light, then every monster within 16 is struck, thrown out (harder the nearer) and set alight 10 s |
+| Dawnbreak | attack | 50 | 80 | 35 s | 20 | owner, 2026-11-29: 25 a monster in play (was 7, then 20), 80 mana, 35 s (was 60 s), and no undead bonus (it was 1.5 times and set only them alight), and now everything struck burns 10 s; its tome shows a sun rising over a horizon on a rose cover (owner, 2026-11-22: it had Incinerate's emblem); 1.5 s of gathering light, then every monster within 16 is struck, thrown out (harder the nearer) and set alight 10 s |
 
 **Upgrades** (tiers I and II, then the tier III perks):
 
@@ -997,8 +997,8 @@ as it lands is kept.
 | Sentinel | attack | 5 a shard | 50 | 60 s | 15 | Legendary. A great crystal of ice rises from the ground where you aim (24) for 30 s; from its second second on, each second it shoots an ice shard at the nearest monster it can see within 16, which chills it (above). A new cast takes the old crystal down |
 | Blizzard | attack | 2 a bite | 50 | 25 s | 15 | Legendary. A snowstorm of radius 6 where you aim (32) for 8 s: monsters in it are bitten every half second, slowed hard (Slowness III) and frozen through as powder snow leaves them |
 | Mana Tempest | utility | - | 0 | 3 min | 15 | Legendary. For 15 s every spell costs no mana, counting down on the action bar |
-| Smite | attack | 120 | 60 | 70 s | 15 | Legendary. A pillar of light strikes the one monster you look at (32) for a huge blow, 60 in play (owner, 2026-11-29; was 24); nothing else is struck. 70 s since 2026-11-23 (owner) |
-| Chain Link (was Soul Link; owner, 2026-11-29) | defence | - | 30 | 45 s | 10 | Rare (owner, 2026-11-29: was Legendary). Iron chains bind the monster you look at (24) to the 4 monsters nearest it within 8, for 8 s: each chain is real chain links (item displays, full-bright) laid from the centre's chest to the chained one's, every other link a quarter turn. The chains drag the chained in toward the centre (0.12 a tick, until 1.6 away; bosses and giants will not budge) and keep all of them, centre too, at Slowness II. No damage (it was 4 and shared 60% of your harm to one with the rest). A monster in an older chain of yours moves to the new one. Its tome keeps the id `tome_soul_link` |
+| Smite | attack | 120 | 80 | 70 s | 15 | Legendary. A pillar of light strikes the one monster you look at (32) for a huge blow, 60 in play (owner, 2026-11-29; was 24); nothing else is struck. 70 s since 2026-11-23 (owner) |
+| Chain Link (was Soul Link; owner, 2026-11-29) | defence | - | 30 | 30 s | 10 | Rare (owner, 2026-11-29: was Legendary). Iron chains bind the monster you look at (24) to the 4 monsters nearest it within 8, for 8 s: each chain is real chain links (item displays, full-bright) laid from the centre's chest to the chained one's, every other link a quarter turn. The chains drag the chained in toward the centre (0.12 a tick, until 1.6 away; bosses and giants will not budge) and keep all of them, centre too, at Slowness II. No damage (it was 4 and shared 60% of your harm to one with the rest). A monster in an older chain of yours moves to the new one. Its tome keeps the id `tome_soul_link` |
 | Time Stop | defence | - | 100 | 3 min | 20 | Mythic. For 10 s (owner) every monster within 24 and every shot in the air (not players' own) hangs where it is: no AI, no gravity, pinned in place; shots fly on as they were when it ends. Bosses get Slowness IV instead |
 | Tempest | attack | 5.4 a bolt | 50 | 1 min | 20 | Mythic (owner, 2026-11-29: 50 mana, 1 min, 15 s of storm, 2.7 a bolt in play; was 100, 2 min, 12 s, 4.5). For 15 s a dark cloud turns over you and each second lightning (a visual-only bolt; the harm is the spell's own) strikes the 3 monsters nearest you within 20, setting them alight 3 s |
 | Giant Golem | attack | 14 a blow | 100 | 4 min | 20 | Mythic (owner, 2026-11-29: 7 a blow in play, was 6). An iron golem at twice its size (200 health, its blow the spell's power) rises beside you and fights for you for 25 s (owner); every 4 s it slams the ground, striking monsters within 4 for half and throwing them back. Needs command room and space to stand |
@@ -1138,7 +1138,7 @@ Target   = Basic target x 1.25^(tier - 1)           Balance = Strength / Target
   for spells centred on you.
 - **The geometric mean** values area damage with diminishing returns: hitting all five equally is worth sqrt(5) =
   2.24 of a single-target spell, not 5, because a pack is not always there.
-- **Ready** = min(1, 60 s / cooldown): a fight starts about once a minute, so a 4-minute cooldown is there for a
+- **Ready** = min(1, 60 s / cooldown): a fight starts about once a minute. Lightbrand can carry into later fights while it is on cooldown, so its duration is used instead. A 4-minute cooldown on an ordinary cast is there for a
   quarter of them.
 - **Reliability** (0.7 to 1): how much of the damage lands on monsters that move. 1 for instant, homing or
   looked-at hits; 0.9 for a fast projectile; 0.7 for Comet, which lands 3 s late.
@@ -1157,10 +1157,20 @@ everything else is measured. A new attack spell needs a profile there, or the be
 Forms and Lightbrand fight with a sword blow every 13 ticks as hard as the caster's Attack Damage (an iron sword's 6,
 raised by a form's strength), and the same blows with no spell are subtracted, so only what the spell adds counts.
 
-**No spell deals more to the undead** (owner, 2026-11-29: "remove undead bonus, remove it from every spell"; Sunbeam
+**No spell deals more to the undead** (owner, 2026-11-29: "remove undead bonus, remove it from every spell"; Incinerate
 dealt double, Dawnbreak 1.5 times and set them alight). Radiant Pulse's Searing Light perk now sets every monster in
 sight alight, not just the undead. Two undead rules stay on purpose: Doom's Poison curse gives the undead Wither
 instead, since poison cannot touch them (parity, not a bonus), and Sunfire Edge is a sword gear perk, not a spell.
+
+### Spell visual references
+
+**Always look at Path of Exile 2 gameplay screenshots before designing a Lightborn spell or revising its effects.**
+Use screenshots of the specific spell when it has a counterpart. Review footage for the buildup, trajectory,
+persistent area effects, and impact. Translate those cues into original Minecraft artwork and effects.
+
+The cast and impact frames used for this pass are in the skill previews for
+[Bonestorm](https://poe2db.tw/us/Bonestorm), [Orb of Storms](https://poe2db.tw/us/Orb_of_Storms),
+[Eye of Winter](https://poe2db.tw/us/Eye_of_Winter), [Frost Bomb](https://poe2db.tw/us/Frost_Bomb), and [Incinerate](https://poe2db.tw/us/Incinerate).
 
 ### Eye of Winter, Orb of Storms, Bonestorm, Frost Bomb, and Flame Wall
 
@@ -1169,17 +1179,17 @@ Spell Power, before crits and upgrades. The radius, reach and durations here are
 
 | Tome | Rarity | Mana | Cooldown | Damage and behavior |
 |---|---|---:|---:|---|
-| Eye of Winter | Legendary | 30 | 8 s | A seeking eye flies for 3 s and sends icy shards at up to two monsters each half second. Each shard slows and deals 2.75 health. The eye stops at walls. |
-| Orb of Storms | Rare | 25 | 8 s | Place one stationary orb up to 20 blocks away. For 6 s it strikes the nearest visible monster within 6 blocks each second for 3.2 health. A different Storm cast within the orb's reach can trigger a half-power strike once a second. |
-| Bonestorm | Rare | 30 | 6 s | A tap fires one spike. Hold for up to 1.2 s to gather five, then release or fire automatically at full charge. Each spike deals 3 health. Works with the staff and all five Spellstone controls. |
-| Frost Bomb | Rare | 25 | 6 s | An ice crystal rises from the aimed ground up to 20 blocks away. Three pulses deal a quarter of the burst damage and slow monsters within 3.5 blocks. It bursts for 4.5 health after 2 s. |
+| Eye of Winter | Legendary | 30 | 8 s | A luminous frost vortex flies straight for 3 s, shedding shards in a rotating spiral. The shards slow and deal 2.75 health each. The vortex stops at walls. |
+| Orb of Storms | Rare | 25 | 8 s | Place one stationary orb up to 20 blocks away. Its visible blue aura marks the six-block radius. For 6 s it strikes the nearest visible monster in it each second for 3.2 health. A different Storm cast within the orb's reach can trigger a half-power strike once a second. |
+| Bonestorm | Rare | 30 | 6 s | A tap fires one spike. Hold for up to 1.2 s while five 3D bone spikes assemble in a fan in front of the caster. On release or full charge they launch from those positions. Each spike deals 3 health. Works with the staff and all five Spellstone controls. |
+| Frost Bomb | Rare | 25 | 6 s | An ice crystal rises from the aimed ground up to 20 blocks away. Three expanding waves deal a quarter of the burst damage and slow monsters within 3.5 blocks. It bursts for 4.5 health after 2 s. |
 | Flame Wall | Rare | 30 | 9 s | A seven-block wall rises across the aimed ground up to 18 blocks away. It lasts 5 s and deals 2.5 health per second to monsters within 1.65 blocks of the flame line. Your arrows and spell shots passing through it catch fire. |
 
 Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20% shorter cooldown**.
 
 | Tome | Tier II | Tier III |
 |---|---|---|
-| Eye of Winter | 4 s duration · 35% wider search · Slowness II | Frozen Wake slows monsters around the eye · Twin Eyes sends two reduced-power eyes · Last Flurry fires at up to four enemies |
+| Eye of Winter | 4 s duration · shards fly 40% farther · Slowness II | Frozen Wake slows monsters around the eye · Twin Eyes sends two reduced-power vortices · Last Flurry releases a ten-shard final spiral |
 | Orb of Storms | 30% wider · 8 s duration · each strike slows | Forked Storm chains to a second enemy · Thunderclap bursts when the orb expires · Storm Surge makes bonus strikes full-power |
 | Bonestorm | 25% farther · one extra spike · each hit slows | Marrow Lance pierces once · Bone Shrapnel hits nearby enemies · Marrow Leech heals on direct hits |
 | Frost Bomb | 30% wider · 30% farther cast · Slowness II | Crystal Lock roots on the burst · Shatter Ring throws targets outward · Ice Aftershock bursts a second time |
@@ -2574,7 +2584,6 @@ Souls), the wolf and bear shapeshifts, and the five tomes documented under Eye o
 
 | Spell | In Path of Exile 2 | Likely school |
 |---|---|---|
-| Incinerate | a held cone of fire that grows hotter the longer it is channelled | Fire |
 | Spark | a spray of erratic sparks that bounce along the ground | Storm |
 | Ember Fusillade | a volley of embers held over you, then fired together | Fire |
 | Frostbolt | a slow piercing bolt of ice that chills | Frost |

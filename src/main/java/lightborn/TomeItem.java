@@ -118,6 +118,7 @@ public class TomeItem extends Item {
                                         case SIPHON -> " a pulse to each, half healed back";
                                         case CONTAGION -> " a second for 8 s";
                                         case SPIRIT_WOLVES -> " a bite";
+                                        case LIGHTBRAND -> " extra per melee blow";
                                         case EYE_OF_WINTER -> " per shard";
                                         case ORB_OF_STORMS -> " per strike";
                                         case BONESTORM -> " per spike";

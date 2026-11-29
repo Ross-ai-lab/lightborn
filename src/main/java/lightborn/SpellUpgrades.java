@@ -1240,11 +1240,11 @@ public final class SpellUpgrades {
                 u("Less Mana", "Costs 25% less mana.", COST, -.25),
                 u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
                 u("Lasts Longer", "The eye lasts 4 seconds.", DURATION, 1d / 3),
-                u("Wider Search", "The eye looks 35% farther for enemies.", AREA, .35),
+                u("Longer Shard Reach", "The shards travel 40% farther.", REACH, .40),
                 perk("Deep Chill", "Shards inflict Slowness II."),
                 perk("Frozen Wake", "Each volley also slows monsters within 3.5 blocks of the eye."),
                 perk("Twin Eyes", "Two eyes fly out, each firing shards at 65% damage."),
-                perk("Last Flurry", "The final volley can fire at four enemies."));
+                perk("Last Flurry", "The final spiral releases ten shards."));
         spell(
                 Spell.ORB_OF_STORMS,
                 u("More Damage", "+20% damage per strike.", POWER, .20),

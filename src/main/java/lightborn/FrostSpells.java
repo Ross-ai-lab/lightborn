@@ -18,7 +18,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -34,8 +33,6 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
@@ -108,6 +105,7 @@ public final class FrostSpells {
     }
 
     private static final DustParticleOptions WINTER = new DustParticleOptions(0xA3EDFF, 1.1f);
+    private static final DustParticleOptions WINTER_TRACE = new DustParticleOptions(0xD0F0FF, .48f);
     private static final List<WinterEye> WINTER_EYES = new ArrayList<>();
     private static final List<FrostBomb> FROST_BOMBS = new ArrayList<>();
     private static final int FROST_BOMB_TICKS = 40;
@@ -117,11 +115,12 @@ public final class FrostSpells {
         final ServerLevel level;
         final CastContext.Cast cast = CastContext.current();
         final Display.ItemDisplay core;
-        final int life;
-        final double seek, damage;
+        final int life, shardLife;
+        final double damage;
         final boolean wake, flurry;
-        Vec3 position, heading;
-        int age;
+        final Vec3 heading;
+        Vec3 position;
+        int age, heat;
 
         WinterEye(ServerPlayer owner, Vec3 position, Vec3 heading, double damage) {
             this.owner = owner;
@@ -130,19 +129,23 @@ public final class FrostSpells {
             this.heading = heading;
             this.damage = damage;
             life = SpellUpgrades.scaleInt(Spell.EYE_OF_WINTER, DURATION, 60);
-            seek = SpellUpgrades.scale(Spell.EYE_OF_WINTER, AREA, 9);
+            shardLife = SpellUpgrades.scaleInt(Spell.EYE_OF_WINTER, REACH, 7);
             wake = perk(owner, Spell.EYE_OF_WINTER, "Frozen Wake");
             flurry = perk(owner, Spell.EYE_OF_WINTER, "Last Flurry");
-            core = winterEyeCore(level, position);
+            core = effectItem(level, position, Items.SNOWBALL, "winter_eye");
+            if (core != null) {
+                core.addTag("lightborn_winter_vortex");
+                core.setBillboardConstraints(Display.BillboardConstraints.CENTER);
+            }
         }
     }
 
     static boolean eyeOfWinter(ServerLevel level, ServerPlayer p, double damage) {
         Vec3 look = p.getLookAngle();
-        Vec3 start = p.getEyePosition().add(look.scale(1));
+        Vec3 start = p.getEyePosition().add(look.scale(.75));
         if (perk(p, Spell.EYE_OF_WINTER, "Twin Eyes")) {
-            WINTER_EYES.add(new WinterEye(p, start, look.yRot(-.23f), damage * .65));
-            WINTER_EYES.add(new WinterEye(p, start, look.yRot(.23f), damage * .65));
+            WINTER_EYES.add(new WinterEye(p, start, look.yRot(-.17f), damage * .65));
+            WINTER_EYES.add(new WinterEye(p, start, look.yRot(.17f), damage * .65));
         } else WINTER_EYES.add(new WinterEye(p, start, look, damage));
         sound(level, start, SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.6f);
         return true;
@@ -157,47 +160,45 @@ public final class FrostSpells {
                 it.remove();
                 continue;
             }
-            var targets = Perks.nearestMonsters(eye.owner, null, eye.position, eye.seek, 12).stream()
-                    .filter(target -> clearPath(eye.owner, eye.position, chest(target)))
-                    .limit(eye.flurry && eye.age + 2 >= eye.life ? 4 : 2)
-                    .toList();
-            if (!targets.isEmpty()) {
-                Vec3 toward = chest(targets.getFirst()).subtract(eye.position);
-                if (toward.lengthSqr() < 6.25) {
-                    // Hover outside the target so incoming shards have time to clear the eye.
-                    eye.heading = Vec3.ZERO;
-                } else eye.heading = eye.heading.lerp(toward.normalize(), .24).normalize();
-            } else if (eye.heading.lengthSqr() < .01) eye.heading = eye.owner.getLookAngle();
-            Vec3 next = eye.position.add(eye.heading.scale(.32));
-            if (!level.hasChunkAt(BlockPos.containing(next)) || !clearPath(eye.owner, eye.position, next)) {
+            Vec3 from = eye.position, next = from.add(eye.heading.scale(.31));
+            if (!level.hasChunkAt(BlockPos.containing(next))
+                    || level.clip(new ClipContext(
+                                            from, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, eye.owner))
+                                    .getType()
+                            != HitResult.Type.MISS) {
                 drop(eye.core);
                 it.remove();
                 continue;
             }
+            eye.heat = Math.max(eye.heat, FireSpells.passingHeat(eye.owner, from, next));
             eye.position = next;
-            if (eye.core != null) eye.core.setPos(next.x, next.y, next.z);
+            if (eye.core != null) {
+                eye.core.setPos(next.x, next.y, next.z);
+                poseItem(eye.core, new Quaternionf().rotateZ(eye.age * .092f), 1.38f, 1.16f, .4f);
+            }
             StoryGlow.projectile(level, next, eye.age);
-            level.sendParticles(ParticleTypes.SNOWFLAKE, next.x, next.y, next.z, 2, .28, .26, .28, .045);
-            if (eye.age % 10 != 8) continue;
-            Bosses.ring(level, next, 1.05, WINTER, 12);
-            CastContext.resume(eye.cast, () -> {
-                for (var target : targets) {
-                    Vec3 direction = chest(target).subtract(next).normalize();
-                    Spells.shoot(eye.owner, Spell.EYE_OF_WINTER, next, direction.scale(1.35), eye.damage, 0, 12);
-                }
-            });
-            if (!targets.isEmpty()) sound(level, next, SoundEvents.GLASS_HIT, .6f, 1.8f);
-            if (eye.wake)
-                for (var target : Perks.nearestMonsters(eye.owner, null, next, 3.5, 8))
-                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 35, 1), eye.owner);
+            line(level, from, next, WINTER_TRACE, .29);
+            if (eye.age % 3 == 1) level.sendParticles(WINTER_TRACE, next.x, next.y, next.z, 2, .3, .14, .3, .015);
+            if (eye.age % 4 == 0 || eye.flurry && eye.age == eye.life) {
+                int count = eye.flurry && eye.age == eye.life ? 10 : 4;
+                CastContext.resume(eye.cast, () -> winterVolley(eye, count));
+                if (eye.wake)
+                    for (var target : Perks.nearestMonsters(eye.owner, null, next, 3.5, 8))
+                        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 35, 1), eye.owner);
+            }
         }
     }
 
-    private static boolean clearPath(ServerPlayer owner, Vec3 from, Vec3 to) {
-        return owner.level()
-                        .clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner))
-                        .getType()
-                == HitResult.Type.MISS;
+    private static void winterVolley(WinterEye eye, int count) {
+        double phase = eye.age * .43;
+        for (int i = 0; i < count; i++) {
+            double angle = phase + i * Math.PI * 2 / count;
+            Vec3 direction = new Vec3(Math.cos(angle), Math.sin(2 * angle) * .055, Math.sin(angle));
+            Vec3 start = eye.position.add(direction.scale(.22));
+            Spells.shoot(eye.owner, Spell.EYE_OF_WINTER, start, direction.scale(.94), eye.damage, 0, eye.shardLife)
+                    .heat = eye.heat;
+            line(eye.level, start, start.add(direction.scale(.72)), WINTER_TRACE, .27);
+        }
     }
 
     static void winterShardHit(ServerPlayer owner, LivingEntity target, double damage) {
@@ -211,7 +212,7 @@ public final class FrostSpells {
         final ServerPlayer owner;
         final ServerLevel level;
         final CastContext.Cast cast = CastContext.current();
-        final Display.BlockDisplay core;
+        final Display.ItemDisplay core;
         final Vec3 at;
         final double damage, radius;
         final boolean deep, lock, scatter, aftershock;
@@ -227,7 +228,7 @@ public final class FrostSpells {
             lock = perk(owner, Spell.FROST_BOMB, "Crystal Lock");
             scatter = perk(owner, Spell.FROST_BOMB, "Shatter Ring");
             aftershock = perk(owner, Spell.FROST_BOMB, "Ice Aftershock");
-            core = frostCore(level, at.add(0, -.65, 0), Blocks.PACKED_ICE, .33f);
+            core = effectItem(level, at.add(0, -.5, 0), Items.PACKED_ICE, "frost_bomb_crystal");
         }
     }
 
@@ -248,14 +249,15 @@ public final class FrostSpells {
                 continue;
             }
             b.age++;
-            Vec3 heart = b.at.add(0, .6, 0);
+            Vec3 heart = b.at.add(0, .48, 0);
             if (b.core != null) {
-                double lift = Math.min(1, b.age / 12.0);
-                b.core.setPos(b.at.x, b.at.y - .65 + lift * 1.25, b.at.z);
-                centred(b.core, (float) (.33 + .62 * lift), new Quaternionf().rotateYXZ(b.age * .12f, .35f, .5f), 1);
+                double lift = Math.min(1, b.age / 11.0);
+                b.core.setPos(b.at.x, b.at.y - .5 + lift * .98, b.at.z);
+                float scale = .35f + (float) lift * .46f;
+                poseItem(b.core, new Quaternionf().rotateY(b.age * .12f), scale, scale, scale);
             }
-            StoryGlow.projectile(b.level, heart, b.age);
-            b.level.sendParticles(ParticleTypes.SNOWFLAKE, heart.x, heart.y, heart.z, 4, .34, .24, .34, .045);
+            if (b.age % 3 == 1) StoryGlow.near(b.level, heart, 15, 6);
+            b.level.sendParticles(ParticleTypes.SNOWFLAKE, heart.x, heart.y, heart.z, 3, .28, .15, .28, .035);
             if (b.age < FROST_BOMB_TICKS) {
                 if (b.age % 10 == 0) frostBombPulse(b, .25, false);
                 continue;
@@ -273,8 +275,9 @@ public final class FrostSpells {
     }
 
     private static void frostBombPulse(FrostBomb b, double share, boolean burst) {
-        Vec3 heart = b.at.add(0, .6, 0);
-        Bosses.ring(b.level, b.at.add(0, .1, 0), b.radius, WINTER, burst ? 40 : 22);
+        Vec3 heart = b.at.add(0, .48, 0);
+        frostRipple(b.level, b.at, b.radius, burst);
+        Bosses.ring(b.level, b.at.add(0, .18, 0), b.radius, WINTER, burst ? 40 : 22);
         b.level.sendParticles(
                 ParticleTypes.SNOWFLAKE,
                 heart.x,
@@ -299,26 +302,21 @@ public final class FrostSpells {
         sound(b.level, heart, burst ? SoundEvents.GLASS_BREAK : SoundEvents.POWDER_SNOW_HIT, .95f, burst ? .9f : 1.45f);
     }
 
-    private static Display.ItemDisplay winterEyeCore(ServerLevel level, Vec3 at) {
-        var eye = EntityTypes.ITEM_DISPLAY.create(level, EntitySpawnReason.COMMAND);
-        if (eye == null) return null;
-        var sprite = new ItemStack(Items.ENDER_EYE);
-        sprite.set(DataComponents.ITEM_MODEL, ModItems.id("winter_eye"));
-        eye.setItemStack(sprite);
-        eye.setItemTransform(ItemDisplayContext.NONE);
-        eye.setBillboardConstraints(Display.BillboardConstraints.CENTER);
-        eye.setTransformation(
-                new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(.92f), new Quaternionf()));
-        return track(level, eye, at);
-    }
-
-    private static Display.BlockDisplay frostCore(ServerLevel level, Vec3 at, Block block, float scale) {
-        var core = EntityTypes.BLOCK_DISPLAY.create(level, EntitySpawnReason.COMMAND);
-        if (core == null) return null;
-        core.setBlockState(block.defaultBlockState());
-        core.setBrightnessOverride(new net.minecraft.util.Brightness(15, 15));
-        centred(core, scale, new Quaternionf(), 0);
-        return track(level, core, at);
+    private static void frostRipple(ServerLevel level, Vec3 at, double radius, boolean burst) {
+        var ripple = effectItem(level, at.add(0, .11, 0), Items.SNOWBALL, "frost_ripple");
+        if (ripple == null) return;
+        int life = burst ? 12 : 8;
+        Quaternionf flat = new Quaternionf().rotationX((float) (-Math.PI / 2));
+        poseItem(ripple, flat, .5f, .5f, .025f);
+        for (int i = 1; i < life; i++) {
+            float progress = (float) i / (life - 1);
+            Scheduler.later(i, () -> {
+                if (ripple.isRemoved()) return;
+                float size = (float) (radius * 2.08 * (1 - (1 - progress) * (1 - progress)));
+                poseItem(ripple, flat, size, size, .025f);
+            });
+        }
+        Scheduler.later(life, () -> drop(ripple));
     }
 
     // ---------------------------------------------------------------- Frost Nova

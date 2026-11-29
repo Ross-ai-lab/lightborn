@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -23,11 +24,16 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -136,6 +142,22 @@ public final class SpellKit {
         DISPLAYS.add(d);
         level.addFreshEntity(d);
         return d;
+    }
+
+    static Display.ItemDisplay effectItem(ServerLevel level, Vec3 at, Item item, String model) {
+        var display = EntityTypes.ITEM_DISPLAY.create(level, EntitySpawnReason.COMMAND);
+        if (display == null) return null;
+        var stack = new ItemStack(item);
+        stack.set(DataComponents.ITEM_MODEL, ModItems.id(model));
+        display.setItemStack(stack);
+        display.setItemTransform(ItemDisplayContext.NONE);
+        return track(level, display, at);
+    }
+
+    static void poseItem(Display.ItemDisplay display, Quaternionf turn, float x, float y, float z) {
+        display.setTransformation(new Transformation(new Vector3f(), turn, new Vector3f(x, y, z), new Quaternionf()));
+        display.setTransformationInterpolationDelay(0);
+        display.setTransformationInterpolationDuration(1);
     }
 
     static void drop(Display d) {

@@ -49,7 +49,6 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -59,7 +58,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Light spells: radiance that strikes, guards and carries. Light, Sunbeam, Wisps, Halo Disc, Starfall,
+ * Light spells: radiance that strikes, guards and carries. Light, Incinerate, Wisps, Halo Disc, Starfall,
  * Smite, Dawnbreak, Lightbrand, Blade Ring, Ward, Light Bridge and Light Steed.
  */
 public final class LightSpells {
@@ -71,7 +70,7 @@ public final class LightSpells {
                 light(level, p, dmg, SpellUpgrades.special(spell));
                 yield true;
             }
-            case SUNBEAM -> sunbeam(level, p, dmg);
+            case SUNBEAM -> incinerate(level, p, dmg);
             case WISPS -> wisps(level, p, dmg);
             case HALO_DISC -> haloDisc(level, p, dmg);
             case STARFALL -> starfall(level, p, dmg);
@@ -87,7 +86,7 @@ public final class LightSpells {
     }
 
     static void tick(MinecraftServer server) {
-        tickRays();
+        tickPours();
         tickWisps();
         tickDiscs();
         tickStars();
@@ -100,7 +99,6 @@ public final class LightSpells {
     }
 
     static void clear() {
-        for (var p : new ArrayList<>(RAYS.keySet())) letGo(p);
         WISPS.clear();
         DISCS.clear();
         STARS.clear();
@@ -232,7 +230,7 @@ public final class LightSpells {
                         && e.position().distanceToSqr(c) <= r * r);
     }
 
-    // ---------------------------------------------------------------- Sunbeam
+    // ---------------------------------------------------------------- Incinerate
 
     static final int BEAM_REACH = 24;
     static final double BEAM_WIDTH = .8;
@@ -268,7 +266,7 @@ public final class LightSpells {
      * first wall, striking every creature on the way. False, costing nothing, when it comes
      * sooner than {@link #BEAM_PULSE} after the last.
      */
-    static boolean sunbeam(ServerLevel level, ServerPlayer p, double dmg) {
+    static boolean incinerate(ServerLevel level, ServerPlayer p, double dmg) {
         long now = Scheduler.now();
         Pour pour = POURS.computeIfAbsent(p, k -> new Pour());
         if (now - pour.last < BEAM_PULSE) return false;
@@ -323,102 +321,75 @@ public final class LightSpells {
                 healed = true;
             }
             level.sendParticles(
-                    ParticleTypes.END_ROD, e.getX(), e.getY() + e.getBbHeight() * .6, e.getZ(), 3, .2, .2, .2, .02);
+                    ParticleTypes.SMALL_FLAME, e.getX(), e.getY() + e.getBbHeight() * .6, e.getZ(), 3, .2, .2, .2, .02);
         }
         StoryGlow.beam(level, from, end);
-        if (main) ray(level, p, end, width);
-        else {
-            // A Prism's split beam: a thin line of light from where it splits (never near the caster's eyes).
-            SpellKit.line(level, from, end, new DustParticleOptions(0xFFF6D0, .6f), .35);
-        }
-        level.sendParticles(ParticleTypes.END_ROD, end.x, end.y, end.z, 1, .1, .1, .1, .02);
+        showIncinerate(level, p, from, end, width, main);
         return struck.isEmpty() ? null : struck.getFirst();
     }
 
-    /**
-     * The beam each caster pours: a white-hot core inside a gold glow, two block displays stretched from the book to
-     * where the beam ends and turned along it. Each pulse moves them (smoothly, over the pulse); with no pulse for a
-     * few ticks the beam is let go. Sparks along it are few and self-lit, so it reads as light, not smoke.
-     */
-    static final class Ray {
-        Display.BlockDisplay core, glow;
-        long last;
-    }
+    private static final DustParticleOptions HOT_CORE = new DustParticleOptions(0xFFB34A, .9f);
 
-    static final Map<ServerPlayer, Ray> RAYS = new IdentityHashMap<>();
-    static final int RAY_LINGER = 6;
-
-    private static void ray(ServerLevel level, ServerPlayer p, Vec3 end, double width) {
-        Vec3 look = p.getLookAngle();
-        Vec3 right = new Vec3(-look.z, 0, look.x);
-        right = right.lengthSqr() < 1e-6 ? Vec3.ZERO : right.normalize();
-        // The book is in the off hand: the beam leaves that side of the view, low, and runs to the crosshair's mark.
-        double side = p.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? -1 : 1;
-        Vec3 book = p.getEyePosition()
-                .add(look.scale(.5))
-                .add(right.scale(.36 * side))
-                .add(0, -.42, 0);
-        Vec3 span = end.subtract(book);
-        if (span.length() < 2.2) {
-            letGo(p);
-            return;
+    private static void showIncinerate(
+            ServerLevel level, ServerPlayer p, Vec3 from, Vec3 end, double width, boolean main) {
+        if (main) {
+            Vec3 look = p.getLookAngle();
+            Vec3 side = Vec3.directionFromRotation(0, p.getYRot() + 90);
+            double hand = p.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? -1 : 1;
+            Vec3 book = p.getEyePosition()
+                    .add(look.scale(.55))
+                    .add(side.scale(hand * .38))
+                    .add(0, -.46, 0);
+            from = book.add(end.subtract(book).normalize().scale(1.2));
+            if (end.subtract(book).lengthSqr() < 2.2 * 2.2) return;
         }
-        Vec3 from = book.add(span.normalize().scale(1.4));
-        var r = RAYS.computeIfAbsent(p, k -> new Ray());
-        if (r.core == null || r.core.isRemoved() || r.core.level() != level) {
-            letGo(p);
-            r = new Ray();
-            RAYS.put(p, r);
-            r.glow = shaft(level, from, Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.YELLOW));
-            r.core = shaft(level, from, Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.WHITE));
+        Vec3 span = end.subtract(from);
+        if (span.lengthSqr() < .06) return;
+        Vec3 axis = span.normalize();
+        Vec3 side = new Vec3(-axis.z, 0, axis.x).normalize();
+        if (side.lengthSqr() < .01) side = Vec3.directionFromRotation(0, p.getYRot() + 90);
+        Vec3 up = axis.cross(side);
+        int slices = Math.max(2, (int) Math.ceil(span.length() / .95));
+        double phase = Scheduler.now() * .66;
+        for (int i = 0; i <= slices; i++) {
+            double along = (double) i / slices;
+            Vec3 at = from.lerp(end, along);
+            if (main && at.distanceToSqr(p.getEyePosition()) < 2.2 * 2.2) continue;
+            double spread = width * (.16 + .7 * along);
+            Vec3 flicker = side.scale(Math.sin(phase + i * .8) * spread * .44)
+                    .add(up.scale(Math.cos(phase + i * .8) * spread * .36));
+            Vec3 flame = at.add(flicker);
+            level.sendParticles(
+                    main && flame.distanceToSqr(p.getEyePosition()) < 25
+                            ? ParticleTypes.SMALL_FLAME
+                            : ParticleTypes.FLAME,
+                    flame.x,
+                    flame.y,
+                    flame.z,
+                    3 + (int) Math.ceil(width * 2),
+                    .12 + spread * .31,
+                    .08 + spread * .28,
+                    .12 + spread * .31,
+                    .028);
+            if (i % 2 == 0)
+                level.sendParticles(
+                        HOT_CORE,
+                        at.x,
+                        at.y,
+                        at.z,
+                        2,
+                        .08 + spread * .16,
+                        .08 + spread * .16,
+                        .08 + spread * .16,
+                        .006);
+            if (i % 4 == 2 && along > .42)
+                level.sendParticles(ParticleTypes.SMOKE, at.x, at.y + spread * .4, at.z, 1, .18, .15, .18, .015);
         }
-        r.last = Scheduler.now();
-        boolean fresh = r.core.tickCount == 0;
-        stretch(r.glow, from, end, (float) (.14 + width * .12), fresh);
-        stretch(r.core, from, end, (float) (.05 + width * .03), fresh);
-        var random = level.getRandom();
-        double len = from.distanceTo(end);
-        for (int k = 0; k < 2; k++) {
-            Vec3 at = from.add(end.subtract(from).scale(.15 + random.nextDouble() * .85));
-            if (at.distanceToSqr(p.getEyePosition()) < 2.5 * 2.5 || len < 2) continue;
-            level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 1, .05, .05, .05, .005);
-        }
     }
 
-    private static Display.BlockDisplay shaft(ServerLevel level, Vec3 at, Block block) {
-        var d = net.minecraft.world.entity.EntityTypes.BLOCK_DISPLAY.create(level, EntitySpawnReason.MOB_SUMMONED);
-        d.setBlockState(block.defaultBlockState());
-        return SpellKit.track(level, d, at);
-    }
-
-    /** A square shaft {@code thick} across, from {@code from} to {@code to}: the block's z axis turned onto the line. */
-    private static void stretch(Display.BlockDisplay d, Vec3 from, Vec3 to, float thick, boolean fresh) {
-        Vec3 v = to.subtract(from);
-        float len = (float) v.length();
-        var rot = new Quaternionf()
-                .rotationTo(new Vector3f(0, 0, 1), new Vector3f((float) v.x, (float) v.y, (float) v.z).normalize());
-        Vector3f offset = rot.transform(new Vector3f(-thick / 2, -thick / 2, 0));
-        d.setPos(from.x, from.y, from.z);
-        d.setTransformation(new Transformation(offset, rot, new Vector3f(thick, thick, len), new Quaternionf()));
-        d.setTransformationInterpolationDelay(0);
-        d.setTransformationInterpolationDuration(fresh ? 0 : 3);
-    }
-
-    private static void letGo(ServerPlayer p) {
-        var r = RAYS.remove(p);
-        if (r == null) return;
-        SpellKit.drop(r.core);
-        SpellKit.drop(r.glow);
-    }
-
-    /** A beam no longer poured (the button let go, the mana run dry) goes out, and its charge with it. */
-    static void tickRays() {
+    static void tickPours() {
         long now = Scheduler.now();
         POURS.entrySet().removeIf(en -> en.getKey().isRemoved() || now - en.getValue().last > BEAM_BREAK);
-        for (var p : new ArrayList<>(RAYS.keySet())) {
-            var r = RAYS.get(p);
-            if (p.isRemoved() || !p.isAlive() || now - r.last > RAY_LINGER) letGo(p);
-        }
     }
 
     // ---------------------------------------------------------------- Wisps
@@ -1159,12 +1130,12 @@ public final class LightSpells {
 
     // ---------------------------------------------------------------- Lightbrand
 
-    static final int BRAND_TICKS = 1200;
-    // a minute (owner, 2026-11-22)
+    static final int BRAND_TICKS = 3600;
 
     static final class Brand {
         final CastContext.Cast cast = CastContext.elemental();
-        int ticks;
+        int ticks, weaponSlot = -1;
+        net.minecraft.world.item.Item weapon;
         final double dmg;
 
         Brand(int ticks, double dmg) {
@@ -1204,8 +1175,32 @@ public final class LightSpells {
                     sound(p.level(), p.position(), SoundEvents.FIRE_EXTINGUISH, .4f, 1.6f);
                 }
                 it.remove();
+                continue;
             }
+            showBrandEquip(p, e.getValue());
         }
+    }
+
+    private static void showBrandEquip(ServerPlayer p, Brand brand) {
+        ItemStack held = p.getMainHandItem();
+        if (!weapon(held)) {
+            brand.weaponSlot = -1;
+            return;
+        }
+        int slot = p.getInventory().getSelectedSlot();
+        if (slot == brand.weaponSlot && held.getItem() == brand.weapon) return;
+        brand.weaponSlot = slot;
+        brand.weapon = held.getItem();
+        p.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Lightbrand active")
+                .withStyle(net.minecraft.ChatFormatting.GOLD));
+        Vec3 look = p.getLookAngle();
+        Vec3 side = Vec3.directionFromRotation(0, p.getYRot() + 90)
+                .scale(p.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1);
+        Vec3 grip =
+                p.getEyePosition().add(look.scale(1.05)).add(side.scale(.48)).add(0, -.4, 0);
+        p.level()
+                .sendParticles(new DustParticleOptions(0xFFD16F, .68f), grip.x, grip.y, grip.z, 16, .12, .24, .13, .06);
+        sound(p.level(), grip, SoundEvents.AMETHYST_BLOCK_CHIME, .45f, 1.55f);
     }
 
     /** A weapon the brand lights: swords, axes, maces and tridents, and the Light Sword. */

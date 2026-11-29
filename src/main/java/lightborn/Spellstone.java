@@ -87,6 +87,8 @@ public final class Spellstone {
      */
     private static final Map<UUID, int[]> PICKED = new ConcurrentHashMap<>();
 
+    public static final int BEGIN_BONESTORM = -1, CANCEL_BONESTORM = -2;
+
     /** Client to server: cast slot {@code slot} (1 to 4) with {@code charge} ticks held for a charged spell. */
     public record Cast(int slot, int charge) implements CustomPacketPayload {
         public static final Type<Cast> TYPE = new Type<>(ModItems.id("spellstone_cast"));
@@ -292,11 +294,22 @@ public final class Spellstone {
 
     /** A key cast of slots 1 to 4 (slot 0 is the staff's right-click, {@link StaffItem}). */
     static void cast(ServerPlayer p, int slot, int charge) {
-        if (slot < 1 || slot >= SLOTS || !casting(p) || !p.isAlive() || p.isSpectator() || ChestTravel.flying(p))
+        if (slot < 1 || slot >= SLOTS) return;
+        if (charge == CANCEL_BONESTORM) {
+            HexSpells.cancelBoneCharge(p, slot);
             return;
+        }
+        if (!casting(p) || !p.isAlive() || p.isSpectator() || ChestTravel.flying(p)) return;
         var tome = tomes(p.getOffhandItem()).get(slot);
         Spell spell = TomeItem.spellOf(tome);
         if (spell == null) return;
+        if (charge == BEGIN_BONESTORM) {
+            if (spell == Spell.BONESTORM && (!p.getCooldowns().isOnCooldown(tome) || StaffItem.skipsCooldown(p)))
+                HexSpells.startBoneKey(p, slot, tome);
+            return;
+        }
+        if (charge < 0) return;
+        if (spell == Spell.BONESTORM) charge = HexSpells.releaseBoneKey(p, slot, charge);
         if (Spells.cast(p, tome, charge)) writeBack(p, slot, tome);
     }
 

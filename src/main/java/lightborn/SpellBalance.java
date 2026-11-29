@@ -89,7 +89,7 @@ final class SpellBalance {
         // Rare
         p(Spell.CHAIN_LIGHTNING, Aim.LOOK, 8, 24, 1, 0, "instant, jumps to 4 more");
         p(Spell.CONTAGION, Aim.LOOK, 8, 24, 1, .1, "instant; leaps on a death (the dummies never die)");
-        p(Spell.SUNBEAM, Aim.LOOK, 8, 24, 1, 0, "held beam charging 1% to 100% over 6 s");
+        p(Spell.SUNBEAM, Aim.LOOK, 8, 24, 1, 0, "held fire stream charging 1% to 100% over 6 s");
         p(Spell.BALL_LIGHTNING, Aim.LOOK, 5, 16, .9, 0, "slow orb zapping the nearest");
         p(
                 Spell.ORB_OF_STORMS,
@@ -111,7 +111,7 @@ final class SpellBalance {
         p(Spell.SPIRIT_WOLVES, Aim.LOOK, 6, 16, 1, .1, "two wolves that also take hits");
         p(Spell.STARFALL, Aim.GROUND, 8, 32, .85, 0, "stars over an area");
         p(Spell.SENTINEL, Aim.GROUND, 6, 16, 1, .15, "turret; chilled take 30% more from everything else");
-        p(Spell.EYE_OF_WINTER, Aim.LOOK, 7, 20, .88, .07, "seeking eye; its shards slow nearby enemies");
+        p(Spell.EYE_OF_WINTER, Aim.LOOK, 7, 24, .80, .07, "straight-moving spiral of cold shards; slows");
         p(Spell.BLIZZARD, Aim.GROUND, 8, 32, .9, .15, "storm; Slowness III and freezing");
         p(Spell.BANISH, Aim.LOOK, 8, 32, 1, 0, "one huge instant blow");
         p(Spell.WOLF_FORM, Aim.FORM, 3, 12, 1, .1, "pounce and 1.5x melee; speed and jump");
@@ -127,8 +127,10 @@ final class SpellBalance {
     }
 
     /** The share of fights a spell is ready for: 1 when its cooldown is no longer than the gap between fights. */
-    static double availability(int cooldownTicks) {
-        return Math.min(1, FIGHT_EVERY_SECONDS * 20 / Math.max(1, cooldownTicks));
+    static double availability(Spell spell, int cooldownTicks) {
+        // Lightbrand can carry into subsequent fights before its next cast.
+        double window = spell == Spell.LIGHTBRAND ? LightSpells.BRAND_TICKS : FIGHT_EVERY_SECONDS * 20;
+        return Math.min(1, window / Math.max(1, cooldownTicks));
     }
 
     /** Standing farther off is safer: 12 blocks counts 1, a quarter more at 40, a sixth less at 6. */
@@ -136,11 +138,11 @@ final class SpellBalance {
         return Math.clamp(Math.pow(reach / 12, .25), .75, 1.35);
     }
 
-    static double strength(double single, double pack, int cooldownTicks, Profile p) {
+    static double strength(double single, double pack, Spell spell, int cooldownTicks, Profile p) {
         double perFight = Math.sqrt(Math.max(0, single) * Math.max(0, pack));
         return perFight
                 / FIGHT_SECONDS
-                * availability(cooldownTicks)
+                * availability(spell, cooldownTicks)
                 * p.reliability()
                 * range(p.reach())
                 * (1 + p.side());

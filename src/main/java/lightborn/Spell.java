@@ -349,14 +349,14 @@ public enum Spell {
     // place of a planned Veil, which only copied Nyx's Eclipse.
     // Owner, 2026-11-29: no cooldown, and a charge: the longer it pours, the harder and thicker it grows.
     SUNBEAM(
-            "Sunbeam",
-            "minecraft:glowstone",
+            "Incinerate",
+            "minecraft:blaze_powder",
             4,
             0,
             2.4,
             3,
             true,
-            "Hold to pour a beam of sunlight from the book: it pierces every creature to the first wall. The longer"
+            "Hold to pour a growing stream of fire. It strikes every creature in its path up to the first wall. The longer"
                     + " you pour, the harder and thicker it burns: from almost nothing at first to its full power"
                     + " after 6 seconds.",
             Kind.ATTACK),
@@ -483,13 +483,13 @@ public enum Spell {
     LIGHTBRAND(
             "Lightbrand",
             "minecraft:golden_sword",
-            25,
-            1200, // owner, 2026-11-29: 1 min (was 3), as long as the brand lasts
-            4, // 2 a blow in play (was 1.5)
+            100,
+            3600,
+            4, // 2 extra damage per blow at neutral Spell Power
             2,
             true,
-            "For a minute every weapon you hold shines like the Light Sword, lighting the dark round you, and every"
-                    + " blow you strike deals 3 more, as light, and sets what it hits alight.",
+            "For 3 minutes the weapons you hold shed golden light. Your melee blows deal 2 extra damage"
+                    + " at neutral Spell Power and set targets alight.",
             Kind.ATTACK),
     BALL_LIGHTNING(
             "Ball Lightning",
@@ -671,7 +671,7 @@ public enum Spell {
     BANISH(
             "Smite",
             "minecraft:end_rod",
-            60,
+            80,
             1400, // owner, 2026-11-23: 70 s, and a fifth harder
             120, // owner, 2026-11-29: one huge blow, 60 in play (was 24), his choice over his old no-insta-kill rule
             4,
@@ -679,12 +679,13 @@ public enum Spell {
             "A pillar of light strikes the monster you look at, up to 32 blocks away, for a huge blow. Only that one"
                     + " monster is struck.",
             Kind.ATTACK),
-    // Owner, 2026-11-29: Soul Link became Chain Link: no damage, 30 mana, 45 s, 8 s of chains (was 40, 30 s, 10 s).
+    // Owner, 2026-11-29: Soul Link became Chain Link: no damage, 30 mana, 30 s cooldown, 8 s of chains (was 40, 30 s,
+    // 10 s).
     SOUL_LINK(
             "Chain Link",
             "minecraft:iron_chain",
             30,
-            900,
+            600,
             0,
             3, // owner, 2026-11-29: Rare, with no damage (was Legendary)
             true,
@@ -966,7 +967,7 @@ public enum Spell {
             5.5,
             4,
             true,
-            "A seeking eye drifts forward for 3 seconds, firing icy shards at up to two nearby monsters. The shards slow what they hit.",
+            "A frost vortex flies straight for 3 seconds, shedding a spiral of ice shards as it travels. The shards slow what they hit.",
             Kind.ATTACK),
     ORB_OF_STORMS(
             "Orb of Storms",

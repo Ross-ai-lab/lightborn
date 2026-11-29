@@ -382,7 +382,7 @@ final class SelfTest {
         own.put(Spell.WARDEN_FORM, EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.REACH));
         own.put(Spell.COMET_DASH, EnumSet.of(SpellUpgrades.Stat.REACH));
         own.put(Spell.LIFEBLOOM, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.DURATION));
-        own.put(Spell.EYE_OF_WINTER, EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.AREA));
+        own.put(Spell.EYE_OF_WINTER, EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.REACH));
         own.put(Spell.ORB_OF_STORMS, EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.AREA));
         own.put(Spell.BONESTORM, EnumSet.of(SpellUpgrades.Stat.REACH, SpellUpgrades.Stat.COUNT));
         own.put(Spell.FROST_BOMB, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));

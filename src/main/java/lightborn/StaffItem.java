@@ -2,8 +2,6 @@ package lightborn;
 
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -35,12 +33,6 @@ public class StaffItem extends Item {
         if (spell == Spell.UPDRAFT) return UPDRAFT_CHARGE_TICKS;
         if (spell == Spell.BONESTORM) return HexSpells.BONE_CHARGE_TICKS;
         return 0;
-    }
-
-    private static final DustParticleOptions BONE_CHARGE = new DustParticleOptions(0xEDCCA6, .65f);
-
-    public static ParticleOptions chargeParticle(Spell spell) {
-        return spell == Spell.BONESTORM ? BONE_CHARGE : ParticleTypes.SMALL_GUST;
     }
 
     private static final int USE_FOREVER = 72_000;
@@ -123,24 +115,26 @@ public class StaffItem extends Item {
             return;
         }
         int held = USE_FOREVER - left;
-        if (level instanceof ServerLevel sl && held % 3 == 0 && held <= duration) {
-            float charge = Math.min(1f, held / (float) duration);
-            boolean bone = spell == Spell.BONESTORM;
-            Bosses.ring(
-                    sl,
-                    entity.position().add(0, bone ? entity.getEyeHeight() + .72 : .15, 0),
-                    bone ? 1.05 + charge * .5 : 2.2 - 1.4 * charge,
-                    chargeParticle(spell),
-                    6 + (int) (8 * charge));
-            sl.playSound(
-                    null,
-                    entity.getX(),
-                    entity.getY(),
-                    entity.getZ(),
-                    bone ? SoundEvents.SKELETON_STEP : SoundEvents.BREEZE_INHALE,
-                    SoundSource.PLAYERS,
-                    0.5f + 0.4f * charge,
-                    0.7f + 0.8f * charge);
+        if (level instanceof ServerLevel sl && entity instanceof ServerPlayer p) {
+            if (spell == Spell.BONESTORM) HexSpells.previewBoneStaff(p, Spellstone.rightClick(p), held);
+            else if (held % 3 == 0 && held <= duration) {
+                float charge = Math.min(1f, held / (float) duration);
+                Bosses.ring(
+                        sl,
+                        entity.position().add(0, .15, 0),
+                        2.2 - 1.4 * charge,
+                        ParticleTypes.SMALL_GUST,
+                        6 + (int) (8 * charge));
+                sl.playSound(
+                        null,
+                        entity.getX(),
+                        entity.getY(),
+                        entity.getZ(),
+                        SoundEvents.BREEZE_INHALE,
+                        SoundSource.PLAYERS,
+                        .5f + .4f * charge,
+                        .7f + .8f * charge);
+            }
         }
         if (held >= duration) entity.releaseUsingItem();
     }
@@ -149,6 +143,7 @@ public class StaffItem extends Item {
     public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int left) {
         if (!(entity instanceof ServerPlayer p) || chargeTicks(chargedSpell(p)) == 0) return false;
         var tome = Spellstone.rightClick(p);
+        HexSpells.cancelBoneCharge(p, 0);
         boolean cast = Spells.cast(p, tome, USE_FOREVER - left);
         if (cast) Spellstone.writeBack(p, 0, tome);
         return cast;

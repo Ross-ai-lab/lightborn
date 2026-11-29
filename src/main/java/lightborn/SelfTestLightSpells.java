@@ -66,7 +66,7 @@ final class SelfTestLightSpells {
         boolean full = cast(Spell.SUNBEAM);
         double fullLost = z1 - zombie.getHealth();
         check(
-                "spell_sunbeam_charges_alike_on_all",
+                "spell_incinerate_keeps_the_original_damage_ramp",
                 beamed
                         && Math.abs(zLost - low) < 1e-3
                         && Math.abs(cLost - low) < 1e-3
@@ -228,7 +228,13 @@ final class SelfTestLightSpells {
         boolean glows = Boolean.TRUE.equals(caster.getAttached(ModData.BRANDED));
         check(
                 "spell_lightbrand_burns_your_blows",
-                lit && LightSpells.branded(caster) && glows && lost >= brand + .5 && burning,
+                lit
+                        && LightSpells.branded(caster)
+                        && glows
+                        && lost >= brand + .5
+                        && burning
+                        && Spell.LIGHTBRAND.baseDamage * Balance.SPELL_DAMAGE == 2
+                        && LightSpells.BRAND_TICKS == 3600,
                 "lost " + lost + " (brand " + brand + ") burning=" + burning + " glow flag=" + glows);
         clean();
     }

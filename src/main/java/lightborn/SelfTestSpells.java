@@ -351,7 +351,7 @@ final class SelfTestSpells {
             {30, 300}, // Taunt: 30 mana, a 15-second cooldown (owner, 2026-11-18)
             // The third shelf (2026-11-21): Sunbeam, Wisps, Halo Disc, Starfall, Stone Wall, Sanctuary, Light Bridge,
             // Owl Sight, Light Steed (Sow deleted 2026-11-22).
-            {4, 0}, // Sunbeam (owner, 2026-11-29: no cooldown, a charge instead)
+            {4, 0}, // Incinerate (owner, 2026-11-29: no cooldown, a charge instead)
             {30, 320}, // Wisps (owner, 2026-11-23: they keep attacking; 16 s)
             {24, 60}, // Halo Disc (owner, 2026-11-29)
             {40, 360}, // Starfall (owner, 2026-11-29: 18 s)
@@ -365,7 +365,7 @@ final class SelfTestSpells {
             {15, 60},
             {4, 10},
             {30, 400}, // Thornfield (owner, 2026-11-29: 20 s)
-            {25, 1200}, // Lightbrand (owner, 2026-11-29: 1 min)
+            {100, 3600}, // Lightbrand
             {30, 120}, // Ball Lightning
             {30, 600}, // Blade Ring (owner, 2026-11-29: 30 s)
             {30, 1200}, // Rewind (owner, 2026-11-22)
@@ -385,8 +385,8 @@ final class SelfTestSpells {
             {50, 1200}, // Sentinel (owner: 50 mana, 60 s)
             {50, 500}, // Blizzard
             {0, 3600}, // Mana Tempest
-            {60, 1400}, // Smite (owner, 2026-11-23: 70 s)
-            {30, 900}, // Chain Link, was Soul Link (owner, 2026-11-29: 30 mana, 45 s)
+            {80, 1400}, // Smite (owner, 2026-11-23: 70 s)
+            {30, 600}, // Chain Link
             {100, 3600}, // Time Stop (100 is all the mana a player starts with)
             {50, 1200}, // Tempest (owner, 2026-11-29: 50 mana, 1 min)
             {100, 4800}, // Giant Golem (owner: 4 min)

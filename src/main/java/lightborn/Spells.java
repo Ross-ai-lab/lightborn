@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
@@ -325,6 +326,8 @@ public final class Spells {
     static final class Projectile {
         final ServerPlayer owner;
         final Spell spell;
+        final ServerLevel level;
+        final Display.ItemDisplay model;
         Vec3 pos;
         final Vec3 vel;
         final CastContext.Cast cast;
@@ -337,6 +340,8 @@ public final class Spells {
         Projectile(ServerPlayer owner, Spell spell, Vec3 pos, Vec3 vel, double damage, double radius, int life) {
             this.owner = owner;
             this.spell = spell;
+            this.level = owner.level();
+            this.model = spell == Spell.BONESTORM ? HexSpells.boneDisplay(level, pos, vel.normalize()) : null;
             this.cast = spell == Spell.BONESTORM || spell == Spell.EYE_OF_WINTER
                     ? CastContext.current()
                     : CastContext.elemental();
@@ -351,11 +356,12 @@ public final class Spells {
     static void tickProjectiles() {
         for (Iterator<Projectile> it = PROJECTILES.iterator(); it.hasNext(); ) {
             Projectile pr = it.next();
-            if (pr.owner.isRemoved() || --pr.life < 0) {
+            if (pr.owner.isRemoved() || pr.owner.level() != pr.level || --pr.life < 0) {
+                SpellKit.drop(pr.model);
                 it.remove();
                 continue;
             }
-            ServerLevel level = pr.owner.level();
+            ServerLevel level = pr.level;
             Vec3 next = pr.pos.add(pr.vel);
             BlockHitResult block = level.clip(
                     new ClipContext(pr.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, pr.owner));
@@ -386,19 +392,26 @@ public final class Spells {
                     pr.pierce--;
                     pr.pierced.add(struck);
                     pr.pos = next;
-                } else it.remove();
+                } else {
+                    SpellKit.drop(pr.model);
+                    it.remove();
+                    continue;
+                }
             } else if (block.getType() != HitResult.Type.MISS) {
                 impact(level, pr, end, null);
+                SpellKit.drop(pr.model);
                 it.remove();
+                continue;
             } else {
                 pr.pos = next;
             }
+            if (pr.model != null) pr.model.setPos(pr.pos.x, pr.pos.y, pr.pos.z);
         }
     }
 
     private static void trail(ServerLevel level, Projectile pr, Vec3 a, Vec3 b) {
         StoryGlow.projectile(level, b, ++pr.age);
-        int steps = 4;
+        int steps = pr.spell == Spell.EYE_OF_WINTER ? 2 : 4;
         Vec3 eye = pr.owner.getEyePosition();
         for (int i = 0; i < steps; i++) {
             Vec3 p = a.lerp(b, (double) i / steps);
@@ -406,20 +419,10 @@ public final class Spells {
             if (p.distanceToSqr(eye) < 2.5 * 2.5) continue;
             if (pr.heat > 0 && i % 2 == 0)
                 level.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 1, .05, .05, .05, .015);
-            if (pr.spell == Spell.EYE_OF_WINTER || pr.spell == Spell.BONESTORM) {
-                int color = pr.spell == Spell.EYE_OF_WINTER ? 0xA3EDFF : 0xF4DDC4;
-                level.sendParticles(new DustParticleOptions(color, .95f), p.x, p.y, p.z, 1, .02, .02, .02, 0);
-                if (i == 1)
-                    level.sendParticles(
-                            pr.spell == Spell.EYE_OF_WINTER ? ParticleTypes.SNOWFLAKE : ParticleTypes.END_ROD,
-                            p.x,
-                            p.y,
-                            p.z,
-                            1,
-                            .02,
-                            .02,
-                            .02,
-                            .015);
+            if (pr.spell == Spell.EYE_OF_WINTER) {
+                level.sendParticles(new DustParticleOptions(0xCAEFFF, .45f), p.x, p.y, p.z, 1, .01, .012, .01, 0);
+            } else if (pr.spell == Spell.BONESTORM) {
+                level.sendParticles(new DustParticleOptions(0x91D7AB, .8f), p.x, p.y, p.z, 1, .02, .02, .02, 0);
             } else if (pr.spell == Spell.ARCANE_BOLT) {
                 level.sendParticles(new DustParticleOptions(0xB98CFF, 1.3f), p.x, p.y, p.z, 1, 0.02, 0.02, 0.02, 0);
                 if (i == 0) level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.03, 0.03, 0.03, 0.005);
@@ -446,7 +449,15 @@ public final class Spells {
             boolean frost = pr.spell == Spell.EYE_OF_WINTER;
             StoryGlow.near(level, at, 13, 8);
             level.sendParticles(
-                    frost ? ParticleTypes.SNOWFLAKE : ParticleTypes.CRIT, at.x, at.y, at.z, 7, .18, .18, .18, .06);
+                    frost ? new DustParticleOptions(0xC9EDFF, .5f) : ParticleTypes.CRIT,
+                    at.x,
+                    at.y,
+                    at.z,
+                    frost ? 4 : 7,
+                    .16,
+                    .17,
+                    .16,
+                    .027);
             if (struck == null) return;
             if (pr.heat > 0) struck.igniteForSeconds(3);
             double damage = pr.damage * (pr.heat == 2 ? 1.25 : 1);

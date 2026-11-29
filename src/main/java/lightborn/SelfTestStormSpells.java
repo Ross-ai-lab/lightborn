@@ -31,6 +31,7 @@ final class SelfTestStormSpells {
         faceFresh();
         lookDown(5);
         boolean cast = cast(Spell.ORB_OF_STORMS);
+        boolean aura = SpellKit.DISPLAYS.stream().anyMatch(d -> d.entityTags().contains("lightborn_storm_aura"));
         var target = tough(5, 1);
         StormSpells.feedStormOrb(caster, Spell.CHAIN_LIGHTNING);
         float bonus = target.getHealth();
@@ -39,7 +40,7 @@ final class SelfTestStormSpells {
         for (int i = 0; i < 20; i++) StormSpells.tickStormOrbs();
         check(
                 "storm_orb_has_its_own_pulse_and_limits_bonus_strikes",
-                cast && bonus < target.getMaxHealth() && limited && target.getHealth() < bonus,
+                cast && aura && bonus < target.getMaxHealth() && limited && target.getHealth() < bonus,
                 bonus + " then " + target.getHealth());
         clean();
     }

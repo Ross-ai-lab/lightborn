@@ -40,6 +40,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -82,7 +83,7 @@ public final class StormSpells {
     static void clear() {
         WAVES.clear();
         ORBS.clear();
-        STORM_ORBS.values().forEach(orb -> drop(orb.core));
+        STORM_ORBS.values().forEach(StormOrb::clear);
         STORM_ORBS.clear();
         GALES.clear();
         TEMPESTS.clear();
@@ -109,7 +110,7 @@ public final class StormSpells {
         final double damage, radius;
         final int life;
         final boolean slow, fork, clap, surge;
-        final Display.BlockDisplay core;
+        final Display.ItemDisplay core, aura;
         int age, bonusReady;
 
         StormOrb(ServerPlayer owner, Vec3 at, double damage) {
@@ -123,14 +124,22 @@ public final class StormSpells {
             fork = perk(owner, Spell.ORB_OF_STORMS, "Forked Storm");
             clap = perk(owner, Spell.ORB_OF_STORMS, "Thunderclap");
             surge = perk(owner, Spell.ORB_OF_STORMS, "Storm Surge");
-            var display = EntityTypes.BLOCK_DISPLAY.create(level, EntitySpawnReason.COMMAND);
-            if (display != null) {
-                display.setBlockState(Blocks.AMETHYST_BLOCK.defaultBlockState());
-                display.setBrightnessOverride(new net.minecraft.util.Brightness(15, 15));
-                centred(display, .47f, new Quaternionf(), 0);
-                track(level, display, at);
+            core = effectItem(level, at, Items.AMETHYST_SHARD, "storm_orb");
+            if (core != null) {
+                core.setBillboardConstraints(Display.BillboardConstraints.CENTER);
+                poseItem(core, new Quaternionf(), 1.12f, 1.12f, .25f);
             }
-            core = display;
+            aura = effectItem(level, at.add(0, -1.13, 0), Items.AMETHYST_SHARD, "storm_aura");
+            if (aura != null) {
+                aura.addTag("lightborn_storm_aura");
+                float width = (float) (radius * 2.08);
+                poseItem(aura, new Quaternionf().rotationX((float) (-Math.PI / 2)), width, width, .025f);
+            }
+        }
+
+        void clear() {
+            drop(core);
+            drop(aura);
         }
     }
 
@@ -139,7 +148,7 @@ public final class StormSpells {
         if (base == null) return false;
         Vec3 at = base.add(0, 1.25, 0);
         var previous = STORM_ORBS.put(p, new StormOrb(p, at, damage));
-        if (previous != null) drop(previous.core);
+        if (previous != null) previous.clear();
         StoryGlow.near(level, at, 15, 8);
         sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1, .8f);
         return true;
@@ -162,18 +171,19 @@ public final class StormSpells {
             var orb = it.next();
             var level = orb.level;
             if (!orb.owner.isAlive() || orb.owner.level() != level || !level.hasChunkAt(BlockPos.containing(orb.at))) {
-                drop(orb.core);
+                orb.clear();
                 it.remove();
                 continue;
             }
             orb.age++;
-            if (orb.core != null) centred(orb.core, .47f, new Quaternionf().rotateYXZ(orb.age * .19f, .62f, .4f), 1);
-            if (orb.age % 3 == 1) StoryGlow.near(level, orb.at, 15, 6);
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, orb.at.x, orb.at.y, orb.at.z, 4, .34, .34, .34, .05);
-            if (orb.age % 20 == 0) {
-                Bosses.ring(level, orb.at.add(0, -1.15, 0), orb.radius, new DustParticleOptions(0xB6ADFF, .75f), 26);
-                stormStrike(orb, 1);
+            if (orb.core != null) {
+                float size = 1.12f + .13f * (float) Math.sin(orb.age * .3);
+                poseItem(orb.core, new Quaternionf().rotationZ(orb.age * -.13f), size, size, .24f);
             }
+            if (orb.age % 3 == 1) StoryGlow.near(level, orb.at, 15, 6);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, orb.at.x, orb.at.y, orb.at.z, 3, .3, .29, .3, .045);
+            if (orb.age % 4 == 0) stormAuraSparks(orb);
+            if (orb.age % 20 == 0) stormStrike(orb, 1);
             if (orb.age < orb.life) continue;
             if (orb.clap) {
                 for (var target : stormTargets(orb, 16))
@@ -181,9 +191,24 @@ public final class StormSpells {
                 StoryGlow.near(level, orb.at, 15, 10);
                 level.sendParticles(ParticleTypes.ELECTRIC_SPARK, orb.at.x, orb.at.y, orb.at.z, 28, .45, .45, .45, .18);
             }
-            drop(orb.core);
+            orb.clear();
             it.remove();
         }
+    }
+
+    private static void stormAuraSparks(StormOrb orb) {
+        for (int i = 0; i < 4; i++) {
+            double angle = orb.age * .23 + i * Math.PI / 2;
+            Vec3 left = stormAuraPoint(orb, angle, orb.radius);
+            Vec3 right = stormAuraPoint(orb, angle + .15, orb.radius * .96);
+            line(orb.level, left, right, ParticleTypes.ELECTRIC_SPARK, .22);
+        }
+    }
+
+    private static Vec3 stormAuraPoint(StormOrb orb, double angle, double radius) {
+        Vec3 at = orb.at.add(Math.cos(angle) * radius, -.9, Math.sin(angle) * radius);
+        BlockPos floor = EarthSpells.standing(orb.level, at);
+        return floor == null ? at : new Vec3(at.x, floor.getY() + .16, at.z);
     }
 
     private static List<LivingEntity> stormTargets(StormOrb orb, int max) {
