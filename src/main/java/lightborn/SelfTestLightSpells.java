@@ -41,11 +41,16 @@ final class SelfTestLightSpells {
     }
 
     /**
-     * The beam pierces both, the undead one for double. A fresh pour starts at 1% of its power; a full charge
-     * pours all of it; a pulse sooner than the pace is refused (owner, 2026-11-29).
+     * The beam pierces both, the undead one no harder (owner, 2026-11-29: the double is gone). A fresh pour starts at
+     * 1% of its power; a full charge pours all of it; a pulse sooner than the pace is refused.
      */
     private static void sunbeam() {
         face();
+        // Crits off, so the undead zombie and the cow can be held to the very same hit.
+        var crit = caster.getAttribute(ModAttributes.SPELL_CRIT);
+        var noCrit = ModItems.id("selftest_sunbeam_no_crit");
+        crit.addOrReplacePermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                noCrit, -1, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
         double dmg = Spells.damage(caster, Spell.SUNBEAM);
         var zombie = tough(5, 0);
         var cow = mob(EntityTypes.COW, 8, 0);
@@ -54,7 +59,7 @@ final class SelfTestLightSpells {
         double low = dmg * LightSpells.BEAM_POWER_LOW;
         double zLost = z0 - zombie.getHealth(), cLost = c0 - cow.getHealth();
         boolean soon = cast(Spell.SUNBEAM); // the same tick: refused, free
-        // A pour held for its full 3 seconds.
+        // A pour held for its full 6 seconds.
         var pour = LightSpells.POURS.get(caster);
         pour.pulses = LightSpells.BEAM_FULL - 1;
         pour.last = Scheduler.now() - LightSpells.BEAM_PULSE;
@@ -62,18 +67,16 @@ final class SelfTestLightSpells {
         boolean full = cast(Spell.SUNBEAM);
         double fullLost = z1 - zombie.getHealth();
         check(
-                "spell_sunbeam_charges_and_burns_the_undead",
-                // Bounds, not equalities: a 5% crit triples one hit and still stays inside them.
+                "spell_sunbeam_charges_alike_on_all",
                 beamed
-                        && zLost >= 2 * low - 1e-3
-                        && zLost < 2 * dmg
-                        && cLost >= low - 1e-3
-                        && cLost < dmg
+                        && Math.abs(zLost - low) < 1e-3
+                        && Math.abs(cLost - low) < 1e-3
                         && !soon
                         && full
-                        && fullLost >= 2 * dmg * LightSpells.BEAM_POWER_HIGH - 1e-3,
+                        && Math.abs(fullLost - dmg * LightSpells.BEAM_POWER_HIGH) < 1e-3,
                 "zombie -" + zLost + " cow -" + cLost + " soon=" + soon + " full -" + fullLost + " (pulse " + dmg
                         + ")");
+        crit.removeModifier(noCrit);
         clean();
     }
 

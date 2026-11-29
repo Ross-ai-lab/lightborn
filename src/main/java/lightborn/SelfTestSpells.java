@@ -316,10 +316,10 @@ final class SelfTestSpells {
     static void castAll() {
         // The owner's per-spell numbers (mana / cooldown), and regen a third of the first version's then +40%.
         int[][] want = {
-            {8, 16}, // Arcane Bolt (owner, 2026-11-29: 0.8 s)
-            {10, 50}, // Fireball
+            {9, 16}, // Arcane Bolt (owner, 2026-11-29: 9 mana, 0.8 s)
+            {16, 80}, // Fireball (owner, 2026-11-29: 16 mana, 4 s)
             {20, 140}, // Frost Nova: 20 mana, 7 s (owner, 2026-11-18)
-            {15, 40},
+            {15, 60}, // Arc (owner, 2026-11-29: 3 s)
             {25, 120},
             {40, 400},
             {25, 400},
@@ -367,7 +367,7 @@ final class SelfTestSpells {
             {30, 400}, // Thornfield (owner, 2026-11-29: 20 s)
             {25, 1200}, // Lightbrand (owner, 2026-11-29: 1 min)
             {30, 120}, // Ball Lightning
-            {30, 300},
+            {30, 600}, // Blade Ring (owner, 2026-11-29: 30 s)
             {30, 1200}, // Rewind (owner, 2026-11-22)
             {30, 0}, // Twincast (owner, 2026-11-22)
             // The fifth and last shelf (2026-11-22): Cyclone, Trap, Dawnbreak, Emberwalk, Crystal Shell, Transpose,

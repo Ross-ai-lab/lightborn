@@ -241,12 +241,13 @@ public final class LightSpells {
     /**
      * The charge (owner, 2026-11-29: no cooldown; power rises as you pour and the beam thickens). A pulse at most every
      * {@code BEAM_PULSE} ticks, the pace a held button or Spellstone key repeats at, so fast clicking cannot outpour
-     * it. Each pulse of an unbroken pour charges it, full after {@code BEAM_FULL} pulses (3 seconds): power from
+     * it. Each pulse of an unbroken pour charges it, full after {@code BEAM_FULL} pulses (6 seconds): power from
      * {@code BEAM_POWER_LOW} to {@code BEAM_POWER_HIGH} of the spell's, width from {@code BEAM_THIN} to
      * {@code BEAM_THICK} of its own. A gap longer than {@code BEAM_BREAK} ticks (the button let go, the mana run dry)
-     * starts it over. The owner set 1% to 100% (2026-11-29), after 25% to 150% measured 2.9 times too strong.
+     * starts it over. The owner set 1% to 100% (2026-11-29), after 25% to 150% measured 2.9 times too strong, then a 6 s
+     * charge (was 3) and no undead bonus (was double), at 1.75 times.
      */
-    static final int BEAM_PULSE = 4, BEAM_FULL = 15, BEAM_BREAK = 10;
+    static final int BEAM_PULSE = 4, BEAM_FULL = 30, BEAM_BREAK = 10;
 
     static final double BEAM_POWER_LOW = .01, BEAM_POWER_HIGH = 1, BEAM_THIN = .5, BEAM_THICK = 2;
 
@@ -266,7 +267,7 @@ public final class LightSpells {
 
     /**
      * One pulse of the beam: held, the tome recasts every fifth of a second, so it pours. It runs from the book to the
-     * first wall, striking every creature on the way; the undead take double. False, costing nothing, when it comes
+     * first wall, striking every creature on the way. False, costing nothing, when it comes
      * sooner than {@link #BEAM_PULSE} after the last.
      */
     static boolean sunbeam(ServerLevel level, ServerPlayer p, double dmg) {
@@ -314,8 +315,7 @@ public final class LightSpells {
         struck.sort((a, b) -> Double.compare(a.distanceToSqr(from), b.distanceToSqr(from)));
         boolean healed = false;
         for (var e : struck) {
-            boolean undead = e.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD);
-            Spells.hit(p, e, undead ? dmg * 2 : dmg, Spell.SUNBEAM);
+            Spells.hit(p, e, dmg, Spell.SUNBEAM); // no undead bonus since 2026-11-29 (owner)
             if (SpellUpgrades.perk(p, Spell.SUNBEAM, "Kindling Light")) e.igniteForSeconds(3);
             if (SpellUpgrades.perk(p, Spell.SUNBEAM, "Blinding Beam") && e instanceof Mob m && m.getTarget() == p)
                 m.setTarget(null);

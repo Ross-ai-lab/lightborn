@@ -11,24 +11,17 @@ import java.util.List;
  * For defence spells baseDamage is their power (shield or heal), scaled exactly like damage.
  */
 public enum Spell {
-    // Owner, 2026-11-29: 0.8 s, and 1.6 a bolt in play (base 3.2; it was 1.69, 0.6 s).
+    // Owner, 2026-11-29: 0.8 s, 1.5 a bolt in play and 9 mana (base 3; it was 1.69, 0.6 s, 8 mana).
     ARCANE_BOLT(
-            "Arcane Bolt",
-            "minecraft:amethyst_shard",
-            8,
-            16,
-            3.2,
-            1,
-            true,
-            "A fast bolt of arcane force.",
-            Kind.ATTACK),
+            "Arcane Bolt", "minecraft:amethyst_shard", 9, 16, 3, 1, true, "A fast bolt of arcane force.", Kind.ATTACK),
     // Tier 2 and a little stronger (owner, 2026-11-18): 10 damage, was 9, and a 2-block blast, was 1.75.
+    // Owner, 2026-11-29: a bit of all three, 16 mana, 4 s and 3 a hit in play (was 10, 2.5 s, 5).
     FIREBALL(
             "Fireball",
             "minecraft:fire_charge",
-            10,
-            50,
-            10,
+            16,
+            80,
+            6,
             2,
             true,
             "Explodes on impact and sets its targets alight. No block damage.",
@@ -45,12 +38,13 @@ public enum Spell {
             "A ring of ice around you: knocks back hard and freezes what it hits in a block of ice for 3 seconds."
                     + " No damage.",
             Kind.DEFENCE),
+    // Owner, 2026-11-29: a slower rhythm and lighter bolts, 3 s and 3.2 a hit in play (was 2 s, 4).
     CHAIN_LIGHTNING(
             "Arc",
             "minecraft:lightning_rod",
             15,
-            40,
-            8,
+            60,
+            6.4,
             3,
             true,
             "Strikes the enemy you look at, then jumps to 4 more.",
@@ -361,9 +355,9 @@ public enum Spell {
             2.4,
             3,
             true,
-            "Hold to pour a beam of sunlight from the book: it pierces every creature to the first wall, and the undead"
-                    + " take double. The longer you pour, the harder and thicker it burns: from almost nothing at"
-                    + " first to its full power after 3 seconds.",
+            "Hold to pour a beam of sunlight from the book: it pierces every creature to the first wall. The longer"
+                    + " you pour, the harder and thicker it burns: from almost nothing at first to its full power"
+                    + " after 6 seconds.",
             Kind.ATTACK),
     WISPS(
             "Wisps",
@@ -511,7 +505,7 @@ public enum Spell {
             "Blade Ring",
             "minecraft:iron_sword",
             30,
-            300,
+            600, // owner, 2026-11-29: 30 s, once a fight (was 15 s)
             4,
             3,
             true,
