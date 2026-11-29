@@ -106,7 +106,7 @@ public final class NatureSpells {
     /** The field runs half again as far away from the caster as across (owner, 2026-11-22). */
     static final double THORN_LONG = 1.5;
 
-    static final int THORN_TICKS = 160, ROOT_GROW = 8, ROOTS_MAX = 48;
+    static final int THORN_TICKS = 400, ROOT_GROW = 8, ROOTS_MAX = 48; // 20 s (owner, 2026-11-29; was 8)
 
     static final class Thicket {
         final CastContext.Cast cast = CastContext.elemental();

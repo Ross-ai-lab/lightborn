@@ -362,8 +362,8 @@ public enum Spell {
             3,
             true,
             "Hold to pour a beam of sunlight from the book: it pierces every creature to the first wall, and the undead"
-                    + " take double. The longer you pour, the harder and thicker it burns: a quarter of its power at"
-                    + " first, half again its power after 3 seconds.",
+                    + " take double. The longer you pour, the harder and thicker it burns: from almost nothing at"
+                    + " first to its full power after 3 seconds.",
             Kind.ATTACK),
     WISPS(
             "Wisps",
@@ -478,8 +478,8 @@ public enum Spell {
             "Thornfield",
             "minecraft:sweet_berries",
             30,
-            200,
-            1,
+            400, // owner, 2026-11-29: 20 s, as long as it grows (was 10 s, growing 8)
+            1.8, // 0.9 a second in play (was 0.5)
             2,
             true,
             "Roots tear up out of the ground where you aim, in a patch 4 blocks round and half as long again away from"
@@ -489,8 +489,8 @@ public enum Spell {
             "Lightbrand",
             "minecraft:golden_sword",
             25,
-            3600,
-            3,
+            1200, // owner, 2026-11-29: 1 min (was 3), as long as the brand lasts
+            4, // 2 a blow in play (was 1.5)
             2,
             true,
             "For a minute every weapon you hold shines like the Light Sword, lighting the dark round you, and every"
@@ -677,7 +677,7 @@ public enum Spell {
             "minecraft:end_rod",
             60,
             1400, // owner, 2026-11-23: 70 s, and a fifth harder
-            48,
+            120, // owner, 2026-11-29: one huge blow, 60 in play (was 24), his choice over his old no-insta-kill rule
             4,
             true,
             "A pillar of light strikes the monster you look at, up to 32 blocks away, for a huge blow. Only that one"
@@ -942,8 +942,8 @@ public enum Spell {
             "minecraft:firework_rocket",
             40,
             300,
-            10,
-            4,
+            17.4, // owner, 2026-11-29: 8.7 a hit in play (was 5)
+            2, // Uncommon since 2026-11-29 (owner; was Legendary), in Uncommon's one free place
             true,
             "You streak 14 blocks along your gaze as a comet, striking every monster you pass and throwing it aside."
                     + " No fall harm for a moment after.",

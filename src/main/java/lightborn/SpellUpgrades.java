@@ -633,7 +633,7 @@ public final class SpellUpgrades {
                 u("More Damage", "+20% damage.", POWER, .20),
                 u("Less Mana", "Costs 30% less mana.", COST, -.30),
                 u("Wider Area", "The brambles spread 25% wider.", AREA, .25),
-                u("Lasts Longer", "Grows 10 seconds instead of 8.", DURATION, .25),
+                u("Lasts Longer", "Grows 25 seconds instead of 20.", DURATION, .25),
                 perk("Healing Roots", "Standing in your thicket, you heal 1 each second."),
                 u("Shorter Cooldown", "35% shorter cooldown.", COOLDOWN, -.35),
                 perk("Strangling Roots", "Monsters in it cannot move at all."),

@@ -364,8 +364,8 @@ final class SelfTestSpells {
             // Rewind, Twincast (Mend and Angler's Call deleted 2026-11-22).
             {15, 60},
             {4, 10},
-            {30, 200},
-            {25, 3600}, // Lightbrand (owner, 2026-11-22)
+            {30, 400}, // Thornfield (owner, 2026-11-29: 20 s)
+            {25, 1200}, // Lightbrand (owner, 2026-11-29: 1 min)
             {30, 120}, // Ball Lightning
             {30, 300},
             {30, 1200}, // Rewind (owner, 2026-11-22)

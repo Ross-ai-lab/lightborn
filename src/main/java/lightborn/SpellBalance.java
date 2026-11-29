@@ -90,7 +90,7 @@ final class SpellBalance {
                 24,
                 1,
                 .1,
-                "held beam charging 25% to 150%; undead take double (dummies are not undead)");
+                "held beam charging 1% to 100%; undead take double (dummies are not undead)");
         p(Spell.BALL_LIGHTNING, Aim.LOOK, 5, 16, .9, 0, "slow orb zapping the nearest");
         p(Spell.BLADE_RING, Aim.AROUND, 1.8, 2.5, 1, 0, "blades round you");
         p(Spell.CYCLONE, Aim.GROUND, 5, 12, .85, .1, "travelling funnel; lifts and flings");

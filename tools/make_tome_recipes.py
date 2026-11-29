@@ -115,7 +115,7 @@ SPELLS = {
     "fright": (1, ["carved_pumpkin", "rotten_flesh", "gunpowder", "ink_sac"] + ["bone"] * 2),
     "warden_form": (5, ["echo_shard"] * 2 + ["sculk_catalyst", "sculk"]),  # in The Dragon's place, 2026-11-23
     # The eighth shelf (2026-11-23).
-    "comet_dash": (4, ["firework_rocket"] * 2 + ["feather", "glowstone_dust"]),
+    "comet_dash": (2, ["firework_rocket"] * 2 + ["feather"]),
     "doom": (4, ["wither_rose", "bone", "soul_sand", "ink_sac"]),
     "lifebloom": (4, ["flowering_azalea", "glow_berries", "bone_meal", "golden_carrot"]),
 }

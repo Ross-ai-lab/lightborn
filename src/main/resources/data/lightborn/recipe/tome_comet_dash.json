@@ -3,14 +3,14 @@
   "category": "misc",
   "ingredients": [
     "minecraft:book",
-    "minecraft:lapis_block",
-    "minecraft:gold_ingot",
-    "minecraft:diamond",
-    "minecraft:diamond",
+    "minecraft:lapis_lazuli",
+    "minecraft:lapis_lazuli",
+    "minecraft:lapis_lazuli",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
     "minecraft:firework_rocket",
     "minecraft:firework_rocket",
-    "minecraft:feather",
-    "minecraft:glowstone_dust"
+    "minecraft:feather"
   ],
   "result": {
     "id": "lightborn:tome_comet_dash",

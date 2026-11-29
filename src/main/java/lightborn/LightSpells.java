@@ -244,11 +244,11 @@ public final class LightSpells {
      * it. Each pulse of an unbroken pour charges it, full after {@code BEAM_FULL} pulses (3 seconds): power from
      * {@code BEAM_POWER_LOW} to {@code BEAM_POWER_HIGH} of the spell's, width from {@code BEAM_THIN} to
      * {@code BEAM_THICK} of its own. A gap longer than {@code BEAM_BREAK} ticks (the button let go, the mana run dry)
-     * starts it over. The owner chose the weaker start, 25% to 150%, over 50% to 200%.
+     * starts it over. The owner set 1% to 100% (2026-11-29), after 25% to 150% measured 2.9 times too strong.
      */
     static final int BEAM_PULSE = 4, BEAM_FULL = 15, BEAM_BREAK = 10;
 
-    static final double BEAM_POWER_LOW = .25, BEAM_POWER_HIGH = 1.5, BEAM_THIN = .5, BEAM_THICK = 2;
+    static final double BEAM_POWER_LOW = .01, BEAM_POWER_HIGH = 1, BEAM_THIN = .5, BEAM_THICK = 2;
 
     static final class Pour {
         long last = Long.MIN_VALUE / 2;

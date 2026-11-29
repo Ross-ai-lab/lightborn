@@ -41,8 +41,8 @@ final class SelfTestLightSpells {
     }
 
     /**
-     * The beam pierces both, the undead one for double. A fresh pour starts at a quarter of its power; a full charge
-     * pours half again its power; a pulse sooner than the pace is refused (owner, 2026-11-29).
+     * The beam pierces both, the undead one for double. A fresh pour starts at 1% of its power; a full charge
+     * pours all of it; a pulse sooner than the pace is refused (owner, 2026-11-29).
      */
     private static void sunbeam() {
         face();
@@ -267,20 +267,22 @@ final class SelfTestLightSpells {
         clean();
     }
 
-    /** One huge blow to the one monster looked at: it is not killed outright, and its neighbour is untouched. */
+    /**
+     * One huge blow to the one monster looked at, its neighbour untouched. Since 2026-11-29 (owner) the blow is 60 and
+     * may kill outright, so a tough target reads it whole.
+     */
     private static void banish() {
         faceHealed();
         double dmg = Spells.damage(caster, Spell.BANISH);
-        var ravager = mob(EntityTypes.RAVAGER, 7, 0);
+        var struck = tough(7, 0);
         var near = mob(EntityTypes.ZOMBIE, 7, 2);
-        float r0 = ravager.getHealth(), n0 = near.getHealth();
+        float r0 = struck.getHealth(), n0 = near.getHealth();
         boolean cast = cast(Spell.BANISH);
-        float lost = r0 - ravager.getHealth();
+        float lost = r0 - struck.getHealth();
         check(
                 "spell_smite_strikes_one_hard",
-                cast && ravager.isAlive() && lost >= dmg * .5 && near.getHealth() == n0,
-                "lost " + lost + " of " + dmg + " alive=" + ravager.isAlive() + " neighbour lost "
-                        + (n0 - near.getHealth()));
+                cast && lost >= dmg - 1e-3 && near.getHealth() == n0,
+                "lost " + lost + " of " + dmg + " neighbour lost " + (n0 - near.getHealth()));
         clean();
     }
 
