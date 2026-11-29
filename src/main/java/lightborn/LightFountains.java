@@ -111,13 +111,17 @@ final class LightFountains {
         for (int dx : new int[] {-1, 1})
             for (int dz : new int[] {-1, 1})
                 level.setBlockAndUpdate(pos.offset(dx, 0, dz), Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
-        return level.setBlockAndUpdate(pos, CORE.defaultBlockState());
+        level.setBlockAndUpdate(pos, Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
+        return level.setBlockAndUpdate(pos.above(), CORE.defaultBlockState());
     }
 
     private static boolean naturalGround(ServerLevel level, BlockPos feet) {
         if (!DarkNests.dryGround(level, feet)) return false;
         var base = level.getBlockState(feet.below());
         return base.is(BlockTags.DIRT)
+                || base.is(Blocks.GRASS_BLOCK)
+                || base.is(Blocks.PODZOL)
+                || base.is(Blocks.MYCELIUM)
                 || base.is(BlockTags.SAND)
                 || base.is(BlockTags.BASE_STONE_OVERWORLD)
                 || base.is(Blocks.GRAVEL)

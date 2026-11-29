@@ -36,13 +36,14 @@ final class SelfTestLightUpdate {
             var fountain = at.offset(0, 1, -11);
             for (var ground : BlockPos.betweenClosed(fountain.offset(-2, -1, -2), fountain.offset(2, -1, 2))) {
                 level.getChunk(ground.getX() >> 4, ground.getZ() >> 4);
-                level.setBlockAndUpdate(ground, Blocks.STONE.defaultBlockState());
+                level.setBlockAndUpdate(ground, Blocks.GRASS_BLOCK.defaultBlockState());
                 for (int height = 1; height <= 3; height++)
                     level.setBlockAndUpdate(ground.above(height), Blocks.AIR.defaultBlockState());
             }
             boolean placed = LightFountains.place(level, fountain);
+            var core = fountain.above();
             int beforeGift = p.getInventory().countItem(ModItems.SPARK);
-            boolean firstGift = LightFountains.claim(p, fountain), repeated = LightFountains.claim(p, fountain);
+            boolean firstGift = LightFountains.claim(p, core), repeated = LightFountains.claim(p, core);
             int gift = p.getInventory().countItem(ModItems.SPARK) - beforeGift;
             SelfTest.check(
                     "light_fountain_places_and_pays_one_surprise",
@@ -51,9 +52,9 @@ final class SelfTestLightUpdate {
                             && !repeated
                             && gift >= 8
                             && gift <= 24
-                            && level.getBlockState(fountain).getValue(LightFountains.SPENT),
+                            && level.getBlockState(core).getValue(LightFountains.SPENT),
                     fountain + " placed=" + placed + " first=" + firstGift + " repeated=" + repeated + " gift=" + gift
-                            + ", core=" + level.getBlockState(fountain));
+                            + ", core=" + level.getBlockState(core));
             p.getInventory().clearContent();
             p.removeAllEffects();
             level.clockManager().setTotalTicks(clock, 6000);

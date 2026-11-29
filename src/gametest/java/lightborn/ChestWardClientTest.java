@@ -360,10 +360,14 @@ public final class ChestWardClientTest implements FabricClientGameTest {
                 check(LightFountains.place(l, fountain), "The Light Fountain did not place on suitable terrain");
             });
             sp.getServer().runCommand("time set 10500");
-            teleport(sp, Vec3.atBottomCenterOf(fountain).add(-3.25, .75, -4));
+            teleport(sp, Vec3.atBottomCenterOf(fountain).add(-2.75, 0, -2.75));
             ctx.waitTicks(15);
-            ctx.getInput().lookAt(fountain);
+            ctx.getInput().lookAt(fountain.above());
             ctx.waitTicks(20);
+            check(
+                    ctx.computeOnClient(mc -> mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
+                            && hit.getBlockPos().equals(fountain.above())),
+                    "The fountain core could not be targeted from ground level");
             ctx.takeScreenshot("lightborn_light_fountain");
             sp.getServer().runOnServer(server -> {
                 var player = server.getPlayerList().getPlayers().getFirst();

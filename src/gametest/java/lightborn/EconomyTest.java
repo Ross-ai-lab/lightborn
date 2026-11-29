@@ -235,18 +235,38 @@ public class EconomyTest implements FabricClientGameTest {
                         "The retained Sparks did not survive respawn");
                 p.level().getGameRules().set(GameRules.KEEP_INVENTORY, false, server);
                 p.kill(p.level());
-                require(p.getInventory().isEmpty(), "Vanilla inventory drops ran incorrectly");
+                int retained = p.getAttachedOrElse(ModData.SPARKS_AFTER_RESPAWN, 0);
+                require(
+                        p.getInventory().isEmpty() && retained == 3,
+                        "The second death did not save three Sparks for respawn: " + retained);
+                // The second death is at the respawn point. Remove the ground drops before respawning so
+                // picking them up cannot change the inventory we are trying to check.
+                var drops = p.level()
+                        .getEntitiesOfClass(
+                                ItemEntity.class,
+                                p.getBoundingBox().inflate(3),
+                                e -> e.getItem().is(ModItems.SPARK)
+                                        || e.getItem().is(Items.DIAMOND_SWORD));
+                require(
+                        drops.stream()
+                                        .filter(e -> e.getItem().is(ModItems.SPARK))
+                                        .mapToInt(e -> e.getItem().getCount())
+                                        .sum()
+                                == 2,
+                        "The second death did not drop two Sparks");
+                drops.forEach(net.minecraft.world.entity.Entity::discard);
             });
             ctx.waitTicks(25);
             ctx.runOnClient(mc -> mc.player.respawn());
             ctx.waitTicks(40);
             sp.getServer().runOnServer(server -> {
                 var p = server.getPlayerList().getPlayers().getFirst();
+                int sparks = Enchanting.count(p, ModItems.SPARK);
+                int swords = Enchanting.count(p, Items.DIAMOND_SWORD);
                 require(
-                        p.isAlive()
-                                && Enchanting.count(p, ModItems.SPARK) == 3
-                                && Enchanting.count(p, Items.DIAMOND_SWORD) == 0,
-                        "With keep-inventory off, respawn should restore only the retained Sparks");
+                        p.isAlive() && sparks == 3 && swords == 0,
+                        "Respawn with keep-inventory off: alive=" + p.isAlive() + ", Sparks=" + sparks + ", swords="
+                                + swords);
                 p.level().getGameRules().set(GameRules.KEEP_INVENTORY, true, server);
             });
             System.out.println("LIGHTBORN PHASE5 REAL DEATH SPARKS PASS");

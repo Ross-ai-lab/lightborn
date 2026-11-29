@@ -1863,9 +1863,9 @@ of it, at the same apparent size (`NestSmokeView`, texture `tools/make_nest_smok
 ### Light Fountains
 
 Light Fountains are rare Overworld discoveries. The terrain is surveyed in at most one chunk per 48 × 48 chunk region,
-including existing worlds as their chunks load. They appear on open natural ground away from wards and nearby Dark
-Fountains. Their quartz, prismarine, and glowing core mark a peaceful place with one shared reward. Right-click the
-core to discover a cache of gold and amethyst, meet a traveling Pilgrim of the Light, or release a friendly wisp and
+including existing worlds as their chunks load. They appear on open natural ground, including grass, away from wards
+and nearby Dark Fountains. A raised, glowing core sits on a quartz pedestal within a prismarine rim. Right-click it
+to discover a cache of gold and amethyst, meet a traveling Pilgrim of the Light, or release a friendly wisp and
 receive a healing blessing. Every outcome grants Sparks. A claimed fountain stays lit and has given its reward.
 
 ## 10. Bosses
