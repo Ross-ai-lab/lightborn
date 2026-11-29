@@ -120,7 +120,8 @@ final class SelfTestCleanse {
                     null);
             first.setAttached(ModData.WARD_TIER, Balance.WARD_RADII.length - 1); // the largest ward, bought with Sparks
             LightWards.claim(level, chest, first);
-            for (int x = 45; x <= 56; x++)
+            int largestRadius = LightWards.radiusFor(first);
+            for (int x = largestRadius - 3; x <= largestRadius + 8; x++)
                 for (int z = -30; z <= 30; z++) {
                     level.setBlockAndUpdate(center.offset(x, -1, z), Blocks.STONE.defaultBlockState());
                 }
@@ -128,7 +129,7 @@ final class SelfTestCleanse {
             check(
                     "hunt_reaches_largest_ward",
                     approach != null
-                            && approach.blockPosition().distSqr(chest) > 48 * 48
+                            && approach.blockPosition().distSqr(chest) > largestRadius * largestRadius
                             && !LightWards.covers(level, approach.blockPosition())
                             && approach.getAttributeValue(Attributes.FOLLOW_RANGE) > approach.distanceTo(first),
                     approach == null ? "no approach" : approach.position());
@@ -145,7 +146,7 @@ final class SelfTestCleanse {
             level.setBlockAndUpdate(chest, Blocks.AIR.defaultBlockState());
             testBossRoster(center, box, first, now);
             level.setBlockAndUpdate(chest, ModItems.LIGHT_CHEST.defaultBlockState());
-            // The boundary checks below are laid out for an 18-block ward: the owner has bought it up to there.
+            // Exercise the boundary with an upgraded ward as well as the starting ward.
             first.setAttached(ModData.WARD_TIER, 2);
             LightWards.claim(level, chest, first);
             testWard(chest, first);
@@ -366,6 +367,7 @@ final class SelfTestCleanse {
     }
 
     private static void testWard(BlockPos chest, FakePlayer player) {
+        int radius = LightWards.radiusAt(level, chest);
         var mutantType = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse("mutantmonsters:mutant_creeper"));
         var mutant = (Mob) mutantType.create(level, EntitySpawnReason.NATURAL);
         // Make the underlying vanilla checks pass so this comparison isolates the actual mixin veto.
@@ -384,8 +386,8 @@ final class SelfTestCleanse {
             var naturalCheck = NaturalSpawner.class.getDeclaredMethod(
                     "isValidPositionForMob", ServerLevel.class, Mob.class, double.class);
             naturalCheck.setAccessible(true);
-            var inside = Vec3.atBottomCenterOf(chest.east(18));
-            var outside = Vec3.atBottomCenterOf(chest.east(19));
+            var inside = Vec3.atBottomCenterOf(chest.east(radius));
+            var outside = Vec3.atBottomCenterOf(chest.east(radius + 1));
             candidate.setPos(inside);
             boolean ordinaryInside = (boolean) naturalCheck.invoke(null, level, candidate, 1024.0);
             candidate.getAttribute(Attributes.MAX_HEALTH).setBaseValue(Monsters.HEAVY_HEALTH);
@@ -394,7 +396,7 @@ final class SelfTestCleanse {
             boolean heavyOutside = (boolean) naturalCheck.invoke(null, level, candidate, 1024.0);
             mutant.setPos(inside);
             boolean mutantVeto = LightWards.preventsNaturalSpawn(level, mutant);
-            var rim = Vec3.atCenterOf(chest).add(19, 3, 0);
+            var rim = Vec3.atCenterOf(chest).add(radius + 1, 3, 0);
             candidate.snapTo(rim.x, rim.y, rim.z);
             candidate.tickCount = 30;
             candidate.setPos(rim.add(-12, -6, 0));
@@ -434,16 +436,16 @@ final class SelfTestCleanse {
             pet.discard();
 
             var creeper = EntityTypes.CREEPER.create(level, EntitySpawnReason.COMMAND);
-            var protectedBlock = chest.east(18);
-            var exposedBlock = chest.east(19);
+            var protectedBlock = chest.east(radius);
+            var exposedBlock = chest.east(radius + 1);
             Vec3 blast = Vec3.atCenterOf(exposedBlock).add(-0.55, 0, -1.25);
             var pig = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
-            pig.setPos(Vec3.atBottomCenterOf(chest.offset(21, 0, -2)));
+            pig.setPos(Vec3.atBottomCenterOf(chest.offset(radius + 3, 0, -2)));
             pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
             pig.setHealth(pig.getMaxHealth());
             level.addFreshEntity(pig);
             var shelteredPig = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
-            shelteredPig.setPos(Vec3.atBottomCenterOf(chest.offset(16, 0, -2)));
+            shelteredPig.setPos(Vec3.atBottomCenterOf(chest.offset(radius - 2, 0, -2)));
             level.addFreshEntity(shelteredPig);
             level.setBlockAndUpdate(protectedBlock, Blocks.GLASS.defaultBlockState());
             level.setBlockAndUpdate(exposedBlock, Blocks.GLASS.defaultBlockState());

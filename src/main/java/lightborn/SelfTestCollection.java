@@ -330,7 +330,8 @@ final class SelfTestCollection {
         boolean migrated = true;
         var ops = net.minecraft.nbt.NbtOps.INSTANCE;
         for (int tier = 0; tier < formerRadii.length; tier++) {
-            var saved = LightWards.Owner.CODEC.encodeStart(ops, new LightWards.Owner(p.getUUID(), formerRadii[tier]))
+            var saved = LightWards.Owner.CODEC
+                    .encodeStart(ops, new LightWards.Owner(p.getUUID(), formerRadii[tier]))
                     .getOrThrow();
             var loaded = LightWards.Owner.CODEC.parse(ops, saved).getOrThrow();
             migrated &= loaded.player().equals(p.getUUID()) && loaded.radius() == Balance.WARD_RADII[tier];
@@ -357,7 +358,7 @@ final class SelfTestCollection {
                         && snapshot.regions() == 0
                         && snapshot.regionTotal() == 0
                         && snapshot.bestiaryTotal() == 0
-                        && snapshot.wardRadius() == 48,
+                        && snapshot.wardRadius() == Balance.WARD_RADII[Balance.WARD_RADII.length - 1],
                 snapshot);
         var buffer = Unpooled.buffer();
         try {

@@ -1159,8 +1159,12 @@ final class SelfTestSpells {
             keep[1] = pig;
             Vec3 aim = SpellKit.aimPoint(caster, ArcaneSpells.WELL_RANGE);
             ok[0] = castTome(Spell.GRAVITY_WELL);
-            check("spell_gravity_well_core_emits_block_light", aim != null
-                    && level.getBlockState(BlockPos.containing(aim.add(0, 1.2, 0))).is(Blocks.LIGHT), null);
+            check(
+                    "spell_gravity_well_core_emits_block_light",
+                    aim != null
+                            && level.getBlockState(BlockPos.containing(aim.add(0, 1.2, 0)))
+                                    .is(Blocks.LIGHT),
+                    null);
             num[0] = ArcaneSpells.live("wells");
             num[1] = Math.hypot(pig.getX() - (base.getX() + 8.5), pig.getZ() - (base.getZ() + 0.5));
         });

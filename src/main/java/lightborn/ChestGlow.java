@@ -159,7 +159,7 @@ final class ChestGlow {
         return true;
     }
 
-    /** Takes back every light this chest owns, the dome's field included (wards reach 48, so look 64 out). */
+    /** Takes back every light this chest owns, the dome's field included (look 64 out to include old 48-block wards). */
     static void remove(ServerLevel l, BlockPos chest) {
         CURSOR.remove(chest);
         for (int x = (chest.getX() - 64) >> 4; x <= (chest.getX() + 64) >> 4; x++)

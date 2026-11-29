@@ -1330,11 +1330,11 @@ public final class WorkSpells {
 
     private static void land(Mote m, BlockPos cell) {
         BlockState there = m.level.getBlockState(cell);
-        boolean room =
-                (there.isAir() || there.canBeReplaced() && there.getFluidState().isEmpty()
-                                || StoryGlow.owns(m.level, cell, there))
-                        && !there.is(GlowMote.MOTE)
-                        && m.level.mayInteract(m.owner, cell);
+        boolean room = (there.isAir()
+                        || there.canBeReplaced() && there.getFluidState().isEmpty()
+                        || StoryGlow.owns(m.level, cell, there))
+                && !there.is(GlowMote.MOTE)
+                && m.level.mayInteract(m.owner, cell);
         Vec3 c = Vec3.atCenterOf(cell);
         boolean bright = SpellUpgrades.perk(m.owner, Spell.WAYGLOW, "Bright Motes");
         if (room)
