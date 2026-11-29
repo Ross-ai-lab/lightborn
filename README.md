@@ -1,7 +1,7 @@
 # Lightborn
 
 A Minecraft Java mod for **Minecraft 26.3 on Fabric** that turns survival into *Path of Exile 2, in Minecraft*:
-93 spells in twelve schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
+94 spells in twelve schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
 chasing; a Chest of Light that is both your home's ward and a collection book; and a chained Light Dragon with a story
 of his own.
 
@@ -624,11 +624,11 @@ ticking, clearing and the shared damage hooks fan out from `SpellSchools`:
 |---|---|---|
 | Arcane | `ArcaneSpells` | Arcane Bolt, Gravity Well, Trap, Mirror Ward, Rewind, Twincast, Mana Tempest, Time Stop |
 | Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall |
-| Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash, Orb of Storms |
+| Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash, Orb of Storms, Spark |
 | Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb |
 | Earth | `EarthSpells` | Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal |
 | Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify |
-| Light | `LightSpells` | Light, Incinerate, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Lightbrand, Blade Ring, Ward, Light Bridge, Light Steed |
+| Light | `LightSpells` | Light, Incinerate, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Fire Infusion, Blade Ring, Ward, Light Bridge, Light Steed |
 | Hex | `HexSpells` | Essence Drain, Contagion, Chain Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt, Bonestorm |
 | Travel | `TravelSpells` | Blink, Tether, Transpose, Moongate, Homeward, Updraft, Comet Dash, Flight |
 | Form | `FormSpells` | Wolf, Bear, Spider, Blaze and Warden Form, Spirit Walk, Shrinking, Gills, Gigantify |
@@ -750,7 +750,7 @@ Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was 
 | Tier | Rarity | Spells |
 |---|---|---|
 | 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Spirit Walk (19) |
-| 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Lightbrand, Trap, Owl Sight, Moongate, Comet Dash, Cyclone (21) |
+| 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Fire Infusion, Trap, Owl Sight, Moongate, Comet Dash, Cyclone, Spark (22) |
 | 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Updraft, Book of Souls, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall (24) |
 | 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter (19) |
 | 5 | Mythic | Comet, Flight, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form (10) |
@@ -843,7 +843,7 @@ and after a restart they leave air. The Light Steed is never saved with the worl
 | Halo Disc | attack | 3.7 a cut | 24 | 3 s | 5 | owner, 2026-11-29: 24 mana, 3 s (was 12, 1.5 s), then lighter cuts, 1.85 in play (was 3); a spinning blade of light flies 14 blocks (or to a wall) and back, cutting each creature once going and once coming |
 | Stone Wall | defence | - | 10 | 10 s | 5 | a wall 8 wide (owner, 2026-11-22) and 3 high rises across your gaze where you look (12), row by row, pushing aside what stands there; crumbles after 10 s |
 | Light Bridge | utility | - | 20 | 5 s | 5 | a path of light runs 24 blocks from your feet along your gaze, two blocks a tick, a block up or down in every two as you look: over gaps, water, lava and goo, stopping at a wall; it stands 30 s |
-| Incinerate | attack | 2.4 a pulse, charging 1% to 100% | 4 a pulse | none | 10 | Hold for a stream of fire that hits through creatures up to the first wall, with a base reach of 24 blocks. Each pulse is at least 4 ticks apart. It starts at 1% power and half width, and reaches full power and double width after 6 s of uninterrupted casting. A gap of more than half a second resets the charge. Existing tomes keep the item ID `tome_sunbeam`. |
+| Incinerate | attack | 2.4 a pulse, charging 1% to 100% | 4 a pulse | none | 10 | Hold for a stream of fire that hits through creatures up to the first wall, with a base reach of 24 blocks. Each pulse is at least 4 ticks apart. It starts at 1% power and half damage radius, and reaches full power and double damage radius after 6 s of uninterrupted casting. The visible stream starts as a thin line of embers and gradually grows into a broad flame. A gap of more than half a second resets the charge. Existing tomes keep the item ID `tome_sunbeam`. |
 | Ward (was Sanctuary; owner, 2026-11-22) | defence | - | 35 | 2 min | 10 | a ward 5 round where you stand, 20 s, drawn as the Chest of Light's own dome (a `ward_aura` marked as a spell's: no membrane holds you crossing it, and it lights the blocks inside as the chest's ward does, owner 2026-11-22): monsters are thrust out and cannot step in, and any shot not a player's stops at its edge. Its tome keeps the id `tome_sanctuary`, so tomes already found stay good |
 | Light Steed (was Spirit Steed; owner, 2026-11-22) | utility | - | 100 | 4 min | 10 | a tame, saddled horse of light, as swift as the swiftest horse, for 2 minutes: only you ride and steer it, it takes no fall and no player's blow, cannot breed, opens no inventory and drops nothing; at night it lights the ground round its rider like one more piece of Light gear (`LightGear.radiance`); it fades the moment you leave it, and casting again calls a fresh one. Its tome keeps the id `tome_spirit_steed` |
 | Starfall | attack | 15.5 a star | 40 | 18 s | 15 | owner, 2026-11-29: double damage, 15 s (was 7, 10 s), then 35 stars at 7.75 a star in play on an 18 s cooldown; for 6 s (owner, 2026-11-22), thirty-five small stars (owner, 2026-11-29; it was twenty-four) fall over the place you aim at (32), within 6 of it, each bursting in r 1.8 |
@@ -887,7 +887,7 @@ Rewind, Twincast).
 | Wayglow | mining | - | 4 | 0.5 s | 1 | a mote of light flies up to 32 blocks and stays where it lands, or where its flight ends, lighting the place like a torch for good; a Bright Mote is the same block at twice the size (`large=true`) |
 | Tether | utility | - | 15 | 3 s | 5 | a line of light (24) pulls you to the block you aim at, past any creature in the way; pulling a creature to you is the Lasso perk and a soft landing the Soft Landing upgrade (owner, 2026-11-22) |
 | Thornfield | attack | 1.8 a second | 30 | 20 s | 5 | owner, 2026-11-29: lasts the whole fight, 20 s on a 20 s cooldown, 0.9 a second in play (was 8 s, 10 s, 0.5). Roots grow for 20 s in an oval where you aim. The thicket gives off temporary light, slows monsters by 22.5%, and cuts them once a second. |
-| Lightbrand | attack | 4 base, 2 extra damage in play | 100 | 3 min | 5 | The brand lasts 3 min. Equipped swords, axes, maces and tridents shed golden light and embers. Equipping a weapon while the spell is active gives a golden flash, a chime, and an action-bar cue. Each melee blow adds 2 damage at neutral Spell Power and ignites the target for 3 s. |
+| Fire Infusion | attack | 4 base, 2 extra damage in play | 100 | 3 min | 5 | Lasts 3 min. Held weapons in either hand shed golden light and embers. Equipping one gives a flash, chime and action-bar cue. Weapon hits add 2 damage at neutral Spell Power and ignite the target for 3 s. Swords, axes, spears, maces, staves, bows, crossbows, crossbow rockets, tridents and modded weapons use the same rules. Arrows and thrown weapons carry the infusion active at launch. Existing tomes keep the item ID `tome_lightbrand`. |
 | Ball Lightning | attack | 3 a zap | 30 | 6 s | 10 | a luminous orb passes through blocks for 8 s at 0.104 blocks per tick, zapping the three monsters nearest it within 5 every 12–13 ticks, 20% fewer zaps |
 | Blade Ring | attack | 4 a cut | 30 | 30 s | 10 | owner, 2026-11-29: 30 s, once a fight (was 15 s), then an 8 s spin (was 10 s); three glowing swords circle you 2.5 out for 8 s; a monster within the ring is cut every 10 ticks (more blades, more often) |
 | Rewind | defence | - | 30 | 60 s | 10 | marks where you stand; 10 s later (owner, 2026-11-22), counting down on the action bar as Homeward does, you are pulled back there, facing as you did, with the health you had then if it was more; a blow that would kill you meanwhile pulls you back at once instead; a lilac column marks the spot |
@@ -906,15 +906,14 @@ Passing lights fade quickly and use open space.
 | Tether | 50% farther · 30% less mana · 25% shorter cooldown | Soft Landing (you take no fall damage after a pull) · pulls nearly twice as fast · Running Start (speed I for 4 seconds after the line lands you) | Lasso (a creature in your aim is pulled to you; it does nothing to bosses) · Slingshot (flung on past the block and up) · Double Line (one more tether within 3 s, free) |
 | Wayglow | 50% farther · 30% less mana · 25% shorter cooldown | throws three motes in a spread instead of one · Gentle Light (each throw heals you a heart) · Feather Fall (slow Falling for 5 seconds when you throw, to mark a drop and take it) | Bright Motes (twice the size, easy to spot) · Flare (monsters within 16 of the landing glow 10 s) · Kindled Stride (breaking a mote gives a second of Speed I, adding up, at most a minute) |
 | Thornfield | +20% damage · 30% less mana · 25% wider | grows 25 seconds instead of 20 · Healing Roots (standing in your thicket, you heal 1 each second) · 35% shorter cooldown | Strangling Roots (monsters cannot move) · Venom Thorns (poison) · Last Bloom (bursts at the end for triple) |
-| Lightbrand | +20% damage · 30% less mana · 50% longer | Searing Brand (branded blows set monsters alight for 3 seconds) · Brand Guard (resistance I while the brand burns) · 40% shorter cooldown | Cleave (monsters within 2.5 of the target struck too) · Radiant Thirst (a blow heals half a heart) · Mana Edge (2 mana a blow) |
+| Fire Infusion | +20% damage · 30% less mana · 50% longer | Searing Brand (branded blows set monsters alight for 3 seconds) · Brand Guard (resistance I while the brand burns) · 40% shorter cooldown | Cleave (monsters within 2.5 of the target struck too) · Radiant Thirst (a blow heals half a heart) · Mana Edge (2 mana a blow) |
 | Ball Lightning | +20% damage · 30% less mana · 50% longer | zaps 40% farther · zaps five monsters at a time instead of three · Mana Spark (1 mana back for each zap) | Homing Orb · Thunderclap (bursts at the end for triple within 4) · Stunning Arc (zapped monsters held a second) |
 | Blade Ring | +20% damage · 30% less mana · 50% longer | the ring is 40% wider · five blades instead of three, so they cut more often · Bleeding Blades (the blades make monsters bleed for 3 seconds) | Parry (monsters' shots knocked out of the air) · Bladestorm (at the end the blades strike the nearest monsters for double) · Whirling Guard (cuts throw back) |
 | Rewind | waits 50% longer · 30% less mana · 25% shorter cooldown | Safe Return (resistance II for 3 seconds after it pulls you back) · Swift Return (speed II for 4 seconds after it pulls you back) · Shadow Return (invisible for 3 seconds after it pulls you back, and the monsters hunting you lose you) | Cleansing Return (harmful effects and fire gone) · Mana Rewind (mana back too) · Parting Shock (monsters within 4 of where you leave struck and thrown) |
 | Eclipse | 25% longer · 30% less mana · 15% shorter cooldown | Shadow Strength (strength I for 20 seconds) · Shadow Cloak (resistance I for 20 seconds) · Shadow Mana (15 mana back) | Shadow Strike (the spell that ends it strikes double) · Night Runner (Speed II while hidden) · Dark Mend (Regeneration I while hidden) |
 | Twincast | waits 50% longer · 30% less mana · Quick Echo (the echo comes twice as soon) | Echo Ward (each echo gives you Absorption I for 10 seconds) · Echo Sparks (each echo strikes the 2 nearest monsters within 8 for 3) · twins your next two spells, not one | Triple Cast (a third cast) · Mana Echo (5 mana an echo) · Empowered Echo (echoes a quarter stronger) |
 
-- **Lightbrand** strikes on the `player_attack` damage type only (melee and sweeps), never on its own or another spell's
-  hit, so it cannot loop.
+- **Fire Infusion** applies to player melee and sweep damage, spear damage and shots from infused weapons. Spell damage cannot trigger the infusion again.
 - **Rewind** is lost if you change dimension first. Its death save runs on `ALLOW_DEATH`, registered before the
   Second Dawn gear perk so the mark is spent first; it brings you back with at least half a heart, puts you
   out, and never stops `/kill`.
@@ -1138,7 +1137,7 @@ Target   = Basic target x 1.25^(tier - 1)           Balance = Strength / Target
   for spells centred on you.
 - **The geometric mean** values area damage with diminishing returns: hitting all five equally is worth sqrt(5) =
   2.24 of a single-target spell, not 5, because a pack is not always there.
-- **Ready** = min(1, 60 s / cooldown): a fight starts about once a minute. Lightbrand can carry into later fights while it is on cooldown, so its duration is used instead. A 4-minute cooldown on an ordinary cast is there for a
+- **Ready** = min(1, 60 s / cooldown): a fight starts about once a minute. Fire Infusion can carry into later fights while it is on cooldown, so its duration is used instead. A 4-minute cooldown on an ordinary cast is there for a
   quarter of them.
 - **Reliability** (0.7 to 1): how much of the damage lands on monsters that move. 1 for instant, homing or
   looked-at hits; 0.9 for a fast projectile; 0.7 for Comet, which lands 3 s late.
@@ -1154,7 +1153,7 @@ Target   = Basic target x 1.25^(tier - 1)           Balance = Strength / Target
 
 Reach, reliability and side are judgement, set per spell in `SpellBalance.PROFILES` with a one-line reason each;
 everything else is measured. A new attack spell needs a profile there, or the bench lists it under Problems unweighed.
-Forms and Lightbrand fight with a sword blow every 13 ticks as hard as the caster's Attack Damage (an iron sword's 6,
+Forms and Fire Infusion fight with a sword blow every 13 ticks as hard as the caster's Attack Damage (an iron sword's 6,
 raised by a form's strength), and the same blows with no spell are subtracted, so only what the spell adds counts.
 
 **No spell deals more to the undead** (owner, 2026-11-29: "remove undead bonus, remove it from every spell"; Incinerate
@@ -1170,30 +1169,32 @@ persistent area effects, and impact. Translate those cues into original Minecraf
 
 The cast and impact frames used for this pass are in the skill previews for
 [Bonestorm](https://poe2db.tw/us/Bonestorm), [Orb of Storms](https://poe2db.tw/us/Orb_of_Storms),
-[Eye of Winter](https://poe2db.tw/us/Eye_of_Winter), [Frost Bomb](https://poe2db.tw/us/Frost_Bomb), and [Incinerate](https://poe2db.tw/us/Incinerate).
+[Eye of Winter](https://poe2db.tw/us/Eye_of_Winter), [Frost Bomb](https://poe2db.tw/us/Frost_Bomb), [Incinerate](https://poe2db.tw/us/Incinerate), and [Spark](https://poe2db.tw/us/Spark).
 
-### Eye of Winter, Orb of Storms, Bonestorm, Frost Bomb, and Flame Wall
+### Eye of Winter, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, and Spark
 
-All five tomes follow the standard crafting, shop and tiered drop rules. The table gives damage in play at neutral
+These six tomes follow the standard crafting, shop and tiered drop rules. The table gives damage in play at neutral
 Spell Power, before crits and upgrades. The radius, reach and durations here are base values.
 
 | Tome | Rarity | Mana | Cooldown | Damage and behavior |
 |---|---|---:|---:|---|
-| Eye of Winter | Legendary | 30 | 8 s | A luminous frost vortex flies straight for 3 s, shedding shards in a rotating spiral. The shards slow and deal 2.75 health each. The vortex stops at walls. |
-| Orb of Storms | Rare | 25 | 8 s | Place one stationary orb up to 20 blocks away. Its visible blue aura marks the six-block radius. For 6 s it strikes the nearest visible monster in it each second for 3.2 health. A different Storm cast within the orb's reach can trigger a half-power strike once a second. |
-| Bonestorm | Rare | 30 | 6 s | A tap fires one spike. Hold for up to 1.2 s while five 3D bone spikes assemble in a fan in front of the caster. On release or full charge they launch from those positions. Each spike deals 3 health. Works with the staff and all five Spellstone controls. |
-| Frost Bomb | Rare | 25 | 6 s | An ice crystal rises from the aimed ground up to 20 blocks away. Three expanding waves deal a quarter of the burst damage and slow monsters within 3.5 blocks. It bursts for 4.5 health after 2 s. |
+| Eye of Winter | Legendary | 30 | 8 s | A luminous frost vortex advances straight at 0.093 blocks per tick for 3 s and stops at walls. Its rotating shards deal 2.75 health and slow. Each monster hit has one 20% roll per cast to freeze for 2 s. Mighty enemies are rooted instead. |
+| Orb of Storms | Rare | 25 | 8 s | Place one stationary orb up to 20 blocks away. Its visible blue aura marks the six-block radius. For 6 s it strikes every monster within its six-block radius each second for 1.5 health each. A different Storm cast within reach can trigger a half-power strike across the same area once a second. |
+| Bonestorm | Rare | 30 | 6 s | A tap fires one spike. Hold for up to 5 s while 35 3D bone spikes gather in layers. On release or full charge they launch from those positions. Each spike deals 0.7 health. Works with the staff and all five Spellstone controls. |
+| Frost Bomb | Rare | 25 | 6 s | An ice crystal rises from the aimed ground up to 20 blocks away. Three expanding waves deal a quarter of the burst damage and slow monsters within 3.5 blocks. The waves arrive at 1.5, 3 and 4.5 s. The bomb bursts for 4.5 health after 6 s. |
 | Flame Wall | Rare | 30 | 9 s | A seven-block wall rises across the aimed ground up to 18 blocks away. It lasts 5 s and deals 2.5 health per second to monsters within 1.65 blocks of the flame line. Your arrows and spell shots passing through it catch fire. |
+| Spark | Uncommon | 18 | 2.25 s | Seven white-blue sparks turn and flicker as they follow the ground, illuminating nearby blocks and bouncing off walls. Each lasts up to 2 s and disappears on hitting a monster, dealing 1.5 health. |
 
 Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20% shorter cooldown**.
 
 | Tome | Tier II | Tier III |
 |---|---|---|
 | Eye of Winter | 4 s duration · shards fly 40% farther · Slowness II | Frozen Wake slows monsters around the eye · Twin Eyes sends two reduced-power vortices · Last Flurry releases a ten-shard final spiral |
-| Orb of Storms | 30% wider · 8 s duration · each strike slows | Forked Storm chains to a second enemy · Thunderclap bursts when the orb expires · Storm Surge makes bonus strikes full-power |
+| Orb of Storms | 30% wider · 8 s duration · each strike slows | Forked Storm arcs to one enemy within 3 blocks beyond the aura for half damage · Thunderclap bursts when the orb expires · Storm Surge makes bonus strikes full-power |
 | Bonestorm | 25% farther · one extra spike · each hit slows | Marrow Lance pierces once · Bone Shrapnel hits nearby enemies · Marrow Leech heals on direct hits |
 | Frost Bomb | 30% wider · 30% farther cast · Slowness II | Crystal Lock roots on the burst · Shatter Ring throws targets outward · Ice Aftershock bursts a second time |
 | Flame Wall | 40% wider · 7 s duration · the wall slows | Kindled Shots adds direct damage to shots through it · Cinder Wake leaves targets burning · Cross Wall adds a perpendicular wall |
+| Spark | two extra sparks · sparks last 3 s · Static Shock slows on hit | Fork on Hit arcs to a nearby monster for half damage · Live Wire speeds up bounced sparks · Ground Surge leaves a small delayed burst at each hit |
 
 ### Night Vision is scarce
 
@@ -2580,10 +2581,9 @@ Faults the owner has asked to have fixed, oldest first.
 The owner's list (2026-11-23), after comparing Lightborn with Path of Exile 2's classic spells. Not built yet; each
 needs a design pass (school, tier, numbers, three upgrade tiers) before it is added. Lightborn already covers Fireball,
 Ice Nova, Arc, Ball Lightning, Comet, Essence Drain, Contagion, Bone Cage (Cage), Enfeeble (Weaken), minions (Book of
-Souls), the wolf and bear shapeshifts, and the five tomes documented under Eye of Winter.
+Souls), the wolf and bear shapeshifts, and the six tomes documented under Eye of Winter.
 
 | Spell | In Path of Exile 2 | Likely school |
 |---|---|---|
-| Spark | a spray of erratic sparks that bounce along the ground | Storm |
 | Ember Fusillade | a volley of embers held over you, then fired together | Fire |
 | Frostbolt | a slow piercing bolt of ice that chills | Frost |

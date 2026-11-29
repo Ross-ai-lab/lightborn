@@ -481,14 +481,14 @@ public enum Spell {
                     + " you, for 8 seconds: monsters in them are slowed and cut every second.",
             Kind.ATTACK),
     LIGHTBRAND(
-            "Lightbrand",
+            "Fire Infusion",
             "minecraft:golden_sword",
             100,
             3600,
             4, // 2 extra damage per blow at neutral Spell Power
             2,
             true,
-            "For 3 minutes the weapons you hold shed golden light. Your melee blows deal 2 extra damage"
+            "For 3 minutes the weapons you hold shed golden light. Your weapon hits deal 2 extra damage"
                     + " at neutral Spell Power and set targets alight.",
             Kind.ATTACK),
     BALL_LIGHTNING(
@@ -967,27 +967,27 @@ public enum Spell {
             5.5,
             4,
             true,
-            "A frost vortex flies straight for 3 seconds, shedding a spiral of ice shards as it travels. The shards slow what they hit.",
+            "A slow frost vortex flies straight for 3 seconds, shedding a spiral of ice shards. The shards slow their targets and sometimes freeze them for 2 seconds.",
             Kind.ATTACK),
     ORB_OF_STORMS(
             "Orb of Storms",
             "minecraft:lightning_rod",
             25,
             160,
-            6.4,
+            3,
             3,
             true,
-            "Place a storm orb where you aim. It strikes the closest monster each second for 6 seconds. Casting other storm spells nearby calls extra strikes.",
+            "Place a storm orb where you aim. It strikes every monster within 6 blocks each second for 6 seconds. Casting other storm spells nearby calls extra strikes.",
             Kind.ATTACK),
     BONESTORM(
             "Bonestorm",
             "minecraft:bone_block",
             30,
             120,
-            6,
+            1.4,
             3,
             true,
-            "Hold the cast to gather up to five bone spikes over 1.2 seconds. Release to hurl them in a tight fan, or throw automatically when full.",
+            "Hold the cast to gather up to 35 bone spikes over 5 seconds. Release to hurl them in a tight fan, or throw automatically when full.",
             Kind.ATTACK),
     FROST_BOMB(
             "Frost Bomb",
@@ -997,7 +997,7 @@ public enum Spell {
             9,
             3,
             true,
-            "Raise an ice crystal from the ground where you aim. Three pulses slow and hurt nearby monsters, then the crystal bursts after 2 seconds.",
+            "Raise an ice crystal from the ground where you aim. Three pulses slow and hurt nearby monsters, then the crystal bursts after 6 seconds.",
             Kind.ATTACK),
     FLAME_WALL(
             "Flame Wall",
@@ -1008,6 +1008,16 @@ public enum Spell {
             3,
             true,
             "Raise a seven-block wall of flame for 5 seconds. It burns monsters in its path and kindles your arrows and spell projectiles passing through.",
+            Kind.ATTACK),
+    SPARK(
+            "Spark",
+            "minecraft:lightning_rod",
+            18,
+            45,
+            3,
+            2,
+            true,
+            "Scatter seven sparks that skitter along the ground and ricochet off walls. Each spark vanishes when it strikes a monster or after 2 seconds.",
             Kind.ATTACK);
 
     /** What a spell is for; only ATTACK spells deal damage. */

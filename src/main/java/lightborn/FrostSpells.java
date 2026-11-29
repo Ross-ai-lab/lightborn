@@ -17,6 +17,7 @@ import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -108,7 +109,8 @@ public final class FrostSpells {
     private static final DustParticleOptions WINTER_TRACE = new DustParticleOptions(0xD0F0FF, .48f);
     private static final List<WinterEye> WINTER_EYES = new ArrayList<>();
     private static final List<FrostBomb> FROST_BOMBS = new ArrayList<>();
-    private static final int FROST_BOMB_TICKS = 40;
+    private static final int FROST_BOMB_TICKS = 120;
+    private static final double WINTER_EYE_SPEED = .31 * .30;
 
     private static final class WinterEye {
         final ServerPlayer owner;
@@ -118,15 +120,17 @@ public final class FrostSpells {
         final int life, shardLife;
         final double damage;
         final boolean wake, flurry;
+        final Set<LivingEntity> freezeAttempts;
         final Vec3 heading;
         Vec3 position;
         int age, heat;
 
-        WinterEye(ServerPlayer owner, Vec3 position, Vec3 heading, double damage) {
+        WinterEye(ServerPlayer owner, Vec3 position, Vec3 heading, double damage, Set<LivingEntity> freezeAttempts) {
             this.owner = owner;
             this.level = owner.level();
             this.position = position;
             this.heading = heading;
+            this.freezeAttempts = freezeAttempts;
             this.damage = damage;
             life = SpellUpgrades.scaleInt(Spell.EYE_OF_WINTER, DURATION, 60);
             shardLife = SpellUpgrades.scaleInt(Spell.EYE_OF_WINTER, REACH, 7);
@@ -143,10 +147,11 @@ public final class FrostSpells {
     static boolean eyeOfWinter(ServerLevel level, ServerPlayer p, double damage) {
         Vec3 look = p.getLookAngle();
         Vec3 start = p.getEyePosition().add(look.scale(.75));
+        Set<LivingEntity> freezeAttempts = new java.util.HashSet<>();
         if (perk(p, Spell.EYE_OF_WINTER, "Twin Eyes")) {
-            WINTER_EYES.add(new WinterEye(p, start, look.yRot(-.17f), damage * .65));
-            WINTER_EYES.add(new WinterEye(p, start, look.yRot(.17f), damage * .65));
-        } else WINTER_EYES.add(new WinterEye(p, start, look, damage));
+            WINTER_EYES.add(new WinterEye(p, start, look.yRot(-.17f), damage * .65, freezeAttempts));
+            WINTER_EYES.add(new WinterEye(p, start, look.yRot(.17f), damage * .65, freezeAttempts));
+        } else WINTER_EYES.add(new WinterEye(p, start, look, damage, freezeAttempts));
         sound(level, start, SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.6f);
         return true;
     }
@@ -160,7 +165,7 @@ public final class FrostSpells {
                 it.remove();
                 continue;
             }
-            Vec3 from = eye.position, next = from.add(eye.heading.scale(.31));
+            Vec3 from = eye.position, next = from.add(eye.heading.scale(WINTER_EYE_SPEED));
             if (!level.hasChunkAt(BlockPos.containing(next))
                     || level.clip(new ClipContext(
                                             from, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, eye.owner))
@@ -195,17 +200,25 @@ public final class FrostSpells {
             double angle = phase + i * Math.PI * 2 / count;
             Vec3 direction = new Vec3(Math.cos(angle), Math.sin(2 * angle) * .055, Math.sin(angle));
             Vec3 start = eye.position.add(direction.scale(.22));
-            Spells.shoot(eye.owner, Spell.EYE_OF_WINTER, start, direction.scale(.94), eye.damage, 0, eye.shardLife)
-                    .heat = eye.heat;
+            var shard = Spells.shoot(
+                    eye.owner, Spell.EYE_OF_WINTER, start, direction.scale(.94), eye.damage, 0, eye.shardLife);
+            shard.heat = eye.heat;
+            shard.freezeAttempts = eye.freezeAttempts;
             line(eye.level, start, start.add(direction.scale(.72)), WINTER_TRACE, .27);
         }
     }
 
-    static void winterShardHit(ServerPlayer owner, LivingEntity target, double damage) {
+    static void winterShardHit(
+            ServerPlayer owner, LivingEntity target, double damage, Set<LivingEntity> freezeAttempts) {
         Spells.hit(owner, target, damage);
         target.addEffect(
                 new MobEffectInstance(MobEffects.SLOWNESS, 35, perk(owner, Spell.EYE_OF_WINTER, "Deep Chill") ? 1 : 0),
                 owner);
+        if (target.isAlive()
+                && target instanceof net.minecraft.world.entity.monster.Enemy
+                && freezeAttempts != null
+                && freezeAttempts.add(target)
+                && owner.getRandom().nextFloat() < .20f) Freeze.freeze(owner.level(), owner, target, 40);
     }
 
     private static final class FrostBomb {
@@ -259,7 +272,7 @@ public final class FrostSpells {
             if (b.age % 3 == 1) StoryGlow.near(b.level, heart, 15, 6);
             b.level.sendParticles(ParticleTypes.SNOWFLAKE, heart.x, heart.y, heart.z, 3, .28, .15, .28, .035);
             if (b.age < FROST_BOMB_TICKS) {
-                if (b.age % 10 == 0) frostBombPulse(b, .25, false);
+                if (b.age % (FROST_BOMB_TICKS / 4) == 0) frostBombPulse(b, .25, false);
                 continue;
             }
             drop(b.core);

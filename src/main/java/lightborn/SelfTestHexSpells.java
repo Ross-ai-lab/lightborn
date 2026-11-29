@@ -38,6 +38,9 @@ final class SelfTestHexSpells {
         long tapped = Spells.PROJECTILES.stream()
                 .filter(pr -> pr.owner == caster && pr.spell == Spell.BONESTORM)
                 .count();
+        Spells.PROJECTILES.stream()
+                .filter(pr -> pr.owner == caster && pr.spell == Spell.BONESTORM)
+                .forEach(pr -> SpellKit.drop(pr.model));
         Spells.PROJECTILES.removeIf(pr -> pr.owner == caster && pr.spell == Spell.BONESTORM);
         boolean cooldown = !Spells.cast(caster, tome, HexSpells.BONE_CHARGE_TICKS);
         boolean full = cast(Spell.BONESTORM);
@@ -46,7 +49,7 @@ final class SelfTestHexSpells {
                 .count();
         check(
                 "bonestorm_charge_controls_volley",
-                tap && tapped == 1 && cooldown && full && charged == 5,
+                tap && tapped == 1 && cooldown && full && charged == 35 && HexSpells.BONE_CHARGE_TICKS == 100,
                 tapped + " tapped, " + charged + " charged");
         Spells.PROJECTILES.removeIf(pr -> pr.owner == caster && pr.spell == Spell.BONESTORM);
         clean();

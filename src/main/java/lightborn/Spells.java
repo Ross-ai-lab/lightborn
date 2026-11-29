@@ -335,6 +335,7 @@ public final class Spells {
         final double radius;
         int life, age;
         int pierce, heat, burnSeconds = 4;
+        java.util.Set<LivingEntity> freezeAttempts;
         final java.util.Set<LivingEntity> pierced = new java.util.HashSet<>();
 
         Projectile(ServerPlayer owner, Spell spell, Vec3 pos, Vec3 vel, double damage, double radius, int life) {
@@ -461,7 +462,7 @@ public final class Spells {
             if (struck == null) return;
             if (pr.heat > 0) struck.igniteForSeconds(3);
             double damage = pr.damage * (pr.heat == 2 ? 1.25 : 1);
-            if (frost) FrostSpells.winterShardHit(pr.owner, struck, damage);
+            if (frost) FrostSpells.winterShardHit(pr.owner, struck, damage, pr.freezeAttempts);
             else HexSpells.boneHit(pr.owner, struck, damage);
             return;
         }

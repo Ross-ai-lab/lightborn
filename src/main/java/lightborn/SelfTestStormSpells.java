@@ -18,6 +18,7 @@ final class SelfTestStormSpells {
     static void run() {
         try {
             orbOfStorms();
+            spark();
             ballLightning();
             cyclone();
             tempest();
@@ -33,16 +34,55 @@ final class SelfTestStormSpells {
         boolean cast = cast(Spell.ORB_OF_STORMS);
         boolean aura = SpellKit.DISPLAYS.stream().anyMatch(d -> d.entityTags().contains("lightborn_storm_aura"));
         var target = tough(5, 1);
+        var second = tough(7, -2);
+        var outside = tough(5, 7);
         StormSpells.feedStormOrb(caster, Spell.CHAIN_LIGHTNING);
-        float bonus = target.getHealth();
+        float bonus = target.getHealth(), secondBonus = second.getHealth();
         StormSpells.feedStormOrb(caster, Spell.CHAIN_LIGHTNING);
         boolean limited = target.getHealth() == bonus;
         for (int i = 0; i < 20; i++) StormSpells.tickStormOrbs();
         check(
                 "storm_orb_has_its_own_pulse_and_limits_bonus_strikes",
-                cast && aura && bonus < target.getMaxHealth() && limited && target.getHealth() < bonus,
+                cast
+                        && aura
+                        && bonus < target.getMaxHealth()
+                        && secondBonus < second.getMaxHealth()
+                        && limited
+                        && target.getHealth() < bonus
+                        && second.getHealth() < secondBonus
+                        && outside.getHealth() == outside.getMaxHealth(),
                 bonus + " then " + target.getHealth());
         clean();
+    }
+
+    private static void spark() {
+        faceFresh();
+        var bank = caster.blockPosition().offset(3, 0, 0);
+        var corners = net.minecraft.core.BlockPos.betweenClosedStream(bank.offset(0, 0, -2), bank.offset(0, 1, 2))
+                .map(net.minecraft.core.BlockPos::immutable)
+                .toList();
+        var states = corners.stream().map(level::getBlockState).toList();
+        try {
+            for (var pos : corners)
+                level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            // Behind the caster. A forward shot can only reach it after reflecting.
+            var reflected = tough(-1, 0);
+            var screened = tough(4, 0);
+            boolean cast = cast(Spell.SPARK);
+            boolean seven = StormSpells.live("sparks") == 7;
+            for (int i = 0; i < 41; i++) StormSpells.tickSparks();
+            check(
+                    "spark_ricochets_and_does_not_pass_through_wall",
+                    cast
+                            && seven
+                            && reflected.getHealth() < reflected.getMaxHealth()
+                            && screened.getHealth() == screened.getMaxHealth()
+                            && StormSpells.live("sparks") == 0,
+                    reflected.getHealth() + " reflected / " + screened.getHealth() + " screened");
+        } finally {
+            for (int i = 0; i < corners.size(); i++) level.setBlockAndUpdate(corners.get(i), states.get(i));
+            clean();
+        }
     }
 
     /** The orb zaps a monster near it and spares the cow. */

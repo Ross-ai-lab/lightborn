@@ -46,6 +46,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -64,6 +65,7 @@ public final class StormSpells {
             }
             case BALL_LIGHTNING -> ballLightning(level, p, dmg);
             case ORB_OF_STORMS -> orbOfStorms(level, p, dmg);
+            case SPARK -> spark(level, p, dmg);
             case TEMPEST -> tempest(level, p, dmg);
             case CYCLONE -> cyclone(level, p, dmg);
             case WATER_SPLASH ->
@@ -76,6 +78,7 @@ public final class StormSpells {
         tickWaves();
         tickOrbs();
         tickStormOrbs();
+        tickSparks();
         tickGales();
         tickTempests();
     }
@@ -85,6 +88,7 @@ public final class StormSpells {
         ORBS.clear();
         STORM_ORBS.values().forEach(StormOrb::clear);
         STORM_ORBS.clear();
+        SPARKS.clear();
         GALES.clear();
         TEMPESTS.clear();
     }
@@ -94,6 +98,7 @@ public final class StormSpells {
         return switch (what) {
             case "waves" -> WAVES.size();
             case "orbs" -> ORBS.size();
+            case "sparks" -> SPARKS.size();
             case "gales" -> GALES.size();
             case "tempests" -> TEMPESTS.size();
             default -> -1;
@@ -186,7 +191,7 @@ public final class StormSpells {
             if (orb.age % 20 == 0) stormStrike(orb, 1);
             if (orb.age < orb.life) continue;
             if (orb.clap) {
-                for (var target : stormTargets(orb, 16))
+                for (var target : stormTargets(orb, orb.radius))
                     Spells.hit(orb.owner, target, orb.damage * .5, Spell.ORB_OF_STORMS, orb.cast);
                 StoryGlow.near(level, orb.at, 15, 10);
                 level.sendParticles(ParticleTypes.ELECTRIC_SPARK, orb.at.x, orb.at.y, orb.at.z, 28, .45, .45, .45, .18);
@@ -211,30 +216,184 @@ public final class StormSpells {
         return floor == null ? at : new Vec3(at.x, floor.getY() + .16, at.z);
     }
 
-    private static List<LivingEntity> stormTargets(StormOrb orb, int max) {
-        return Perks.nearestMonsters(orb.owner, null, orb.at, orb.radius, 24).stream()
-                .filter(e -> orb.level
-                                .clip(new ClipContext(
-                                        orb.at,
-                                        chest(e),
-                                        ClipContext.Block.COLLIDER,
-                                        ClipContext.Fluid.NONE,
-                                        orb.owner))
-                                .getType()
-                        == HitResult.Type.MISS)
-                .limit(max)
-                .toList();
+    private static List<LivingEntity> stormTargets(StormOrb orb, double radius) {
+        Vec3 center = orb.at.add(0, -1.25, 0);
+        return Perks.nearestMonsters(orb.owner, null, center, radius, Integer.MAX_VALUE);
     }
 
     private static boolean stormStrike(StormOrb orb, double share) {
-        var targets = stormTargets(orb, orb.fork ? 2 : 1);
-        for (int i = 0; i < targets.size(); i++) {
-            var enemy = targets.get(i);
-            bolt(orb.level, orb.at, chest(enemy));
-            Spells.hit(orb.owner, enemy, orb.damage * share * (i == 0 ? 1 : .5), Spell.ORB_OF_STORMS, orb.cast);
-            if (orb.slow) enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 0), orb.owner);
+        var targets = stormTargets(orb, orb.radius);
+        for (var enemy : targets) stormStrike(orb, enemy, share);
+        if (orb.fork && !targets.isEmpty()) {
+            Vec3 center = orb.at.add(0, -1.25, 0);
+            stormTargets(orb, orb.radius + 3).stream()
+                    .filter(e -> e.distanceToSqr(center) > orb.radius * orb.radius)
+                    .findFirst()
+                    .ifPresent(e -> stormStrike(orb, e, share * .5));
         }
         return !targets.isEmpty();
+    }
+
+    private static void stormStrike(StormOrb orb, LivingEntity enemy, double share) {
+        bolt(orb.level, orb.at, chest(enemy));
+        Spells.hit(orb.owner, enemy, orb.damage * share, Spell.ORB_OF_STORMS, orb.cast);
+        if (orb.slow) enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 0), orb.owner);
+    }
+
+    private static final DustParticleOptions SPARK_CORE = new DustParticleOptions(0xE2EFFF, .42f);
+    private static final DustParticleOptions SPARK_EDGE = new DustParticleOptions(0x6D89FF, .66f);
+    private static final List<GroundSpark> SPARKS = new ArrayList<>();
+
+    private record SparkVolley(
+            ServerPlayer owner,
+            ServerLevel level,
+            CastContext.Cast cast,
+            double damage,
+            boolean slow,
+            boolean chain,
+            boolean liveWire,
+            boolean aftershock) {}
+
+    private static final class GroundSpark {
+        final SparkVolley volley;
+        final double phase;
+        Vec3 at, heading;
+        int life, age, heat;
+        double speed;
+
+        GroundSpark(SparkVolley volley, Vec3 at, Vec3 heading, int life, double phase) {
+            this.volley = volley;
+            this.at = at;
+            this.heading = heading;
+            this.life = life;
+            this.phase = phase;
+            speed = .29;
+        }
+    }
+
+    private static boolean spark(ServerLevel level, ServerPlayer p, double damage) {
+        Vec3 heading = Vec3.directionFromRotation(0, p.getYRot());
+        Vec3 origin = sparkGround(level, p, p.position().add(0, .24, 0), .45);
+        if (origin == null) return false;
+        int count = SpellUpgrades.add(Spell.SPARK, COUNT, 7);
+        int life = SpellUpgrades.scaleInt(Spell.SPARK, DURATION, 40);
+        var volley = new SparkVolley(
+                p,
+                level,
+                CastContext.current(),
+                damage,
+                perk(p, Spell.SPARK, "Static Shock"),
+                perk(p, Spell.SPARK, "Fork on Hit"),
+                perk(p, Spell.SPARK, "Live Wire"),
+                perk(p, Spell.SPARK, "Ground Surge"));
+        for (int i = 0; i < count; i++) {
+            double centered = i - (count - 1) / 2.0;
+            SPARKS.add(new GroundSpark(volley, origin, heading.yRot((float) (centered * .13)), life, centered * 2.13));
+        }
+        StoryGlow.near(level, origin, 15, 7);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, origin.x, origin.y, origin.z, 12, .2, .13, .2, .08);
+        sound(level, origin, SoundEvents.AMETHYST_BLOCK_CHIME, .65f, 1.7f);
+        return true;
+    }
+
+    static void tickSparks() {
+        SPARKS.removeIf(shot -> !advanceSpark(shot));
+    }
+
+    private static boolean advanceSpark(GroundSpark shot) {
+        var v = shot.volley;
+        if (!v.owner.isAlive() || v.owner.level() != v.level || ++shot.age > shot.life) return false;
+        Vec3 from = shot.at;
+        Vec3 drift = shot.heading.yRot((float) (.24 * Math.sin(shot.age * .55 + shot.phase)));
+        Vec3 ahead = from.add(drift.scale(shot.speed));
+        if (!v.level.hasChunkAt(BlockPos.containing(ahead))) return false;
+
+        BlockHitResult wall = sparkClip(v.level, v.owner, from, ahead);
+        Vec3 to;
+        if (wall.getType() != HitResult.Type.MISS) {
+            // Rise over slabs and stair steps, but reflect off a full wall.
+            Vec3 upper = from.add(0, .58, 0), upperAhead = ahead.add(0, .58, 0);
+            if (sparkClip(v.level, v.owner, from, upper).getType() == HitResult.Type.MISS
+                    && sparkClip(v.level, v.owner, upper, upperAhead).getType() == HitResult.Type.MISS) {
+                to = sparkGround(v.level, v.owner, upperAhead, 1.7);
+                if (to == null) return false;
+            } else {
+                Vec3 normal = wall.getDirection().getUnitVec3();
+                shot.heading = drift.subtract(normal.scale(2 * drift.dot(normal)));
+                if (v.liveWire) shot.speed = .40;
+                to = wall.getLocation().add(normal.scale(.025));
+            }
+        } else {
+            to = sparkGround(v.level, v.owner, ahead, 1.1);
+            if (to == null) return false;
+        }
+        shot.heat = Math.max(shot.heat, FireSpells.passingHeat(v.owner, from, to));
+        shot.at = to;
+
+        Vec3 tip = to.add(0, .10 + .055 * Math.sin(shot.age * 1.5 + shot.phase), 0);
+        Vec3 tail = from.subtract(drift.scale(.24)).add(0, .08, 0);
+        Vec3 bend = tip.lerp(tail, .54)
+                .add(
+                        -drift.z * .11 * Math.sin(shot.phase + shot.age),
+                        .09,
+                        drift.x * .11 * Math.sin(shot.phase + shot.age));
+        line(v.level, tail, bend, SPARK_EDGE, .12);
+        line(v.level, bend, tip, SPARK_CORE, .08);
+        StoryGlow.projectile(v.level, to, shot.age);
+        if ((shot.age & 3) == 0)
+            v.level.sendParticles(ParticleTypes.ELECTRIC_SPARK, tip.x, tip.y, tip.z, 1, .03, .03, .03, .025);
+
+        var targets = v.level.getEntitiesOfClass(
+                LivingEntity.class,
+                new AABB(from, to).inflate(.38),
+                e -> e instanceof Enemy && Spells.canHitDirect(v.owner, e));
+        LivingEntity struck = null;
+        double nearest = Double.POSITIVE_INFINITY;
+        for (var target : targets) {
+            var box = target.getBoundingBox().inflate(.23);
+            var contact = box.contains(from) ? from : box.clip(from, to).orElse(null);
+            if (contact == null || contact.distanceToSqr(from) >= nearest) continue;
+            struck = target;
+            nearest = contact.distanceToSqr(from);
+        }
+        if (struck == null) return true;
+        sparkImpact(shot, struck);
+        return false;
+    }
+
+    private static BlockHitResult sparkClip(ServerLevel level, ServerPlayer owner, Vec3 from, Vec3 to) {
+        return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
+    }
+
+    /** Find the actual collision surface so sparks clear steps and partial blocks. */
+    private static Vec3 sparkGround(ServerLevel level, ServerPlayer owner, Vec3 at, double searchDepth) {
+        var floor = sparkClip(level, owner, at, at.add(0, -searchDepth, 0));
+        return floor.getType() == HitResult.Type.MISS
+                ? null
+                : floor.getLocation().add(0, .24, 0);
+    }
+
+    private static void sparkImpact(GroundSpark shot, LivingEntity target) {
+        var v = shot.volley;
+        double damage = v.damage * (shot.heat == 2 ? 1.25 : 1);
+        Spells.hit(v.owner, target, damage, Spell.SPARK, v.cast);
+        if (shot.heat > 0) target.igniteForSeconds(3);
+        if (v.slow) target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 1), v.owner);
+        Vec3 at = shot.at;
+        v.level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 9, .22, .2, .22, .085);
+        if (v.chain)
+            for (var next : Perks.nearestMonsters(v.owner, target, at, 3, 1)) {
+                bolt(v.level, at, chest(next));
+                Spells.hit(v.owner, next, damage * .5, Spell.SPARK, v.cast);
+            }
+        if (v.aftershock)
+            Scheduler.later(10, () -> {
+                if (!v.owner.isAlive() || v.owner.level() != v.level || !v.level.hasChunkAt(BlockPos.containing(at)))
+                    return;
+                v.level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 12, .43, .19, .43, .055);
+                for (var enemy : Perks.nearestMonsters(v.owner, null, at, 1.8, Integer.MAX_VALUE))
+                    Spells.hit(v.owner, enemy, damage * .35, Spell.SPARK, v.cast);
+            });
     }
 
     /** Water Splash's tier II branch, acting once as it is cast: Ride the Wave carries you forward. */

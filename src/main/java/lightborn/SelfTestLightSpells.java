@@ -215,14 +215,17 @@ final class SelfTestLightSpells {
                 "ready=" + ready + " unhurt=" + unhurt + " faded=" + faded + " saddles=" + saddles);
     }
 
-    /** Lightbrand adds its light to the caster's blow and burns. */
+    /** Fire Infusion covers native ranged hits as well as melee. */
     private static void lightbrand() {
         face();
         double brand = Spells.damage(caster, Spell.LIGHTBRAND);
         var zombie = mob(EntityTypes.ZOMBIE, 2, 0);
         float z0 = zombie.getHealth();
         boolean lit = cast(Spell.LIGHTBRAND);
+        var previous = caster.getMainHandItem();
+        caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
         zombie.hurtServer(level, level.damageSources().playerAttack(caster), 1f);
+        caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, previous);
         float lost = z0 - zombie.getHealth();
         boolean burning = zombie.getRemainingFireTicks() > 0;
         boolean glows = Boolean.TRUE.equals(caster.getAttached(ModData.BRANDED));
@@ -236,6 +239,50 @@ final class SelfTestLightSpells {
                         && Spell.LIGHTBRAND.baseDamage * Balance.SPELL_DAMAGE == 2
                         && LightSpells.BRAND_TICKS == 3600,
                 "lost " + lost + " (brand " + brand + ") burning=" + burning + " glow flag=" + glows);
+        boolean ranged = true;
+        for (var weapon : java.util.List.of(Items.BOW, Items.CROSSBOW, Items.TRIDENT)) {
+            var stack = new ItemStack(weapon);
+            var arrow = weapon == Items.TRIDENT
+                    ? new net.minecraft.world.entity.projectile.arrow.ThrownTrident(level, caster, stack)
+                    : new net.minecraft.world.entity.projectile.arrow.Arrow(
+                            level, caster, new ItemStack(Items.ARROW), stack);
+            arrow.shoot(1, 0, 0, 2, 0);
+            var source = weapon == Items.TRIDENT
+                    ? level.damageSources().trident(arrow, caster)
+                    : level.damageSources().arrow(arrow, caster);
+            var target = tough(4, 0);
+            target.hurtServer(level, source, 1);
+            ranged &= LightSpells.weapon(stack)
+                    && target.getMaxHealth() - target.getHealth() >= brand + .5
+                    && target.isOnFire();
+        }
+        var rocket = new net.minecraft.world.entity.projectile.FireworkRocketEntity(
+                level, new ItemStack(Items.FIREWORK_ROCKET), caster, caster.getX(), caster.getY(), caster.getZ(), true);
+        rocket.shoot(1, 0, 0, 2, 0);
+        var rocketTarget = tough(4, 0);
+        rocketTarget.hurtServer(level, level.damageSources().fireworks(rocket, caster), 1);
+        check(
+                "fire_infusion_boosts_bow_crossbow_and_trident",
+                ranged && rocketTarget.getMaxHealth() - rocketTarget.getHealth() >= brand + .5,
+                "ranged=" + ranged + ", rocket HP=" + rocketTarget.getHealth());
+
+        var types = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE);
+        boolean specialMelee = true;
+        for (var type : java.util.List.of(
+                net.minecraft.world.damagesource.DamageTypes.SPEAR,
+                net.minecraft.world.damagesource.DamageTypes.MACE_SMASH)) {
+            var stack = new ItemStack(
+                    type == net.minecraft.world.damagesource.DamageTypes.SPEAR ? Items.IRON_SPEAR : Items.MACE);
+            caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+            var target = tough(4, 0);
+            target.hurtServer(
+                    level, new net.minecraft.world.damagesource.DamageSource(types.getOrThrow(type), caster), 1);
+            specialMelee &= LightSpells.weapon(stack)
+                    && target.getMaxHealth() - target.getHealth() >= brand + .5
+                    && target.isOnFire();
+        }
+        caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, previous);
+        check("fire_infusion_boosts_spear_and_mace_attacks", specialMelee, "special melee=" + specialMelee);
         clean();
     }
 

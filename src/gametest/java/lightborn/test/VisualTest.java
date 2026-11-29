@@ -1763,8 +1763,8 @@ public class VisualTest implements FabricClientGameTest {
             }
 
             if (scene("five_new_tomes")) {
-                for (var spell :
-                        List.of(Spell.FROST_BOMB, Spell.FLAME_WALL, Spell.ORB_OF_STORMS, Spell.EYE_OF_WINTER)) {
+                for (var spell : List.of(
+                        Spell.FROST_BOMB, Spell.FLAME_WALL, Spell.ORB_OF_STORMS, Spell.EYE_OF_WINTER, Spell.SPARK)) {
                     fresh(ctx, sp, 18000, true);
                     sp.getServer().runOnServer(server -> lightborn.SpellSchools.clear());
                     ctx.waitTicks(34);
@@ -1776,9 +1776,14 @@ public class VisualTest implements FabricClientGameTest {
                     ctx.getInput().lookAt(-90f, spell == Spell.EYE_OF_WINTER ? 0f : 15f);
                     ctx.waitTicks(3);
                     castGreater(sp, spell);
-                    if (spell == Spell.ORB_OF_STORMS)
+                    if (spell == Spell.ORB_OF_STORMS || spell == Spell.SPARK)
                         ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-                    ctx.waitTicks(spell == Spell.ORB_OF_STORMS ? 22 : 15);
+                    ctx.waitTicks(
+                            switch (spell) {
+                                case ORB_OF_STORMS -> 22;
+                                case FROST_BOMB -> 32;
+                                default -> 15;
+                            });
                     String model = switch (spell) {
                         case ORB_OF_STORMS -> "storm_aura";
                         case FROST_BOMB -> "frost_ripple";
@@ -1804,10 +1809,10 @@ public class VisualTest implements FabricClientGameTest {
                 });
                 ctx.waitTicks(5);
                 ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
-                ctx.waitTicks(15);
+                ctx.waitTicks(89);
                 Soft.require(ctx.computeOnClient(mc -> mc.player.isUsingItem()), "Bonestorm did not start charging");
                 Soft.require(
-                        ctx.computeOnClient(mc -> spellDisplayCount(mc, "bonestorm_spike")) >= 2,
+                        ctx.computeOnClient(mc -> spellDisplayCount(mc, "bonestorm_spike")) >= 25,
                         "Bonestorm staff charge had no visible group of spikes");
                 ctx.takeScreenshot("lightborn_bonestorm_charge");
                 ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);
@@ -1879,9 +1884,9 @@ public class VisualTest implements FabricClientGameTest {
                 ctx.getInput().lookAt(-90f, 2f);
                 ctx.waitTicks(6);
                 ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
-                ctx.waitTicks(18);
+                ctx.waitTicks(8);
                 ctx.takeScreenshot("lightborn_incinerate_start");
-                ctx.waitTicks(110);
+                ctx.waitTicks(120);
                 ctx.takeScreenshot("lightborn_incinerate_charged");
                 ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);
 
@@ -1890,16 +1895,16 @@ public class VisualTest implements FabricClientGameTest {
                 castGreater(sp, Spell.LIGHTBRAND);
                 sp.getServer().runOnServer(server -> {
                     var p = player(server);
-                    p.getInventory().setItem(1, new ItemStack(Items.DIAMOND_SWORD));
+                    p.getInventory().setItem(1, new ItemStack(Items.BOW));
                 });
                 ctx.waitTicks(4);
                 ctx.getInput().pressKey(InputConstants.KEY_2);
                 ctx.waitTicks(8);
                 Soft.require(
                         ctx.computeOnClient(mc -> Boolean.TRUE.equals(mc.player.getAttached(ModData.BRANDED))
-                                && mc.player.getMainHandItem().is(Items.DIAMOND_SWORD)),
-                        "Lightbrand did not reach the player after equipping a weapon");
-                ctx.takeScreenshot("lightborn_lightbrand_equip");
+                                && mc.player.getMainHandItem().is(Items.BOW)),
+                        "Fire Infusion did not reach the player after equipping a bow");
+                ctx.takeScreenshot("lightborn_fire_infusion_bow");
             }
 
             if (scene("spirit_wolves")) {

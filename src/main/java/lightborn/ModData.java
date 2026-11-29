@@ -60,9 +60,11 @@ public final class ModData {
 
     public static final AttachmentType<Long> HUNTS_CLEARED = AttachmentRegistry.<Long>create(
             id("hunts_cleared"), b -> b.persistent(Codec.LONG).copyOnDeath());
-    /** Lightbrand burns on this player: their held weapon spills light like the Light Sword (synced to all). */
+    /** Fire Infusion burns on this player: their held weapon spills light like the Light Sword (synced to all). */
     public static final AttachmentType<Boolean> BRANDED = AttachmentRegistry.<Boolean>create(
             id("lightbrand"), b -> b.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+
+    static final AttachmentType<LightSpells.InfusedShot> INFUSED_SHOT = AttachmentRegistry.create(id("infused_shot"));
 
     static final AttachmentType<Boolean> LIGHT_COMPLETE = AttachmentRegistry.<Boolean>create(
             id("light_complete"), b -> b.persistent(Codec.BOOL).copyOnDeath());

@@ -32,7 +32,7 @@ final class SelfTestFrostSpells {
 
     private static void winterSpells() {
         faceFresh();
-        var target = tough(7, 0);
+        var target = tough(5, 0);
         tough(3, 3);
         boolean eye = cast(Spell.EYE_OF_WINTER);
         for (int tick = 0; tick < 28; tick++) {
@@ -41,7 +41,8 @@ final class SelfTestFrostSpells {
         }
         boolean straight = SpellKit.DISPLAYS.stream()
                 .filter(d -> d.entityTags().contains("lightborn_winter_vortex"))
-                .anyMatch(d -> d.getX() > caster.getX() + 8 && Math.abs(d.getZ() - caster.getZ()) < .01);
+                .anyMatch(d ->
+                        Math.abs(d.getX() - caster.getX() - 3.354) < .01 && Math.abs(d.getZ() - caster.getZ()) < .01);
         check(
                 "eye_of_winter_flies_straight_and_shards_slow",
                 eye && straight && target.getHealth() < target.getMaxHealth() && target.hasEffect(MobEffects.SLOWNESS),
@@ -58,14 +59,14 @@ final class SelfTestFrostSpells {
         var before = level.getBlockState(foundation);
         boolean bomb = cast(Spell.FROST_BOMB);
         var foe = tough(6, 1);
-        for (int tick = 0; tick < 30; tick++) FrostSpells.tickFrostBombs();
+        for (int tick = 0; tick < 119; tick++) FrostSpells.tickFrostBombs();
         float pulse = foe.getHealth();
-        for (int tick = 0; tick < 10; tick++) FrostSpells.tickFrostBombs();
+        FrostSpells.tickFrostBombs();
         check(
                 "frost_bomb_rises_then_bursts_without_breaking_terrain",
                 aim != null
                         && bomb
-                        && pulse < foe.getMaxHealth()
+                        && Math.abs(foe.getMaxHealth() - pulse - .75 * Spells.damage(caster, Spell.FROST_BOMB)) < .01
                         && foe.getHealth() < pulse
                         && level.getBlockState(foundation) == before,
                 pulse + " before burst, " + foe.getHealth() + " after");

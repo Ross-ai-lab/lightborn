@@ -74,7 +74,8 @@ public final class HexSpells {
         };
     }
 
-    static final int BONE_CHARGE_TICKS = 24;
+    static final int BONE_CHARGE_TICKS = 100;
+    private static final int MAX_BONE_SPIKES = 35;
     private static final Map<ServerPlayer, BoneCharge> BONE_CHARGES = new IdentityHashMap<>();
 
     private static final class BoneCharge {
@@ -159,27 +160,30 @@ public final class HexSpells {
                 charge.spikes.add(boneDisplay(charge.level, at, dir));
                 charge.level.sendParticles(
                         new DustParticleOptions(0x8FD4A9, .7f), at.x, at.y, at.z, 7, .15, .12, .12, .04);
-                sound(charge.level, at, SoundEvents.SKELETON_STEP, .65f, 1.05f + .13f * i);
+                sound(charge.level, at, SoundEvents.SKELETON_STEP, .65f, 1.05f + .025f * i);
             }
             var model = charge.spikes.get(i);
             if (model == null) continue;
             model.setPos(at.x, at.y, at.z);
-            orientBone(model, dir, .85f + .15f * Math.min(1, held / (float) BONE_CHARGE_TICKS));
+            orientBone(model, dir, .56f + .12f * Math.min(1, held / (float) BONE_CHARGE_TICKS));
         }
     }
 
     private static int boneCount(int held) {
-        return 1 + 4 * Math.clamp(held, 0, BONE_CHARGE_TICKS) / BONE_CHARGE_TICKS;
+        return 1 + (MAX_BONE_SPIKES - 1) * Math.clamp(held, 0, BONE_CHARGE_TICKS) / BONE_CHARGE_TICKS;
     }
 
     private static Vec3 boneAnchor(ServerPlayer p, int index) {
         Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
         Vec3 side = Vec3.directionFromRotation(0, p.getYRot() + 90);
-        int wing = (index + 1) / 2;
-        double offset = wing == 3 ? 0 : (index % 2 == 0 ? 1 : -1) * wing * .57;
-        Vec3 at = eye.add(look.scale(2.05 - wing * .12))
+        Vec3 up = side.cross(look);
+        int row = index / 7, column = index % 7;
+        int wing = (column + 1) / 2;
+        int rise = (row % 2 == 0 ? 1 : -1) * ((row + 1) / 2);
+        double offset = (column % 2 == 0 ? 1 : -1) * wing * .47;
+        Vec3 at = eye.add(look.scale(2.7 - wing * .12 - row * .09))
                 .add(side.scale(offset))
-                .add(0, wing == 3 ? 1 : .39 + wing * .13, 0);
+                .add(up.scale(rise * .39 + wing * .065));
         var hit = p.level().clip(new ClipContext(eye, at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
         Vec3 end = hit.getType() == HitResult.Type.MISS ? at : hit.getLocation();
         for (var target : p.level()
@@ -197,7 +201,7 @@ public final class HexSpells {
 
     static Display.ItemDisplay boneDisplay(ServerLevel level, Vec3 at, Vec3 direction) {
         var model = effectItem(level, at, Items.BONE, "bonestorm_spike");
-        if (model != null) orientBone(model, direction, 1);
+        if (model != null) orientBone(model, direction, .68f);
         return model;
     }
 

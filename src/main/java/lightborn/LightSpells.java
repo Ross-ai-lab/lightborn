@@ -30,7 +30,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -278,12 +277,12 @@ public final class LightSpells {
         double width =
                 SpellUpgrades.scale(Spell.SUNBEAM, AREA, BEAM_WIDTH) * (BEAM_THIN + (BEAM_THICK - BEAM_THIN) * c);
         Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
-        var first = beam(level, p, eye.add(0, -.15, 0), look, reach, width, dmg, true);
+        var first = beam(level, p, eye.add(0, -.15, 0), look, reach, width, dmg, c, true);
         if (first != null && SpellUpgrades.perk(p, Spell.SUNBEAM, "Prism")) {
             Vec3 at = chest(first);
             for (double turn : new double[] {-.45, .45}) {
                 Vec3 d = look.yRot((float) turn);
-                beam(level, p, at.add(d.scale(.6)), d, reach / 2, width, dmg * .5, false);
+                beam(level, p, at.add(d.scale(.6)), d, reach / 2, width, dmg * .5, c, false);
             }
         }
         if (Scheduler.now() % 3 == 0) sound(level, eye, SoundEvents.BEACON_AMBIENT, .6f, 1.9f);
@@ -299,6 +298,7 @@ public final class LightSpells {
             double reach,
             double width,
             double dmg,
+            double charge,
             boolean main) {
         BlockHitResult wall = level.clip(new ClipContext(
                 from, from.add(dir.scale(reach)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
@@ -324,14 +324,14 @@ public final class LightSpells {
                     ParticleTypes.SMALL_FLAME, e.getX(), e.getY() + e.getBbHeight() * .6, e.getZ(), 3, .2, .2, .2, .02);
         }
         StoryGlow.beam(level, from, end);
-        showIncinerate(level, p, from, end, width, main);
+        showIncinerate(level, p, from, end, width, charge, main);
         return struck.isEmpty() ? null : struck.getFirst();
     }
 
     private static final DustParticleOptions HOT_CORE = new DustParticleOptions(0xFFB34A, .9f);
 
     private static void showIncinerate(
-            ServerLevel level, ServerPlayer p, Vec3 from, Vec3 end, double width, boolean main) {
+            ServerLevel level, ServerPlayer p, Vec3 from, Vec3 end, double width, double charge, boolean main) {
         if (main) {
             Vec3 look = p.getLookAngle();
             Vec3 side = Vec3.directionFromRotation(0, p.getYRot() + 90);
@@ -349,29 +349,30 @@ public final class LightSpells {
         Vec3 side = new Vec3(-axis.z, 0, axis.x).normalize();
         if (side.lengthSqr() < .01) side = Vec3.directionFromRotation(0, p.getYRot() + 90);
         Vec3 up = axis.cross(side);
-        int slices = Math.max(2, (int) Math.ceil(span.length() / .95));
+        double growth = charge * charge * (3 - 2 * charge);
+        int slices = Math.max(2, (int) Math.ceil(span.length() / (1.3 - .35 * growth)));
         double phase = Scheduler.now() * .66;
         for (int i = 0; i <= slices; i++) {
             double along = (double) i / slices;
             Vec3 at = from.lerp(end, along);
             if (main && at.distanceToSqr(p.getEyePosition()) < 2.2 * 2.2) continue;
-            double spread = width * (.16 + .7 * along);
+            double spread = .012 + width * (.16 + .7 * along) * growth;
             Vec3 flicker = side.scale(Math.sin(phase + i * .8) * spread * .44)
                     .add(up.scale(Math.cos(phase + i * .8) * spread * .36));
             Vec3 flame = at.add(flicker);
             level.sendParticles(
-                    main && flame.distanceToSqr(p.getEyePosition()) < 25
+                    growth < .4 || main && flame.distanceToSqr(p.getEyePosition()) < 25
                             ? ParticleTypes.SMALL_FLAME
                             : ParticleTypes.FLAME,
                     flame.x,
                     flame.y,
                     flame.z,
-                    3 + (int) Math.ceil(width * 2),
-                    .12 + spread * .31,
-                    .08 + spread * .28,
-                    .12 + spread * .31,
-                    .028);
-            if (i % 2 == 0)
+                    1 + (int) Math.round((2 + width * 2) * growth),
+                    .012 + spread * .38,
+                    .012 + spread * .32,
+                    .012 + spread * .38,
+                    .008 + growth * .02);
+            if (growth > .2 && i % 2 == 0)
                 level.sendParticles(
                         HOT_CORE,
                         at.x,
@@ -382,7 +383,7 @@ public final class LightSpells {
                         .08 + spread * .16,
                         .08 + spread * .16,
                         .006);
-            if (i % 4 == 2 && along > .42)
+            if (growth > .55 && i % 4 == 2 && along > .42)
                 level.sendParticles(ParticleTypes.SMOKE, at.x, at.y + spread * .4, at.z, 1, .18, .15, .18, .015);
         }
     }
@@ -1133,16 +1134,22 @@ public final class LightSpells {
     static final int BRAND_TICKS = 3600;
 
     static final class Brand {
-        final CastContext.Cast cast = CastContext.elemental();
+        final CastContext.Cast cast = CastContext.current();
         int ticks, weaponSlot = -1;
-        net.minecraft.world.item.Item weapon;
+        net.minecraft.world.item.Item mainWeapon, offWeapon;
         final double dmg;
+        final boolean cleave, thirst, mana;
 
-        Brand(int ticks, double dmg) {
+        Brand(ServerPlayer player, int ticks, double dmg) {
             this.ticks = ticks;
             this.dmg = dmg;
+            cleave = SpellUpgrades.perk(player, Spell.LIGHTBRAND, "Cleave");
+            thirst = SpellUpgrades.perk(player, Spell.LIGHTBRAND, "Radiant Thirst");
+            mana = SpellUpgrades.perk(player, Spell.LIGHTBRAND, "Mana Edge");
         }
     }
+
+    record InfusedShot(ServerPlayer shooter, Brand brand) {}
 
     static final Map<ServerPlayer, Brand> BRANDS = new IdentityHashMap<>();
     private static boolean branding;
@@ -1150,7 +1157,7 @@ public final class LightSpells {
     /** Your weapon burns with light: every blow you strike deals more, as light, and sets what it hits alight. */
     static boolean lightbrand(ServerLevel level, ServerPlayer p, double dmg) {
         int brandTicks = SpellUpgrades.scaleInt(Spell.LIGHTBRAND, DURATION, BRAND_TICKS);
-        BRANDS.put(p, new Brand(brandTicks, dmg));
+        BRANDS.put(p, new Brand(p, brandTicks, dmg));
         if (SpellUpgrades.perk(p, Spell.LIGHTBRAND, "Brand Guard"))
             p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, brandTicks, 0, false, false, true));
         p.setAttached(ModData.BRANDED, true);
@@ -1182,20 +1189,20 @@ public final class LightSpells {
     }
 
     private static void showBrandEquip(ServerPlayer p, Brand brand) {
-        ItemStack held = p.getMainHandItem();
-        if (!weapon(held)) {
-            brand.weaponSlot = -1;
-            return;
-        }
+        var main = weapon(p.getMainHandItem()) ? p.getMainHandItem().getItem() : null;
+        var off = weapon(p.getOffhandItem()) ? p.getOffhandItem().getItem() : null;
         int slot = p.getInventory().getSelectedSlot();
-        if (slot == brand.weaponSlot && held.getItem() == brand.weapon) return;
+        boolean mainChanged = main != null && (slot != brand.weaponSlot || main != brand.mainWeapon);
+        boolean offChanged = off != null && off != brand.offWeapon;
         brand.weaponSlot = slot;
-        brand.weapon = held.getItem();
-        p.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Lightbrand active")
+        brand.mainWeapon = main;
+        brand.offWeapon = off;
+        if (!mainChanged && !offChanged) return;
+        p.sendOverlayMessage(net.minecraft.network.chat.Component.literal(Spell.LIGHTBRAND.label + " active")
                 .withStyle(net.minecraft.ChatFormatting.GOLD));
         Vec3 look = p.getLookAngle();
         Vec3 side = Vec3.directionFromRotation(0, p.getYRot() + 90)
-                .scale(p.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1);
+                .scale((p.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT) == mainChanged ? 1 : -1);
         Vec3 grip =
                 p.getEyePosition().add(look.scale(1.05)).add(side.scale(.48)).add(0, -.4, 0);
         p.level()
@@ -1203,25 +1210,53 @@ public final class LightSpells {
         sound(p.level(), grip, SoundEvents.AMETHYST_BLOCK_CHIME, .45f, 1.55f);
     }
 
-    /** A weapon the brand lights: swords, axes, maces and tridents, and the Light Sword. */
-    public static boolean weapon(ItemStack s) {
-        return s.is(net.minecraft.tags.ItemTags.SWORDS)
-                || s.is(net.minecraft.tags.ItemTags.AXES)
-                || s.is(Items.MACE)
-                || s.is(Items.TRIDENT)
-                || LightGear.ITEMS.indexOf(s.getItem()) == 1; // the Light Sword
+    /** Uses the shared gear types, including modded weapons and the vanilla spear and ranged families. */
+    public static boolean weapon(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        return switch (LightGearTree.kind(stack)) {
+            case LightGearTree.WEAPON,
+                    LightGearTree.AXE,
+                    LightGearTree.SPEAR,
+                    LightGearTree.MACE,
+                    LightGearTree.TRIDENT,
+                    LightGearTree.RANGED,
+                    LightGearTree.STAFF -> true;
+            default -> false;
+        };
+    }
+
+    /** Keep the infusion that was active when a shot left the weapon. */
+    public static void infuseShot(Projectile shot) {
+        if (!(shot.getOwner() instanceof ServerPlayer p)) return;
+        var brand = BRANDS.get(p);
+        if (brand == null) return;
+        var weapon = shot.getWeaponItem();
+        boolean launched = weapon != null && weapon(weapon)
+                || shot instanceof net.minecraft.world.entity.projectile.FireworkRocketEntity rocket
+                        && rocket.isShotAtAngle();
+        if (launched) shot.setAttached(ModData.INFUSED_SHOT, new InfusedShot(p, brand));
     }
 
     /** Whether the brand lights the weapon {@code p} holds now (one Light piece's glow at night). */
     static boolean shining(ServerPlayer p) {
-        return BRANDS.containsKey(p) && weapon(p.getMainHandItem());
+        return BRANDS.containsKey(p) && (weapon(p.getMainHandItem()) || weapon(p.getOffhandItem()));
     }
 
     /** A blow a branded player struck: the brand's light follows it. */
     static void afterDamage(LivingEntity hurt, DamageSource source, float taken) {
-        if (branding || taken <= 0 || !source.is(DamageTypes.PLAYER_ATTACK)) return;
-        if (!(source.getEntity() instanceof ServerPlayer p) || source.getDirectEntity() != p) return;
-        var brand = BRANDS.get(p);
+        if (branding || taken <= 0 || !(source.getEntity() instanceof ServerPlayer p)) return;
+        Brand brand;
+        if (source.getDirectEntity() instanceof Projectile shot) {
+            var infusion = shot.getAttached(ModData.INFUSED_SHOT);
+            brand = infusion != null && infusion.shooter() == p ? infusion.brand() : null;
+        } else {
+            var weapon = source.getWeaponItem();
+            brand = source.getDirectEntity() == p
+                            && Crits.isMelee(source)
+                            && weapon(weapon == null ? p.getMainHandItem() : weapon)
+                    ? BRANDS.get(p)
+                    : null;
+        }
         if (brand == null || !Spells.canHitDirect(p, hurt) && hurt.isAlive()) return;
         branding = true;
         try {
@@ -1240,13 +1275,13 @@ public final class LightSpells {
                             .3,
                             .25,
                             .06);
-            if (SpellUpgrades.perk(p, Spell.LIGHTBRAND, "Cleave"))
+            if (brand.cleave)
                 for (var e : Perks.nearestMonsters(p, hurt, hurt.position(), 2.5, 6)) {
                     Spells.hit(p, e, brand.dmg, Spell.LIGHTBRAND, brand.cast);
                     e.igniteForSeconds(3);
                 }
-            if (SpellUpgrades.perk(p, Spell.LIGHTBRAND, "Radiant Thirst")) p.heal(1);
-            if (SpellUpgrades.perk(p, Spell.LIGHTBRAND, "Mana Edge")) Perks.mana(p, 2);
+            if (brand.thirst) p.heal(1);
+            if (brand.mana) Perks.mana(p, 2);
             if (SpellUpgrades.perk(p, Spell.LIGHTBRAND, "Searing Brand")) hurt.igniteForSeconds(3);
         } finally {
             branding = false;

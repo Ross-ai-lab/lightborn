@@ -54,7 +54,7 @@ final class Crits {
         return amount * (float) p.getAttributeValue(ModAttributes.CRIT_DAMAGE);
     }
 
-    private static boolean isMelee(DamageSource source) {
+    static boolean isMelee(DamageSource source) {
         return source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
                 || source.is(net.minecraft.world.damagesource.DamageTypes.MACE_SMASH)
                 || source.is(net.minecraft.world.damagesource.DamageTypes.SPEAR);

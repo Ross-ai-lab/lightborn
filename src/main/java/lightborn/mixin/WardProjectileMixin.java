@@ -1,6 +1,7 @@
 package lightborn.mixin;
 
 import lightborn.FireSpells;
+import lightborn.LightSpells;
 import lightborn.LightWards;
 import lightborn.WardCombat;
 import net.minecraft.world.entity.Entity;
@@ -19,6 +20,12 @@ abstract class WardProjectileMixin {
     private void lightborn$rememberSanctuary(Entity owner, CallbackInfo ci) {
         var projectile = (Projectile) (Object) this;
         if (!projectile.level().isClientSide()) WardCombat.mark(projectile, owner);
+    }
+
+    @Inject(method = "shoot", at = @At("TAIL"))
+    private void lightborn$infuseWeaponShot(double x, double y, double z, float speed, float spread, CallbackInfo ci) {
+        var shot = (Projectile) (Object) this;
+        if (!shot.level().isClientSide()) LightSpells.infuseShot(shot);
     }
 
     @Inject(method = "tick", at = @At("HEAD"))

@@ -417,7 +417,8 @@ final class SelfTestSpells {
             {25, 160}, // Orb of Storms
             {30, 120}, // Bonestorm
             {25, 120}, // Frost Bomb
-            {30, 180} // Flame Wall
+            {30, 180}, // Flame Wall
+            {18, 45} // Spark
         };
         boolean balance = Math.abs(Balance.MANA_REGEN_PER_SECOND - 5.6) < 1e-9;
         List<String> off = new ArrayList<>();

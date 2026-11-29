@@ -1253,7 +1253,9 @@ public final class SpellUpgrades {
                 u("Wider Area", "Strikes reach 30% farther.", AREA, .30),
                 u("Lasts Longer", "The orb lasts 8 seconds.", DURATION, 1d / 3),
                 perk("Conduction", "Each strike slows its target for a second."),
-                perk("Forked Storm", "Each strike branches to a second enemy for half damage."),
+                perk(
+                        "Forked Storm",
+                        "Each strike also arcs to one monster up to 3 blocks beyond the aura for half damage."),
                 perk("Thunderclap", "The orb ends with a burst for half damage to nearby enemies."),
                 perk("Storm Surge", "Bonus strikes from other Storm spells deal full damage."));
         spell(
@@ -1289,6 +1291,17 @@ public final class SpellUpgrades {
                 perk("Kindled Shots", "Arrows and spell shots kindled by the wall deal 25% more direct damage."),
                 perk("Cinder Wake", "Monsters struck by the wall stay on fire for 2 seconds."),
                 perk("Cross Wall", "A second wall crosses the first at a right angle."));
+        spell(
+                Spell.SPARK,
+                u("Hotter Sparks", "+20% damage per spark.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                u("More Sparks", "Fires another two sparks.", COUNT, 2),
+                u("Longer Fuse", "Sparks last 50% longer.", DURATION, .50),
+                perk("Static Shock", "Hits apply Slowness II for 1.5 seconds."),
+                perk("Fork on Hit", "Each spark arcs to one other nearby monster for half damage."),
+                perk("Live Wire", "Sparks move 38% faster after their first ricochet."),
+                perk("Ground Surge", "After half a second, each hit bursts for 35% damage within 1.8 blocks."));
     }
 
     private static void eighthShelf() {
