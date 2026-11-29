@@ -29,7 +29,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -1533,9 +1532,7 @@ public final class LightSpells {
         for (var e :
                 level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(radius), e -> monster(p, e))) {
             if (e.distanceToSqr(p) > radius * radius) continue;
-            boolean undead = e.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD);
-            Spells.hit(p, e, undead ? d.dmg * 1.5 : d.dmg, Spell.DAWNBREAK, d.cast);
-            if (undead) e.igniteForSeconds(5);
+            Spells.hit(p, e, d.dmg, Spell.DAWNBREAK, d.cast); // no undead bonus since 2026-11-29 (owner)
             double near = 1 - Math.min(1, e.distanceTo(p) / radius);
             throwFrom(e, at, .6 + near * 1.2, .35 + near * .3);
             if (blind && e.isAlive()) {

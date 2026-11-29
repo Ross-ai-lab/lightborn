@@ -707,7 +707,7 @@ public final class EarthSpells {
      * Owner, 2026-11-23: "40% as big and heavy ... the arc more pronounced", read as 40% bigger and heavier: a larger
      * stone thrown slower and falling harder, so it lands nearer in a steeper arc.
      */
-    static final double QUAKE = 1.5, BOULDER_RADIUS = 2, BOULDER_SPEED = .8, BOULDER_UP = .18, BOULDER_GRAVITY = .09;
+    static final double QUAKE = 1.5, BOULDER_RADIUS = 3.5, BOULDER_SPEED = .8, BOULDER_UP = .18, BOULDER_GRAVITY = .09;
 
     /** Owner, 2026-11-23 (later): 30% smaller (was 1.26), "but still as heavy": the same throw and fall. */
     static final float BOULDER_SIZE = .75f;

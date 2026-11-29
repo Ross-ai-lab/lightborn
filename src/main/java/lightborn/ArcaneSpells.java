@@ -759,7 +759,7 @@ public final class ArcaneSpells {
     // ---------------------------------------------------------------- Trap
 
     static final double RUNE_REACH = 24, RUNE_BURST = 3;
-    static final int RUNE_MAX = 3, RUNE_ARM = 10;
+    static final int RUNE_MAX = 3, RUNE_ARM = 80; // owner, 2026-11-29: 4 s (was half a second)
     // traps wait until set off (owner, 2026-11-22: no time limit)
 
     static final class Rune {

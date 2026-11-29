@@ -132,7 +132,7 @@ final class SelfTestFormSpells {
         clean();
     }
 
-    /** A blaze cannot burn, and right-click throws three fireballs. */
+    /** A blaze cannot burn, and right-click throws three fireballs that burst where they land (owner, 2026-11-29). */
     private static void blaze() {
         faceFresh();
         boolean cast = cast(Spell.BLAZE_FORM);
@@ -140,10 +140,13 @@ final class SelfTestFormSpells {
         FormSpells.power(caster);
         int thrown = Spells.liveProjectiles() - before;
         float fire = FormSpells.incoming(caster, caster.damageSources().onFire(), 4);
+        boolean bursting = Spells.PROJECTILES.stream()
+                .filter(pr -> pr.spell == Spell.BLAZE_FORM)
+                .allMatch(pr -> pr.radius == FormSpells.BLAZE_BURST);
         check(
                 "spell_blaze_form_throws_fire",
-                cast && thrown == 3 && fire == 0,
-                "thrown=" + thrown + " fire harm=" + fire);
+                cast && thrown == 3 && fire == 0 && bursting,
+                "thrown=" + thrown + " fire harm=" + fire + " bursting=" + bursting);
         clean();
     }
 

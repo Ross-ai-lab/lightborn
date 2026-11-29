@@ -451,7 +451,7 @@ public final class SpellUpgrades {
                 perk("Radiant Ward", "Resistance I for 10 seconds."),
                 perk("Pulse Burst", "Monsters within 4 blocks are thrown back."),
                 perk("Holy Glow", "Monsters within 16 blocks glow for 10 seconds."),
-                perk("Searing Light", "Undead within reach that the light can see catch fire for 5 seconds."),
+                perk("Searing Light", "Monsters within reach that the light can see catch fire for 5 seconds."),
                 perk("Dazzle", "Monsters within 12 blocks lose sight of you and are slowed for 5 seconds."),
                 perk("Dense Light", "Lights sit every 4 blocks instead of 6."));
         spell(
@@ -973,7 +973,7 @@ public final class SpellUpgrades {
                 u("Shorter Cooldown", "35% shorter cooldown.", COOLDOWN, -.35),
                 perk("Heat Haze", "Monsters that strike you burn for 3 seconds."),
                 perk("Blazing Volley", "Right-click throws five fireballs, not three."),
-                perk("Bursting Flame", "Fireballs burst, burning every creature within 2.5 blocks of where they land."),
+                perk("Bursting Flame", "Fireballs burst wider, burning every creature within 3.5 blocks, not 2."),
                 perk("Fire Ring", "Right-click throws a ring of eight fireballs out round you instead."));
         spell(
                 Spell.SPIRIT_WALK,

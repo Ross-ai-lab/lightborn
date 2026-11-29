@@ -456,6 +456,7 @@ public final class FormSpells {
     static final String BODY_TAG = "lightborn_spirit_body";
     static final double POUNCE_REACH = 12, ROAR_RADIUS = 5, WEB_REACH = 24, BOOM_REACH = 16, BOOM_WIDTH = 1.5;
     static final int WOLF_TICKS = 600, BEAR_TICKS = 600, SPIDER_TICKS = 900, BLAZE_TICKS = 600, SPIRIT_TICKS = 600;
+    static final double BLAZE_BURST = 2, BLAZE_BURST_WIDE = 3.5;
     static final int WARDEN_TICKS = 600;
     static final int POUNCE_EVERY = 60, ROAR_EVERY = 80, WEB_EVERY = 60, VOLLEY_EVERY = 30, BOOM_EVERY = 60;
     /** Swift Spirit's flying speed (vanilla's is 0.05), and Sculk Sense's reach. */
@@ -1091,10 +1092,13 @@ public final class FormSpells {
         return true;
     }
 
-    /** Blaze: three fireballs (five with Blazing Volley, or a ring with Fire Ring) where you look. */
+    /**
+     * Blaze: three fireballs (five with Blazing Volley, or a ring with Fire Ring) where you look. Each bursts where it
+     * lands (owner, 2026-11-29), burning every creature within 2, or 3.5 with Bursting Flame.
+     */
     private static boolean volley(ServerLevel level, ServerPlayer p, Shape sh) {
         Vec3 look = p.getLookAngle(), eye = p.getEyePosition();
-        double burst = sh.has("Bursting Flame") ? 2.5 : 0;
+        double burst = sh.has("Bursting Flame") ? BLAZE_BURST_WIDE : BLAZE_BURST;
         if (sh.has("Fire Ring")) {
             for (int i = 0; i < 8; i++) {
                 double a = i * Math.PI / 4;

@@ -79,7 +79,14 @@ final class SpellBalance {
         p(Spell.HALO_DISC, Aim.LOOK, 6, 14, .9, 0, "out-and-back blade");
         p(Spell.THORNFIELD, Aim.GROUND, 6, 16, .9, .05, "placed thicket; slows");
         p(Spell.LIGHTBRAND, Aim.MELEE, 2.5, 3, 1, 0, "adds to sword blows; its burn is measured");
-        p(Spell.RUNE_SNARE, Aim.GROUND, 6, 24, .75, .2, "waits for a monster to step on it; blinds and dazes 5 s");
+        p(
+                Spell.RUNE_SNARE,
+                Aim.GROUND,
+                6,
+                24,
+                .7,
+                .2,
+                "arms after 4 s, then waits for a monster; blinds and dazes 5 s");
         // Rare
         p(Spell.CHAIN_LIGHTNING, Aim.LOOK, 8, 24, 1, 0, "instant, jumps to 4 more");
         p(Spell.CONTAGION, Aim.LOOK, 8, 24, 1, .1, "instant; leaps on a death (the dummies never die)");
@@ -99,11 +106,11 @@ final class SpellBalance {
         p(Spell.SOUL_LINK, Aim.LOOK, 8, 24, 1, .15, "60% of your other damage to one spreads to the bound");
         p(Spell.WOLF_FORM, Aim.FORM, 3, 12, 1, .1, "pounce and 1.5x melee; speed and jump");
         p(Spell.BEAR_FORM, Aim.FORM, 3, 5, 1, .2, "roar and 2x melee; +10 hearts, Resistance");
-        p(Spell.BLAZE_FORM, Aim.FORM, 3, 24, .9, .1, "fireball volleys; fire and fall immunity");
+        p(Spell.BLAZE_FORM, Aim.FORM, 3, 24, .9, .1, "bursting fireball volleys; fire and fall immunity");
         p(Spell.COMET_DASH, Aim.LOOK, 4, 14, .95, .1, "dash through the pack; also moves you");
         // Mythic
         p(Spell.METEOR, Aim.GROUND, 8, 32, .7, 0, "lands 3 s after the cast");
-        p(Spell.DAWNBREAK, Aim.AROUND, 6, 16, 1, .1, "burst round you after 1.5 s; throws out, burns undead");
+        p(Spell.DAWNBREAK, Aim.AROUND, 6, 16, 1, .05, "burst round you after 1.5 s; throws out");
         p(Spell.TEMPEST, Aim.AROUND, 8, 20, 1, 0, "bolts on the nearest each second");
         p(Spell.COLOSSUS, Aim.LOOK, 6, 16, 1, .15, "a 200-health golem that also takes hits");
         p(Spell.WARDEN_FORM, Aim.FORM, 3, 16, 1, .25, "sonic boom and 2x melee; +20 hearts, Resistance");

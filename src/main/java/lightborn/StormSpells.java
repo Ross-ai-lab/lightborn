@@ -633,7 +633,7 @@ public final class StormSpells {
     // ---------------------------------------------------------------- Tempest
 
     static final double TEMPEST_RADIUS = 20;
-    static final int TEMPEST_TICKS = 240, TEMPEST_BOLTS = 3;
+    static final int TEMPEST_TICKS = 300, TEMPEST_BOLTS = 3;
 
     static final class Tempest {
         final CastContext.Cast cast = CastContext.elemental();

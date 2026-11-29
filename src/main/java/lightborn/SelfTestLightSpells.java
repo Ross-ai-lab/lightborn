@@ -251,7 +251,7 @@ final class SelfTestLightSpells {
         clean();
     }
 
-    /** After the gathering, the sun bursts: the zombie is struck and burns. */
+    /** After the gathering, the sun bursts: the zombie is struck, no harder for being undead (owner, 2026-11-29). */
     private static void dawnbreak() {
         face();
         double dmg = Spells.damage(caster, Spell.DAWNBREAK);
@@ -262,11 +262,10 @@ final class SelfTestLightSpells {
         boolean gathering = zombie.getHealth() == z0;
         for (int i = 0; i < LightSpells.DAWN_GATHER; i++) LightSpells.tickDawns();
         float lost = z0 - zombie.getHealth();
-        boolean burning = zombie.getRemainingFireTicks() > 0;
         check(
                 "spell_dawnbreak_bursts_after_gathering",
-                cast && gathering && lost >= Math.min(dmg, z0) - 1e-3 && burning,
-                "lost " + lost + " of " + dmg + " burning=" + burning);
+                cast && gathering && lost >= Math.min(dmg, z0) - 1e-3,
+                "lost " + lost + " of " + dmg);
         clean();
     }
 

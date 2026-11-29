@@ -49,12 +49,13 @@ public enum Spell {
             true,
             "Strikes the enemy you look at, then jumps to 4 more.",
             Kind.ATTACK),
+    // Owner, 2026-11-29: a lighter impact, 11.25 in play (base 22.5; it was 37.5).
     METEOR(
             "Comet",
             "minecraft:magma_block",
             25,
             120,
-            37.5,
+            22.5,
             5,
             true,
             "Calls a meteor straight down from the sky where you look. It lands after 3 seconds.",
@@ -364,7 +365,7 @@ public enum Spell {
             "minecraft:glow_berries",
             30, // owner, 2026-11-23: wisps that keep attacking cost a bit more and come back every 16 s
             320,
-            1,
+            1.44, // owner, 2026-11-29: stronger strikes, 0.72 in play (was 0.5)
             2,
             true,
             "Five motes of light leave the book for 10 seconds. Each hunts the nearest monster within 16 blocks and"
@@ -376,7 +377,7 @@ public enum Spell {
             "minecraft:gold_ingot",
             24,
             60,
-            6,
+            3.7, // owner, 2026-11-29: lighter cuts, 1.85 in play (was 3)
             2,
             true,
             "Throws a spinning blade of light 14 blocks that comes back to you, cutting every creature both ways.",
@@ -549,24 +550,24 @@ public enum Spell {
             "Trap",
             "minecraft:tripwire_hook",
             15,
-            60,
+            80, // owner, 2026-11-29: 4 s (was 3 s); it now arms after 4 s too
             8,
             2,
             true,
             "Sets a rune trap on the ground you look at. When a monster steps on it, it bursts: every monster near it"
                     + " is struck, thrown up, blinded and dazed. Up to 3 traps wait until something sets them off.",
             Kind.ATTACK),
-    // Owner, 2026-11-29: 20 a monster in play (base 40; it was 7) for 100 mana (was 80).
+    // Owner, 2026-11-29: 20 a monster in play (base 40; it was 7), 80 mana, 35 s, and no undead bonus (was 1.5x).
     DAWNBREAK(
             "Dawnbreak",
             "minecraft:sunflower",
-            100,
-            1200,
+            80,
+            700,
             40,
             5,
             true,
             "You gather the light for a moment, then a sun bursts from you: every monster within 16 blocks is struck"
-                    + " hard and thrown back, and the undead burn.",
+                    + " hard and thrown back.",
             Kind.ATTACK),
     EMBERWALK(
             "Emberwalk",
@@ -702,12 +703,12 @@ public enum Spell {
     TEMPEST(
             "Tempest",
             "minecraft:lightning_rod",
-            100,
-            2400,
+            50, // owner, 2026-11-29: 50 mana, 1 min, 15 s of storm (was 100, 2 min, 12 s)
+            1200,
             9,
             5,
             true,
-            "A storm gathers over you for 12 seconds: every second lightning strikes the 3 monsters nearest you"
+            "A storm gathers over you for 15 seconds: every second lightning strikes the 3 monsters nearest you"
                     + " within 20 blocks and sets them alight.",
             Kind.ATTACK),
     COLOSSUS(
@@ -799,7 +800,7 @@ public enum Spell {
             4,
             true,
             "For 30 seconds you become a blaze: fire cannot hurt you, you drift down slowly and hold jump to rise, and"
-                    + " right-click throws three fireballs where you look.",
+                    + " right-click throws three fireballs that burst where they land.",
             Kind.ATTACK),
     SPIRIT_WALK(
             "Spirit Walk",
@@ -890,10 +891,10 @@ public enum Spell {
             "minecraft:cobblestone",
             15,
             120, // owner, 2026-11-23: 6 s
-            9,
+            10.6, // owner, 2026-11-29: a bigger smash, 5.3 in play within 3.5 (was 4.5 within 2)
             1,
             true,
-            "You hurl a heavy boulder that falls in a steep arc and smashes every monster within 2 blocks of where it lands,"
+            "You hurl a heavy boulder that falls in a steep arc and smashes every monster within 3.5 blocks of where it lands,"
                     + " throwing them back.",
             Kind.ATTACK),
     FROSTWALK(

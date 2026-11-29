@@ -373,8 +373,8 @@ final class SelfTestSpells {
             // The fifth and last shelf (2026-11-22): Cyclone, Trap, Dawnbreak, Emberwalk, Crystal Shell, Transpose,
             // Moongate, Quickening, Light Bore (Beastfriend deleted 2026-11-22).
             {30, 240},
-            {15, 60},
-            {100, 1200}, // Dawnbreak (owner, 2026-11-29: 100 mana)
+            {15, 80}, // Trap (owner, 2026-11-29: 4 s)
+            {80, 700}, // Dawnbreak (owner, 2026-11-29: 80 mana, 35 s)
             {30, 3600}, // Emberwalk (owner, 2026-11-22)
             {50, 1600}, // Ice Crystal
             {0, 60}, // Transpose
@@ -388,7 +388,7 @@ final class SelfTestSpells {
             {60, 1400}, // Smite (owner, 2026-11-23: 70 s)
             {40, 600}, // Soul Link
             {100, 3600}, // Time Stop (100 is all the mana a player starts with)
-            {100, 2400}, // Tempest
+            {50, 1200}, // Tempest (owner, 2026-11-29: 50 mana, 1 min)
             {100, 4800}, // Giant Golem (owner: 4 min)
             {100, 4800}, // Gigantify
             {100, 12000}, // Golden Apple (owner: 100 mana, 10 min)

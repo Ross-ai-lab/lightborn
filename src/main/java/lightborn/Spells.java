@@ -430,7 +430,7 @@ public final class Spells {
             level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 2, 0.2, 0.2, 0.2, 0);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8f, 1.3f);
             if (pr.radius > 0) {
-                // Bursting Flame: the ball bursts and burns everything round where it lands.
+                // The ball bursts and burns everything round where it lands (wider with Bursting Flame).
                 level.sendParticles(
                         ParticleTypes.FLAME, at.x, at.y, at.z, 30, pr.radius / 2.5, 0.3, pr.radius / 2.5, 0.03);
                 areaHit(pr.owner, at, pr.radius, pr.damage, e -> e.igniteForSeconds(pr.burnSeconds));

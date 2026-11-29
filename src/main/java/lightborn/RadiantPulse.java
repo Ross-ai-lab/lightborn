@@ -171,7 +171,10 @@ public final class RadiantPulse {
                             Mob.class,
                             p.getBoundingBox().inflate(RANGE),
                             m -> m.isAlive()
-                                    && m.getType().builtInRegistryHolder().is(net.minecraft.tags.EntityTypeTags.UNDEAD)
+                                    && m
+                                            instanceof
+                                            net.minecraft.world.entity.monster
+                                                    .Enemy // every monster since 2026-11-29 (owner; was undead)
                                     && m.distanceTo(p) <= RANGE
                                     && p.hasLineOfSight(m))) {
                 m.igniteForSeconds(5);
