@@ -548,19 +548,15 @@ public final class StoryBosses {
             }
             return;
         }
-        var particle = school == Spell.GLACIAL_SPIKE
-                ? ParticleTypes.SNOWFLAKE
-                : school == Spell.CONTAGION
-                        ? ParticleTypes.SNEEZE
-                        : school == Spell.WATER_SPLASH ? ParticleTypes.SPLASH : ParticleTypes.ELECTRIC_SPARK;
+        var particle = school == Spell.CONTAGION
+                ? ParticleTypes.SNEEZE
+                : school == Spell.WATER_SPLASH ? ParticleTypes.SPLASH : ParticleTypes.ELECTRIC_SPARK;
         line(l, from, dir, 20, ParticleTypes.SQUID_INK);
         later(f, 24, () -> {
             line(l, from, dir, 20, particle);
             for (var v : l.players())
                 if (nearRay(v, from, dir, 20, school == Spell.WATER_SPLASH ? 3 : 1.4)) {
-                    boolean chilled = v.hasEffect(MobEffects.SLOWNESS);
-                    hurt(f, v, damage * (school == Spell.GLACIAL_SPIKE && chilled ? 3 : 1));
-                    if (school == Spell.GLACIAL_SPIKE) v.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 50, 1));
+                    hurt(f, v, damage);
                     if (school == Spell.CONTAGION) v.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0));
                     if (school == Spell.WATER_SPLASH) {
                         v.clearFire();

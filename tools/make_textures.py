@@ -284,10 +284,9 @@ TOMES = {
     "gathering": ((70, 70, 96), (230, 70, 70), (230, 236, 255), ["#...#", "#...#", "#...#", "o#.#o", ".###."]),
     "homeward": ((60, 46, 110), (255, 214, 120), (255, 250, 220), ["..#..", ".#o#.", "#ooo#", ".o#o.", ".o#o."]),
     "skies": ((46, 74, 120), (220, 236, 255), (120, 190, 255), [".##..", "#####", "#####", ".o.o.", "o.o.."]),
-    # The second shelf: a black star, an ice lance, a breaking wave, spears from the ground, a drop of blood, plague
+    # The second shelf: a black star, a breaking wave, spears from the ground, a drop of blood, plague
     # spots, a paw, a crown, a mirror, a rising gust.
     "gravity_well": ((30, 14, 44), (176, 96, 255), (24, 4, 36), [".###.", "##o##", "#ooo#", "##o##", ".###."]),
-    "glacial_spike": ((44, 96, 140), (196, 244, 255), (255, 255, 255), ["...o#", "..o#.", ".o#..", "o#...", "#...."]),
     "water_splash": ((22, 52, 112), (84, 168, 255), (225, 246, 255), ["..##.", ".#..#", "#.o..", "#oo..", "ooooo"]),
     "earthshatter": ((86, 60, 38), (214, 164, 96), (255, 226, 170), ["..#..", "..#.#", "#.#.#", "#o#o#", "ooooo"]),
     "siphon": ((70, 10, 20), (224, 48, 58), (255, 170, 170), ["..#..", ".###.", "#ooo#", "#ooo#", ".###."]),

@@ -74,7 +74,6 @@ final class SpellBalance {
         p(Spell.BOULDER, Aim.LOOK, 6, 6, .8, .05, "slow arc; throws back");
         // Uncommon
         p(Spell.FIREBALL, Aim.LOOK, 8, 32, .9, 0, "projectile; its burn is measured");
-        p(Spell.GLACIAL_SPIKE, Aim.LOOK, 8, 32, .9, .05, "projectile; chills (slow)");
         p(Spell.WATER_SPLASH, Aim.LOOK, 4, 8, 1, .05, "instant arc; throws back, puts out fire");
         p(Spell.WISPS, Aim.LOOK, 6, 16, 1, 0, "homing motes");
         p(Spell.HALO_DISC, Aim.LOOK, 6, 14, .9, 0, "out-and-back blade");

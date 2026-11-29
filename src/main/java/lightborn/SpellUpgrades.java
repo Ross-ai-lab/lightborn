@@ -334,19 +334,6 @@ public final class SpellUpgrades {
                 perk("Leech Star", "Each bite of the well heals you for a fifth of what it took."),
                 perk("Drifting Well", "The well drifts toward the nearest monster while it lives."));
         spell(
-                Spell.GLACIAL_SPIKE,
-                u("More Damage", "+20% damage.", POWER, .20),
-                u("Less Mana", "Costs 30% less mana.", COST, -.30),
-                u("Shorter Cooldown", "25% shorter cooldown.", COOLDOWN, -.25),
-                u("Splinters Out", "A shatter splinters into every monster within 3 blocks.", SPECIAL, 1),
-                perk("Ice Lance", "The struck monster is rooted for a second."),
-                perk("Frost Guard", "A spike that strikes gives you Resistance I for 3 seconds."),
-                perk("Icicle Volley", "Throws three spikes in a fan."),
-                perk("Frozen Tomb", "A shatter chills every monster within 4 blocks, ready to shatter in turn."),
-                perk(
-                        "Permafrost",
-                        "Where a spike strikes, the ground freezes for 5 seconds, chilling monsters that cross it."));
-        spell(
                 Spell.WATER_SPLASH,
                 u("More Damage", "+20% damage.", POWER, .20),
                 u("Less Mana", "Costs 30% less mana.", COST, -.30),

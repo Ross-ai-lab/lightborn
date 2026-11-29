@@ -121,9 +121,9 @@ public class LightUpdateClientTest implements FabricClientGameTest {
             sp.getServer().runOnServer(server -> {
                 var p = server.getPlayerList().getPlayers().getFirst();
                 PlayerBonuses.apply(p);
-                var glacial = new ItemStack(ModItems.TOMES.get(Spell.GLACIAL_SPIKE));
-                SpellUpgrades.write(glacial, new int[] {0, -1, -1});
-                p.getInventory().setItem(40, glacial);
+                var tome = new ItemStack(ModItems.TOMES.get(Spell.FIREBALL));
+                SpellUpgrades.write(tome, new int[] {0, -1, -1});
+                p.getInventory().setItem(40, tome);
             });
             ctx.waitTicks(8);
             ctx.runOnClient(mc -> {

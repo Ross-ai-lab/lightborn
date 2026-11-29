@@ -47,7 +47,7 @@ public final class SpellSchools {
                 School.ARCANE;
             case FIREBALL, METEOR, EMBERWALK -> School.FIRE;
             case CHAIN_LIGHTNING, BALL_LIGHTNING, TEMPEST, CYCLONE, WATER_SPLASH -> School.STORM;
-            case FROST_NOVA, GLACIAL_SPIKE, BLIZZARD, SENTINEL, FROSTWALK -> School.FROST;
+            case FROST_NOVA, BLIZZARD, SENTINEL, FROSTWALK -> School.FROST;
             case STONESKIN, STONE_WALL, EARTHSHATTER, BOULDER, CRYSTAL_SHELL -> School.EARTH;
             case THORNFIELD, LIFEBLOOM, RENEWAL, PURIFY -> School.NATURE;
             case MENDING_LIGHT,

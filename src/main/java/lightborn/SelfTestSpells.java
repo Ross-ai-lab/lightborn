@@ -241,7 +241,7 @@ final class SelfTestSpells {
                 stone,
                 java.util.List.of(
                         ItemStack.EMPTY,
-                        new ItemStack(ModItems.TOMES.get(Spell.GLACIAL_SPIKE)),
+                        new ItemStack(ModItems.TOMES.get(Spell.FIREBALL)),
                         ItemStack.EMPTY,
                         ItemStack.EMPTY));
         caster.getInventory().setItem(at, stone);
@@ -335,7 +335,6 @@ final class SelfTestSpells {
             {100, 3600},
             {40, 1200},
             {50, 260}, // Gravity Well
-            {10, 20},
             {20, 60},
             {25, 120},
             {40, 160},
@@ -957,31 +956,6 @@ final class SelfTestSpells {
                                                             m.position() + ":" + m.getHealth() + "/" + m.getMaxHealth())
                                                     .toList()));
             level.setBlockAndUpdate(lava, (BlockState) keep[2]);
-            sweep.run();
-        });
-
-        // Glacial Spike: the first chills, the second shatters for about three times as much.
-        at(24, () -> {
-            ready.run();
-            Mob ice = dummy(EntityTypes.HUSK, 5, 0, false);
-            keep[1] = ice;
-            num[0] = ice.getHealth();
-            ok[0] = castTome(Spell.GLACIAL_SPIKE);
-        });
-        at(29, () -> {
-            Mob ice = (Mob) keep[1];
-            num[1] = ice.getHealth();
-            ok[1] = FrostSpells.chilled(ice);
-            ready.run();
-            ok[2] = castTome(Spell.GLACIAL_SPIKE);
-        });
-        at(34, () -> {
-            Mob ice = (Mob) keep[1];
-            double first = num[0] - num[1], shatter = num[1] - ice.getHealth();
-            check(
-                    "spell_glacial_spike",
-                    ok[0] && ok[1] && ok[2] && first > 0 && shatter > first * 1.9 && !FrostSpells.chilled(ice),
-                    String.format("chilled=%s first=%.2f shatter=%.2f", ok[1], first, shatter));
             sweep.run();
         });
 

@@ -36,7 +36,6 @@ SPELLS = {
     "excavate": (2, ["iron_pickaxe"] + ["gunpowder"] * 2),
     "forge_fire": (2, ["furnace"] + ["coal"] * 2),
     "skies": (2, ["water_bucket"] + ["feather"] * 2),
-    "glacial_spike": (2, ["packed_ice"] * 2 + ["arrow"]),
     "water_splash": (2, ["water_bucket"] + ["kelp"] * 2),
     "homeward": (2, ["compass", "ender_pearl", "#minecraft:beds"]),
     "frost_nova": (3, ["blue_ice"] + ["snowball"] * 2),

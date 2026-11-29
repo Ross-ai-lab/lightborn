@@ -161,11 +161,6 @@ final class Perks {
                 if (has(caster, spell, "Crushing Weight") && target.isAlive())
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 1), caster);
             }
-            case GLACIAL_SPIKE -> {
-                if (has(caster, spell, "Ice Lance") && target.isAlive()) root(target, caster, 20);
-                if (has(caster, spell, "Frost Guard"))
-                    caster.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 60, 0, false, false, true));
-            }
             case WATER_SPLASH -> {
                 if (has(caster, spell, "Freezing Wave") && target.isAlive()) chill(target, caster, 60, 50);
                 if (has(caster, spell, "Soaking Wave") && target.isAlive())
@@ -275,27 +270,6 @@ final class Perks {
                         quietly(() -> Spells.hit(caster, e, amount, spell));
                         e.igniteForSeconds(2);
                     }
-            });
-        }
-    }
-
-    /**
-     * Frozen ground: for {@code ticks}, monsters within {@code radius} of {@code c} are chilled each half second,
-     * and frost shows the patch.
-     */
-    static void frostPatch(ServerPlayer caster, Vec3 at, double radius, int ticks) {
-        ServerLevel level = caster.level();
-        Vec3 c = ground(level, at);
-        for (int t = 0; t <= ticks; t += 10) {
-            Scheduler.later(t, () -> {
-                if (caster.isRemoved() || caster.level() != level) return;
-                Bosses.ring(level, c.add(0, .1, 0), radius, ParticleTypes.SNOWFLAKE, (int) (radius * 10));
-                level.sendParticles(
-                        new DustParticleOptions(0xCFF6FF, 1f), c.x, c.y + .1, c.z, 12, radius / 2, 0, radius / 2, 0);
-                for (LivingEntity e : level.getEntitiesOfClass(
-                        LivingEntity.class,
-                        new AABB(c, c).inflate(radius, 2, radius),
-                        e -> e instanceof Enemy && Spells.canHitArea(caster, e))) chill(e, caster, 40, 20);
             });
         }
     }

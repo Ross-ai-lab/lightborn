@@ -384,7 +384,6 @@ final class SelfTest {
                 Spell.FELLING,
                 Spell.HERD_CALL,
                 Spell.SKIES,
-                Spell.GLACIAL_SPIKE,
                 Spell.WATER_SPLASH,
                 Spell.EARTHSHATTER,
                 Spell.SPIRIT_WOLVES,

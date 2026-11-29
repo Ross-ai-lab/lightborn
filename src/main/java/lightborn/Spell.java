@@ -185,7 +185,7 @@ public enum Spell {
             "Turns the weather: rain clears for 10 minutes, a clear sky brings 5 minutes of rain.",
             Kind.UTILITY),
     // The second shelf (owner, 2026-11-09: ten more, "quality bangers").
-    // Owner's retune, 2026-11-10: Gravity Well 9 s; Glacial Spike 10 mana, 1 s; Earthshatter 25 mana, 6 s; Siphon
+    // Owner's retune, 2026-11-10: Gravity Well 9 s; Earthshatter 25 mana, 6 s; Siphon
     // 40 mana, 8 s, a third more damage; Updraft 20 s. Water Splash replaced Spectral Blades. Dominate is gone
     // (owner, 2026-11-17: a weaker copy of the Book of Souls).
     GRAVITY_WELL(
@@ -197,16 +197,6 @@ public enum Spell {
             4,
             true,
             "Aim up to 40 blocks away. The star pulls creatures within 8.75 blocks for 3 s, then implodes and throws them up.",
-            Kind.ATTACK),
-    GLACIAL_SPIKE(
-            "Glacial Spike",
-            "minecraft:packed_ice",
-            10,
-            20,
-            7,
-            2,
-            true,
-            "A lance of ice that chills. A chilled target shatters for triple damage.",
             Kind.ATTACK),
     WATER_SPLASH(
             "Water Splash",

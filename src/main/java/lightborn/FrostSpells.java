@@ -2,7 +2,6 @@ package lightborn;
 
 import static lightborn.SpellKit.*;
 import static lightborn.SpellKit.chest;
-import static lightborn.SpellKit.line;
 import static lightborn.SpellKit.sound;
 import static lightborn.SpellUpgrades.Stat.*;
 import static lightborn.SpellUpgrades.Stat.AREA;
@@ -19,10 +18,7 @@ import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -37,22 +33,18 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Frost spells: ice and cold, each building frostbite ({@link Frostbite}). Frost Nova, Glacial Spike, Blizzard,
- * Sentinel and Frostwalk.
+ * Frost spells: ice and cold, each building frostbite ({@link Frostbite}). Frost Nova, Blizzard, Sentinel and
+ * Frostwalk.
  */
 public final class FrostSpells {
     private FrostSpells() {}
@@ -63,7 +55,6 @@ public final class FrostSpells {
                 frostNova(level, p, dmg, SpellUpgrades.scale(spell, AREA, 6));
                 yield true;
             }
-            case GLACIAL_SPIKE -> glacialSpike(level, p, dmg, SpellUpgrades.special(spell));
             case BLIZZARD -> blizzard(level, p, dmg);
             case SENTINEL -> sentinel(level, p, dmg);
             case FROSTWALK -> frostwalk(level, p);
@@ -72,7 +63,6 @@ public final class FrostSpells {
     }
 
     static void tick(MinecraftServer server) {
-        tickSpikes();
         tickSentries();
         tickBlizzards();
         tickChill();
@@ -80,7 +70,6 @@ public final class FrostSpells {
     }
 
     static void clear() {
-        SPIKES.clear();
         SENTRIES.forEach(s -> s.parts.forEach(SpellKit::drop));
         SENTRIES.clear();
         BLIZZARDS.clear();
@@ -91,7 +80,6 @@ public final class FrostSpells {
     /** How many of each effect are running, for the self-test. */
     static int live(String what) {
         return switch (what) {
-            case "spikes" -> SPIKES.size();
             case "sentries" -> SENTRIES.size();
             case "blizzards" -> BLIZZARDS.size();
             case "chilled" -> CHILLED.size();
@@ -148,175 +136,6 @@ public final class FrostSpells {
                 if (p.isAlive() && p.level() == level)
                     withSpell(Spell.FROST_NOVA, () -> frostNova(level, p, dmg * .6, radius, false));
             });
-    }
-
-    // ---------------------------------------------------------------- Glacial Spike
-
-    /** A chilled target (slowed or frozen) takes this many times the damage, and the chill is spent. */
-    static final double SHATTER = 3;
-    /** Upgraded: share of a shatter that splinters into every other monster within SPLINTER_RADIUS. */
-    static final double SPLINTER = 0.5, SPLINTER_RADIUS = 3;
-    /** How long a spike's chill lasts: longer than the cooldown, so a second spike can shatter it. */
-    static final int CHILL_TICKS = 50;
-
-    private static final class Spike {
-        final CastContext.Cast cast = CastContext.elemental();
-        final ServerPlayer owner;
-        final ServerLevel level;
-        Vec3 pos;
-        final Vec3 vel;
-        final double dmg;
-        final boolean splinter;
-        int life = 20, age;
-
-        Spike(ServerPlayer owner, ServerLevel level, Vec3 pos, Vec3 vel, double dmg, boolean splinter) {
-            this.owner = owner;
-            this.level = level;
-            this.pos = pos;
-            this.vel = vel;
-            this.dmg = dmg;
-            this.splinter = splinter;
-        }
-    }
-
-    static final List<Spike> SPIKES = new ArrayList<>();
-
-    /**
-     * A fast lance of ice. It chills what it hits (Slowness, frost on the screen edge); a target already chilled, by a
-     * spike, Frost Nova or powder snow, shatters for three times the damage. Upgraded, the shards fly on into every
-     * monster within 3 blocks.
-     */
-    static boolean glacialSpike(ServerLevel level, ServerPlayer p, double dmg, boolean splinter) {
-        Vec3 look = p.getLookAngle();
-        SPIKES.add(new Spike(p, level, p.getEyePosition().add(look.scale(0.5)), look.scale(2.6), dmg, splinter));
-        if (SpellUpgrades.perk(p, Spell.GLACIAL_SPIKE, "Icicle Volley"))
-            for (float yaw : new float[] {.21f, -.21f}) {
-                Vec3 side = look.yRot(yaw);
-                SPIKES.add(
-                        new Spike(p, level, p.getEyePosition().add(side.scale(0.5)), side.scale(2.6), dmg, splinter));
-            }
-        sound(level, p.position(), SoundEvents.SNOW_GOLEM_SHOOT, 1.0f, 0.6f);
-        sound(level, p.position(), SoundEvents.GLASS_HIT, 1.0f, 1.6f);
-        return true;
-    }
-
-    static boolean chilled(LivingEntity e) {
-        return e.hasEffect(MobEffects.SLOWNESS) || e.getTicksFrozen() > 0;
-    }
-
-    static void tickSpikes() {
-        for (Iterator<Spike> it = SPIKES.iterator(); it.hasNext(); ) {
-            Spike s = it.next();
-            if (s.owner.isRemoved() || s.owner.level() != s.level || --s.life < 0) {
-                it.remove();
-                continue;
-            }
-            ServerLevel level = s.level;
-            Vec3 next = s.pos.add(s.vel);
-            BlockHitResult block = level.clip(
-                    new ClipContext(s.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, s.owner));
-            Vec3 end = block.getType() == HitResult.Type.MISS ? next : block.getLocation();
-            LivingEntity struck = firstHit(s.owner, s.pos, end, 0.3, null);
-            StoryGlow.projectile(level, end, ++s.age);
-            Vec3 eye = s.owner.getEyePosition();
-            for (int i = 0; i < 5; i++) {
-                Vec3 q = s.pos.lerp(end, i / 5.0);
-                if (q.distanceToSqr(eye) < 6) continue;
-                level.sendParticles(new DustParticleOptions(0xBFF4FF, 1.1f), q.x, q.y, q.z, 1, 0.02, 0.02, 0.02, 0);
-                if (i % 2 == 0) level.sendParticles(ParticleTypes.SNOWFLAKE, q.x, q.y, q.z, 1, 0.04, 0.04, 0.04, 0.005);
-            }
-            if (struck != null) {
-                spikeHit(s, struck);
-                it.remove();
-            } else if (block.getType() != HitResult.Type.MISS) {
-                level.sendParticles(
-                        new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()),
-                        end.x,
-                        end.y,
-                        end.z,
-                        12,
-                        0.15,
-                        0.15,
-                        0.15,
-                        0.1);
-                sound(level, end, SoundEvents.GLASS_BREAK, 0.5f, 1.6f);
-                it.remove();
-            } else {
-                s.pos = next;
-            }
-        }
-    }
-
-    private static void spikeHit(Spike s, LivingEntity e) {
-        ServerLevel level = s.level;
-        Vec3 at = chest(e);
-        if (chilled(e)) {
-            Spells.hit(s.owner, e, s.dmg * SHATTER, Spell.GLACIAL_SPIKE, s.cast);
-            e.removeEffect(MobEffects.SLOWNESS);
-            e.setTicksFrozen(0);
-            Frostbite.clear(e); // the shatter spends the frost
-            level.sendParticles(
-                    new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()),
-                    at.x,
-                    at.y,
-                    at.z,
-                    50,
-                    0.4,
-                    0.5,
-                    0.4,
-                    0.3);
-            level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 20, 0.5, 0.5, 0.5, 0.1);
-            sound(level, at, SoundEvents.GLASS_BREAK, 1.4f, 0.7f);
-            sound(level, at, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.2f, 0.6f);
-            if (s.splinter) {
-                for (LivingEntity o : level.getEntitiesOfClass(
-                        LivingEntity.class,
-                        e.getBoundingBox().inflate(SPLINTER_RADIUS),
-                        o -> o != e && o instanceof Enemy && Spells.canHitArea(s.owner, o))) {
-                    line(level, at, chest(o), new DustParticleOptions(0xDDF8FF, 0.8f), 0.4);
-                    Spells.hit(s.owner, o, s.dmg * SHATTER * SPLINTER, Spell.GLACIAL_SPIKE, s.cast);
-                }
-            }
-            // Frozen Tomb: the shatter chills the monsters round it, ready to shatter in turn.
-            if (SpellUpgrades.perk(s.owner, Spell.GLACIAL_SPIKE, "Frozen Tomb"))
-                for (LivingEntity o : level.getEntitiesOfClass(
-                        LivingEntity.class,
-                        e.getBoundingBox().inflate(4),
-                        o -> o != e && o.isAlive() && o instanceof Enemy && Spells.canHitArea(s.owner, o))) {
-                    Perks.chill(o, s.owner, CHILL_TICKS, 50);
-                    level.sendParticles(ParticleTypes.SNOWFLAKE, o.getX(), o.getY() + 1, o.getZ(), 10, .3, .5, .3, .02);
-                }
-        } else {
-            Spells.hit(s.owner, e, s.dmg, Spell.GLACIAL_SPIKE, s.cast);
-            if (e.isAlive()) {
-                e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CHILL_TICKS, 0), s.owner);
-                e.setTicksFrozen(Math.max(e.getTicksFrozen(), 60));
-                Frostbite.add(e, s.owner, 50);
-            }
-            level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 14, 0.3, 0.4, 0.3, 0.05);
-            sound(level, at, SoundEvents.PLAYER_HURT_FREEZE, 1.0f, 1.2f);
-        }
-        if (SpellUpgrades.perk(s.owner, Spell.GLACIAL_SPIKE, "Permafrost"))
-            Perks.frostPatch(s.owner, e.position(), 2.5, 100);
-    }
-
-    /** The nearest creature the segment a to b passes through (box grown by {@code pad}), skipping {@code skip}. */
-    private static LivingEntity firstHit(ServerPlayer owner, Vec3 a, Vec3 b, double pad, Set<UUID> skip) {
-        LivingEntity best = null;
-        double bestD = Double.MAX_VALUE;
-        for (LivingEntity e : owner.level()
-                .getEntitiesOfClass(
-                        LivingEntity.class, new AABB(a, b).inflate(1 + pad), e -> Spells.canHitDirect(owner, e))) {
-            if (skip != null && skip.contains(e.getUUID())) continue;
-            var clip = e.getBoundingBox().inflate(pad).clip(a, b);
-            if (clip.isEmpty() && !e.getBoundingBox().inflate(pad).contains(a)) continue;
-            double d = clip.map(v -> v.distanceToSqr(a)).orElse(0.0);
-            if (d < bestD) {
-                bestD = d;
-                best = e;
-            }
-        }
-        return best;
     }
 
     // ---------------------------------------------------------------- Sentinel
@@ -716,7 +535,7 @@ public final class FrostSpells {
                 inside.add(e);
                 Spells.hit(b.owner, e, b.dmg, Spell.BLIZZARD, b.cast);
                 e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 2), b.owner);
-                // Frozen through, as powder snow leaves them: Glacial Spike shatters what is frozen.
+                // Frozen through, as powder snow leaves them.
                 e.setTicksFrozen(Math.max(e.getTicksFrozen(), e.getTicksRequiredToFreeze() + 20));
                 Frostbite.add(e, b.owner, 20);
                 if (b.whiteout && e instanceof Mob m && m.getTarget() instanceof Player) m.setTarget(null);

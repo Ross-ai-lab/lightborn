@@ -113,7 +113,6 @@ public class TomeItem extends Item {
                                         case METEOR -> " in the impact circle";
                                         case GRAVITY_WELL ->
                                             " as it collapses, and 30% of that each half second inside";
-                                        case GLACIAL_SPIKE -> ", triple on a chilled target";
                                         case WATER_SPLASH ->
                                             " to each in the wave, double to fire and water-shy creatures";
                                         case EARTHSHATTER -> " to all on the line";

@@ -625,7 +625,7 @@ ticking, clearing and the shared damage hooks fan out from `SpellSchools`:
 | Arcane | `ArcaneSpells` | Arcane Bolt, Gravity Well, Trap, Mirror Ward, Rewind, Twincast, Mana Tempest, Time Stop |
 | Fire | `FireSpells` | Fireball, Comet, Emberwalk |
 | Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash |
-| Frost | `FrostSpells` | Ice Nova, Glacial Spike, Blizzard, Sentinel, Frostwalk |
+| Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk |
 | Earth | `EarthSpells` | Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal |
 | Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify |
 | Light | `LightSpells` | Light, Sunbeam, Wisps, Halo Disc, Starfall, Splinter, Smite, Dawnbreak, Lightbrand, Blade Ring, Ward, Light Bridge, Light Steed |
@@ -736,17 +736,18 @@ colour and its first tooltip line ("Legendary spell"). The tier decides how a to
   Eclipse stopped being Nyx's trophy (owner, 2026-11-22): it is a Legendary tome like any other.
 
 **Caps** (owner, 2026-11-22): **no rarity holds more than 20 spells, and Mythic no more than 10.** Uncommon and Rare
-are full at 20, and Basic (the seventh shelf) and Mythic (the sixth) filled theirs on 2026-11-22, so a new spell can
+were full at 20, and Basic (the seventh shelf) and Mythic (the sixth) filled theirs on 2026-11-22, so a new spell could
 only be Legendary (17 of 20 since 2026-11-23: Spirit Walk moved to Basic in Haste's place, and Warden Form took The
 Dragon's Mythic place). The eighth shelf's Comet Dash, Doom and Lifebloom filled it to 20 on 2026-11-23 (five went
-in on trial; the owner deleted Bounty and Exile).
+in on trial; the owner deleted Bounty and Exile). **The one open place is Uncommon's** (19 of 20), left by Glacial
+Spike's deletion on 2026-11-29.
 `spell_rarity_caps` fails the build otherwise.
 Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was set (Moongate had just moved down).
 
 | Tier | Rarity | Spells |
 |---|---|---|
 | 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Splinter, Boulder, Frostwalk, Fright, Spirit Walk (20) |
-| 2 | Uncommon | Fireball, Glacial Spike, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Lightbrand, Trap, Owl Sight, Moongate (20) |
+| 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Lightbrand, Trap, Owl Sight, Moongate (19) |
 | 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Updraft, Book of Souls, Sunbeam, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Cyclone, Emberwalk, Ice Crystal, Light Bore (20) |
 | 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Soul Link, Wolf Form, Bear Form, Spider Form, Blaze Form, Comet Dash, Doom, Lifebloom (20) |
 | 5 | Mythic | Comet, Flight, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form (10) |
@@ -813,7 +814,6 @@ world turns into a Water Splash tome, wear and all, the moment it is in an inven
 | Spell | Kind | Base | Mana | Cooldown | Shop band (week) | Effect |
 |---|---|---|---|---|---|---|
 | Gravity Well | attack | 7.5 | 50 | 13 s | 15 | aim up to 40 blocks away. Pulls creatures within 8.75 for 3 s, bites for 30% damage each half second, and implodes in a 5-block radius |
-| Glacial Spike | attack | 7 | 10 | 1 s | 5 | fast ice lance; chills what it hits (Slowness, 2.5 s); a target already slowed or frozen (a spike, Ice Nova, powder snow) shatters for x3 and the chill is spent. The rhythm: chill, shatter, chill |
 | Water Splash | attack | 8 | 20 | 3 s | 5 | a wave across a 70-degree arc, 8 blocks: strikes, puts out fire, throws back |
 | Earthshatter | attack | 12 | 25 | 6 s | 15 | the ground splits along your gaze, a block a tick, 14 long: stone spikes (pointed dripstone stacked base, frustum, tip, about 2.4 tall, leaning) burst up, stand 3 s and sink; every creature within 1.6 of the line is struck once and thrown up. Climbs a step, stops at a wall or cliff; needs solid ground under you |
 | Essence Drain | attack | 2.66 a pulse | 40 | 8 s | 15 | blood-red threads on up to 3 creatures in sight within 12 (the one you look at first, then monsters nearest): a pulse each half second for 4 s, half of what it takes heals you; a thread snaps past 18 or out of sight |
@@ -890,7 +890,7 @@ Rewind, Twincast).
 | Twincast | utility | - | 30 | none (owner, 2026-11-22) | 15 | the next spell you cast within 5 s is cast again 0.6 s later, free |
 | Eclipse | utility | - | 50 | 2 min | 15 | owner, 2026-11-22: Legendary, 20 s. Monsters lose sight of you and you turn invisible; any blow or spell that hurts a creature ends it (`BossTrophies.reveal`), while placing and breaking blocks, eating, opening chests and the rest do not |
 
-Spell projectiles light the blocks around them while in flight. This includes bolts, fireballs, Glacial Spike,
+Spell projectiles light the blocks around them while in flight. This includes bolts, fireballs,
 Splinter, Halo Disc, Wisps, Boulder, meteors, falling stars, Wayglow, and Ball Lightning. Sunbeam, Arc, and travelling
 spell effects illuminate their paths. Gravity Well lights its core while active, including when it drifts.
 Passing lights fade quickly and use open space.
@@ -989,7 +989,7 @@ as it lands is kept.
 | Spell | Kind | Base | Mana | Cooldown | Shop band (week) | Effect |
 |---|---|---|---|---|---|---|
 | Sentinel | attack | 5 a shard | 50 | 60 s | 15 | Legendary. A great crystal of ice rises from the ground where you aim (24) for 30 s; from its second second on, each second it shoots an ice shard at the nearest monster it can see within 16, which chills it (above). A new cast takes the old crystal down |
-| Blizzard | attack | 2 a bite | 50 | 25 s | 15 | Legendary. A snowstorm of radius 6 where you aim (32) for 8 s: monsters in it are bitten every half second, slowed hard (Slowness III) and frozen through as powder snow leaves them, so Glacial Spike shatters them |
+| Blizzard | attack | 2 a bite | 50 | 25 s | 15 | Legendary. A snowstorm of radius 6 where you aim (32) for 8 s: monsters in it are bitten every half second, slowed hard (Slowness III) and frozen through as powder snow leaves them |
 | Mana Tempest | utility | - | 0 | 3 min | 15 | Legendary. For 15 s every spell costs no mana, counting down on the action bar |
 | Smite | attack | 48 | 60 | 70 s | 15 | Legendary. A pillar of light strikes the one monster you look at (32) for a huge blow; nothing else is struck. 70 s and a fifth harder since 2026-11-23 (owner) |
 | Soul Link | attack | 4 | 40 | 30 s | 15 | Legendary. Chains of light bind the monster you look at (24) and the 5 monsters nearest it within 8 for 10 s, striking each once; 60% of the harm you do to one is dealt to each of the rest |
@@ -1173,10 +1173,10 @@ keyed to vanilla's synced frozen ticks, so powder snow frosts a mob the same way
 | Blows to bite | Chill each | Spells |
 |---|---|---|
 | 1 | 100 | Ice Nova, Rune Snare's Frost Rune |
-| 2 | 50 | Glacial Spike (its shatter spends the frost), Water Splash's Freezing Wave, Sentinel's Chilling Rise, Glacial Spike's Frozen Tomb |
+| 2 | 50 | Water Splash's Freezing Wave, Sentinel's Chilling Rise |
 | 3 | 34 | Sentinel's shards, Splinter's Chilling Splinters |
 | 4 | 25 | Spirit Wolves' Frost Fangs |
-| 5 | 20 | each half second in a Blizzard, on Glacial Spike's Permafrost, or by a Frostwalker's chill |
+| 5 | 20 | each half second in a Blizzard, or by a Frostwalker's chill |
 
 Doom's Frostbite curse frostbites for the whole doom.
 
@@ -1197,6 +1197,7 @@ in this list the same day. Their tomes vanish from worlds that held them (an unk
 | Haste | 2026-11-23 | Haste II for 60 s |
 | Bounty | 2026-11-23 | for 40 s your kills dropped their loot twice and half again their Sparks |
 | Exile | 2026-11-23 | sent the monster you looked at and its 3 nearest packmates 48 blocks away |
+| Glacial Spike | 2026-11-29 | a fast ice lance that chilled, then shattered a chilled target for triple; deleted as unoriginal, a copy of Arcane Bolt |
 
 ### Tome awakening
 
@@ -1342,7 +1343,6 @@ carry theirs in their II column). Read from `SpellUpgrades.java`:
 | Homeward | Steady Channel (resistance II while you channel) · Calm Channel (monsters hunting you lose you as you begin) · Warm Welcome (regeneration I through the channel and 10 seconds after) |
 | Skies | the rain it calls comes as a thunderstorm · Rain Dance (speed I for 30 seconds) · Rainbow Mend (regeneration I for 10 seconds) |
 | Gravity Well | holds 5 seconds instead of 3 · Crushing Weight (struck monsters are slowed hard for a second) · Mana Star (its blows give you back a tenth of their harm as mana) |
-| Glacial Spike | A shatter splinters into every monster within 3 blocks · Ice Lance (the struck monster is rooted for a second) · Frost Guard (A spike that strikes gives you Resistance I for 3 seconds) |
 | Water Splash | the wave runs 12 blocks in a 100-degree arc · Soaking Wave (struck monsters are slowed for 3 seconds) · Ride the Wave (you surge forward with the wave) |
 | Earthshatter | the fissure runs 20 blocks instead of 14, half as wide again · Shrapnel (struck monsters bleed for 3 seconds) · Stone Skin (striking a monster gives you Resistance I for 5 seconds) |
 | Essence Drain | five threads latch on instead of three · Wither Threads (struck monsters wither for 3 seconds) · Sapping Threads (struck monsters are weakened for 3 seconds) |
