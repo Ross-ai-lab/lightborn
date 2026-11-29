@@ -608,12 +608,15 @@ final class SelfTestPhaseSix {
         try {
             check(
                     "cast_pays_mana_and_cooldown_no_wear",
+                    // Ice Nova freezes and harms nothing since 2026-11-29 (owner).
                     base
-                            && 500 - target.getHealth() > 0
+                            && target.getHealth() == 500
+                            && Freeze.frozen(target)
                             && Math.abs(Progression.mana(p) - (100 - Spell.FROST_NOVA.mana)) < .001
                             && p.getCooldowns().isOnCooldown(worn)
                             && worn.getDamageValue() == 0,
-                    (500 - target.getHealth()) + "/" + Progression.mana(p));
+                    (500 - target.getHealth()) + " lost, frozen=" + Freeze.frozen(target) + ", mana "
+                            + Progression.mana(p));
         } finally {
             clean();
             done.run();

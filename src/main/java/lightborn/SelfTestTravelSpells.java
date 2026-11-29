@@ -111,6 +111,11 @@ final class SelfTestTravelSpells {
     /** The dash strikes a monster on its path once, and one off to the side not at all. */
     private static void comet() {
         faceFresh();
+        // Crits off: a 5% crit triples the one strike and would read as a second one.
+        var crit = caster.getAttribute(ModAttributes.SPELL_CRIT);
+        var noCrit = ModItems.id("selftest_comet_no_crit");
+        crit.addOrReplacePermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                noCrit, -1, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
         double dmg = Spells.damage(caster, Spell.COMET_DASH);
         var onPath = tough(5, 0);
         var aside = tough(5, 6);
@@ -133,6 +138,7 @@ final class SelfTestTravelSpells {
                         && lost < dmg * 2.6
                         && aside.getHealth() == b0,
                 "dashing=" + dashing + " lost " + lost + " of " + dmg + " aside lost " + (b0 - aside.getHealth()));
+        crit.removeModifier(noCrit);
         clean();
     }
 }

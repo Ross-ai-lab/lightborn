@@ -136,15 +136,16 @@ public final class SpellUpgrades {
                         "A monster the blast kills bursts in turn, hitting everything within 3 blocks for half the damage."));
         spell(
                 Spell.FROST_NOVA,
-                u("More Damage", "+20% damage.", POWER, .20),
+                // No damage since 2026-11-29 (owner): More Damage became a longer freeze.
+                u("Longer Freeze", "What it hits stays frozen 4 seconds instead of 3.", DURATION, 1 / 3.0),
                 u("Less Mana", "Costs 30% less mana.", COST, -.30),
                 u("Shorter Cooldown", "25% shorter cooldown.", COOLDOWN, -.25),
                 u("Wider Area", "The ring reaches 35% farther.", AREA, .35),
-                perk("Glacial Mana", "1 mana back for each creature it strikes."),
+                perk("Glacial Mana", "1 mana back for each creature it freezes."),
                 perk("Nova Dash", "Speed II for 3 seconds after."),
                 perk("Ice Prison", "What it hits stays frozen in its block of ice for 5 seconds."),
                 perk("Frost Armour", "Each monster it hits gives you 1 heart of ice shielding, up to 5 hearts."),
-                perk("Second Ring", "A second ring bursts from you a second later, for 60% of the damage."));
+                perk("Second Ring", "A second ring bursts from you a second later, shoving and freezing again."));
         spell(
                 Spell.CHAIN_LIGHTNING,
                 u("More Damage", "+15% damage.", POWER, .15),

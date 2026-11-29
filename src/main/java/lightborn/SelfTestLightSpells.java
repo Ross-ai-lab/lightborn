@@ -40,19 +40,40 @@ final class SelfTestLightSpells {
         }
     }
 
-    /** The beam pierces both, the undead one for double. */
+    /**
+     * The beam pierces both, the undead one for double. A fresh pour starts at a quarter of its power; a full charge
+     * pours half again its power; a pulse sooner than the pace is refused (owner, 2026-11-29).
+     */
     private static void sunbeam() {
         face();
         double dmg = Spells.damage(caster, Spell.SUNBEAM);
-        var zombie = mob(EntityTypes.ZOMBIE, 5, 0);
+        var zombie = tough(5, 0);
         var cow = mob(EntityTypes.COW, 8, 0);
         float z0 = zombie.getHealth(), c0 = cow.getHealth();
         boolean beamed = cast(Spell.SUNBEAM);
+        double low = dmg * LightSpells.BEAM_POWER_LOW;
         double zLost = z0 - zombie.getHealth(), cLost = c0 - cow.getHealth();
+        boolean soon = cast(Spell.SUNBEAM); // the same tick: refused, free
+        // A pour held for its full 3 seconds.
+        var pour = LightSpells.POURS.get(caster);
+        pour.pulses = LightSpells.BEAM_FULL - 1;
+        pour.last = Scheduler.now() - LightSpells.BEAM_PULSE;
+        float z1 = zombie.getHealth();
+        boolean full = cast(Spell.SUNBEAM);
+        double fullLost = z1 - zombie.getHealth();
         check(
-                "spell_sunbeam_pierces_and_burns_the_undead",
-                beamed && zLost >= 2 * dmg - 1e-3 && cLost >= dmg - 1e-3,
-                "zombie -" + zLost + " cow -" + cLost + " (pulse " + dmg + ")");
+                "spell_sunbeam_charges_and_burns_the_undead",
+                // Bounds, not equalities: a 5% crit triples one hit and still stays inside them.
+                beamed
+                        && zLost >= 2 * low - 1e-3
+                        && zLost < 2 * dmg
+                        && cLost >= low - 1e-3
+                        && cLost < dmg
+                        && !soon
+                        && full
+                        && fullLost >= 2 * dmg * LightSpells.BEAM_POWER_HIGH - 1e-3,
+                "zombie -" + zLost + " cow -" + cLost + " soon=" + soon + " full -" + fullLost + " (pulse " + dmg
+                        + ")");
         clean();
     }
 

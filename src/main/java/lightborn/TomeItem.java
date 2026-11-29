@@ -108,7 +108,6 @@ public class TomeItem extends Item {
                     Component.literal(power + " damage"
                                     + switch (spell) {
                                         case FIREBALL -> " in the blast";
-                                        case FROST_NOVA -> " to all around you";
                                         case CHAIN_LIGHTNING -> " to each target";
                                         case METEOR -> " in the impact circle";
                                         case GRAVITY_WELL ->

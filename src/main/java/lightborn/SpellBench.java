@@ -45,6 +45,17 @@ final class SpellBench {
     private SpellBench() {}
 
     private static final int LANES = 8, LANE_SPACING = 96, SETTLE_TICKS = 20;
+    /**
+     * Between rounds: longer than any delayed blow cast late in a fight (Comet lands 3 s after its cast), which would
+     * otherwise land on the next fight's dummies in that lane. The lanes are cleared again after it.
+     */
+    private static final int BETWEEN_TICKS = 120;
+    /**
+     * Each fight is fought this many times and averaged: Starfall's stars land at random spots, and one fight of it
+     * swung its pack damage from 28 to 189. Spells without chance give the same number every time.
+     */
+    private static final int TRIALS = 3;
+
     private static final int FIGHT_TICKS = (int) (SpellBalance.FIGHT_SECONDS * 20);
     /**
      * A sword blow every 13 ticks (about an iron sword's 1.6 a second), as hard as the caster's Attack Damage: 1 bare
@@ -106,11 +117,15 @@ final class SpellBench {
                         PROBLEMS.add(s.label + ": no profile in SpellBalance, not weighed");
                         continue;
                     }
-                    QUEUE.add(new Job(s, false));
-                    QUEUE.add(new Job(s, true));
+                    for (int t = 0; t < TRIALS; t++) {
+                        QUEUE.add(new Job(s, false));
+                        QUEUE.add(new Job(s, true));
+                    }
                 }
-            QUEUE.addFirst(new Job(null, true));
-            QUEUE.addFirst(new Job(null, false));
+            for (int t = 0; t < TRIALS; t++) {
+                QUEUE.addFirst(new Job(null, true));
+                QUEUE.addFirst(new Job(null, false));
+            }
             SelfTestSpells.withTestArena(
                     origin.offset(-16, 0, -24),
                     origin.offset((LANES - 1) * LANE_SPACING + 40, 0, 24),
@@ -234,7 +249,10 @@ final class SpellBench {
         }
         for (Lane lane : LANE_LIST) if (lane.job != null) record(lane);
         clean();
-        later(SETTLE_TICKS, () -> round(release));
+        later(BETWEEN_TICKS, () -> {
+            clean();
+            round(release);
+        });
     }
 
     /** One tick of one lane's fight: hold everyone on their marks, regenerate, then cast, use or swing. */
@@ -309,10 +327,10 @@ final class SpellBench {
         for (Mob m : lane.dummies) lost += m.isAlive() ? m.getMaxHealth() - m.getHealth() : m.getMaxHealth();
         Spell spell = lane.job.spell();
         int slot = lane.job.pack() ? 1 : 0;
-        if (spell == null) BASELINE[slot] = lost;
+        if (spell == null) BASELINE[slot] += lost / TRIALS;
         else {
-            SPELL_RESULTS.computeIfAbsent(spell, s -> new double[2])[slot] = lost;
-            CASTS.computeIfAbsent(spell, s -> new int[2])[slot] = lane.casts;
+            SPELL_RESULTS.computeIfAbsent(spell, s -> new double[2])[slot] += lost / TRIALS;
+            CASTS.computeIfAbsent(spell, s -> new int[2])[slot] += lane.casts;
             if (lane.casts == 0) PROBLEMS.add(name(lane.job) + ": never cast");
         }
         Lightborn.LOG.info("LIGHTBORN BENCH FIGHT {} casts={} damage={}", name(lane.job), lane.casts, round1(lost));
@@ -375,7 +393,15 @@ final class SpellBench {
             double pack = Math.max(0, d[1] - (melee ? BASELINE[1] : 0));
             int cd = Spells.cooldownTicks(c, s, new ItemStack(ModItems.TOMES.get(s)));
             strengths.put(s, SpellBalance.strength(single, pack, cd, p));
-            rows.add(new Row(s, single, pack, CASTS.get(s)[0], SpellBalance.availability(cd), strengths.get(s), 0, ""));
+            rows.add(new Row(
+                    s,
+                    single,
+                    pack,
+                    Math.round(CASTS.get(s)[0] / (float) TRIALS),
+                    SpellBalance.availability(cd),
+                    strengths.get(s),
+                    0,
+                    ""));
         }
         double basic = SpellBalance.BASIC_TARGET;
         boolean fitted = Double.isNaN(basic);

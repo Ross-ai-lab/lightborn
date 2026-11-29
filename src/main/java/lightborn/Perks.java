@@ -141,9 +141,6 @@ final class Perks {
                 if (killed && has(caster, spell, "Living Bomb"))
                     burst(caster, target.position().add(0, .5, 0), 3, amount * .5, ParticleTypes.FLAME);
             }
-            case FROST_NOVA -> {
-                if (has(caster, spell, "Glacial Mana")) mana(caster, 1);
-            }
             case METEOR -> {
                 if (has(caster, spell, "Impact Daze") && target.isAlive()) root(target, caster, 20);
             }

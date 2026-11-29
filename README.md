@@ -756,9 +756,9 @@ The **shop band** column in the tables below is the tier's band (`Spell.shopTier
 
 | Spell | Base dmg | Mana | Cooldown | Shop band (week) | Notes |
 |---|---|---|---|---|---|
-| Arcane Bolt | 3.375 | 8 | 0.6 s | 1 | fast projectile. Arcane Echo fires three in a tight spread every sixth cast |
+| Arcane Bolt | 3.2 | 8 | 0.8 s | 1 | owner, 2026-11-29: 1.6 a bolt in play and 0.8 s (was 1.69, 0.6 s); fast projectile. Arcane Echo fires three in a tight spread every sixth cast |
 | Fireball | 10 | 10 | 2.5 s | 2 | explodes r 2, sets on fire, no block damage (owner, 2026-11-18: tier 2, a little stronger) |
-| Ice Nova | 7 | 20 | 7 s | 10 | ring r 6 around you; knocks what it hits back hard and freezes it solid in a block of ice for 3 s (owner, 2026-11-18: twice the old shove, 20 mana, 7 s, tier 3 for it). Frozen, it slides back with the shove, then cannot move, turn, target or strike, and a creeper's fuse winds back; it can still be hurt, and the ice shatters when the time is up or it dies. Bosses and the vanilla giants are only rooted. Ice Prison: 5 s (`Freeze`) |
+| Ice Nova | - | 20 | 7 s | 10 | **no damage** (owner, 2026-11-29: a defence spell now, like Cage: no blow, no frostbite, and frost held just short of vanilla's freezing harm; its tier I More Damage became Longer Freeze, 4 s); ring r 6 around you; knocks what it hits back hard and freezes it solid in a block of ice for 3 s (owner, 2026-11-18: twice the old shove, 20 mana, 7 s, tier 3 for it). Frozen, it slides back with the shove, then cannot move, turn, target or strike, and a creeper's fuse winds back; it can still be hurt, and the ice shatters when the time is up or it dies. Bosses and the vanilla giants are only rooted. Ice Prison: 5 s (`Freeze`) |
 | Arc | 8 | 15 | 2 s | 10 | jumps to 4 more targets |
 | Comet | 37.5 | 25 | 6 s | 20 | a magma boulder falls straight down from 60 blocks overhead and lands 3 s after the cast (a boss's meteor still takes 1 s), inside a thick burning ring (r 3, upgrades widen it); blast, debris, shockwave and smoke all stay inside the ring, which clears within about a second |
 | Blink | - | 40 | 20 s | 10 | teleport up to 12 blocks forward |
@@ -837,13 +837,13 @@ and after a restart they leave air. The Light Steed is never saved with the worl
 |---|---|---|---|---|---|---|
 | Owl Sight | utility | - | 30 | 160 s | 1 | Night Vision, and every monster within 32 glows through walls for the caster alone, for 30 s |
 | Wisps | attack | 1 a strike | 30 | 16 s | 5 | five motes of light that each hunt the nearest monster within 16 (spreading over a pack) for 10 s, striking it once a second and bouncing off between strikes, then the next monster when it dies; with nothing to hunt they circle you (owner, 2026-11-23: they keep attacking, 1 a hit, 10 s, 16 s cooldown, a bit more mana) |
-| Halo Disc | attack | 6 a cut | 12 | 1.5 s | 5 | a spinning blade of light flies 14 blocks (or to a wall) and back, cutting each creature once going and once coming |
+| Halo Disc | attack | 6 a cut | 24 | 3 s | 5 | owner, 2026-11-29: 24 mana, 3 s (was 12, 1.5 s); a spinning blade of light flies 14 blocks (or to a wall) and back, cutting each creature once going and once coming |
 | Stone Wall | defence | - | 10 | 10 s | 5 | a wall 8 wide (owner, 2026-11-22) and 3 high rises across your gaze where you look (12), row by row, pushing aside what stands there; crumbles after 10 s |
 | Light Bridge | utility | - | 20 | 5 s | 5 | a path of light runs 24 blocks from your feet along your gaze, two blocks a tick, a block up or down in every two as you look: over gaps, water, lava and goo, stopping at a wall; it stands 30 s |
-| Sunbeam | attack | 2.4 a pulse | 4 a pulse | 0.2 s | 10 | held, it pours: a beam from the book to the first wall (24) strikes every creature on it each fifth of a second; the undead take double |
+| Sunbeam | attack | 2.4 a pulse, charging 25% to 150% | 4 a pulse | none | 10 | held, it pours: a beam from the book to the first wall (24) strikes every creature on it each fifth of a second; the undead take double. **It charges** (owner, 2026-11-29: no cooldown; power rises as you pour and the beam thickens): a fresh pour strikes for a quarter of its power and half its width, an unbroken one reaches half again its power and twice its width after 3 s (15 pulses); a gap of more than half a second starts it over. A pulse never comes sooner than 4 ticks after the last, so fast clicking cannot outpour a held button (`LightSpells.POURS`) |
 | Ward (was Sanctuary; owner, 2026-11-22) | defence | - | 35 | 2 min | 10 | a ward 5 round where you stand, 20 s, drawn as the Chest of Light's own dome (a `ward_aura` marked as a spell's: no membrane holds you crossing it, and it lights the blocks inside as the chest's ward does, owner 2026-11-22): monsters are thrust out and cannot step in, and any shot not a player's stops at its edge. Its tome keeps the id `tome_sanctuary`, so tomes already found stay good |
 | Light Steed (was Spirit Steed; owner, 2026-11-22) | utility | - | 100 | 4 min | 10 | a tame, saddled horse of light, as swift as the swiftest horse, for 2 minutes: only you ride and steer it, it takes no fall and no player's blow, cannot breed, opens no inventory and drops nothing; at night it lights the ground round its rider like one more piece of Light gear (`LightGear.radiance`); it fades the moment you leave it, and casting again calls a fresh one. Its tome keeps the id `tome_spirit_steed` |
-| Starfall | attack | 7 a star | 40 | 10 s | 15 | for 6 s (owner, 2026-11-22), twenty-four small stars fall over the place you aim at (32), within 6 of it, each bursting in r 1.8 |
+| Starfall | attack | 14 a star | 40 | 15 s | 15 | owner, 2026-11-29: double damage, 15 s (was 7, 10 s); for 6 s (owner, 2026-11-22), twenty-four small stars fall over the place you aim at (32), within 6 of it, each bursting in r 1.8 |
 
 **Upgrades** (tiers I and II, then the tier III perks):
 
@@ -859,8 +859,9 @@ and after a restart they leave air. The Light Steed is never saved with the worl
 | Owl Sight | 50% longer · 30% less mana · 25% shorter cooldown | reaches 48 blocks instead of 32 · Owl's Glide (slow Falling while it lasts) · Owl's Calm (regeneration I while it lasts) | Hunter's Mark (shown monsters take 15% more from your spells) · Night Stalker (Speed I) · Watchful (a chime when a shown monster turns on you) |
 | Light Steed | 50% longer · 30% less mana · 25% shorter cooldown | Swift Steed (the steed runs with Speed II) · it leaps far higher · Healing Ride (while you ride, you heal a heart every 3 seconds) | Trample (galloping into monsters strikes and throws them) · Ice Hooves (water freezes under it) · Steadfast (30% less damage while riding) |
 
-- **Sunbeam** pours because a held right-click recasts a tome as soon as its cooldown allows: four mana a pulse is 20 a
-  second, about six seconds of a full bar. It is drawn as a real beam (owner, 2026-11-22: "less smoky, more like a light
+- **Sunbeam** pours because a held right-click (or Spellstone key) recasts a tome every 4 ticks: four mana a pulse is
+  20 a second, about six seconds of a full bar, and once the bar runs dry the trickle of regenerated mana pulses too
+  seldom to keep the charge. It is drawn as a real beam (owner, 2026-11-22: "less smoky, more like a light
   beam"): a white core inside a gold glow, two block displays stretched from 1.4 blocks out of the book to where it
   ends, moved smoothly each pulse and let go 6 ticks after the last; only a few self-lit sparks along it.
 - **The Light Steed is always saddled** (`SpiritSteed.isSaddled`): a saddle set only on the server never
@@ -935,7 +936,7 @@ Emberwalk, Ice Crystal, Quickening or Light Bore (a second would undo, refresh o
 | Emberwalk | defence | - | 30 | 3 min (owner, 2026-11-22) | 10 | a minute of Fire Resistance with fire put out each tick; a monster that strikes you, up close or from afar, catches fire 4 s; lava within 1.3 of your feet hardens into crust, which melts 3 s after nobody stands on it |
 | Ice Crystal | defence | - | 50 | 80 s | 10 | 5 s sealed in crystal, with a wider first-person view, no damage, no walking or jumping, and 2 health a second. It clears harmful effects and fire as it closes and shatters. The shatter throws back and freezes monsters within 8 blocks for 3 s |
 | Moongate | utility | - | 100 | 60 s | 5 | a portal 2.5 ahead of you and one where you aim (100, room to stand needed, at least 3 apart), for a minute: upright ovals of swirling green light you cannot see through (`PortalView` draws them full-bright on an empty item display named `lightborn:moongate`; art from `tools/make_moongate.py`). Both face the way from the near portal to the far one, so they work as one doorway: players, peaceful creatures and dropped items walking into one walk on out of the far side of the other, still going and facing the same way; a far portal set against a wall turns round to open out of it. Monsters, riders and mounts cannot pass |
-| Dawnbreak | attack | 14 (21 to the undead) | 80 | 60 s | 20 | its tome shows a sun rising over a horizon on a rose cover (owner, 2026-11-22: it had Sunbeam's emblem); 1.5 s of gathering light, then every monster within 16 is struck and thrown out (harder the nearer), the undead set alight 5 s |
+| Dawnbreak | attack | 40 (60 to the undead) | 100 | 60 s | 20 | owner, 2026-11-29: 20 a monster in play, for 100 mana (was 7, 80); its tome shows a sun rising over a horizon on a rose cover (owner, 2026-11-22: it had Sunbeam's emblem); 1.5 s of gathering light, then every monster within 16 is struck and thrown out (harder the nearer), the undead set alight 5 s |
 
 **Upgrades** (tiers I and II, then the tier III perks):
 
@@ -1124,7 +1125,10 @@ Target   = Basic target x 1.25^(tier - 1)           Balance = Strength / Target
   undead) with 1,000 health that hold their marks, so nothing dies and every point counts (never above 1,024:
   Minecraft caps health there and `Monsters.overflow` then shrinks every hit to match). Held dummies undercount
   Cyclone, whose funnel carries real monsters along (no-AI dummies are not carried even when let go). Spell and
-  weapon crits are off, so a run repeats exactly. The pack stands in a plus 1.5 blocks across in front, or in a ring round the caster
+  weapon crits are off. **Every fight is fought three times and averaged**, since Starfall's stars land at random
+  spots (one fight swung its pack damage from 28 to 189); spells without chance repeat exactly. **Rounds are 6 s
+  apart and the lanes cleared twice**, since a Comet cast late in a fight landed on the next fight's dummies in that
+  lane and inflated whatever followed it. The pack stands in a plus 1.5 blocks across in front, or in a ring round the caster
   for spells centred on you.
 - **The geometric mean** values area damage with diminishing returns: hitting all five equally is worth sqrt(5) =
   2.24 of a single-target spell, not 5, because a pack is not always there.
@@ -1172,7 +1176,7 @@ keyed to vanilla's synced frozen ticks, so powder snow frosts a mob the same way
 
 | Blows to bite | Chill each | Spells |
 |---|---|---|
-| 1 | 100 | Ice Nova, Rune Snare's Frost Rune |
+| 1 | 100 | Rune Snare's Frost Rune (Ice Nova bit too until it lost its damage, 2026-11-29) |
 | 2 | 50 | Water Splash's Freezing Wave, Sentinel's Chilling Rise |
 | 3 | 34 | Sentinel's shards, Splinter's Chilling Splinters |
 | 4 | 25 | Spirit Wolves' Frost Fangs |
@@ -1326,7 +1330,7 @@ carry theirs in their II column). Read from `SpellUpgrades.java`:
 |---|---|
 | Arcane Bolt | passes through two more creatures · flies 60% farther · Hexing Bolt (struck creatures are weakened for 3 seconds) |
 | Fireball | the blast is 40% wider · targets burn twice as long · Blinding Smoke (monsters in the blast lose track of you) |
-| Ice Nova | the ring reaches 35% farther · Glacial Mana (1 mana back for each creature it strikes) · Nova Dash (speed II for 3 seconds after) |
+| Ice Nova | the ring reaches 35% farther · Glacial Mana (1 mana back for each creature it freezes) · Nova Dash (speed II for 3 seconds after) |
 | Arc | jumps to two more creatures · Sparking (struck creatures catch fire for 2 seconds) · Charged Mana (1 mana back for each creature it strikes) |
 | Comet | the impact is 40% wider · lands after 2 seconds instead of 3 · Impact Daze (struck creatures are rooted for a second) |
 | Blink | Blink Ward (resistance II for 2 seconds after you blink) · Safe Landing (no fall harm from where you blink to) · Blink Mend (each blink heals you a heart) |

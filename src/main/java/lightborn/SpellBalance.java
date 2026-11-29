@@ -81,10 +81,16 @@ final class SpellBalance {
         p(Spell.LIGHTBRAND, Aim.MELEE, 2.5, 3, 1, 0, "adds to sword blows; its burn is measured");
         p(Spell.RUNE_SNARE, Aim.GROUND, 6, 24, .75, .2, "waits for a monster to step on it; blinds and dazes 5 s");
         // Rare
-        p(Spell.FROST_NOVA, Aim.AROUND, 3.5, 6, 1, .25, "instant ring round you; freezes 3 s, hard shove");
         p(Spell.CHAIN_LIGHTNING, Aim.LOOK, 8, 24, 1, 0, "instant, jumps to 4 more");
         p(Spell.CONTAGION, Aim.LOOK, 8, 24, 1, .1, "instant; leaps on a death (the dummies never die)");
-        p(Spell.SUNBEAM, Aim.LOOK, 8, 24, 1, .1, "held beam; undead take double (dummies are not undead)");
+        p(
+                Spell.SUNBEAM,
+                Aim.LOOK,
+                8,
+                24,
+                1,
+                .1,
+                "held beam charging 25% to 150%; undead take double (dummies are not undead)");
         p(Spell.BALL_LIGHTNING, Aim.LOOK, 5, 16, .9, 0, "slow orb zapping the nearest");
         p(Spell.BLADE_RING, Aim.AROUND, 1.8, 2.5, 1, 0, "blades round you");
         p(Spell.CYCLONE, Aim.GROUND, 5, 12, .85, .1, "travelling funnel; lifts and flings");

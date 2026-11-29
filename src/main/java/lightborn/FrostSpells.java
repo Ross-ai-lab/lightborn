@@ -7,7 +7,6 @@ import static lightborn.SpellUpgrades.Stat.*;
 import static lightborn.SpellUpgrades.Stat.AREA;
 import static lightborn.SpellUpgrades.Stat.DURATION;
 import static lightborn.SpellUpgrades.Stat.REACH;
-import static lightborn.Spells.areaHit;
 import static lightborn.Spells.ring;
 import static lightborn.Spells.sound;
 import static lightborn.Spells.withSpell;
@@ -96,7 +95,10 @@ public final class FrostSpells {
 
     // ---------------------------------------------------------------- Frost Nova
 
-    /** Frost Nova freezes what it hits solid, in a block of ice, for 3 seconds; 5 with Ice Prison (owner, 2026-11-18). */
+    /**
+     * Frost Nova freezes what it hits solid, in a block of ice, for 3 seconds (4 with Longer Freeze); 5 with Ice Prison
+     * (owner, 2026-11-18).
+     */
     static final int NOVA_FREEZE_TICKS = 60, ICE_PRISON_TICKS = 100;
 
     static void frostNova(ServerLevel level, ServerPlayer p, double dmg, double radius) {
@@ -114,19 +116,25 @@ public final class FrostSpells {
             Bosses.ring(level, c.add(0, 0.6, 0), r, new DustParticleOptions(0x9FE8FF, 1.2f), 16 + ring * 8);
         }
         level.sendParticles(ParticleTypes.ITEM_SNOWBALL, c.x, c.y + 1, c.z, 40, radius / 3, 0.4, radius / 3, 0.1);
-        int[] struck = {0};
-        int freeze = SpellUpgrades.perk(p, Spell.FROST_NOVA, "Ice Prison") ? ICE_PRISON_TICKS : NOVA_FREEZE_TICKS;
-        areaHit(p, c, radius, dmg, e -> {
+        int struck = 0;
+        int freeze = SpellUpgrades.perk(p, Spell.FROST_NOVA, "Ice Prison")
+                ? ICE_PRISON_TICKS
+                : SpellUpgrades.scaleInt(Spell.FROST_NOVA, DURATION, NOVA_FREEZE_TICKS);
+        // No damage at all (owner, 2026-11-29): no blow, no frostbite, and frost held just short of vanilla's freezing
+        // harm, so the creature still looks frost-pale.
+        for (LivingEntity e : level.getEntitiesOfClass(
+                LivingEntity.class, new AABB(c, c).inflate(radius), e -> Spells.canHitArea(p, e))) {
+            if (e.distanceToSqr(c) > radius * radius) continue;
             Vec3 away = e.position().subtract(c).multiply(1, 0, 1);
             if (away.lengthSqr() > 0.01)
                 e.push(away.normalize().scale(0.9).add(0, 0.3, 0)); // twice the 0.45 shove (owner, 2026-11-18)
-            e.setTicksFrozen(Math.max(e.getTicksFrozen(), freeze + 80));
+            e.setTicksFrozen(Math.max(e.getTicksFrozen(), e.getTicksRequiredToFreeze() - 1));
             Freeze.freeze(level, p, e, freeze); // after the shove: it slides back as a block of ice
-            Frostbite.add(e, p, Frostbite.FULL); // one blow bites (owner, 2026-11-23)
-            if (e instanceof net.minecraft.world.entity.monster.Enemy) struck[0]++;
-        });
-        if (struck[0] > 0 && SpellUpgrades.perk(p, Spell.FROST_NOVA, "Frost Armour")) {
-            float shield = Math.min(10, 2 * struck[0]);
+            if (e instanceof net.minecraft.world.entity.monster.Enemy) struck++;
+            if (SpellUpgrades.perk(p, Spell.FROST_NOVA, "Glacial Mana")) Perks.mana(p, 1);
+        }
+        if (struck > 0 && SpellUpgrades.perk(p, Spell.FROST_NOVA, "Frost Armour")) {
+            float shield = Math.min(10, 2 * struck);
             p.addEffect(new MobEffectInstance(
                     MobEffects.ABSORPTION, 200, Math.max(0, (int) Math.ceil(shield / 4) - 1)));
             p.setAbsorptionAmount(Math.max(p.getAbsorptionAmount(), shield));
@@ -134,7 +142,7 @@ public final class FrostSpells {
         if (first && SpellUpgrades.perk(p, Spell.FROST_NOVA, "Second Ring"))
             Scheduler.later(20, () -> {
                 if (p.isAlive() && p.level() == level)
-                    withSpell(Spell.FROST_NOVA, () -> frostNova(level, p, dmg * .6, radius, false));
+                    withSpell(Spell.FROST_NOVA, () -> frostNova(level, p, 0, radius, false));
             });
     }
 

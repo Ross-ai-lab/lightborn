@@ -119,6 +119,7 @@ public final class LightSpells {
         RINGS.clear();
         DAWNS.clear();
         SUNS.clear();
+        POURS.clear();
     }
 
     /** How many of each effect are running, for the self-test. */
@@ -237,14 +238,48 @@ public final class LightSpells {
 
     static final int BEAM_REACH = 24;
     static final double BEAM_WIDTH = .8;
+    /**
+     * The charge (owner, 2026-11-29: no cooldown; power rises as you pour and the beam thickens). A pulse at most every
+     * {@code BEAM_PULSE} ticks, the pace a held button or Spellstone key repeats at, so fast clicking cannot outpour
+     * it. Each pulse of an unbroken pour charges it, full after {@code BEAM_FULL} pulses (3 seconds): power from
+     * {@code BEAM_POWER_LOW} to {@code BEAM_POWER_HIGH} of the spell's, width from {@code BEAM_THIN} to
+     * {@code BEAM_THICK} of its own. A gap longer than {@code BEAM_BREAK} ticks (the button let go, the mana run dry)
+     * starts it over. The owner chose the weaker start, 25% to 150%, over 50% to 200%.
+     */
+    static final int BEAM_PULSE = 4, BEAM_FULL = 15, BEAM_BREAK = 10;
+
+    static final double BEAM_POWER_LOW = .25, BEAM_POWER_HIGH = 1.5, BEAM_THIN = .5, BEAM_THICK = 2;
+
+    static final class Pour {
+        long last = Long.MIN_VALUE / 2;
+        int pulses;
+    }
+
+    static final Map<ServerPlayer, Pour> POURS = new IdentityHashMap<>();
+
+    /** How charged a pour is, 0 to 1: what the next pulse would carry. */
+    static double charge(ServerPlayer p) {
+        Pour pour = POURS.get(p);
+        if (pour == null || Scheduler.now() - pour.last > BEAM_BREAK) return 0;
+        return Math.min(1, pour.pulses / (double) (BEAM_FULL - 1));
+    }
 
     /**
      * One pulse of the beam: held, the tome recasts every fifth of a second, so it pours. It runs from the book to the
-     * first wall, striking every creature on the way; the undead take double.
+     * first wall, striking every creature on the way; the undead take double. False, costing nothing, when it comes
+     * sooner than {@link #BEAM_PULSE} after the last.
      */
     static boolean sunbeam(ServerLevel level, ServerPlayer p, double dmg) {
+        long now = Scheduler.now();
+        Pour pour = POURS.computeIfAbsent(p, k -> new Pour());
+        if (now - pour.last < BEAM_PULSE) return false;
+        double c = charge(p);
+        pour.pulses = c == 0 ? 1 : pour.pulses + 1;
+        pour.last = now;
+        dmg *= BEAM_POWER_LOW + (BEAM_POWER_HIGH - BEAM_POWER_LOW) * c;
         double reach = SpellUpgrades.scale(Spell.SUNBEAM, REACH, BEAM_REACH);
-        double width = SpellUpgrades.scale(Spell.SUNBEAM, AREA, BEAM_WIDTH);
+        double width =
+                SpellUpgrades.scale(Spell.SUNBEAM, AREA, BEAM_WIDTH) * (BEAM_THIN + (BEAM_THICK - BEAM_THIN) * c);
         Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
         var first = beam(level, p, eye.add(0, -.15, 0), look, reach, width, dmg, true);
         if (first != null && SpellUpgrades.perk(p, Spell.SUNBEAM, "Prism")) {
@@ -378,9 +413,10 @@ public final class LightSpells {
         SpellKit.drop(r.glow);
     }
 
-    /** A beam no longer poured (the button let go, the mana run dry) goes out. */
+    /** A beam no longer poured (the button let go, the mana run dry) goes out, and its charge with it. */
     static void tickRays() {
         long now = Scheduler.now();
+        POURS.entrySet().removeIf(en -> en.getKey().isRemoved() || now - en.getValue().last > BEAM_BREAK);
         for (var p : new ArrayList<>(RAYS.keySet())) {
             var r = RAYS.get(p);
             if (p.isRemoved() || !p.isAlive() || now - r.last > RAY_LINGER) letGo(p);

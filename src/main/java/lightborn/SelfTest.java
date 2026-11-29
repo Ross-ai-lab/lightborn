@@ -286,7 +286,7 @@ final class SelfTest {
         var own = new EnumMap<Spell, Set<SpellUpgrades.Stat>>(Spell.class);
         own.put(Spell.ARCANE_BOLT, EnumSet.of(SpellUpgrades.Stat.COUNT, SpellUpgrades.Stat.REACH));
         own.put(Spell.FIREBALL, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.DURATION));
-        own.put(Spell.FROST_NOVA, EnumSet.of(SpellUpgrades.Stat.AREA));
+        own.put(Spell.FROST_NOVA, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.DURATION));
         own.put(Spell.CHAIN_LIGHTNING, EnumSet.of(SpellUpgrades.Stat.COUNT));
         own.put(Spell.METEOR, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.DURATION));
         own.put(Spell.MENDING_LIGHT, EnumSet.of(SpellUpgrades.Stat.AREA));
@@ -696,17 +696,9 @@ final class SelfTest {
                 litCount + " lights placed, " + left + " left after breaking");
         int damaged = 0;
         for (Husk h : TARGETS) if (!h.isAlive() || h.getHealth() < h.getMaxHealth()) damaged++;
-        check("spells_damage", damaged >= 5, damaged + "/" + TARGETS.size());
-        int hurtAnimals = 0;
-        for (var a : ANIMALS) if (!a.isAlive() || a.getHealth() < a.getMaxHealth()) hurtAnimals++;
-        check(
-                "spells_hurt_animals",
-                hurtAnimals == ANIMALS.size(),
-                hurtAnimals + "/" + ANIMALS.size() + " "
-                        + ANIMALS.stream()
-                                .map(a -> a.getType().toShortString() + "@"
-                                        + a.blockPosition().toShortString() + "=" + a.getHealth() + "/" + a.isAlive())
-                                .toList());
+        // The four husks on the line ahead; the two beside the caster only meet Ice Nova, which does no damage since
+        // 2026-11-29 (its freeze on them and the animals is checked as it is cast, spells_nova_freezes_unharmed).
+        check("spells_damage", damaged >= 4, damaged + "/" + TARGETS.size());
         for (var a : ANIMALS) a.discard();
         check(
                 "meteor_rock_gone",

@@ -316,7 +316,7 @@ final class SelfTestSpells {
     static void castAll() {
         // The owner's per-spell numbers (mana / cooldown), and regen a third of the first version's then +40%.
         int[][] want = {
-            {8, 12},
+            {8, 16}, // Arcane Bolt (owner, 2026-11-29: 0.8 s)
             {10, 50}, // Fireball
             {20, 140}, // Frost Nova: 20 mana, 7 s (owner, 2026-11-18)
             {15, 40},
@@ -351,10 +351,10 @@ final class SelfTestSpells {
             {30, 300}, // Taunt: 30 mana, a 15-second cooldown (owner, 2026-11-18)
             // The third shelf (2026-11-21): Sunbeam, Wisps, Halo Disc, Starfall, Stone Wall, Sanctuary, Light Bridge,
             // Owl Sight, Light Steed (Sow deleted 2026-11-22).
-            {4, 4},
+            {4, 0}, // Sunbeam (owner, 2026-11-29: no cooldown, a charge instead)
             {30, 320}, // Wisps (owner, 2026-11-23: they keep attacking; 16 s)
-            {12, 30},
-            {40, 200}, // Starfall (owner, 2026-11-22)
+            {24, 60}, // Halo Disc (owner, 2026-11-29)
+            {40, 300}, // Starfall (owner, 2026-11-29: 15 s)
             {10, 200}, // Stone Wall (owner, 2026-11-22)
             {35, 2400}, // Ward, was Sanctuary (owner, 2026-11-22)
             {20, 100},
@@ -374,7 +374,7 @@ final class SelfTestSpells {
             // Moongate, Quickening, Light Bore (Beastfriend deleted 2026-11-22).
             {30, 240},
             {15, 60},
-            {80, 1200},
+            {100, 1200}, // Dawnbreak (owner, 2026-11-29: 100 mana)
             {30, 3600}, // Emberwalk (owner, 2026-11-22)
             {50, 1600}, // Ice Crystal
             {0, 60}, // Transpose
@@ -479,8 +479,10 @@ final class SelfTestSpells {
                 Spells.canHitArea(caster, ANIMALS.get(0)) && !Spells.canHitArea(caster, wolf),
                 null);
         Progression.setMana(caster, 10000);
+        boolean novaFroze = false;
         for (Spell s : Spell.values()) {
-            if (s.kind != Spell.Kind.ATTACK || s.ordinal() > Spell.METEOR.ordinal())
+            // The first shelf: four attack spells and Ice Nova, a defence spell since it lost its damage (2026-11-29).
+            if (s.kind != Spell.Kind.ATTACK && s != Spell.FROST_NOVA || s.ordinal() > Spell.METEOR.ordinal())
                 continue; // the second shelf has its own test
             // Meteor aims at the ground ahead (earlier spells may already have killed the line).
             caster.setXRot(s == Spell.METEOR ? 25f : 0f);
@@ -488,9 +490,18 @@ final class SelfTestSpells {
             Progression.setMana(caster, (float) Progression.maxMana(caster));
             if (castTome(s)) castOk++;
             else Lightborn.LOG.error("SELFTEST cast failed: {}", s);
+            // Ice Nova freezes the animals beside the caster solid, and harms nothing (owner, 2026-11-29).
+            if (s == Spell.FROST_NOVA)
+                novaFroze = ANIMALS.stream().allMatch(a -> Freeze.frozen(a) && a.getHealth() == a.getMaxHealth());
         }
         caster.setXRot(0f);
         check("spells_cast", castOk == 5, castOk + "/5");
+        check(
+                "spells_nova_freezes_unharmed",
+                novaFroze,
+                ANIMALS.stream()
+                        .map(a -> a.getType().toShortString() + " frozen=" + Freeze.frozen(a) + " " + a.getHealth())
+                        .toList());
         check(
                 "meteor_rock_falls",
                 level.getEntitiesOfClass(

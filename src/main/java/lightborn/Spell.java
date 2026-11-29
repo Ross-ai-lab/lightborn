@@ -11,12 +11,13 @@ import java.util.List;
  * For defence spells baseDamage is their power (shield or heal), scaled exactly like damage.
  */
 public enum Spell {
+    // Owner, 2026-11-29: 0.8 s, and 1.6 a bolt in play (base 3.2; it was 1.69, 0.6 s).
     ARCANE_BOLT(
             "Arcane Bolt",
             "minecraft:amethyst_shard",
             8,
-            12,
-            3.375,
+            16,
+            3.2,
             1,
             true,
             "A fast bolt of arcane force.",
@@ -32,16 +33,18 @@ public enum Spell {
             true,
             "Explodes on impact and sets its targets alight. No block damage.",
             Kind.ATTACK),
+    // No damage since 2026-11-29 (owner): it shoves and freezes, a defence spell like Cage.
     FROST_NOVA(
             "Ice Nova",
             "minecraft:blue_ice",
             20,
             140,
-            7,
+            0,
             3, // tier 3 since the ice-block freeze (owner, 2026-11-18)
             true,
-            "A ring of ice around you: damages, knocks back hard and freezes what it hits in a block of ice for 3 seconds.",
-            Kind.ATTACK),
+            "A ring of ice around you: knocks back hard and freezes what it hits in a block of ice for 3 seconds."
+                    + " No damage.",
+            Kind.DEFENCE),
     CHAIN_LIGHTNING(
             "Arc",
             "minecraft:lightning_rod",
@@ -349,16 +352,18 @@ public enum Spell {
             Kind.DEFENCE),
     // The third shelf (owner, 2026-11-21: "add 10 new spells"). Sanctuary took the
     // place of a planned Veil, which only copied Nyx's Eclipse.
+    // Owner, 2026-11-29: no cooldown, and a charge: the longer it pours, the harder and thicker it grows.
     SUNBEAM(
             "Sunbeam",
             "minecraft:glowstone",
             4,
-            4,
+            0,
             2.4,
             3,
             true,
             "Hold to pour a beam of sunlight from the book: it pierces every creature to the first wall, and the undead"
-                    + " take double.",
+                    + " take double. The longer you pour, the harder and thicker it burns: a quarter of its power at"
+                    + " first, half again its power after 3 seconds.",
             Kind.ATTACK),
     WISPS(
             "Wisps",
@@ -371,22 +376,24 @@ public enum Spell {
             "Five motes of light leave the book for 10 seconds. Each hunts the nearest monster within 16 blocks and"
                     + " strikes it once a second until it fades.",
             Kind.ATTACK),
+    // Owner, 2026-11-29: 24 mana, 3 s (was 12, 1.5 s).
     HALO_DISC(
             "Halo Disc",
             "minecraft:gold_ingot",
-            12,
-            30,
+            24,
+            60,
             6,
             2,
             true,
             "Throws a spinning blade of light 14 blocks that comes back to you, cutting every creature both ways.",
             Kind.ATTACK),
+    // Owner, 2026-11-29: 15 s and double damage (was 10 s, 7 a star).
     STARFALL(
             "Starfall",
             "minecraft:nether_star",
             40,
-            200,
-            7,
+            300,
+            14,
             4,
             true,
             "For 6 seconds small stars fall over the place you aim at (up to 32 blocks away), each bursting where it"
@@ -555,12 +562,13 @@ public enum Spell {
             "Sets a rune trap on the ground you look at. When a monster steps on it, it bursts: every monster near it"
                     + " is struck, thrown up, blinded and dazed. Up to 3 traps wait until something sets them off.",
             Kind.ATTACK),
+    // Owner, 2026-11-29: 20 a monster in play (base 40; it was 7) for 100 mana (was 80).
     DAWNBREAK(
             "Dawnbreak",
             "minecraft:sunflower",
-            80,
+            100,
             1200,
-            14,
+            40,
             5,
             true,
             "You gather the light for a moment, then a sun bursts from you: every monster within 16 blocks is struck"
