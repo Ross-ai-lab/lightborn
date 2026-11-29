@@ -53,10 +53,17 @@ final class SpellBench {
      */
     private static final int BETWEEN_TICKS = 120;
     /**
-     * Each fight is fought this many times and averaged: Starfall's stars land at random spots, and one fight of it
-     * swung its pack damage from 28 to 189. Spells without chance give the same number every time.
+     * Each fight is fought this many times and averaged. Spells without chance give the same number every time; a
+     * spell that lands at random ({@link #RANDOM}) is fought {@link #RANDOM_TRIALS} times (owner, 2026-11-29: Starfall
+     * read 0.73, 1.19 and 1.55 over three runs of three fights; one fight once swung its pack damage from 28 to 189).
      */
-    private static final int TRIALS = 3;
+    private static final int TRIALS = 3, RANDOM_TRIALS = 8;
+
+    private static final Set<Spell> RANDOM = EnumSet.of(Spell.STARFALL);
+
+    private static int trials(Spell s) {
+        return s != null && RANDOM.contains(s) ? RANDOM_TRIALS : TRIALS;
+    }
 
     private static final int FIGHT_TICKS = (int) (SpellBalance.FIGHT_SECONDS * 20);
     /**
@@ -127,7 +134,7 @@ final class SpellBench {
                         PROBLEMS.add(s.label + ": no profile in SpellBalance, not weighed");
                         continue;
                     }
-                    for (int t = 0; t < TRIALS; t++) {
+                    for (int t = 0; t < trials(s); t++) {
                         QUEUE.add(new Job(s, false));
                         QUEUE.add(new Job(s, true));
                     }
@@ -369,7 +376,7 @@ final class SpellBench {
         int slot = lane.job.pack() ? 1 : 0;
         if (spell == null) BASELINE[slot] += lost / TRIALS;
         else {
-            SPELL_RESULTS.computeIfAbsent(spell, s -> new double[2])[slot] += lost / TRIALS;
+            SPELL_RESULTS.computeIfAbsent(spell, s -> new double[2])[slot] += lost / trials(spell);
             CASTS.computeIfAbsent(spell, s -> new int[2])[slot] += lane.casts;
             if (lane.casts == 0) PROBLEMS.add(name(lane.job) + ": never cast");
         }
@@ -437,7 +444,7 @@ final class SpellBench {
                     s,
                     single,
                     pack,
-                    Math.round(CASTS.get(s)[0] / (float) TRIALS),
+                    Math.round(CASTS.get(s)[0] / (float) trials(s)),
                     SpellBalance.availability(cd),
                     strengths.get(s),
                     0,

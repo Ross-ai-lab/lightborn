@@ -382,13 +382,13 @@ public enum Spell {
             true,
             "Throws a spinning blade of light 14 blocks that comes back to you, cutting every creature both ways.",
             Kind.ATTACK),
-    // Owner, 2026-11-29: 15 s and double damage (was 10 s, 7 a star).
+    // Owner, 2026-11-29: 15 s and double damage (was 10 s, 7 a star), then 35 stars at 5 a star in play, 18 s.
     STARFALL(
             "Starfall",
             "minecraft:nether_star",
             40,
-            300,
-            14,
+            360,
+            10,
             4,
             true,
             "For 6 seconds small stars fall over the place you aim at (up to 32 blocks away), each bursting where it"
@@ -541,7 +541,7 @@ public enum Spell {
             30,
             240,
             3,
-            3,
+            2, // owner, 2026-11-29: Uncommon, as it measured weak (0.49) at Rare
             true,
             "A whirlwind spins away along the ground where you look for 4 seconds, catching monsters, lifting and"
                     + " cutting them, then flinging them out.",
@@ -686,7 +686,7 @@ public enum Spell {
             30,
             900,
             0,
-            4,
+            3, // owner, 2026-11-29: Rare, with no damage (was Legendary)
             true,
             "Chains bind the monster you look at, up to 24 blocks away, to the 4 monsters nearest it within 8 blocks,"
                     + " for 8 seconds. The chains drag them in toward it and slow them all.",

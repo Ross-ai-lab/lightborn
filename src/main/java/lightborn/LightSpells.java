@@ -695,9 +695,7 @@ public final class LightSpells {
     // ---------------------------------------------------------------- Starfall
 
     static final double STAR_AREA = 6, STAR_BURST = 1.8;
-    static final int STAR_TICKS = 120,
-            STAR_COUNT = 43,
-            STAR_FALL = 10; // owner, 2026-11-29: 30% more stars, then 40% more again (was 24)
+    static final int STAR_TICKS = 120, STAR_COUNT = 35, STAR_FALL = 10; // owner, 2026-11-29: 35 stars (was 24)
     // owner, 2026-11-22: 6 s, was 3
 
     static final class Star {

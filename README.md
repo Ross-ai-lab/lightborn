@@ -735,23 +735,24 @@ colour and its first tooltip line ("Legendary spell"). The tier decides how a to
 - Every tome is found the same way. The Book of Souls stopped being given at the start (owner, 2026-11-18), and
   Eclipse stopped being Nyx's trophy (owner, 2026-11-22): it is a Legendary tome like any other.
 
-**Caps** (owner, 2026-11-22): **no rarity holds more than 20 spells, and Mythic no more than 10.** Uncommon and Rare
+**Caps** (owner, 2026-11-29: raised from 20 and 10): **no rarity holds more than 25 spells, and Mythic no more than 12.** Uncommon and Rare
 were full at 20, and Basic (the seventh shelf) and Mythic (the sixth) filled theirs on 2026-11-22, so a new spell could
 only be Legendary (17 of 20 since 2026-11-23: Spirit Walk moved to Basic in Haste's place, and Warden Form took The
 Dragon's Mythic place). The eighth shelf's Comet Dash, Doom and Lifebloom filled it to 20 on 2026-11-23 (five went
 in on trial; the owner deleted Bounty and Exile). Glacial Spike's deletion on 2026-11-29 opened
 an Uncommon place, and Comet Dash took it the same day (owner: demoted from Legendary to balance it). Splinter's
-deletion the same day opened a Basic place, so **the open places are one Basic (19 of 20) and one Legendary (19 of
-20)**.
+deletion the same day opened a Basic place. Then the caps rose and Cyclone (measured weak) moved down to Uncommon and
+Chain Link (no damage) to Rare, the same day: **Basic 19, Uncommon 21, Rare 20, Legendary 18 of 25, Mythic 10 of
+12**.
 `spell_rarity_caps` fails the build otherwise.
 Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was set (Moongate had just moved down).
 
 | Tier | Rarity | Spells |
 |---|---|---|
 | 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Spirit Walk (19) |
-| 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Lightbrand, Trap, Owl Sight, Moongate, Comet Dash (20) |
-| 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Updraft, Book of Souls, Sunbeam, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Cyclone, Emberwalk, Ice Crystal, Light Bore (20) |
-| 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Chain Link, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom (19) |
+| 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Lightbrand, Trap, Owl Sight, Moongate, Comet Dash, Cyclone (21) |
+| 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Updraft, Book of Souls, Sunbeam, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link (20) |
+| 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom (18) |
 | 5 | Mythic | Comet, Flight, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form (10) |
 
 The **shop band** column in the tables below is the tier's band (`Spell.shopTier`).
@@ -845,7 +846,7 @@ and after a restart they leave air. The Light Steed is never saved with the worl
 | Sunbeam | attack | 2.4 a pulse, charging 1% to 100% | 4 a pulse | none | 10 | held, it pours: a beam from the book to the first wall (24) strikes every creature on it each fifth of a second, the undead no harder (owner, 2026-11-29: the double is gone). **It charges** (owner, 2026-11-29: no cooldown; power rises as you pour and the beam thickens): a fresh pour strikes for 1% of its power and half its width, an unbroken one reaches its full power and twice its width after 6 s (30 pulses; owner, 2026-11-29: first 25% to 150% over 3 s, which measured 2.9 times too strong, then 1% to 100% over 3 s, 1.75 times); a gap of more than half a second starts it over. A pulse never comes sooner than 4 ticks after the last, so fast clicking cannot outpour a held button (`LightSpells.POURS`) |
 | Ward (was Sanctuary; owner, 2026-11-22) | defence | - | 35 | 2 min | 10 | a ward 5 round where you stand, 20 s, drawn as the Chest of Light's own dome (a `ward_aura` marked as a spell's: no membrane holds you crossing it, and it lights the blocks inside as the chest's ward does, owner 2026-11-22): monsters are thrust out and cannot step in, and any shot not a player's stops at its edge. Its tome keeps the id `tome_sanctuary`, so tomes already found stay good |
 | Light Steed (was Spirit Steed; owner, 2026-11-22) | utility | - | 100 | 4 min | 10 | a tame, saddled horse of light, as swift as the swiftest horse, for 2 minutes: only you ride and steer it, it takes no fall and no player's blow, cannot breed, opens no inventory and drops nothing; at night it lights the ground round its rider like one more piece of Light gear (`LightGear.radiance`); it fades the moment you leave it, and casting again calls a fresh one. Its tome keeps the id `tome_spirit_steed` |
-| Starfall | attack | 14 a star | 40 | 15 s | 15 | owner, 2026-11-29: double damage, 15 s (was 7, 10 s); for 6 s (owner, 2026-11-22), forty-three small stars (owner, 2026-11-29: 30% more, then 40% more again; it was twenty-four) fall over the place you aim at (32), within 6 of it, each bursting in r 1.8 |
+| Starfall | attack | 10 a star | 40 | 18 s | 15 | owner, 2026-11-29: double damage, 15 s (was 7, 10 s), then 35 stars at 5 a star in play on an 18 s cooldown; for 6 s (owner, 2026-11-22), thirty-five small stars (owner, 2026-11-29; it was twenty-four) fall over the place you aim at (32), within 6 of it, each bursting in r 1.8 |
 
 **Upgrades** (tiers I and II, then the tier III perks):
 
@@ -934,7 +935,7 @@ Emberwalk, Ice Crystal, Quickening or Light Bore (a second would undo, refresh o
 | Trap (was Rune Snare; owner, 2026-11-22) | attack | 8 a burst | 15 | 4 s | 5 | a rune trap on the ground you aim at (24), armed after 4 seconds (owner, 2026-11-29: was half a second, and a 3 s cooldown); a monster on it bursts it: monsters within 3 struck, thrown up, blinded and dazed 5 s (`SpellKit.daze`: Blindness, Nausea, Slowness II, no target, stumbling about at random; a boss only blinded). Up to 3 traps, and they wait with no time limit until set off; a fourth replaces the oldest. Its tome keeps the id `tome_rune_snare` |
 | Transpose | utility | - | 0 | 3 s | 5 | you and the creature you look at (40) trade places; you turn round to face it. It does nothing to bosses ("Transpose does nothing to bosses"), riders or mounts |
 | Light Bore | mining | - | 100 | 10 s | 10 | a tunnel 1 wide and 2 high, 8 long (owner, 2026-11-22: half, 100 mana and 10 s, it was "a bit too op"), straight ahead on your facing, level with your feet, dug as Excavate's iron pickaxe digs (no fluids, block entities or very hard blocks); the haul lands at your feet |
-| Cyclone | attack | 3 a cut | 30 | 12 s | 10 | a whirlwind (radius 1.8) travels along the ground in your aim for 4 s, climbing a block at most and stopping at walls; monsters in it are spun, lifted about two blocks and cut every half second, then flung out twice as hard when it ends (owner, 2026-11-22; bosses are cut, never lifted) |
+| Cyclone | attack | 3 a cut | 30 | 12 s | 5 | Uncommon (owner, 2026-11-29: was Rare; it measured 0.49 there); a whirlwind (radius 1.8) travels along the ground in your aim for 4 s at 0.11 a tick (owner, 2026-11-29: half as fast, so it holds monsters longer), climbing a block at most and stopping at walls; monsters in it are spun, lifted about two blocks and cut every half second, then flung out twice as hard when it ends (owner, 2026-11-22; bosses are cut, never lifted) |
 | Emberwalk | defence | - | 30 | 3 min (owner, 2026-11-22) | 10 | a minute of Fire Resistance with fire put out each tick; a monster that strikes you, up close or from afar, catches fire 4 s; lava within 1.3 of your feet hardens into crust, which melts 3 s after nobody stands on it |
 | Ice Crystal | defence | - | 50 | 80 s | 10 | 5 s sealed in crystal, with a wider first-person view, no damage, no walking or jumping, and 2 health a second. It clears harmful effects and fire as it closes and shatters. The shatter throws back and freezes monsters within 8 blocks for 3 s |
 | Moongate | utility | - | 100 | 60 s | 5 | a portal 2.5 ahead of you and one where you aim (100, room to stand needed, at least 3 apart), for a minute: upright ovals of swirling green light you cannot see through (`PortalView` draws them full-bright on an empty item display named `lightborn:moongate`; art from `tools/make_moongate.py`). Both face the way from the near portal to the far one, so they work as one doorway: players, peaceful creatures and dropped items walking into one walk on out of the far side of the other, still going and facing the same way; a far portal set against a wall turns round to open out of it. Monsters, riders and mounts cannot pass |
@@ -997,7 +998,7 @@ as it lands is kept.
 | Blizzard | attack | 2 a bite | 50 | 25 s | 15 | Legendary. A snowstorm of radius 6 where you aim (32) for 8 s: monsters in it are bitten every half second, slowed hard (Slowness III) and frozen through as powder snow leaves them |
 | Mana Tempest | utility | - | 0 | 3 min | 15 | Legendary. For 15 s every spell costs no mana, counting down on the action bar |
 | Smite | attack | 120 | 60 | 70 s | 15 | Legendary. A pillar of light strikes the one monster you look at (32) for a huge blow, 60 in play (owner, 2026-11-29; was 24); nothing else is struck. 70 s since 2026-11-23 (owner) |
-| Chain Link (was Soul Link; owner, 2026-11-29) | defence | - | 30 | 45 s | 15 | Legendary. Iron chains bind the monster you look at (24) to the 4 monsters nearest it within 8, for 8 s: each chain is real chain links (item displays, full-bright) laid from the centre's chest to the chained one's, every other link a quarter turn. The chains drag the chained in toward the centre (0.12 a tick, until 1.6 away; bosses and giants will not budge) and keep all of them, centre too, at Slowness II. No damage (it was 4 and shared 60% of your harm to one with the rest). A monster in an older chain of yours moves to the new one. Its tome keeps the id `tome_soul_link` |
+| Chain Link (was Soul Link; owner, 2026-11-29) | defence | - | 30 | 45 s | 10 | Rare (owner, 2026-11-29: was Legendary). Iron chains bind the monster you look at (24) to the 4 monsters nearest it within 8, for 8 s: each chain is real chain links (item displays, full-bright) laid from the centre's chest to the chained one's, every other link a quarter turn. The chains drag the chained in toward the centre (0.12 a tick, until 1.6 away; bosses and giants will not budge) and keep all of them, centre too, at Slowness II. No damage (it was 4 and shared 60% of your harm to one with the rest). A monster in an older chain of yours moves to the new one. Its tome keeps the id `tome_soul_link` |
 | Time Stop | defence | - | 100 | 3 min | 20 | Mythic. For 10 s (owner) every monster within 24 and every shot in the air (not players' own) hangs where it is: no AI, no gravity, pinned in place; shots fly on as they were when it ends. Bosses get Slowness IV instead |
 | Tempest | attack | 5.4 a bolt | 50 | 1 min | 20 | Mythic (owner, 2026-11-29: 50 mana, 1 min, 15 s of storm, 2.7 a bolt in play; was 100, 2 min, 12 s, 4.5). For 15 s a dark cloud turns over you and each second lightning (a visual-only bolt; the harm is the spell's own) strikes the 3 monsters nearest you within 20, setting them alight 3 s |
 | Giant Golem | attack | 12 a blow | 100 | 4 min | 20 | Mythic. An iron golem at twice its size (200 health, its blow the spell's power) rises beside you and fights for you for 25 s (owner); every 4 s it slams the ground, striking monsters within 4 for half and throwing them back. Needs command room and space to stand |
@@ -1129,8 +1130,9 @@ Target   = Basic target x 1.25^(tier - 1)           Balance = Strength / Target
   2026-11-29): a no-AI dummy never moves itself, so the bench moves it by its own motion with a monster's gravity
   and drag, and walks it back to its mark once it comes to rest, so the funnel carries it as it carries a monster
   (`SpellBench.CARRIED`). Spell and
-  weapon crits are off. **Every fight is fought three times and averaged**, since Starfall's stars land at random
-  spots (one fight swung its pack damage from 28 to 189); spells without chance repeat exactly. **Rounds are 6 s
+  weapon crits are off. **Every fight is fought three times and averaged, a random spell's eight times** (owner,
+  2026-11-29: Starfall's stars land at random, and three runs of three fights read it at 0.73, 1.19 and 1.55;
+  `SpellBench.RANDOM`); spells without chance repeat exactly. **Rounds are 6 s
   apart and the lanes cleared twice**, since a Comet cast late in a fight landed on the next fight's dummies in that
   lane and inflated whatever followed it. The pack stands in a plus 1.5 blocks across in front, or in a ring round the caster
   for spells centred on you.

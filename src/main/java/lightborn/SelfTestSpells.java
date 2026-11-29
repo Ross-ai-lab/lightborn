@@ -354,7 +354,7 @@ final class SelfTestSpells {
             {4, 0}, // Sunbeam (owner, 2026-11-29: no cooldown, a charge instead)
             {30, 320}, // Wisps (owner, 2026-11-23: they keep attacking; 16 s)
             {24, 60}, // Halo Disc (owner, 2026-11-29)
-            {40, 300}, // Starfall (owner, 2026-11-29: 15 s)
+            {40, 360}, // Starfall (owner, 2026-11-29: 18 s)
             {10, 200}, // Stone Wall (owner, 2026-11-22)
             {35, 2400}, // Ward, was Sanctuary (owner, 2026-11-22)
             {20, 100},

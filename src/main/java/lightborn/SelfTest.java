@@ -452,7 +452,8 @@ final class SelfTest {
         int[] per = new int[6];
         for (Spell s : Spell.values()) per[s.tier]++;
         boolean capped = true;
-        for (int t = 1; t <= 5; t++) capped &= per[t] <= (t == 5 ? 10 : 20);
+        for (int t = 1; t <= 5; t++)
+            capped &= per[t] <= (t == 5 ? 12 : 25); // owner, 2026-11-29: 25 a rarity, 12 Mythic (was 20, 10)
         check("spell_rarity_caps", capped, java.util.Arrays.toString(per));
     }
 

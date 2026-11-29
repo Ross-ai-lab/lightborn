@@ -507,7 +507,8 @@ public final class StormSpells {
 
     // ---------------------------------------------------------------- Cyclone
 
-    static final double GALE_SPEED = .22, GALE_RADIUS = 1.8;
+    static final double GALE_SPEED = .11,
+            GALE_RADIUS = 1.8; // owner, 2026-11-29: half as fast, holding monsters longer (was .22)
     static final int GALE_TICKS = 80;
 
     static final class Gale {

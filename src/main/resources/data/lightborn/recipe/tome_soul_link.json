@@ -3,14 +3,14 @@
   "category": "misc",
   "ingredients": [
     "minecraft:book",
-    "minecraft:lapis_block",
+    "minecraft:lapis_lazuli",
+    "minecraft:lapis_lazuli",
+    "minecraft:gold_ingot",
     "minecraft:gold_ingot",
     "minecraft:diamond",
-    "minecraft:diamond",
     "minecraft:iron_chain",
     "minecraft:iron_chain",
-    "minecraft:soul_sand",
-    "minecraft:glowstone_dust"
+    "minecraft:soul_sand"
   ],
   "result": {
     "id": "lightborn:tome_soul_link",
