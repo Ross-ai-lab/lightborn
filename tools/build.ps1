@@ -5,10 +5,12 @@
 # -Shots <scenes> runs just those VisualTest scenes (e.g. -Shots 'cage,flight'; implies -Only VisualTest). An unknown
 #   name fails the run and lists every scene. -Lean leaves the companion mods out of the client run: boot drops from
 #   about 2.5 minutes to well under one, for shots of Lightborn's own things (a companion-only scene skips itself).
+# -Bench builds, skips the self-test, and runs the spell bench (SpellBench): every damaging spell fought for real,
+#   weighed by SpellBalance, written to run-spellbench\spell-bench.md and printed. Report only: it never fails on balance.
 # Every run is watched (README.md, Testing rules): one heavy run at a time on this PC, game processes at below-normal
 # priority, a hard time limit per run, and a client heartbeat; a run that stalls or overruns gets a thread dump in
 # build\test-hang.txt, is killed with every child process, and the script fails saying where it stuck.
-param([switch]$Visual, [string]$Only, [string]$Shots, [switch]$Lean)
+param([switch]$Visual, [string]$Only, [string]$Shots, [switch]$Lean, [switch]$Bench)
 if ($Shots -and -not $Only) { $Only = 'VisualTest' }
 if ($Only) { $Visual = $true }
 $ErrorActionPreference = 'Stop'
@@ -17,6 +19,7 @@ $root = Split-Path -Parent $PSScriptRoot
 # Limits, in seconds. Measured 2026-11-17/18: self-test about 90 s after the build; client boot about 150 s with the
 # companion mods; a fresh test world about 13 s; the whole client suite about 18 minutes.
 $SelfTestLimit = 420
+$BenchLimit = 900
 $ClientLimit = if ($Only) { 900 } else { 2400 }
 $BootLimit = 420     # launch to the first heartbeat
 $StallLimit = 180    # longest silence between heartbeats once the tests run
@@ -40,7 +43,7 @@ function Get-ForeignGameJava([int[]]$ours) {
     $projectGame = [regex]::Escape((Join-Path $root 'Game'))
     Get-CimInstance Win32_Process -Filter "Name='java.exe' OR Name='javaw.exe'" |
         Where-Object { $ours -notcontains $_.ProcessId } |
-        Where-Object { $_.CommandLine -match 'clientGameTest|run-selftest|runSelftest|runClientGameTest' -or $_.CommandLine -match $projectGame }
+        Where-Object { $_.CommandLine -match 'clientGameTest|run-selftest|runSelftest|run-spellbench|runSpellbench|runClientGameTest' -or $_.CommandLine -match $projectGame }
 }
 
 # Runs gradlew with the given arguments under the watchdog. Returns the exit code; throws on a stall or overrun.
@@ -118,6 +121,27 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "spotlessApply failed" }
     & .\gradlew.bat build --no-daemon -q
     if ($LASTEXITCODE -ne 0) { throw "gradle build failed" }
+
+    if ($Bench) {
+        New-Item -ItemType Directory -Force run-spellbench | Out-Null
+        Set-Content run-spellbench\eula.txt 'eula=true'
+        $properties = Join-Path $root 'run-spellbench\server.properties'
+        $settings = if (Test-Path -LiteralPath $properties) { @(Get-Content -LiteralPath $properties | Where-Object { $_ -notmatch '^(pause-when-empty-seconds|max-tick-time)=' }) } else { @() }
+        [IO.File]::WriteAllLines($properties, [string[]]@($settings + 'pause-when-empty-seconds=0' + 'max-tick-time=300000'), [Text.UTF8Encoding]::new($false))
+        Remove-TestDirectory 'run-spellbench\world'
+        Remove-Item -LiteralPath (Join-Path $root 'run-spellbench\spell-bench.md') -ErrorAction SilentlyContinue
+        $log = Join-Path $root 'run-spellbench\spellbench.log'
+        $code = Invoke-Watched 'spell bench' @('runSpellbench', '--no-daemon', '-q') $log $BenchLimit $null
+        $report = Join-Path $root 'run-spellbench\spell-bench.md'
+        if (-not (Test-Path -LiteralPath $report)) {
+            Get-Content -LiteralPath "$log.err" -ErrorAction SilentlyContinue |
+                Select-String -Pattern 'error:|What went wrong|FAILED' | Select-Object -First 12 | ForEach-Object { $_.Line }
+            throw "spell bench wrote no report (exit $code); see $log and $log.err"
+        }
+        Get-Content -LiteralPath $report
+        $report
+        return
+    }
 
     if (-not $Only) {
         New-Item -ItemType Directory -Force run-selftest | Out-Null

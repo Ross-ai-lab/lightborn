@@ -36,6 +36,14 @@ loom {
 			programArg "--nogui"
 			runDir "run-selftest"
 		}
+		// The spell bench (tools\build.ps1 -Bench): fights every damaging spell, writes spell-bench.md, shuts down.
+		spellbench {
+			server()
+			name "Spell bench server"
+			vmArg "-Dlightborn.spellbench=true"
+			programArg "--nogui"
+			runDir "run-spellbench"
+		}
 	}
 }
 

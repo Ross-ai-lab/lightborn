@@ -330,6 +330,10 @@ public class Lightborn implements ModInitializer {
         if (Boolean.getBoolean("lightborn.selftest")) {
             ServerLifecycleEvents.SERVER_STARTED.register(SelfTest::start);
         }
+        // The spell bench (tools\build.ps1 -Bench): every damaging spell fought for real and weighed by SpellBalance.
+        if (Boolean.getBoolean("lightborn.spellbench")) {
+            ServerLifecycleEvents.SERVER_STARTED.register(SpellBench::start);
+        }
         LOG.info("Lightborn loaded: {} items", ModItems.MOD_ITEMS.size());
     }
 

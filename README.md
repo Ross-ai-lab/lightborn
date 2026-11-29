@@ -1104,6 +1104,49 @@ owner's brief; numbers are first passes.
 
 Twincast never twins Comet Dash, Doom or Lifebloom: a second would only replace the first.
 
+### Spell balance
+
+**One formula weighs every damaging spell** (owner, 2026-11-29: "one formula to balance all spell damage", with
+automatic tests that find each spell's strength). It lives in `SpellBalance`; the **spell bench** (`SpellBench`,
+`tools\build.ps1 -Bench`) measures its damage parts in a real headless game. Every Kind.ATTACK spell is weighed;
+heals, shields and utility are not damage and are left out, and Mirror Ward's reflected hits need a monster that
+strikes, which a dummy cannot do.
+
+```
+Strength = sqrt(D1 x Dpack) / F  x  ready  x  reliability  x  range  x  (1 + side)
+Target   = Basic target x 1.25^(tier - 1)           Balance = Strength / Target
+```
+
+- **D1 and Dpack are measured**, never typed in: the health a caster strips in one **20-second fight** (F) from one
+  dummy and from a pack of five, starting with full mana and casting whenever the tome's cooldown and mana allow,
+  regenerating mana as a player does. So mana cost, cooldown, cast delays, damage over time, burns, shatter combos,
+  summons and Arcane Echo all count, exactly as the code plays them. The dummies are vindicators (monsters, not
+  undead) with 1,000 health that hold their marks, so nothing dies and every point counts (never above 1,024:
+  Minecraft caps health there and `Monsters.overflow` then shrinks every hit to match). Held dummies undercount
+  Cyclone, whose funnel carries real monsters along (no-AI dummies are not carried even when let go). Spell and
+  weapon crits are off, so a run repeats exactly. The pack stands in a plus 1.5 blocks across in front, or in a ring round the caster
+  for spells centred on you.
+- **The geometric mean** values area damage with diminishing returns: hitting all five equally is worth sqrt(5) =
+  2.24 of a single-target spell, not 5, because a pack is not always there.
+- **Ready** = min(1, 60 s / cooldown): a fight starts about once a minute, so a 4-minute cooldown is there for a
+  quarter of them.
+- **Reliability** (0.7 to 1): how much of the damage lands on monsters that move. 1 for instant, homing or
+  looked-at hits; 0.9 for a fast projectile; 0.7 for Comet, which lands 3 s late.
+- **Range** = (reach / 12)^0.25, held to 0.75 to 1.35: standing farther off is safer. 12 blocks counts 1, 40 blocks a
+  third more, Ice Nova's 6 a sixth less.
+- **Side** (0 to 0.25): what the spell does beside damage, as a share of it: freezes, pulls, slows, healing, a body
+  that takes hits, or damage the dummies cannot show (Sunbeam's double on the undead, Contagion leaping on a death).
+- **The tier step is +25% per rarity** (owner, 2026-11-29): a Mythic should be 2.44 Basics. The Basic target is the
+  median of every spell's strength over its tier's step; the first bench fits it and it is then locked in
+  `SpellBalance.BASIC_TARGET`, so later retunes move the spells, not the yardstick.
+- **Verdict:** balance within 1.2 either way is green, within 1.5 yellow, beyond red. **Report only** (owner,
+  2026-11-29): the bench never fails a build, since a retune can be deliberate.
+
+Reach, reliability and side are judgement, set per spell in `SpellBalance.PROFILES` with a one-line reason each;
+everything else is measured. A new attack spell needs a profile there, or the bench lists it under Problems unweighed.
+Forms and Lightbrand fight with a sword blow every 13 ticks as hard as the caster's Attack Damage (an iron sword's 6,
+raised by a form's strength), and the same blows with no spell are subtracted, so only what the spell adds counts.
+
 ### Night Vision is scarce
 
 **Night Vision comes from almost nothing** (owner, 2026-11-23: "the whole game is about night; a lot of night vision
@@ -2460,6 +2503,9 @@ Written after a batch where client tests took two hours, failing one stale line 
   travels to a village, city or fortress must turn them on.
 - **A change that removes or renames a mechanic updates its checks in the same change**, in the self-test and the
   client tests alike, before the build.
+- **The spell bench runs after any change to a spell's damage, mana, cooldown or tier** (`tools\build.ps1 -Bench`, in
+  the background like every run; about the self-test's length). It builds, skips the self-test, fights every damaging
+  spell ([Spell balance](#spell-balance)) and prints the table, also saved as `run-spellbench\spell-bench.md`.
 - **A new visual gets one screenshot** in an existing client test (a named scene in `VisualTest`, night and ward scenes in
   `WardDragonShowcaseClientTest`), not a new test file.
 

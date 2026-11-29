@@ -39,6 +39,7 @@ replay_*.log
 *.hprof
 *.jfr
 run-selftest/
+run-spellbench/
 Game/
 # Other authors' mod jars, restored by tools/companion_mods.py fetch from the tracked lock file.
 companion-mods/
