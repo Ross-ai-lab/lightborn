@@ -303,8 +303,7 @@ final class SpellBench {
         }
         // Mana as Progression.tick gives it to a real player (a fake one is not in the player list).
         if (lane.tick % 5 == 0)
-            Progression.setMana(c, (float) (Progression.mana(c)
-                    + Balance.MANA_REGEN_PER_SECOND * c.getAttributeValue(ModAttributes.MANA_REGEN) / 4.0));
+            Progression.setMana(c, (float) (Progression.mana(c) + Balance.manaRegenPerSecond(c) / 4.0));
         c.getCooldowns().tick();
         aim(lane);
         var aimKind = lane.profile.aim();

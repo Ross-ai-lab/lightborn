@@ -43,8 +43,18 @@ public final class Balance {
      * count (owner, 2026-11-16).
      */
     public static final int[] STAFF_RARITY_MANA = {0, 10, 20, 35, 55}; // by rarity, Basic to Mythic
-    /** Owner, 2026-11-18: doubled to 5.6 per second, a full starting bar in about 18 seconds. */
-    public static final double MANA_REGEN_PER_SECOND = 5.6;
+    /**
+     * Mana regenerates this share of the player's Max Mana a second, before Mana Regeneration bonuses (owner,
+     * 2026-11-30: 4% as in Path of Exile 2, so a bar refills in 25 s whatever its size; it was a flat 5.6 a second).
+     */
+    public static final double MANA_REGEN_SHARE = .04;
+
+    /** Mana a second for {@code player}: 4% of its Max Mana, raised by its Mana Regeneration attribute. */
+    public static double manaRegenPerSecond(net.minecraft.world.entity.player.Player player) {
+        return MANA_REGEN_SHARE
+                * player.getAttributeValue(ModAttributes.MAX_MANA)
+                * player.getAttributeValue(ModAttributes.MANA_REGEN);
+    }
 
     public static final float NIGHT_AMBIENT_MULTIPLIER = 0f;
 

@@ -879,7 +879,7 @@ public final class LightSpells {
                 }
             }
             if (inDome(d, d.owner.position()) && SpellUpgrades.perk(d.owner, Spell.SANCTUARY, "Mana Spring"))
-                Perks.mana(d.owner, Balance.MANA_REGEN_PER_SECOND / 20.0);
+                Perks.mana(d.owner, Balance.manaRegenPerSecond(d.owner) / 20.0);
         }
     }
 

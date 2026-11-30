@@ -705,7 +705,7 @@ Two rules (owner, 2026-11-18), held by the self-test (`tome_recipes_fill_nine_by
 charges, Ice Nova blue ice and 2 snowballs, Homeward a compass, an ender pearl and any bed, the Book of Souls 2 soul
 sand and a bone, Comet 2 magma blocks, a blaze rod and a fire charge, and so on).
 
-Mana 100, plus the staff's own Max Mana and its rarity line ([Loot](#7-loot)), regen 5.6 per second (owner, 2026-11-18: doubled; a full starting bar takes about 18 s). In creative mode the bar is always full (owner, 2026-11-18). The bar sits above the hearts.
+Mana 100, plus the staff's own Max Mana and its rarity line ([Loot](#7-loot)), regen 4% of Max Mana a second before Mana Regeneration bonuses (owner, 2026-11-30: as in Path of Exile 2, so any bar refills in 25 s, and a bigger staff bar refills faster too; it was a flat 5.6 a second, a full starting bar in about 18 s). In creative mode the bar is always full (owner, 2026-11-18). The bar sits above the hearts.
 Natural recharge reaches exactly the maximum, never a near-full float, and full and empty endpoints save exactly, so
 Homeward can spend its full 100 after ordinary regeneration. Dying and respawning restore mana to the current
 maximum. The Simple Staff adds no mana, so a new character starts at exactly 100. Damage = base x 0.5
@@ -1148,6 +1148,12 @@ Target   = Basic target x 1.25^(tier - 1)           Balance = Strength / Target
 - **The tier step is +25% per rarity** (owner, 2026-11-29): a Mythic should be 2.44 Basics. The Basic target is the
   median of every spell's strength over its tier's step; the first bench fits it and it is then locked in
   `SpellBalance.BASIC_TARGET`, so later retunes move the spells, not the yardstick.
+- **There is no true yardstick** (owner, 2026-11-30: "we are all blind here and open to changes and balance"). The
+  Basic target is only the middle of the spells as they stood when it was fitted, not a known right strength, and
+  every number in this section (the formula, its weights, the tier step, the bands) is a working guess. A balance of
+  1.00 means "like the typical spell today", never "correct". Re-fit the target, change the formula, or overturn a
+  verdict whenever play says otherwise; when a change to the formula moves every spell alike, re-fit the target once
+  rather than retuning every spell.
 - **Verdict:** balance within 1.2 either way is green, within 1.5 yellow, beyond red. **Report only** (owner,
   2026-11-29): the bench never fails a build, since a retune can be deliberate.
 

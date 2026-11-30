@@ -35,7 +35,7 @@ public final class Progression {
         if (Scheduler.now() % 5 != 0) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (!player.isAlive()) continue;
-            double regen = Balance.MANA_REGEN_PER_SECOND * player.getAttributeValue(ModAttributes.MANA_REGEN) / 4.0;
+            double regen = Balance.manaRegenPerSecond(player) / 4.0;
             float mana = mana(player);
             if (mana < maxMana(player)) setMana(player, (float) (mana + regen));
             else if (mana > maxMana(player)) setMana(player, (float) maxMana(player));

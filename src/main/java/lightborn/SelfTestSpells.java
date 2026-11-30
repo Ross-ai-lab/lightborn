@@ -422,7 +422,7 @@ final class SelfTestSpells {
             {18, 48}, // Frostbolt
             {28, 70} // Ember Fusillade
         };
-        boolean balance = Math.abs(Balance.MANA_REGEN_PER_SECOND - 5.6) < 1e-9;
+        boolean balance = Math.abs(Balance.MANA_REGEN_SHARE - .04) < 1e-9; // owner, 2026-11-30: 4% of Max Mana a second
         List<String> off = new ArrayList<>();
         if (want.length != Spell.values().length)
             off.add(want.length + " rows for " + Spell.values().length + " spells");
