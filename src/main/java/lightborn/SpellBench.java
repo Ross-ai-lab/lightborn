@@ -94,6 +94,9 @@ final class SpellBench {
     private static final Map<Spell, double[]> SPELL_RESULTS = new EnumMap<>(Spell.class);
 
     private static final Map<Spell, int[]> CASTS = new EnumMap<>(Spell.class);
+    /** Mana spent a fight, averaged over trials: alone, then pack. */
+    private static final Map<Spell, double[]> SPENT = new EnumMap<>(Spell.class);
+
     private static final double[] BASELINE = new double[2];
     private static final List<String> PROBLEMS = new ArrayList<>();
 
@@ -110,6 +113,8 @@ final class SpellBench {
         final List<Vec3> marks = new ArrayList<>();
         Vec3 stand;
         int tick, casts, heldTicks;
+        /** Mana the caster spent on casts this fight. */
+        double spent;
 
         Lane(int index, BlockPos at, FakePlayer caster) {
             this.index = index;
@@ -207,6 +212,7 @@ final class SpellBench {
                 : SpellBalance.PROFILES.get(job.spell());
         lane.tick = 0;
         lane.casts = 0;
+        lane.spent = 0;
         lane.heldTicks = 0;
         lane.stand = Vec3.atBottomCenterOf(lane.at);
         FakePlayer c = lane.caster;
@@ -312,7 +318,11 @@ final class SpellBench {
             ItemStack tome = c.getOffhandItem();
             if (!c.getCooldowns().isOnCooldown(tome) && Progression.mana(c) >= spell.mana) {
                 if (StaffItem.chargeTicks(spell) == 0 || ++lane.heldTicks >= StaffItem.chargeTicks(spell)) {
-                    if (Spells.cast(c, tome, lane.heldTicks)) lane.casts++;
+                    float before = Progression.mana(c);
+                    if (Spells.cast(c, tome, lane.heldTicks)) {
+                        lane.casts++;
+                        lane.spent += Math.max(0, before - Progression.mana(c));
+                    }
                     lane.heldTicks = 0;
                 }
             } else lane.heldTicks = 0;
@@ -383,6 +393,7 @@ final class SpellBench {
         else {
             SPELL_RESULTS.computeIfAbsent(spell, s -> new double[2])[slot] += lost / trials(spell);
             CASTS.computeIfAbsent(spell, s -> new int[2])[slot] += lane.casts;
+            SPENT.computeIfAbsent(spell, s -> new double[2])[slot] += lane.spent / trials(spell);
             if (lane.casts == 0) PROBLEMS.add(name(lane.job) + ": never cast");
         }
         Lightborn.LOG.info("LIGHTBORN BENCH FIGHT {} casts={} damage={}", name(lane.job), lane.casts, round1(lost));
@@ -417,6 +428,7 @@ final class SpellBench {
             double single,
             double pack,
             int casts,
+            double mana,
             double availability,
             double strength,
             double balance,
@@ -444,12 +456,15 @@ final class SpellBench {
             double single = Math.max(0, d[0] - (melee ? BASELINE[0] : 0));
             double pack = Math.max(0, d[1] - (melee ? BASELINE[1] : 0));
             int cd = Spells.cooldownTicks(c, s, new ItemStack(ModItems.TOMES.get(s)));
-            strengths.put(s, SpellBalance.strength(single, pack, s, cd, p));
+            double[] spent = SPENT.getOrDefault(s, new double[2]);
+            double mana = (spent[0] + spent[1]) / 2;
+            strengths.put(s, SpellBalance.strength(single, pack, mana, s, cd, p));
             rows.add(new Row(
                     s,
                     single,
                     pack,
                     Math.round(CASTS.get(s)[0] / (float) trials(s)),
+                    mana,
                     SpellBalance.availability(s, cd),
                     strengths.get(s),
                     0,
@@ -473,6 +488,7 @@ final class SpellBench {
                     r.single(),
                     r.pack(),
                     r.casts(),
+                    r.mana(),
                     r.availability(),
                     r.strength(),
                     b,
@@ -497,18 +513,20 @@ final class SpellBench {
                 "Sword-alone baseline subtracted from forms and Lightbrand: %.1f alone, %.1f pack.%n%n",
                 BASELINE[0],
                 BASELINE[1]));
-        md.append("| Spell | Rarity | Alone | Pack | Casts | Ready | Strength | Target | Balance | Verdict | Why |\n");
-        md.append("|---|---|---|---|---|---|---|---|---|---|---|\n");
+        md.append(
+                "| Spell | Rarity | Alone | Pack | Casts | Mana | Ready | Strength | Target | Balance | Verdict | Why |\n");
+        md.append("|---|---|---|---|---|---|---|---|---|---|---|---|\n");
         for (Row r : done) {
             var p = SpellBalance.PROFILES.get(r.spell());
             String line = String.format(
                     Locale.ROOT,
-                    "| %s | %s | %.1f | %.1f | %d | %.2f | %.2f | %.2f | %.2f | %s | %s (reach %.0f, sure %.2f, side %.2f) |",
+                    "| %s | %s | %.1f | %.1f | %d | %.0f | %.2f | %.2f | %.2f | %.2f | %s | %s (reach %.0f, sure %.2f, side %.2f) |",
                     r.spell().label,
                     r.spell().rarity().label,
                     r.single(),
                     r.pack(),
                     r.casts(),
+                    r.mana(),
                     r.availability(),
                     r.strength(),
                     SpellBalance.target(basic, r.spell().tier),

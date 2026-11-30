@@ -1116,7 +1116,7 @@ heals, shields and utility are not damage and are left out, and Mirror Ward's re
 strikes, which a dummy cannot do.
 
 ```
-Strength = sqrt(D1 x Dpack) / F  x  ready  x  reliability  x  range  x  (1 + side)
+Strength = sqrt(D1 x Dpack) / F  x  ready  x  reliability  x  range  x  (1 + side)  x  (M / 100)^-0.8
 Target   = Basic target x 1.25^(tier - 1)           Balance = Strength / Target
 ```
 
@@ -1139,6 +1139,14 @@ Target   = Basic target x 1.25^(tier - 1)           Balance = Strength / Target
   2.24 of a single-target spell, not 5, because a pack is not always there.
 - **Ready** = min(1, 60 s / cooldown): a fight starts about once a minute. Fire Infusion can carry into later fights while it is on cooldown, so its duration is used instead. A 4-minute cooldown on an ordinary cast is there for a
   quarter of them.
+- **Mana charge** = (M / 100)^-0.8, M the mana the spell spends in the fight (owner, 2026-11-30; `SpellBalance.MANA_WEIGHT`).
+  Mana is one bar shared by every spell on the Spellstone, so a point one spell spends is a point the others lose:
+  doubling a cost always multiplies strength by 0.57. Before it, mana counted only when a spell ran dry in its own
+  test fight, so Eye of Winter scored the same at 30 and 60 mana and cheap one-cast spells bought about six times the
+  damage per mana of fast ones. The weight is measured: with mana at 4% of the bar a second, raising one spell's cost
+  10% costs a whole loadout of 3 to 5 spells (utility spells drinking their share too) about 0.85 to 1.0 times as
+  much damage, log for log. The owner took 0.8 rather than 0.9 so a slow spell earns about 40% more damage per mana
+  than a fast one for its wait (20% at 0.9, none at 1). Spend under 10 counts as 10.
 - **Reliability** (0.7 to 1): how much of the damage lands on monsters that move. 1 for instant, homing or
   looked-at hits; 0.9 for a fast projectile; 0.7 for Comet, which lands 3 s late.
 - **Range** = (reach / 12)^0.25, held to 0.75 to 1.35: standing farther off is safer. 12 blocks counts 1, 40 blocks a
@@ -1147,7 +1155,8 @@ Target   = Basic target x 1.25^(tier - 1)           Balance = Strength / Target
   that takes hits, or damage the dummies cannot show (Contagion leaping on a death).
 - **The tier step is +25% per rarity** (owner, 2026-11-29): a Mythic should be 2.44 Basics. The Basic target is the
   median of every spell's strength over its tier's step; the first bench fits it and it is then locked in
-  `SpellBalance.BASIC_TARGET`, so later retunes move the spells, not the yardstick.
+  `SpellBalance.BASIC_TARGET` (1.899 since the mana charge, 2026-11-30; it was 1.679), so later retunes move the spells, not
+  the yardstick.
 - **There is no true yardstick** (owner, 2026-11-30: "we are all blind here and open to changes and balance"). The
   Basic target is only the middle of the spells as they stood when it was fitted, not a known right strength, and
   every number in this section (the formula, its weights, the tier step, the bands) is a working guess. A balance of

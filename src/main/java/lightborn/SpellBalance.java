@@ -10,13 +10,14 @@ import java.util.Map;
  * spell does).
  *
  * <pre>
- *   Strength = sqrt(D1 x Dpack) / F  x  availability  x  reliability  x  range  x  (1 + side)
+ *   Strength = sqrt(D1 x Dpack) / F  x  availability  x  reliability  x  range  x  (1 + side)  x  (M / 100)^-0.8
  *   Target   = basic x 1.25^(tier - 1)          Balance = Strength / Target
  * </pre>
  *
  * D1 and Dpack are the health one caster strips in a fight of F seconds from one dummy and from a pack of five,
  * casting whenever cooldown and mana allow, starting full. The geometric mean values area damage with diminishing
- * returns: a spell that hits all five equally is worth sqrt(5) = 2.24 of a single-target one, not 5.
+ * returns: a spell that hits all five equally is worth sqrt(5) = 2.24 of a single-target one, not 5. M is the mana the
+ * spell spends in a fight ({@link #MANA_WEIGHT}).
  */
 final class SpellBalance {
     private SpellBalance() {}
@@ -31,10 +32,25 @@ final class SpellBalance {
     static final int PACK = 5;
     /**
      * The target strength of a Basic spell, in damage a second: the median of every spell's strength divided by its
-     * tier's step, fitted by the first bench (2026-11-29) and locked, so later retunes move the spells, not the
-     * yardstick. NaN makes the bench fit it afresh.
+     * tier's step, re-fitted when the mana charge came in (2026-11-30; it was 1.679) and locked, so later retunes move
+     * the spells, not the yardstick. It is a working guess, not a truth (README, Spell balance). NaN makes the bench
+     * fit it afresh.
      */
-    static final double BASIC_TARGET = 1.679;
+    static final double BASIC_TARGET = 1.899;
+    /**
+     * How much of a spell's price is its mana (owner, 2026-11-30: 0.8). Mana is one bar shared by every spell on the
+     * Spellstone, so each point a spell spends is a point the others lose: strength is charged (M / 100)^-0.8 for the
+     * M mana it spends in a fight, and doubling a cost always multiplies strength by 2^-0.8 = 0.57. Measured: raising
+     * one spell's cost 10% costs a whole loadout of 3 to 5 spells about 0.85 to 1.0 times as much damage (log for
+     * log) with mana at 4% of the bar a second; the owner took 0.8 so a slow spell earns about 40% more damage per
+     * mana than a fast one for its wait (at 0.9, 20%; at 1, none). 0 would charge mana only when a spell ran dry,
+     * which let cheap one-cast spells buy six times the damage per mana of fast ones.
+     */
+    static final double MANA_WEIGHT = .8;
+    /** The mana a fight's spend is measured against: a full starting bar. Any value moves every spell alike. */
+    static final double MANA_REFERENCE = 100;
+    /** Spend below this counts as this, so a spell that costs next to nothing is not counted as near infinitely strong. */
+    static final double MANA_FLOOR = 10;
     /** Balance inside this band either way is on target (green), inside the second band worth a look (yellow). */
     static final double GREEN = 1.2, YELLOW = 1.5;
 
@@ -141,14 +157,20 @@ final class SpellBalance {
         return Math.clamp(Math.pow(reach / 12, .25), .75, 1.35);
     }
 
-    static double strength(double single, double pack, Spell spell, int cooldownTicks, Profile p) {
+    static double strength(double single, double pack, double manaPerFight, Spell spell, int cooldownTicks, Profile p) {
         double perFight = Math.sqrt(Math.max(0, single) * Math.max(0, pack));
         return perFight
                 / FIGHT_SECONDS
                 * availability(spell, cooldownTicks)
                 * p.reliability()
                 * range(p.reach())
-                * (1 + p.side());
+                * (1 + p.side())
+                * manaCharge(manaPerFight);
+    }
+
+    /** (M / 100)^-0.8 for the mana M a spell spends in a fight: 1 at a full bar, 0.57 at two bars. */
+    static double manaCharge(double manaPerFight) {
+        return Math.pow(Math.max(MANA_FLOOR, manaPerFight) / MANA_REFERENCE, -MANA_WEIGHT);
     }
 
     static double target(double basic, int tier) {
