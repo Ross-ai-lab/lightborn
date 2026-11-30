@@ -78,7 +78,7 @@ final class SpellBalance {
         p(Spell.HALO_DISC, Aim.LOOK, 6, 14, .9, 0, "out-and-back blade");
         p(Spell.THORNFIELD, Aim.GROUND, 6, 16, .9, .05, "placed thicket; slows");
         p(Spell.LIGHTBRAND, Aim.MELEE, 2.5, 3, 1, 0, "adds to weapon hits; its burn is measured");
-        p(Spell.SPARK, Aim.LOOK, 5, 29, .85, 0, "airborne sparks scatter and bank off blocks");
+        p(Spell.SPARK, Aim.LOOK, 5, 29, .85, 0, "airborne sparks pierce monsters and bank off blocks");
         p(
                 Spell.RUNE_SNARE,
                 Aim.GROUND,

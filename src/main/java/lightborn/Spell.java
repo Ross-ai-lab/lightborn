@@ -997,7 +997,7 @@ public enum Spell {
             9,
             3,
             true,
-            "Raise an ice crystal from the ground where you aim. Three pulses slow and hurt nearby monsters, then the crystal bursts after 5 seconds.",
+            "Raise an ice crystal from the ground where you aim. Three pulses slow and hurt nearby monsters, then the crystal bursts after 4 seconds.",
             Kind.ATTACK),
     FLAME_WALL(
             "Flame Wall",
@@ -1017,7 +1017,7 @@ public enum Spell {
             3,
             2,
             true,
-            "Scatter seven airborne sparks that zigzag ahead and ricochet off blocks. Each spark vanishes when it strikes a monster or after 5 seconds.",
+            "Scatter seven airborne sparks for up to 5 seconds. They pass through monsters, striking each once per spark, and ricochet off blocks.",
             Kind.ATTACK);
 
     /** What a spell is for; only ATTACK spells deal damage. */

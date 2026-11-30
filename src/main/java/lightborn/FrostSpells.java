@@ -109,7 +109,7 @@ public final class FrostSpells {
     private static final DustParticleOptions WINTER_TRACE = new DustParticleOptions(0xD0F0FF, .48f);
     private static final List<WinterEye> WINTER_EYES = new ArrayList<>();
     private static final List<FrostBomb> FROST_BOMBS = new ArrayList<>();
-    private static final int FROST_BOMB_TICKS = 100;
+    private static final int FROST_BOMB_TICKS = 80;
     private static final int WINTER_EYE_TICKS = 120;
     private static final double WINTER_EYE_SPEED = .31 * .30;
 

@@ -74,10 +74,10 @@ final class SelfTestFrostSpells {
         boolean bomb = cast(Spell.FROST_BOMB);
         var foe = tough(6, 1);
         boolean timed = true;
-        for (int tick = 1; tick <= 100; tick++) {
+        for (int tick = 1; tick <= 80; tick++) {
             float health = foe.getHealth();
             FrostSpells.tickFrostBombs();
-            timed &= (foe.getHealth() < health) == (tick % 25 == 0);
+            timed &= (foe.getHealth() < health) == (tick % 20 == 0);
         }
         check(
                 "frost_bomb_rises_then_bursts_without_breaking_terrain",

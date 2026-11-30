@@ -65,22 +65,30 @@ final class SelfTestStormSpells {
         try {
             var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
             for (var pos : corners) if (pos.getY() == bank.getY()) level.setBlockAndUpdate(pos, stone);
+            var inFront = tough(1, 0);
             var aboveCover = tough(4, 0);
             boolean flew = cast(Spell.SPARK);
             for (int i = 0; i < 20; i++) StormSpells.tickSparks();
             check(
-                    "spark_flies_over_one_block_cover",
-                    flew && aboveCover.getHealth() < aboveCover.getMaxHealth(),
-                    aboveCover.getHealth());
+                    "spark_pierces_monsters_and_flies_over_one_block_cover",
+                    flew
+                            && inFront.getHealth() < inFront.getMaxHealth()
+                            && aboveCover.getHealth() < aboveCover.getMaxHealth()
+                            && StormSpells.live("sparks") == 7,
+                    inFront.getHealth() + " front / " + aboveCover.getHealth() + " past cover");
             clean();
 
             for (var pos : corners) level.setBlockAndUpdate(pos, stone);
             // Behind the caster. A forward shot can only reach it after reflecting.
             var reflected = tough(-1, 0);
+            var crossedTwice = tough(1, 0);
             var screened = tough(4, 0);
             boolean cast = cast(Spell.SPARK);
             boolean seven = StormSpells.live("sparks") == 7;
-            for (int i = 0; i < 100; i++) StormSpells.tickSparks();
+            for (int i = 0; i < 8; i++) StormSpells.tickSparks();
+            float onFirstPass = crossedTwice.getHealth();
+            for (int i = 8; i < 100; i++) StormSpells.tickSparks();
+            boolean oncePerSpark = onFirstPass < crossedTwice.getMaxHealth() && crossedTwice.getHealth() == onFirstPass;
             boolean lasted = StormSpells.live("sparks") > 0;
             StormSpells.tickSparks();
             check(
@@ -89,9 +97,11 @@ final class SelfTestStormSpells {
                             && seven
                             && reflected.getHealth() < reflected.getMaxHealth()
                             && screened.getHealth() == screened.getMaxHealth()
+                            && oncePerSpark
                             && lasted
                             && StormSpells.live("sparks") == 0,
-                    reflected.getHealth() + " reflected / " + screened.getHealth() + " screened, lasted=" + lasted);
+                    reflected.getHealth() + " reflected / " + screened.getHealth() + " screened, lasted=" + lasted
+                            + ", once per spark=" + oncePerSpark);
         } finally {
             for (int i = 0; i < corners.size(); i++) level.setBlockAndUpdate(corners.get(i), states.get(i));
             clean();

@@ -1781,8 +1781,8 @@ public class VisualTest implements FabricClientGameTest {
                     ctx.waitTicks(
                             switch (spell) {
                                 case ORB_OF_STORMS -> 22;
-                                case FROST_BOMB -> 27;
-                                case SPARK -> 16;
+                                case FROST_BOMB -> 22;
+                                case SPARK -> 31;
                                 default -> 15;
                             });
                     String model = switch (spell) {

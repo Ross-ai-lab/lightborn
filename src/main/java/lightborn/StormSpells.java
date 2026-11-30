@@ -257,6 +257,7 @@ public final class StormSpells {
     private static final class FlyingSpark {
         final SparkVolley volley;
         final double phase;
+        final Set<LivingEntity> struck = new HashSet<>();
         Vec3 at, heading;
         final int life;
         int age, heat;
@@ -335,32 +336,25 @@ public final class StormSpells {
         var targets = v.level.getEntitiesOfClass(
                 LivingEntity.class,
                 new AABB(from, to).inflate(.38),
-                e -> e instanceof Enemy && Spells.canHitDirect(v.owner, e));
-        LivingEntity struck = null;
-        double nearest = Double.POSITIVE_INFINITY;
+                e -> e instanceof Enemy && !shot.struck.contains(e) && Spells.canHitDirect(v.owner, e));
         for (var target : targets) {
             var box = target.getBoundingBox().inflate(.23);
             var contact = box.contains(from) ? from : box.clip(from, to).orElse(null);
-            if (contact == null || contact.distanceToSqr(from) >= nearest) continue;
-            struck = target;
-            nearest = contact.distanceToSqr(from);
+            if (contact != null && shot.struck.add(target)) sparkImpact(shot, target, contact);
         }
-        if (struck == null) return true;
-        sparkImpact(shot, struck);
-        return false;
+        return true;
     }
 
     private static BlockHitResult sparkClip(ServerLevel level, ServerPlayer owner, Vec3 from, Vec3 to) {
         return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
     }
 
-    private static void sparkImpact(FlyingSpark shot, LivingEntity target) {
+    private static void sparkImpact(FlyingSpark shot, LivingEntity target, Vec3 at) {
         var v = shot.volley;
         double damage = v.damage * (shot.heat == 2 ? 1.25 : 1);
         Spells.hit(v.owner, target, damage, Spell.SPARK, v.cast);
         if (shot.heat > 0) target.igniteForSeconds(3);
         if (v.slow) target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 1), v.owner);
-        Vec3 at = shot.at;
         v.level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 9, .22, .2, .22, .085);
         if (v.chain)
             for (var next : Perks.nearestMonsters(v.owner, target, at, 3, 1)) {
