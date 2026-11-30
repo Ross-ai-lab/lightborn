@@ -759,7 +759,7 @@ The **shop band** column in the tables below is the tier's band (`Spell.shopTier
 
 | Spell | Base dmg | Mana | Cooldown | Shop band (week) | Notes |
 |---|---|---|---|---|---|
-| Arcane Bolt | 3 | 9 | 0.8 s | 1 | owner, 2026-11-29: 1.5 a bolt in play, 9 mana and 0.8 s (was 1.69, 8, 0.6 s); fast projectile. Arcane Echo fires three in a tight spread every sixth cast |
+| Arcane Bolt | 3 | 10 | 1 s | 1 | owner, 2026-11-30: 10 mana and 1 s after playing it as the golden yardstick (was 9, 0.8 s; before that 1.69 a bolt, 8, 0.6 s), 1.5 a bolt in play; fast projectile. Arcane Echo fires three in a tight spread every sixth cast |
 | Fireball | 6 | 16 | 4 s | 2 | owner, 2026-11-29: 3 a hit in play, 16 mana, 4 s (was 5, 10, 2.5 s); explodes r 2, sets on fire, no block damage (owner, 2026-11-18: tier 2, a little stronger) |
 | Ice Nova | - | 20 | 7 s | 10 | **no damage** (owner, 2026-11-29: a defence spell now, like Cage: no blow, no frostbite, and frost held just short of vanilla's freezing harm; its tier I More Damage became Longer Freeze, 4 s); ring r 6 around you; knocks what it hits back hard and freezes it solid in a block of ice for 3 s (owner, 2026-11-18: twice the old shove, 20 mana, 7 s, tier 3 for it). Frozen, it slides back with the shove, then cannot move, turn, target or strike, and a creeper's fuse winds back; it can still be hurt, and the ice shatters when the time is up or it dies. Bosses and the vanilla giants are only rooted. Ice Prison: 5 s (`Freeze`) |
 | Arc | 6.4 | 15 | 3 s | 10 | jumps to 4 more targets; owner, 2026-11-29: 3.2 a hit in play and 3 s (was 4, 2 s) |
@@ -1161,6 +1161,12 @@ Target   = Arcane Bolt's strength x 1.25^(tier - 1)  Balance = Strength / Target
   then tuned against it. Before it, the target was the median of all spells (1.679, then 1.899 once the mana charge
   came in), which said only "like the typical spell", never "right". Everything else in this section (the formula,
   its weights, the tier step, the bands) stays a working guess, open to change whenever play says otherwise.
+- **Feel tests** (the owner's verdicts in play, the check on the formula; one spell at a time from a full bar, so they
+  cannot feel mana shared across the Spellstone). 2026-11-30: Arcane Bolt a little strong at 9 mana and 0.8 s, set to
+  10 mana and 1 s; Spirit Wolves right for a Legendary; Smite a bit strong; Blade Ring a bit strong; Incinerate weak
+  for a Rare, far too mana hungry. These four fit a +33% tier step with mana weight about 0.1 almost exactly (+38% at
+  0.2), and fit no tier step at weight 0.8 (best +77%, still reading Blade Ring 2.3 and Smite 0.73). Open: the owner
+  is deciding whether to retest with a full Spellstone in long fights before changing the weight or the step.
 - **Verdict:** balance within 1.2 either way is green, within 1.5 yellow, beyond red. **Report only** (owner,
   2026-11-29): the bench never fails a build, since a retune can be deliberate.
 

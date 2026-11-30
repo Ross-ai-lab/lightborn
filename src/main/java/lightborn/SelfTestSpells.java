@@ -316,7 +316,7 @@ final class SelfTestSpells {
     static void castAll() {
         // The owner's per-spell numbers (mana / cooldown), and regen a third of the first version's then +40%.
         int[][] want = {
-            {9, 16}, // Arcane Bolt (owner, 2026-11-29: 9 mana, 0.8 s)
+            {10, 20}, // Arcane Bolt (owner, 2026-11-30: 10 mana, 1 s)
             {16, 80}, // Fireball (owner, 2026-11-29: 16 mana, 4 s)
             {20, 140}, // Frost Nova: 20 mana, 7 s (owner, 2026-11-18)
             {15, 60}, // Arc (owner, 2026-11-29: 3 s)

@@ -11,9 +11,9 @@ import java.util.List;
  * For defence spells baseDamage is their power (shield or heal), scaled exactly like damage.
  */
 public enum Spell {
-    // Owner, 2026-11-29: 0.8 s, 1.5 a bolt in play and 9 mana (base 3; it was 1.69, 0.6 s, 8 mana).
+    // Owner, 2026-11-30: 10 mana and 1 s, 1.5 a bolt in play (base 3; it was 9 mana, 0.8 s). The golden yardstick.
     ARCANE_BOLT(
-            "Arcane Bolt", "minecraft:amethyst_shard", 9, 16, 3, 1, true, "A fast bolt of arcane force.", Kind.ATTACK),
+            "Arcane Bolt", "minecraft:amethyst_shard", 10, 20, 3, 1, true, "A fast bolt of arcane force.", Kind.ATTACK),
     // Tier 2 and a little stronger (owner, 2026-11-18): 10 damage, was 9, and a 2-block blast, was 1.75.
     // Owner, 2026-11-29: a bit of all three, 16 mana, 4 s and 3 a hit in play (was 10, 2.5 s, 5).
     FIREBALL(
