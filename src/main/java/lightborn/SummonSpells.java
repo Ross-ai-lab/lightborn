@@ -102,6 +102,7 @@ public final class SummonSpells {
             return true;
         }
         if (e instanceof Mob m) {
+            if (SoulCompanions.onLoad(m, (ServerLevel) m.level())) return true;
             UUID master = m.getAttached(ModData.THRALL_MASTER);
             if (master != null) {
                 if (!THRALLS.containsKey(m)) THRALLS.put(m, new Thrall(master, null));
@@ -379,6 +380,10 @@ public final class SummonSpells {
             boolean present = owner != null && owner.isAlive() && owner.level() == level;
             if (present && now % 10 == 0) {
                 double far = m.distanceTo(owner);
+                if (target != null && target.distanceToSqr(owner) > THRALL_LEASH * THRALL_LEASH) {
+                    m.setTarget(null);
+                    target = null;
+                }
                 if (far > THRALL_LEASH) {
                     Vec3 at = besidePlayer(level, owner, 2);
                     m.snapTo(at.x, at.y, at.z, m.getYRot(), 0);
@@ -391,7 +396,7 @@ public final class SummonSpells {
                     if (prey != null && prey.distanceTo(owner) < THRALL_LEASH) {
                         m.setTarget(prey);
                         prey.setTarget(m);
-                    } else if (far > 6) {
+                    } else if (far > 6 && !(m instanceof LightDragon)) {
                         m.getNavigation().moveTo(owner, 1.1);
                     }
                 }
@@ -404,6 +409,10 @@ public final class SummonSpells {
                                 && (o.getTarget() == null || o.getTarget() instanceof Player))) {
                     o.setTarget(m);
                 }
+            }
+            if (present) {
+                SoulCompanions.followThroughAir(m, owner, m.getTarget());
+                SoulCompanions.attack(m, m.getTarget(), now);
             }
             if (present
                     && now % 40 == 0

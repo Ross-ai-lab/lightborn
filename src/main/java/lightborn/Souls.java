@@ -26,7 +26,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
@@ -442,8 +441,7 @@ public final class Souls {
         for (int i = 0; i < n; i++) {
             Page page = page(placed.get(i));
             if (page == null) continue;
-            var type = page.type().get();
-            Mob mob = type == null ? null : VariantCompat.keepKind(type.create(level, EntitySpawnReason.MOB_SUMMONED));
+            Mob mob = SoulCompanions.create(page, level);
             if (mob == null) continue;
             float spread = n == 1 ? 0 : (float) ((i - (n - 1) / 2.0) * .55);
             boolean room = false;
@@ -456,7 +454,6 @@ public final class Souls {
                 }
             }
             if (!room) continue;
-            mob.setAttached(ModData.SOUL_KIND, page.id());
             Monsters.setRank(mob, MonsterInfo.NORMAL);
             if (mob instanceof Zombie zombie) zombie.setBaby(false);
             if (mob instanceof Skeleton) mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));

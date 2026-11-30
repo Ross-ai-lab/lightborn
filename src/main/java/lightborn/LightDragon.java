@@ -27,6 +27,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** A peaceful, ephemeral apparition. Its chest, rather than wandering AI, owns its position and lifetime. */
 public final class LightDragon extends PathfinderMob {
+    public static final int SOUL_ROLE = 8;
+
     static void init() {} // Register synced attachments before a client can receive an entity's spawn data.
 
     private static final AttachmentType<Integer> ROLE = AttachmentRegistry.create(
@@ -128,7 +130,7 @@ public final class LightDragon extends PathfinderMob {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (role() == 1) return super.hurtServer(level, source, amount);
+        if (role() == 1 || role() == SOUL_ROLE) return super.hurtServer(level, source, amount);
         if (source.getEntity() instanceof Player) refract();
         return false;
     }
@@ -182,7 +184,7 @@ public final class LightDragon extends PathfinderMob {
 
     @Override
     public boolean shouldBeSaved() {
-        return false;
+        return getAttached(ModData.SOUL_KIND) != null;
     }
 
     @Override
@@ -194,6 +196,7 @@ public final class LightDragon extends PathfinderMob {
         setDeltaMovement(0, 0, 0);
         super.tick();
         setDeltaMovement(0, 0, 0);
+        if (role() == SOUL_ROLE) return;
         if (level() instanceof ServerLevel l) {
             var player = l.getNearestPlayer(this, 14);
             if (player != null && role() != 3 && role() != 6 && role() != 7) {

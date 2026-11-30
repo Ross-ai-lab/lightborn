@@ -54,6 +54,21 @@ public final class Hollow {
     /** Added to a player's speed each tick at full strength: about 1.4 blocks a second of drift when standing still. */
     public static final double PULL = .03;
 
+    static final int TIDE_PERIOD = 2400, TIDE_WARNING = 80, TIDE_GUST = 240;
+    static final double GUST_PULL = 1.65;
+
+    enum Tide {
+        QUIET,
+        WARNING,
+        GUST
+    }
+
+    static Tide tide(long tick) {
+        int age = Math.floorMod(tick, TIDE_PERIOD);
+        if (age >= TIDE_PERIOD - TIDE_GUST) return Tide.GUST;
+        return age >= TIDE_PERIOD - TIDE_GUST - TIDE_WARNING ? Tide.WARNING : Tide.QUIET;
+    }
+
     /** An edge is a column with nothing to stand on for this many blocks below the player's feet. */
     static final int DROP = 24;
 
@@ -111,6 +126,10 @@ public final class Hollow {
      * Crouching holds them, since a crouching player never steps off an edge. Returns the pull's strength, 0 to 1.
      */
     public static double pull(Player p) {
+        return pull(p, p.level().getGameTime());
+    }
+
+    public static double pull(Player p, long tick) {
         var level = p.level();
         double vx = 0, vz = 0, strongest = 0;
         int feet = p.getBlockY();
@@ -129,8 +148,11 @@ public final class Hollow {
         }
         double len = Math.sqrt(vx * vx + vz * vz);
         if (len < 1e-6) return 0;
-        p.addDeltaMovement(new Vec3(vx / len * PULL * strongest, 0, vz / len * PULL * strongest));
-        if (level.isClientSide()) wind(p, vx / len, vz / len, strongest);
+        Tide tide = tide(tick);
+        if (tide != Tide.QUIET && !open(level, p.getBlockX(), feet + 2, p.getBlockZ())) tide = Tide.QUIET;
+        double pull = PULL * strongest * (tide == Tide.GUST ? GUST_PULL : 1);
+        if (!p.isShiftKeyDown()) p.addDeltaMovement(new Vec3(vx / len * pull, 0, vz / len * pull));
+        if (level.isClientSide()) wind(p, vx / len, vz / len, strongest, tide);
         return strongest;
     }
 
@@ -145,26 +167,32 @@ public final class Hollow {
     }
 
     /** Ash streaming toward the edge, and now and then the wind itself. */
-    private static void wind(Player p, double dx, double dz, double strength) {
+    private static void wind(Player p, double dx, double dz, double strength, Tide tide) {
         var level = p.level();
         var random = level.getRandom();
-        if (random.nextDouble() < .35 * strength)
+        int streaks = switch (tide) {
+            case QUIET -> random.nextDouble() < .35 * strength ? 1 : 0;
+            case WARNING -> 4;
+            case GUST -> 7;
+        };
+        double speed = tide == Tide.QUIET ? .2 : tide == Tide.WARNING ? .36 : .57;
+        for (int i = 0; i < streaks; i++)
             level.addParticle(
-                    ParticleTypes.WHITE_ASH,
-                    p.getX() - dx * 2 + random.nextGaussian(),
+                    tide == Tide.QUIET ? ParticleTypes.WHITE_ASH : ParticleTypes.CLOUD,
+                    p.getX() - dx * 3 + random.nextGaussian() * 1.7,
                     p.getY() + random.nextDouble() * 1.6,
-                    p.getZ() - dz * 2 + random.nextGaussian(),
-                    dx * .2,
+                    p.getZ() - dz * 3 + random.nextGaussian() * 1.7,
+                    dx * speed,
                     0,
-                    dz * .2);
-        if (random.nextInt(60) == 0)
+                    dz * speed);
+        if (random.nextInt(tide == Tide.QUIET ? 60 : 20) == 0)
             level.playLocalSound(
                     p.getX() + dx * 3,
                     p.getY() + 1,
                     p.getZ() + dz * 3,
                     SoundEvents.BREEZE_IDLE_AIR,
                     SoundSource.AMBIENT,
-                    .35f * (float) strength,
+                    (tide == Tide.QUIET ? .35f : .62f) * (float) strength,
                     .55f,
                     false);
     }

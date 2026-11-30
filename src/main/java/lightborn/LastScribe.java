@@ -21,6 +21,6 @@ public final class LastScribe extends Zombie {
 
     @Override
     public boolean shouldBeSaved() {
-        return false;
+        return getAttached(ModData.SOUL_KIND) != null;
     }
 }

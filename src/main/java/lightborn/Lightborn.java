@@ -165,6 +165,7 @@ public class Lightborn implements ModInitializer {
                 return;
             }
             Cage.onLoad(entity);
+            HollowDangers.onLoad(entity);
             if (SpellSchools.onLoad(entity)) return;
             if (Bosses.onAddLoad(entity)) return;
             Cleanse.onLoad(entity);
@@ -178,7 +179,10 @@ public class Lightborn implements ModInitializer {
                 LightGearPerks.shot(arrow, level);
         });
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
-            if (player instanceof ServerPlayer p) LightGearPerks.broke(p, pos, state);
+            if (player instanceof ServerPlayer p) {
+                LightGearPerks.broke(p, pos, state);
+                HollowDangers.mined(p, state);
+            }
         });
         net.fabricmc.fabric.api.loot.v3.LootTableEvents.MODIFY_DROPS.register(
                 (table, context, drops) -> LightGearPerks.smelt(context, drops));
@@ -221,6 +225,7 @@ public class Lightborn implements ModInitializer {
             SpellSchools.tick(server);
             Hordes.tick(server);
             DarkNests.tick(server);
+            HollowDangers.tick(server);
             DarkPhantom.tick(server);
             NightSounds.tick(server);
             Cage.tick(server);
@@ -263,6 +268,7 @@ public class Lightborn implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             DragonForm.clear(server);
             StoryBosses.clear();
+            HollowDangers.clear();
             StoryGlow.clear();
             ChestTravel.clear();
             HomeMove.clear();

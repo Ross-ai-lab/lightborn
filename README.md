@@ -84,7 +84,6 @@ Server-authoritative throughout, so co-op later only needs both players to have 
 [16. The Hollow](#16-the-hollow) ·
 [17. Companion mods](#17-companion-mods) ·
 [18. Build and test](#18-build-and-test) ·
-[19. To do](#19-to-do)
 
 ## 1. Vision: three equal thirds
 
@@ -1284,7 +1283,7 @@ pierces three creatures. An awakened tome gains a glint and a new name.
 The **Book of Souls** is a **tier-3 tome** (owner, 2026-11-18: no longer given at the start), found like any other:
 dropped by tier-3 monsters and up, in chests and the shop, or crafted; like every tome it never wears out. The chest's
 Spirits tab appears once one has been carried. It casts like any tome:
-100 mana, 20-second cooldown. It knows **every monster in the game, 127 kinds** (owner, 2026-11-20: "all must be
+100 mana, 20-second cooldown. It knows **every monster in the game, 128 kinds** (owner, 2026-11-20: "all must be
 tiered", each a page): the **48 night kinds** (vanilla's ten, Lightborn's eleven variants, the Drowned Captain, the Dark
 Phantom, the twelve giants, the two companion mods' eleven mutants; every Overworld fountain's guard is drawn from
 these, `Souls.NIGHT_PAGES`) and **79 others** (the rest of vanilla's monsters from the Piglin to the Warden, Wither and
@@ -1307,7 +1306,7 @@ the Sparks it pays, the gear and tomes it may drop, and when it may guard a Dark
 | Tier | Kinds | Kills for its spirit | Book slots | Pays | Dark Fountains |
 |---|---|---|---|---|---|
 | 1 | Zombie, Husk, Drowned, Skeleton, Stray, Bogged, Parched, Spider, Cave Spider, Creeper, Crawler, Darkness Zombie, Vampire Zombie, Frostbitten Zombie, Mire Zombie, Ember Skeleton, Dune Skeleton, Weaver Spider, Hunter Spider, Canopy Spider, Deep Stalker, Zombie Villager, Pillager, Slime, Sulfur Cube, Silverfish, Endermite, Zombie Horse, Camel Husk, Zombie Nautilus, Bat Zombie, Endersoul Clone, Explorer, Bloated Corpse, Soul Stealer, Tropical Spider, Cave Creeper, Toxic Slime, Lava Slime, Nightmare, Gelid, Thicket, Verdant, Murk, Venomous Zombie, Snowy Zombie, Frozen Zombie (Nemo's), Venomous Skeleton, Snowy Skeleton, Frozen Skeleton, Crimson Skeleton, Warped Skeleton, Venomous Spider, Snowy Spider, Frozen Spider, Snow Spider, Ice Spider, Sand Spider, Venomous Creeper, Snowy Creeper, Frozen Creeper, Scorched Creeper (62) | 40 | 1 | 1–2 Sparks, 10% for two | starting roster |
-| 2 | Deadeye Skeleton, Enderman, Witch, Drowned Captain, Dark Phantom, Blister Zombie, Split Head Zombie, Rotten Mutant, Giant Bogged, Giant Parched, Giant Spider, Giant Cave Spider, Piglin, Corsair, Frozen Zombie (Mob Variants), Armored Spider, Infected Piglin, Zombified Piglin, Wither Skeleton, Vindicator, Vex, Phantom, Blaze, Ghast, Breeze, Magma Cube, Guardian, Shulker, Hoglin, Zoglin, Creaking, Forgotten, Undead Warrior, Illusioner (Friends & Foes), Iceologer, Barnacle, Orvane, the Last Scribe, Giant (38) | 30 | 2 | 2–4 Sparks | starting roster |
+| 2 | Deadeye Skeleton, Enderman, Witch, Drowned Captain, Dark Phantom, Blister Zombie, Split Head Zombie, Rotten Mutant, Giant Bogged, Giant Parched, Giant Spider, Giant Cave Spider, Piglin, Corsair, Frozen Zombie (Mob Variants), Armored Spider, Infected Piglin, Zombified Piglin, Wither Skeleton, Vindicator, Vex, Phantom, Blaze, Ghast, Breeze, Magma Cube, Guardian, Shulker, Hoglin, Zoglin, Creaking, Forgotten, Undead Warrior, Illusioner (Friends & Foes), Iceologer, Barnacle, Orvane, the Last Scribe, Keeper's Hound, Giant (39) | 30 | 2 | 2–4 Sparks | starting roster |
 | 3 | Giant Zombie, Giant Skeleton, Giant Stray, Giant Husk, Giant Drowned, Giant Creeper, Giant Witch, Spitter, Illusioner, Evoker, Piglin Brute, Executioner, Infected Piglin Brute, Zombified Piglin Brute, Elder Guardian (15) | 20 | 3 | 5–6 Sparks and higher gear odds | starting roster |
 | 4 | Giant Enderman, Ravager, Wildfire (3) | 10 | 4 | 7–10 Sparks and higher gear odds | Nether starter, later Overworld rosters |
 | 5 | Zombie Brute, Mutant Brute, Mutant Zombie, Mutant Skeleton, Mutant Creeper, Mutant Enderman, Warden, Wither, Dark Dragon (9) | 3 | 5 (a whole bought-out book) | 10 Sparks and 40% each for gear and a tome | later rosters |
@@ -1342,6 +1341,12 @@ so a cast always brings the book's current army, fresh. Raised souls wear the Li
 night (owner, 2026-11-16): warm gold motes with an end-rod glint, electric sparks for the crown, end-rod bursts when
 bound or released (the old violet dust was too faint). Summons stay until they die, give no
 soul progress or item drops. Boss forms, orders, the Iron Effigy and the 250-kill champion form are excluded.
+
+The Wither spirit fights from a Wither Skeleton body and casts terrain-safe withering bolts. The Dark Dragon spirit
+flies near its owner and attacks with a narrow breath stream. Giant spirits use the walking Giant Zombie body, and
+Orvane follows on foot and casts ink bolts. Their original pages, kill requirements, slot costs, and ranks still
+identify them. When an old bound Wither, Dark Dragon, or Giant loads, its replacement inherits its bond and health
+fraction.
 
 Spirit wolves, thralls and souls persist with the world. All share one Command budget of 8: a spirit wolf uses 1, an
 ordinary thrall 2, a giant 4, a soul as many as its book slots (so a full book always fits). Spirit Wolves still maintains a pack of two. Carrying a Bone Staff adds 2 (one bonus, no stacking). The carried bonus stays active while eating or using
@@ -2371,6 +2376,10 @@ second at one block if they stand still, so walking away always works. A narrow 
 **Crouching holds them**, since a crouching player never steps off an edge. White ash streams toward the edge and the
 wind sighs now and then. Flying, gliding, riding and spectating players are never pulled, nor are monsters.
 
+**Ash Tides** repeat every two minutes of game ticks. Four seconds of sideways ash warn of a twelve-second gust
+that makes the pull 65% stronger along exposed edges. A roof over your head keeps the ordinary pull, and crouching
+holds you through either phase.
+
 **Its kinds are the dark ones** (owner, 2026-11-21: "the ender dragon becomes dark dragon there, and the endermen
 become darkmen there, etc"). In the Hollow only, an Enderman is a **Darkman** (pitch black, cracked with ash, pale
 eyes, trailing black smoke instead of portal sparks), an Endermite a **Darkmite** (black, smoking), a Shulker a
@@ -2388,6 +2397,15 @@ entities are loaded (`DarkNests.unroot`). Its kinds guard nothing.
 to a chunk of island (54 in 25 main-island chunks when measured). An iron pickaxe or better mines it for one Spark
 (Fortune adds more, Silk Touch takes the ore). That is about a diamond's rarity and about one Darkman kill's pay, so the
 trip pays without outpaying fighting.
+
+**Darkman Ambushes.** An engaged Darkman can fade and reappear at a pale-eyed afterimage on safe ground behind
+you. The afterimage warns for 1.2 seconds and stays where it first appeared. If a second Darkman is close,
+it can flank while the first stays in front. Stepping away from the mark gives you room to react.
+
+**Keeper's Hound.** Three Spark Ore blocks mined for Sparks within 75 seconds bring three seconds of warning.
+The Hound appears in ash about 13 blocks away on solid ground and pursues on foot. It loses your scent after
+eight seconds out of sight. Killing it gives two minutes of quiet mining, and shaking it gives one minute.
+A single miner has one hunt at a time.
 
 **The Dragon's Tale:** chapter 7, The Hollow, tells what the End became ([Chapters](#chapters)).
 
@@ -2581,20 +2599,3 @@ Written after a batch where client tests took two hours, failing one stale line 
   spell ([Spell balance](#spell-balance)) and prints the table, also saved as `run-spellbench\spell-bench.md`.
 - **A new visual gets one screenshot** in an existing client test (a named scene in `VisualTest`, night and ward scenes in
   `WardDragonShowcaseClientTest`), not a new test file.
-
-## 19. To do
-
-What is still to build. Each item is removed when it is done.
-
-### Known faults
-
-Faults the owner has asked to have fixed, oldest first.
-
-- **Odd spirits** (owner, 2026-11-20). The Book of Souls can raise a spirit of every kind, but four do not work as
-  a companion: the **Wither** breaks the blocks round it, the **Dark Dragon** flies off, and vanilla's **Giant** and
-  **Orvane** stand still (the Giant has no mind at all: Mojang left it unfinished, it never spawns on its own and
-  never attacks). Fix: let these four still be earned and placed for their page, but raise a fitting stand-in or none
-  ("This spirit can't be raised"), and prove each raised spirit follows and fights in a self-test.
-- **The Hollow's own danger** (owner, 2026-11-21: "we will think of new danger specifically for hollow later"). The
-  Hollow lost its fountains; the owner will design a danger made for it. Fix: take the owner's idea, build it, and
-  prove it in a self-test.

@@ -266,7 +266,7 @@ public final class DragonStory {
 
     static void killed(LivingEntity dead, DamageSource source) {
         var p = Lightborn.killer(dead, source);
-        if (p == null) return;
+        if (p == null || Souls.summoned(dead)) return;
         if (dead instanceof GiantZombie) flag(p, 1);
         if (Bosses.identity(dead) != null) flag(p, 2);
     }

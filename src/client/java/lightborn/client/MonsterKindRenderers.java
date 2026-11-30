@@ -129,6 +129,20 @@ public final class MonsterKindRenderers {
         }
     }
 
+    public static final class KeeperHound extends WolfRenderer {
+        private static final Identifier SKIN =
+                Identifier.withDefaultNamespace("textures/entity/wolf/wolf_black_angry.png");
+
+        public KeeperHound(EntityRendererProvider.Context ctx) {
+            super(ctx);
+        }
+
+        @Override
+        public Identifier getTextureLocation(WolfRenderState state) {
+            return SKIN;
+        }
+    }
+
     private static final class SpiderEyes extends EyesLayer<LivingEntityRenderState, SpiderModel> {
         private final RenderType type;
 

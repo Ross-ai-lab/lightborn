@@ -77,6 +77,7 @@ final class SelfTestPhaseSix {
             SelfTestOwnerTuning.run(level, test.p);
             test.holdStaff();
             test.soulsAndCommand();
+            test.repairedSouls();
             test.regional();
             test.castBasics(done);
         } catch (Exception e) {
@@ -477,6 +478,61 @@ final class SelfTestPhaseSix {
         p.setItemInHand(
                 InteractionHand.MAIN_HAND,
                 new ItemStack(ModItems.GEAR.get(ModItems.Tier.IRON).get(ModItems.Kind.STAFF)));
+    }
+
+    private void repairedSouls() {
+        var old = Souls.spirits(p);
+        p.setPos(Vec3.atBottomCenterOf(at));
+        p.setYRot(-90);
+        p.setXRot(0);
+        clearBonds();
+        var targets = Map.of(
+                SoulCompanions.WITHER, EntityTypes.WITHER_SKELETON,
+                SoulCompanions.DRAGON, ModEntities.LIGHT_DRAGON,
+                SoulCompanions.GIANT, ModEntities.GIANT_ZOMBIE,
+                SoulCompanions.SCRIBE, ModEntities.LAST_SCRIBE);
+        for (var entry : targets.entrySet()) {
+            var kind = entry.getKey();
+            Souls.set(p, new Souls.Spirits(Map.of(kind, 3), List.of(kind), 5));
+            boolean raised = Souls.cast(p);
+            var bound = p.getAttachedOrElse(ModData.BOUND_THRALLS, List.<UUID>of());
+            Mob spirit = bound.isEmpty() ? null : (Mob) level.getEntity(bound.getFirst());
+            if (spirit == null) {
+                check("soul_companion_" + kind, false, "failed to raise");
+                continue;
+            }
+            made.add(spirit);
+            var foe = mob(EntityTypes.HUSK, 5, 0);
+            float health = foe.getHealth();
+            if (kind.equals(SoulCompanions.GIANT)) spirit.doHurtTarget(level, foe);
+            else SoulCompanions.attack(spirit, foe, 1260);
+            boolean fights = foe.getHealth() < health;
+            foe.discard();
+            spirit.setTarget(null);
+            spirit.setPos(p.position().add(8, 0, 0));
+            spirit.setOnGround(true);
+            double distance = spirit.distanceTo(p);
+            boolean route = true;
+            if (spirit instanceof LightDragon) {
+                for (int tick = 0; tick < 12; tick++) SoulCompanions.followThroughAir(spirit, p, null);
+            } else {
+                route = spirit.getNavigation().moveTo(p, 1.1);
+                for (int tick = 0; tick < 48; tick++) spirit.tick();
+            }
+            check(
+                    "soul_companion_" + kind,
+                    raised
+                            && spirit.getType() == entry.getValue()
+                            && kind.equals(spirit.getAttached(ModData.SOUL_KIND))
+                            && spirit.getAttachedOrElse(ModData.SOUL_RANK, 0) == 3
+                            && spirit.shouldBeSaved()
+                            && fights
+                            && route
+                            && spirit.distanceTo(p) < distance,
+                    "fought=" + fights + ", route=" + route + ", remaining follow distance=" + spirit.distanceTo(p));
+            clearBonds();
+        }
+        Souls.set(p, old);
     }
 
     private void clearBonds() {

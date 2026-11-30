@@ -65,6 +65,8 @@ public final class ModEntities {
     /** Never spawns on its own: raised by the Spirit Wolves tome. */
     public static EntityType<SpiritWolf> SPIRIT_WOLF;
 
+    public static EntityType<KeeperHound> KEEPER_HOUND;
+
     public static EntityType<SpiritSteed> SPIRIT_STEED;
     public static EntityType<LightButterfly> LIGHT_BUTTERFLY;
 
@@ -189,6 +191,18 @@ public final class ModEntities {
                         .eyeHeight(0.68f)
                         .clientTrackingRange(10)
                         .build(wolfKey));
+        ResourceKey<EntityType<?>> houndKey = ResourceKey.create(Registries.ENTITY_TYPE, ModItems.id("keeper_hound"));
+        KEEPER_HOUND = Registry.register(
+                BuiltInRegistries.ENTITY_TYPE,
+                houndKey,
+                FabricEntityType.Builder.<KeeperHound>createMob(
+                                KeeperHound::new,
+                                MobCategory.MONSTER,
+                                b -> b.defaultAttributes(KeeperHound::attributes))
+                        .sized(.78f, 1.1f)
+                        .eyeHeight(.88f)
+                        .clientTrackingRange(10)
+                        .build(houndKey));
         ResourceKey<EntityType<?>> butterflyKey =
                 ResourceKey.create(Registries.ENTITY_TYPE, ModItems.id("light_butterfly"));
         LIGHT_BUTTERFLY = Registry.register(

@@ -18,7 +18,7 @@ import io
 import json
 import random
 import zipfile
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / 'src/main/resources'
@@ -275,10 +275,35 @@ a['minecraft:audio/background_music'] = {'default': {'max_delay': 72000, 'min_de
                                                      'sound': 'minecraft:music.end'}}
 write_json(RES / 'data/minecraft/dimension_type/the_end.json', dim)
 
+def darkman_afterimage():
+    """The silhouette that marks where a Darkman is about to arrive."""
+    img = Image.new("RGBA", (32, 64))
+    draw = ImageDraw.Draw(img)
+    draw.polygon([(10, 3), (22, 3), (25, 23), (29, 44), (26, 52), (22, 46),
+                  (24, 61), (17, 58), (15, 53), (12, 61), (7, 61), (9, 44),
+                  (5, 52), (3, 43), (7, 23)], (123, 103, 160, 130))
+    draw.rectangle((10, 4, 21, 19), fill=(18, 13, 27, 228))
+    draw.rectangle((11, 20, 20, 37), fill=(23, 17, 37, 221))
+    draw.polygon([(9, 21), (11, 22), (8, 49), (5, 48), (6, 40)], (25, 17, 38, 184))
+    draw.polygon([(20, 22), (23, 21), (26, 45), (24, 49), (22, 46)], (25, 17, 38, 184))
+    draw.polygon([(11, 37), (15, 37), (13, 57), (9, 61)], (18, 13, 27, 212))
+    draw.polygon([(17, 37), (20, 37), (23, 61), (18, 57)], (18, 13, 27, 212))
+    for x in (11, 18):
+        draw.rectangle((x, 12, x + 3, 13), fill=(231, 207, 255, 255))
+    return img
+
+
+save(LB / "textures/item/darkman_afterimage.png", darkman_afterimage())
+write_json(LB / "models/item/darkman_afterimage.json",
+           {"parent": "minecraft:item/generated", "textures": {"layer0": "lightborn:item/darkman_afterimage"}})
+write_json(LB / "items/darkman_afterimage.json",
+           {"model": {"type": "minecraft:model", "model": "lightborn:item/darkman_afterimage"}})
+
 # ------------------------------------------------------------------ names
 merge_json(LB / 'lang/en_us.json', {
     'block.lightborn.spark_ore': 'Spark Ore',
     'entity.lightborn.darkman': 'Darkman',
+    'entity.lightborn.keeper_hound': "Keeper's Hound",
     'entity.lightborn.darkmite': 'Darkmite',
     'entity.lightborn.dark_shulker': 'Dark Shulker',
     'entity.lightborn.giant_darkman': 'Giant Darkman',

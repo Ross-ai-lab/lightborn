@@ -46,6 +46,7 @@ final class SelfTestFavours {
             testNetherFountain();
             testTheDark(p);
             testTheHollow();
+            testHollowDangers();
         } finally {
             for (var pos : placed) level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
             for (var e : spawned) e.discard();
@@ -58,7 +59,7 @@ final class SelfTestFavours {
         // The 48 night kinds (owner, 2026-11-18) and every other monster in the game (2026-11-20).
         check(
                 "souls_every_monster_paged",
-                Souls.NIGHT_PAGES.size() == 48 && Souls.PAGES.size() == 127,
+                Souls.NIGHT_PAGES.size() == 48 && Souls.PAGES.size() == 128,
                 Souls.NIGHT_PAGES.size() + "+" + (Souls.PAGES.size() - Souls.NIGHT_PAGES.size()));
         // Every monster has a page and so a tier (owner, 2026-11-20: "all must be tiered").
         var untiered = new java.util.ArrayList<String>();
@@ -75,7 +76,7 @@ final class SelfTestFavours {
         for (var page : Souls.PAGES) perTier[page.weight()]++;
         check(
                 "souls_five_tiers",
-                perTier[1] == 62 && perTier[2] == 38 && perTier[3] == 15 && perTier[4] == 3 && perTier[5] == 9,
+                perTier[1] == 62 && perTier[2] == 39 && perTier[3] == 15 && perTier[4] == 3 && perTier[5] == 9,
                 java.util.Arrays.toString(perTier));
         var full = new Souls.Spirits(
                 java.util.Map.of("lightborn:giant_zombie", 1, "minecraft:zombie", 1, "minecraft:enderman", 1),
@@ -570,6 +571,72 @@ final class SelfTestFavours {
      * island's edge, not one in the middle, and a crouching player is held at the edge; any fountain that rooted there
      * crumbles; its stone holds rare Spark Ore, which pays Sparks; and the Dragon's seventh chapter tells of it.
      */
+    private static void testHollowDangers() {
+        var end = level.getServer().getLevel(net.minecraft.world.level.Level.END);
+        var center = new BlockPos(92, 175, 92);
+        var blocks = new ArrayList<BlockPos>();
+        for (var pos : BlockPos.betweenClosed(center.offset(-14, 0, -14), center.offset(14, 0, 14))) {
+            end.setBlock(pos, Blocks.END_STONE.defaultBlockState(), 2);
+            blocks.add(pos.immutable());
+        }
+        var miner = FakePlayer.get(
+                end, new GameProfile(UUID.fromString("2b8e6f1a-7c4d-4a3e-9f2b-5d1c8e7a6b31"), "HollowMiner"));
+        miner.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        miner.setPos(Vec3.atBottomCenterOf(center.above()));
+        miner.setYRot(-90);
+        var darkman = EntityTypes.ENDERMAN.create(end, EntitySpawnReason.COMMAND);
+        var start = miner.position().add(5, 0, 0);
+        var exit = miner.position().add(-4.5, 0, 0);
+        darkman.setPos(start.x, start.y, start.z);
+        end.addFreshEntity(darkman);
+        try {
+            long now = Scheduler.now();
+            boolean started = HollowDangers.beginAmbush(miner, darkman, exit, now);
+            HollowDangers.tickAmbushes(now + HollowDangers.AMBUSH_WARNING - 1);
+            boolean warned = darkman.isInvisible() && darkman.position().distanceToSqr(start) < .01;
+            HollowDangers.tickAmbushes(now + HollowDangers.AMBUSH_WARNING);
+            check(
+                    "hollow_darkman_telegraphs_before_flanking",
+                    started
+                            && warned
+                            && !darkman.isInvisible()
+                            && !darkman.isNoAi()
+                            && darkman.position().distanceToSqr(exit) < .01
+                            && darkman.getTarget() == miner,
+                    "telegraphed=" + warned + ", landing=" + darkman.position());
+            darkman.discard();
+
+            var zone = new AABB(center).inflate(18);
+            for (int i = 0; i < 3; i++) HollowDangers.noteOre(miner, now + i);
+            HollowDangers.tickHunt(miner, now + HollowDangers.HOUND_WARNING + 1);
+            boolean warning = end.getEntitiesOfClass(KeeperHound.class, zone).isEmpty();
+            HollowDangers.tickHunt(miner, now + HollowDangers.HOUND_WARNING + 2);
+            var hounds = end.getEntitiesOfClass(KeeperHound.class, zone);
+            var hunter = hounds.isEmpty() ? null : hounds.getFirst();
+            boolean hunts = hounds.size() == 1
+                    && hunter.getTarget() == miner
+                    && hunter.distanceTo(miner) > 9
+                    && !hunter.shouldBeSaved();
+            if (hunter != null) {
+                hunter.setHealth(0);
+                HollowDangers.tickHunt(miner, now + 100);
+            }
+            for (int i = 0; i < 3; i++) HollowDangers.noteOre(miner, now + 101 + i);
+            HollowDangers.tickHunt(miner, now + 170);
+            boolean respite = end.getEntitiesOfClass(KeeperHound.class, zone, e -> e.isAlive())
+                    .isEmpty();
+            check(
+                    "hollow_keeper_hound_warns_hunts_then_leaves_a_respite",
+                    warning && hunts && respite,
+                    "warning=" + warning + ", hunt=" + hunts + ", respite=" + respite);
+            for (var hound : end.getEntitiesOfClass(KeeperHound.class, zone)) hound.discard();
+        } finally {
+            HollowDangers.clear();
+            darkman.discard();
+            for (var at : blocks) end.setBlock(at, Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+
     private static void testTheHollow() {
         var server = level.getServer();
         var hollow = server.getLevel(net.minecraft.world.level.Level.END);
@@ -607,7 +674,7 @@ final class SelfTestFavours {
             walker.setPos(mid.getX() + 2.5, mid.getY() + 1, mid.getZ() + .5); // on the shelf's east block
             walker.setOnGround(true);
             walker.setDeltaMovement(Vec3.ZERO);
-            double strength = Hollow.pull(walker);
+            double strength = Hollow.pull(walker, 0);
             var v = walker.getDeltaMovement();
             boolean edge = strength == 1 && v.x > Hollow.PULL * .9 && Math.abs(v.z) < 1e-6;
             walker.setShiftKeyDown(true);
@@ -618,6 +685,29 @@ final class SelfTestFavours {
                     "the_void_pulls_at_edges_and_crouching_holds",
                     middle && edge && held,
                     "middle=" + middle + " edge=" + strength + "/" + v + " held=" + walker.getX());
+
+            walker.setPos(mid.getX() + 2.5, mid.getY() + 1, mid.getZ() + .5);
+            long gust = Hollow.TIDE_PERIOD - Hollow.TIDE_GUST;
+            walker.setDeltaMovement(Vec3.ZERO);
+            Hollow.pull(walker, gust);
+            boolean crouched = walker.getDeltaMovement().lengthSqr() == 0;
+            walker.setShiftKeyDown(false);
+            Hollow.pull(walker, gust);
+            double exposed = walker.getDeltaMovement().x;
+            var roof = walker.blockPosition().above(2);
+            hollow.setBlockAndUpdate(roof, Blocks.STONE.defaultBlockState());
+            placed.add(roof);
+            walker.setDeltaMovement(Vec3.ZERO);
+            Hollow.pull(walker, gust);
+            double covered = walker.getDeltaMovement().x;
+            check(
+                    "ash_tide_warns_then_pushes_only_exposed_standing_players",
+                    Hollow.tide(gust - Hollow.TIDE_WARNING) == Hollow.Tide.WARNING
+                            && Hollow.tide(gust) == Hollow.Tide.GUST
+                            && crouched
+                            && Math.abs(exposed - Hollow.PULL * Hollow.GUST_PULL) < .001
+                            && Math.abs(covered - Hollow.PULL) < .001,
+                    exposed + " exposed, " + covered + " covered, crouched=" + crouched);
 
             // A fountain that rooted in the Hollow before crumbles, crystal and all.
             var core = mid.above();

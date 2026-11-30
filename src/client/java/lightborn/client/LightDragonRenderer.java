@@ -58,6 +58,7 @@ public final class LightDragonRenderer extends MobRenderer<LightDragon, LightDra
         super.extractRenderState(dragon, state, partial);
         state.manifestation = dragon.manifestation(partial);
         state.opacity = dragon.opacity(partial);
+        state.darkSoul = dragon.role() == LightDragon.SOUL_ROLE;
     }
 
     @Override
@@ -70,7 +71,7 @@ public final class LightDragonRenderer extends MobRenderer<LightDragon, LightDra
 
     @Override
     protected int getModelTint(LightDragonRenderState state) {
-        return ((int) (255 * state.opacity) << 24) | 0xFFFFFF;
+        return ((int) (255 * state.opacity) << 24) | (state.darkSoul ? 0x574D76 : 0xFFFFFF);
     }
 
     @Override

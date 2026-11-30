@@ -166,6 +166,7 @@ public class VisualTest implements FabricClientGameTest {
             "nether_nest",
             "dark",
             "hollow",
+            "hollow_hazards",
             "third_shelf",
             "fourth_shelf",
             "fifth_shelf",
@@ -2516,6 +2517,85 @@ public class VisualTest implements FabricClientGameTest {
                 });
                 ctx.waitTicks(60);
                 ctx.takeScreenshot("lightborn_hollow_kinds");
+            }
+
+            if (scene("hollow_hazards")) {
+                fresh(ctx, sp, 6000, false);
+                var shelf = new BlockPos(92, 175, 92);
+                sp.getServer().runOnServer(server -> {
+                    var end = server.getLevel(net.minecraft.world.level.Level.END);
+                    var p = player(server);
+                    p.setGameMode(GameType.SPECTATOR);
+                    p.teleportTo(end, 92.5, 176, 92.5, Set.of(), -90f, 0f, false);
+                    for (var cell : BlockPos.betweenClosed(shelf.offset(-15, 0, -15), shelf.offset(15, 0, 15)))
+                        end.setBlockAndUpdate(cell, Blocks.END_STONE.defaultBlockState());
+                });
+                ctx.waitTicks(120);
+                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.setGameMode(GameType.SURVIVAL);
+                    var darkman = EntityTypes.ENDERMAN.create(p.level(), EntitySpawnReason.COMMAND);
+                    darkman.setPos(p.position().add(6, 0, 0));
+                    darkman.addTag("visual_ambusher");
+                    p.level().addFreshEntity(darkman);
+                    darkman.setTarget(p);
+                });
+                boolean marker = false;
+                for (int i = 0; i < 30 && !marker; i++) {
+                    ctx.waitTicks(1);
+                    marker = ctx.computeOnClient(mc -> spellDisplayCount(mc, "darkman_afterimage")) > 0;
+                }
+                Soft.require(marker, "The Hollow ambush did not show its afterimage");
+                ctx.waitTicks(4);
+                ctx.runOnClient(mc -> {
+                    mc.gui.hud.getChat().clearMessages(false);
+                    mc.gui.toastManager().clear();
+                });
+                ctx.takeScreenshot("lightborn_darkman_ambush");
+                sp.getServer().runCommand("kill @e[tag=visual_ambusher]");
+
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_PICKAXE));
+                    for (int i = 1; i <= 3; i++) {
+                        var ore = shelf.offset(i, 1, 0);
+                        p.level().setBlockAndUpdate(ore, lightborn.Hollow.SPARK_ORE.defaultBlockState());
+                        p.gameMode.destroyBlock(ore);
+                    }
+                });
+                ctx.waitTicks(82);
+                Soft.require(
+                        ctx.computeOnClient(mc -> !mc.level
+                                .getEntitiesOfClass(
+                                        lightborn.KeeperHound.class,
+                                        mc.player.getBoundingBox().inflate(22))
+                                .isEmpty()),
+                        "Mining three sparks did not summon the Keeper's Hound");
+                ctx.takeScreenshot("lightborn_keepers_hound");
+
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.teleportTo(
+                            p.level(),
+                            shelf.getX() + 15.5,
+                            shelf.getY() + 1,
+                            shelf.getZ() + .5,
+                            Set.of(),
+                            -90f,
+                            13f,
+                            false);
+                });
+                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+                ctx.waitTicks(7);
+                for (int i = 0; i < 8; i++) {
+                    ctx.runOnClient(mc -> {
+                        mc.player.setShiftKeyDown(true);
+                        lightborn.Hollow.pull(mc.player, 2260);
+                    });
+                    ctx.waitTicks(1);
+                }
+                ctx.takeScreenshot("lightborn_ash_tide");
             }
 
             if (scene("third_shelf")) {

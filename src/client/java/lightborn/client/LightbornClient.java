@@ -132,6 +132,7 @@ public class LightbornClient implements ClientModInitializer {
         LightChestBlock.openScreen = pos -> Minecraft.getInstance().gui.setScreen(new CollectionScreen(pos));
         ModelLayerRegistry.registerModelLayer(LightDragonModel.LAYER, LightDragonModel::layer);
         EntityRendererRegistry.register(ModEntities.LIGHT_DRAGON, LightDragonRenderer::new);
+        EntityRendererRegistry.register(ModEntities.KEEPER_HOUND, MonsterKindRenderers.KeeperHound::new);
         EntityRendererRegistry.register(ModEntities.REFUGEE, RefugeeRenderer::new);
         LightChestBlock.ctrlDown = () -> Minecraft.getInstance().hasControlDown();
         LightChestBlock.giveOne = pos -> ClientPlayNetworking.send(new Net.GiveOne(pos));

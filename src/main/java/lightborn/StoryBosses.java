@@ -68,7 +68,7 @@ public final class StoryBosses {
     }
 
     static boolean hostile(Entity e) {
-        return e instanceof LastScribe || e instanceof LightDragon d && d.role() == 1;
+        return e instanceof LastScribe && !Souls.summoned(e) || e instanceof LightDragon d && d.role() == 1;
     }
 
     /**
