@@ -826,6 +826,9 @@ world turns into a Water Splash tome, wear and all, the moment it is in an inven
 
 - **Water Splash:** A wave bursts from you across a 70-degree arc and runs 8 blocks, a block a tick, hugging the ground: every creature it reaches is struck once, put out and thrown back; fire-born (blaze, magma cube, strider) and water-shy (enderman) creatures take double. It puts out fire and campfires, turns lava it crosses to obsidian (a source) or cobblestone (a flow), and puts you out.
 - **Spirit Wolves:** 2 spirit wolves (`lightborn:spirit_wolf`: a tame wolf in glowing spectral blue, drawn a second time full-bright, soul-fire wisps) that stay until they die: a tame wolf's 40 health, they sit, follow and teleport, monsters they bite fight back, they hunt the nearest monster within 16 of you, cannot breed; their bite is the spell's damage. Never more than 2: casting again calls the pack to you, healed, bite updated, and raises one for each that fell or is out of reach.
+  Their sound set uses an original summoning call, the Howl upgrade's layered howl, low spectral calls and growls, soft steps,
+  sharp bites, water effects, equipment chimes, and a fading chord when a wolf vanishes. Damage is silent, including falls,
+  lava, and wolf armor damage. `tools/make_spirit_wolf_audio.py` uses NumPy, SciPy and FFmpeg to regenerate the mono Ogg assets.
 - **Updraft:** Hold to gather the wind, release to be thrown (owner, 2026-11-16): a full 1.5 s charge throws you about 42 blocks up (launch speed 3.12) and a little forward, a shorter hold less (launch speed scales with the square root of the charge, at least 15%); held to full it throws at once. Shoves monsters within 4 away, Slow Falling 20 s.
 
 **The third shelf** (owner, 2026-11-21: "add 10 new spells", the set approved before building, with

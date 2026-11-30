@@ -1971,6 +1971,18 @@ public class VisualTest implements FabricClientGameTest {
             if (scene("spirit_wolves")) {
                 // Spirit wolves at night: they glow.
                 fresh(ctx, sp, 18000, true);
+                Soft.require(
+                        ctx.computeOnClient(mc -> List.of(
+                                        "summon", "howl", "ambient", "growl", "step", "bite", "shake", "wake", "attune",
+                                        "fade")
+                                .stream()
+                                .allMatch(event -> {
+                                    var sounds = mc.getSoundManager()
+                                            .getSoundEvent(Identifier.fromNamespaceAndPath(
+                                                    "lightborn", "spirit_wolf." + event));
+                                    return sounds != null && sounds.getWeight() > 0;
+                                })),
+                        "The Spirit Wolf sound set did not load");
                 castGreater(sp, Spell.SPIRIT_WOLVES);
                 ctx.getInput().lookAt(-60f, 35f);
                 ctx.waitTicks(12);

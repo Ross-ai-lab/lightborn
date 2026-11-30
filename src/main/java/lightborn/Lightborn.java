@@ -79,6 +79,7 @@ public class Lightborn implements ModInitializer {
         RadiantPulse.init();
         ChestGlow.init();
         ModItems.init();
+        SpiritWolfSounds.init();
         ModEntities.init();
         NatureSpells.init();
         DarkRealm.initWorld();

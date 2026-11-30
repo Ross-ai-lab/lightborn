@@ -32,7 +32,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.golem.IronGolem;
-import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -175,8 +174,8 @@ public final class SummonSpells {
             level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y + 0.3, at.z, 16, 0.3, 0.2, 0.3, 0.05);
         }
         p.setAttached(ModData.BOUND_WOLVES, List.copyOf(pack));
-        sound(level, p.position(), SoundEvents.SOUL_ESCAPE.value(), 2.0f, 0.8f);
-        sound(level, p.position(), SoundEvents.EVOKER_PREPARE_SUMMON, 0.8f, 1.2f);
+        var call = SpellUpgrades.perk(p, Spell.SPIRIT_WOLVES, "Howl") ? SpiritWolfSounds.HOWL : SpiritWolfSounds.SUMMON;
+        sound(level, p.position(), call, 1.05f, 1);
         return true;
     }
 
@@ -229,18 +228,10 @@ public final class SummonSpells {
         }
     }
 
-    static void vanish(Wolf w) {
+    static void vanish(SpiritWolf w) {
         if (!w.isRemoved() && w.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleTypes.SOUL, w.getX(), w.getY() + 0.4, w.getZ(), 10, 0.3, 0.3, 0.3, 0.04);
-            level.playSound(
-                    null,
-                    w.getX(),
-                    w.getY(),
-                    w.getZ(),
-                    SoundEvents.SOUL_ESCAPE.value(),
-                    SoundSource.PLAYERS,
-                    0.8f,
-                    1.2f);
+            w.playSound(SpiritWolfSounds.FADE, .65f, 1);
         }
         w.discard();
     }

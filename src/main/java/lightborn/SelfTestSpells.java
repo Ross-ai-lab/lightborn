@@ -1053,6 +1053,21 @@ final class SelfTestSpells {
             ok[0] = castTome(Spell.SPIRIT_WOLVES);
             double bite = Math.max(1, Spells.damage(caster, Spell.SPIRIT_WOLVES));
             var wolves = level.getEntitiesOfClass(SpiritWolf.class, new AABB(base).inflate(6));
+            var hit = level.damageSources().generic();
+            check(
+                    "spirit_wolf_damage_is_silent",
+                    wolves.size() == 2
+                            && wolves.stream().allMatch(wolf -> {
+                                float before = wolf.getHealth();
+                                return wolf.hurtServer(level, hit, 1)
+                                        && wolf.getHealth() < before
+                                        && wolf.getHurtSound(hit) == null
+                                        && !wolf.shouldPlayLavaHurtSound()
+                                        && wolf.getFallSounds().small() == net.minecraft.sounds.SoundEvents.EMPTY
+                                        && wolf.getFallSounds().big() == net.minecraft.sounds.SoundEvents.EMPTY
+                                        && wolf.getDeathSound() == SpiritWolfSounds.FADE;
+                            }),
+                    wolves.size() + " wolves");
             ok[1] = wolves.size() == 2
                     && wolves.stream()
                             .allMatch(w -> w.getOwner() == caster

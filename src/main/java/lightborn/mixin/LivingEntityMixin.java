@@ -1,18 +1,24 @@
 package lightborn.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import lightborn.BossTrophies;
 import lightborn.DragonForm;
 import lightborn.Freeze;
 import lightborn.Monsters;
 import lightborn.Souls;
+import lightborn.SpiritWolf;
 import lightborn.StoryBosses;
 import lightborn.WardCombat;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -88,6 +94,32 @@ public abstract class LivingEntityMixin {
     @Inject(method = "dropAllDeathLoot", at = @At("HEAD"), cancellable = true)
     private void lightborn$noSummonFarming(ServerLevel level, DamageSource source, CallbackInfo ci) {
         if (Souls.summoned((LivingEntity) (Object) this)) ci.cancel();
+    }
+
+    @Inject(method = "playSecondaryHurtSound", at = @At("HEAD"), cancellable = true)
+    private void lightborn$silentSpiritWolfDamage(DamageSource source, CallbackInfo ci) {
+        if ((Object) this instanceof SpiritWolf) ci.cancel();
+    }
+
+    @WrapOperation(
+            method = "breakItem",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/world/level/Level;playLocalSound(DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FFZ)V"))
+    private void lightborn$silentSpiritWolfArmorBreak(
+            Level level,
+            double x,
+            double y,
+            double z,
+            SoundEvent sound,
+            SoundSource source,
+            float volume,
+            float pitch,
+            boolean fade,
+            Operation<Void> original) {
+        if (!((Object) this instanceof SpiritWolf)) original.call(level, x, y, z, sound, source, volume, pitch, fade);
     }
 
     @Inject(method = "canAttack", at = @At("HEAD"), cancellable = true)

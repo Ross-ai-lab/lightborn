@@ -1,4 +1,44 @@
 {
+  "spirit_wolf.summon": {
+    "subtitle": "subtitles.lightborn.spirit_wolf.summon",
+    "sounds": ["lightborn:spirit_wolf/summon"]
+  },
+  "spirit_wolf.howl": {
+    "subtitle": "subtitles.lightborn.spirit_wolf.howl",
+    "sounds": ["lightborn:spirit_wolf/howl"]
+  },
+  "spirit_wolf.ambient": {
+    "subtitle": "subtitles.lightborn.spirit_wolf.ambient",
+    "sounds": ["lightborn:spirit_wolf/ambient_1", "lightborn:spirit_wolf/ambient_2"]
+  },
+  "spirit_wolf.growl": {
+    "subtitle": "subtitles.lightborn.spirit_wolf.growl",
+    "sounds": ["lightborn:spirit_wolf/growl_1", "lightborn:spirit_wolf/growl_2"]
+  },
+  "spirit_wolf.step": {
+    "subtitle": "subtitles.lightborn.spirit_wolf.step",
+    "sounds": ["lightborn:spirit_wolf/step_1", "lightborn:spirit_wolf/step_2", "lightborn:spirit_wolf/step_3"]
+  },
+  "spirit_wolf.bite": {
+    "subtitle": "subtitles.lightborn.spirit_wolf.bite",
+    "sounds": ["lightborn:spirit_wolf/bite_1", "lightborn:spirit_wolf/bite_2"]
+  },
+  "spirit_wolf.shake": {
+    "subtitle": "subtitles.lightborn.spirit_wolf.shake",
+    "sounds": ["lightborn:spirit_wolf/shake"]
+  },
+  "spirit_wolf.wake": {
+    "subtitle": "subtitles.lightborn.spirit_wolf.wake",
+    "sounds": ["lightborn:spirit_wolf/wake"]
+  },
+  "spirit_wolf.attune": {
+    "subtitle": "subtitles.lightborn.spirit_wolf.attune",
+    "sounds": ["lightborn:spirit_wolf/attune"]
+  },
+  "spirit_wolf.fade": {
+    "subtitle": "subtitles.lightborn.spirit_wolf.fade",
+    "sounds": ["lightborn:spirit_wolf/fade"]
+  },
   "music.finale": {
     "sounds": []
   },
