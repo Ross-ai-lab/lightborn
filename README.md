@@ -1117,7 +1117,7 @@ strikes, which a dummy cannot do.
 
 ```
 Strength = sqrt(D1 x Dpack) / F  x  ready  x  reliability  x  range  x  (1 + side)  x  (M / 100)^-0.8
-Target   = Basic target x 1.25^(tier - 1)           Balance = Strength / Target
+Target   = Arcane Bolt's strength x 1.25^(tier - 1)  Balance = Strength / Target
 ```
 
 - **D1 and Dpack are measured**, never typed in: the health a caster strips in one **20-second fight** (F) from one
@@ -1153,16 +1153,14 @@ Target   = Basic target x 1.25^(tier - 1)           Balance = Strength / Target
   third more, Boulder's 6 a sixth less.
 - **Side** (0 to 0.25): what the spell does beside damage, as a share of it: freezes, pulls, slows, healing, a body
   that takes hits, or damage the dummies cannot show (Contagion leaping on a death).
-- **The tier step is +25% per rarity** (owner, 2026-11-29): a Mythic should be 2.44 Basics. The Basic target is the
-  median of every spell's strength over its tier's step; the first bench fits it and it is then locked in
-  `SpellBalance.BASIC_TARGET` (1.899 since the mana charge, 2026-11-30; it was 1.679), so later retunes move the spells, not
-  the yardstick.
-- **There is no true yardstick** (owner, 2026-11-30: "we are all blind here and open to changes and balance"). The
-  Basic target is only the middle of the spells as they stood when it was fitted, not a known right strength, and
-  every number in this section (the formula, its weights, the tier step, the bands) is a working guess. A balance of
-  1.00 means "like the typical spell today", never "correct". Re-fit the target, change the formula, or overturn a
-  verdict whenever play says otherwise; when a change to the formula moves every spell alike, re-fit the target once
-  rather than retuning every spell.
+- **The tier step is +25% per rarity** (owner, 2026-11-29): a Mythic should be 2.44 Basics.
+- **The golden yardstick is Arcane Bolt** (owner, 2026-11-30; `SpellBalance.GOLDEN`). The starting spell is the one
+  spell whose power is set by feel in play: the owner plays it and judges whether it is right for the weakest
+  starting spell, and its numbers change until it is. The bench takes its measured strength as the Basic target, so
+  Arcane Bolt always reads 1.00 and a retune of it moves every other spell's balance with it; every other spell is
+  then tuned against it. Before it, the target was the median of all spells (1.679, then 1.899 once the mana charge
+  came in), which said only "like the typical spell", never "right". Everything else in this section (the formula,
+  its weights, the tier step, the bands) stays a working guess, open to change whenever play says otherwise.
 - **Verdict:** balance within 1.2 either way is green, within 1.5 yellow, beyond red. **Report only** (owner,
   2026-11-29): the bench never fails a build, since a retune can be deliberate.
 

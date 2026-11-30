@@ -470,9 +470,13 @@ final class SpellBench {
                     0,
                     ""));
         }
-        double basic = SpellBalance.BASIC_TARGET;
-        boolean fitted = Double.isNaN(basic);
-        if (fitted) {
+        // The golden yardstick: Arcane Bolt's own strength is the Basic target. Without it (not measured), the median.
+        Double golden = strengths.get(SpellBalance.GOLDEN);
+        boolean fitted = golden == null || golden <= 0;
+        double basic;
+        if (!fitted) basic = golden / Math.pow(SpellBalance.TIER_STEP, SpellBalance.GOLDEN.tier - 1);
+        else {
+            PROBLEMS.add(SpellBalance.GOLDEN.label + " (the golden yardstick) was not measured; the median stands in");
             var norm = strengths.entrySet().stream()
                     .filter(e -> e.getValue() > 0)
                     .mapToDouble(e -> e.getValue() / Math.pow(SpellBalance.TIER_STEP, e.getKey().tier - 1))
@@ -506,7 +510,9 @@ final class SpellBench {
                 SpellBalance.PACK,
                 SpellBalance.TIER_STEP,
                 basic,
-                fitted ? " (fitted: median of this run; lock it in SpellBalance.BASIC_TARGET)" : "",
+                fitted
+                        ? " (median of this run: the golden yardstick was missing)"
+                        : " (" + SpellBalance.GOLDEN.label + ", the golden yardstick)",
                 c.getAttributeValue(ModAttributes.SPELL_POWER)));
         md.append(String.format(
                 Locale.ROOT,

@@ -31,12 +31,12 @@ final class SpellBalance {
     /** Dummies in the pack scenario. */
     static final int PACK = 5;
     /**
-     * The target strength of a Basic spell, in damage a second: the median of every spell's strength divided by its
-     * tier's step, re-fitted when the mana charge came in (2026-11-30; it was 1.679) and locked, so later retunes move
-     * the spells, not the yardstick. It is a working guess, not a truth (README, Spell balance). NaN makes the bench
-     * fit it afresh.
+     * The golden yardstick (owner, 2026-11-30): Arcane Bolt, the starting spell, is the one spell whose power is set by
+     * how it feels in play, and every other spell is weighed against it. The bench takes its measured strength as the
+     * Basic target, so Arcane Bolt always reads 1.00 and retuning it moves every other spell's balance with it. It
+     * replaced a target fitted to the median of all spells (1.679, then 1.899 with the mana charge).
      */
-    static final double BASIC_TARGET = 1.899;
+    static final Spell GOLDEN = Spell.ARCANE_BOLT;
     /**
      * How much of a spell's price is its mana (owner, 2026-11-30: 0.8). Mana is one bar shared by every spell on the
      * Spellstone, so each point a spell spends is a point the others lose: strength is charged (M / 100)^-0.8 for the
