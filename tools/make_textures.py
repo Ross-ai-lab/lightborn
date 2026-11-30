@@ -373,6 +373,8 @@ TOMES = {
     "orb_of_storms": ((39, 37, 82), (155, 137, 254), (238, 235, 255), [".###.", "#..#.", "#oo##", ".#..#", ".###."]),
     "bonestorm": ((60, 48, 44), (216, 185, 152), (255, 249, 213), ["#.#.#", "#.#.#", ".ooo.", ".###.", "..#.."]),
     "frost_bomb": ((19, 65, 80), (90, 219, 235), (225, 255, 252), ["..#..", ".#o#.", "#ooo#", ".###.", "#.#.#"]),
+    "frostbolt": ((26, 48, 71), (130, 214, 240), (236, 253, 255), ["....#", "...##", "..oo.", ".##..", "##..."]),
+    "ember_fusillade": ((82, 28, 35), (246, 110, 53), (255, 226, 141), ["..o..", ".#.#.", "o...o", ".#.#.", "....."]),
     "spark": ((35, 38, 85), (121, 154, 246), (220, 236, 255), [".#..#", "..#..", "#.o##", "...#.", ".#..#"]),
     "flame_wall": ((75, 32, 22), (255, 142, 61), (255, 223, 117), [".#.#.", "#####", "#o#o#", "#####", ".###."]),
     "lifebloom": ((40, 70, 30), (240, 130, 200), (255, 220, 240), [".#.#.", "#o#o#", ".#o#.", "..#..", ".###."]),
@@ -548,6 +550,34 @@ def spell_effects():
         write_json(f"models/item/{name}.json", {"textures": {"material": texture, "particle": "#material"},
                    "elements": [{"from": low, "to": high, "faces": faces} for low, high in pieces]})
         write_json(f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"lightborn:item/{name}"}})
+
+
+def frost_and_ember_projectiles():
+    """White rime loops and a hot angular ember core, both facing the camera in game."""
+    for warm, name in ((False, "frostbolt_core"), (True, "fusillade_ember")):
+        sprite = Image.new("RGBA", (48, 48))
+        for y in range(48):
+            for x in range(48):
+                u, v = (x - 23.5) / 23.5, (y - 23.5) / 23.5
+                r, angle = math.hypot(u, v), math.atan2(v, u)
+                if r >= 1:
+                    continue
+                if warm:
+                    edge = .55 + .065 * math.sin(5 * angle + .4) + .05 * math.sin(3 * angle)
+                    white = max(0, 1 - math.hypot(u + .07, v + .12) / .51)
+                    rim = max(0, 1 - abs(r - edge) * 10)
+                    alpha = int(min(1, max(0, (edge - r) * 17) + .62 * rim + .23 * (1 - r)) * 255)
+                    color = (255, int(119 + 141 * white + 40 * rim), int(28 + 232 * white + 15 * rim))
+                else:
+                    halo = max(0, 1 - r)
+                    white = max(0, 1 - (r / .49) ** 1.45)
+                    curl = max(0, 1 - abs(r - .65 - .1 * math.sin(3 * angle + 3 * r)) * 17)
+                    glints = max(0, math.cos(angle * 5 - r * 11)) ** 7 * halo
+                    alpha = int(min(1, halo * .37 + white * .83 + curl * .67 + glints * .25) * 255)
+                    color = (int(140 + 115 * white + 47 * curl), int(198 + 57 * white + 26 * curl), 255)
+                sprite.putpixel((x, y), (*(min(255, k) for k in color), alpha))
+        save(sprite, f"textures/item/{name}.png")
+        item_model(name, "minecraft:item/generated")
 
 
 # A small sun with four rays and four glints, for the chest's sides (owner, 2026-11-18: never draw runes).
@@ -1290,6 +1320,7 @@ def main():
         save(open_tome(cover, glow, core, emblem), f"textures/item/tome_{spell}_open.png")
         tome_models(f"tome_{spell}")
     spell_effects()
+    frost_and_ember_projectiles()
     light_chest()
     tree_wood()
     tree_rosette()

@@ -152,6 +152,7 @@ public class VisualTest implements FabricClientGameTest {
             "earthshatter",
             "gravity_well",
             "five_new_tomes",
+            "frostbolt_fusillade",
             "frost_nova",
             "moon",
             "spirit_wolves",
@@ -1760,6 +1761,64 @@ public class VisualTest implements FabricClientGameTest {
                 ctx.waitTicks(30);
                 ctx.takeScreenshot("lightborn_gravity_well");
                 ctx.waitTicks(40);
+            }
+
+            if (scene("frostbolt_fusillade")) {
+                fresh(ctx, sp, 18000, true);
+                var wall = BlockPos.containing(field.add(9, 1, 0));
+                var original = sp.getServer()
+                        .computeOnServer(server -> server.overworld().getBlockState(wall));
+                sp.getServer().runOnServer(server -> {
+                    lightborn.SpellSchools.clear();
+                    server.overworld().setBlockAndUpdate(wall, Blocks.PACKED_ICE.defaultBlockState());
+                    player(server)
+                            .setItemInHand(
+                                    InteractionHand.OFF_HAND, new ItemStack(ModItems.TOMES.get(Spell.FROSTBOLT)));
+                });
+                lineUp(
+                        sp,
+                        List.<EntityType<? extends Mob>>of(EntityTypes.HUSK, EntityTypes.HUSK),
+                        (i, p) -> p.position().add(5 + i * 2, 0, i == 0 ? .42 : -.42));
+                ctx.getInput().lookAt(-90f, 0f);
+                ctx.waitTicks(4);
+                castGreater(sp, Spell.FROSTBOLT);
+                ctx.waitTicks(11);
+                Soft.require(
+                        ctx.computeOnClient(mc -> spellDisplayCount(mc, "frostbolt_core")) > 0,
+                        "Frostbolt did not draw its in-flight core");
+                ctx.runOnClient(mc -> {
+                    mc.gui.hud.getChat().clearMessages(false);
+                    mc.gui.toastManager().clear();
+                });
+                ctx.takeScreenshot("lightborn_frostbolt_flight");
+                ctx.waitTicks(18);
+                ctx.takeScreenshot("lightborn_frostbolt_shatter");
+                sp.getServer().runOnServer(server -> server.overworld().setBlockAndUpdate(wall, original));
+
+                fresh(ctx, sp, 18000, true);
+                lineUp(
+                        sp,
+                        List.<EntityType<? extends Mob>>of(EntityTypes.HUSK, EntityTypes.HUSK, EntityTypes.HUSK),
+                        (i, p) -> p.position().add(7, 0, (i - 1) * 1.2));
+                sp.getServer()
+                        .runOnServer(server -> player(server)
+                                .setItemInHand(
+                                        InteractionHand.OFF_HAND,
+                                        new ItemStack(ModItems.TOMES.get(Spell.EMBER_FUSILLADE))));
+                ctx.getInput().lookAt(-90f, 0f);
+                ctx.waitTicks(5);
+                castGreater(sp, Spell.EMBER_FUSILLADE);
+                ctx.waitTicks(55);
+                Soft.require(
+                        ctx.computeOnClient(mc -> spellDisplayCount(mc, "fusillade_ember")) == 8,
+                        "Ember Fusillade did not gather its overhead embers");
+                ctx.runOnClient(mc -> {
+                    mc.gui.hud.getChat().clearMessages(false);
+                    mc.gui.toastManager().clear();
+                });
+                ctx.takeScreenshot("lightborn_ember_fusillade_gather");
+                ctx.waitTicks(8);
+                ctx.takeScreenshot("lightborn_ember_fusillade_volley");
             }
 
             if (scene("five_new_tomes")) {

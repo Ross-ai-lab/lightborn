@@ -21,6 +21,7 @@ final class SelfTestFireSpells {
     static void run() {
         try {
             flameWall();
+            fusillade();
             emberwalk();
         } finally {
             clean();
@@ -50,6 +51,45 @@ final class SelfTestFireSpells {
                 heat + "/" + clear);
         Spells.PROJECTILES.remove(bolt);
         clean();
+    }
+
+    private static void fusillade() {
+        faceFresh();
+        var target = tough(6, 0);
+        var near = tough(6, 1.05);
+        boolean cast = cast(Spell.EMBER_FUSILLADE);
+        for (int i = 0; i < 59; i++) FireSpells.tickFusillades();
+        long gathered = SpellKit.DISPLAYS.stream()
+                .filter(d -> d instanceof net.minecraft.world.entity.Display.ItemDisplay display
+                        && ModItems.id("fusillade_ember")
+                                .equals(display.getItemStack()
+                                        .get(net.minecraft.core.component.DataComponents.ITEM_MODEL)))
+                .count();
+        boolean wait = Spells.PROJECTILES.stream().noneMatch(shot -> shot.spell == Spell.EMBER_FUSILLADE);
+        FireSpells.tickFusillades();
+        long volley = Spells.PROJECTILES.stream()
+                .filter(shot -> shot.spell == Spell.EMBER_FUSILLADE)
+                .count();
+        for (int i = 0; i < 20; i++) Spells.tickProjectiles();
+        check(
+                "ember_fusillade_gathers_then_releases_a_splashing_volley",
+                cast
+                        && wait
+                        && gathered == 8
+                        && volley == 8
+                        && target.getHealth() < target.getMaxHealth()
+                        && near.getHealth() < near.getMaxHealth(),
+                gathered + " gathered / " + volley + " fired / HP " + target.getHealth() + ", " + near.getHealth());
+        clean();
+
+        boolean upgraded = cast(Spell.EMBER_FUSILLADE, new int[] {-1, 1, -1});
+        for (int i = 0; i < 60; i++) FireSpells.tickFusillades();
+        long extra = Spells.PROJECTILES.stream()
+                .filter(shot -> shot.spell == Spell.EMBER_FUSILLADE)
+                .count();
+        check("ember_fusillade_extra_embers_upgrade_raises_cap_to_ten", upgraded && extra == 10, extra);
+        clean();
+        Spells.PROJECTILES.removeIf(shot -> shot.owner == caster && shot.spell == Spell.EMBER_FUSILLADE);
     }
 
     /** Lava under the walker hardens; once they leave, it melts back to lava. */

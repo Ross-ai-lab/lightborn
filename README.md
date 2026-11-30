@@ -1,7 +1,7 @@
 # Lightborn
 
 A Minecraft Java mod for **Minecraft 26.3 on Fabric** that turns survival into *Path of Exile 2, in Minecraft*:
-94 spells in twelve schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
+96 spells in twelve schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
 chasing; a Chest of Light that is both your home's ward and a collection book; and a chained Light Dragon with a story
 of his own.
 
@@ -623,9 +623,9 @@ ticking, clearing and the shared damage hooks fan out from `SpellSchools`:
 | School | Class | Spells |
 |---|---|---|
 | Arcane | `ArcaneSpells` | Arcane Bolt, Gravity Well, Trap, Mirror Ward, Rewind, Twincast, Mana Tempest, Time Stop |
-| Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall |
+| Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall, Ember Fusillade |
 | Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash, Orb of Storms, Spark |
-| Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb |
+| Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb, Frostbolt |
 | Earth | `EarthSpells` | Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal |
 | Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify |
 | Light | `LightSpells` | Light, Incinerate, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Fire Infusion, Blade Ring, Ward, Light Bridge, Light Steed |
@@ -750,8 +750,8 @@ Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was 
 | Tier | Rarity | Spells |
 |---|---|---|
 | 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Spirit Walk (19) |
-| 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Fire Infusion, Trap, Owl Sight, Moongate, Comet Dash, Cyclone, Spark (22) |
-| 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Updraft, Book of Souls, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall (24) |
+| 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Fire Infusion, Trap, Owl Sight, Moongate, Comet Dash, Cyclone, Spark, Frostbolt (23) |
+| 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Updraft, Book of Souls, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Ember Fusillade (25) |
 | 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter (19) |
 | 5 | Mythic | Comet, Flight, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form (10) |
 
@@ -1169,21 +1169,24 @@ persistent area effects, and impact. Translate those cues into original Minecraf
 
 The cast and impact frames used for this pass are in the skill previews for
 [Bonestorm](https://poe2db.tw/us/Bonestorm), [Orb of Storms](https://poe2db.tw/us/Orb_of_Storms),
-[Eye of Winter](https://poe2db.tw/us/Eye_of_Winter), [Frost Bomb](https://poe2db.tw/us/Frost_Bomb), [Incinerate](https://poe2db.tw/us/Incinerate), and [Spark](https://poe2db.tw/us/Spark).
+[Eye of Winter](https://poe2db.tw/us/Eye_of_Winter), [Frost Bomb](https://poe2db.tw/us/Frost_Bomb), [Incinerate](https://poe2db.tw/us/Incinerate),
+[Spark](https://poe2db.tw/us/Spark), [Frostbolt](https://poe2db.tw/us/Frostbolt), and [Ember Fusillade](https://poe2db.tw/us/Ember_Fusillade).
 
-### Eye of Winter, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, and Spark
+### Eye of Winter, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Spark, Frostbolt, and Ember Fusillade
 
-These six tomes follow the standard crafting, shop and tiered drop rules. The table gives damage in play at neutral
+These eight tomes follow the standard crafting, shop and tiered drop rules. The table gives damage in play at neutral
 Spell Power, before crits and upgrades. The radius, reach and durations here are base values.
 
 | Tome | Rarity | Mana | Cooldown | Damage and behavior |
 |---|---|---:|---:|---|
-| Eye of Winter | Legendary | 30 | 8 s | A luminous frost vortex advances straight at 0.093 blocks per tick for 6 s and stops at walls. Its rotating shards deal 2.75 health and slow. Each monster hit has one 35% roll per cast to freeze for 2 s. Mighty enemies are rooted instead. |
+| Eye of Winter | Legendary | 60 | 8 s | A luminous frost vortex advances straight at 0.093 blocks per tick for 6 s and stops at walls. Its rotating shards deal 2.75 health and slow. Each monster hit has one 35% roll per cast to freeze for 2 s. Mighty enemies are rooted instead. |
 | Orb of Storms | Rare | 25 | 8 s | Place one stationary orb up to 20 blocks away. Its visible blue aura marks the six-block radius. For 6 s it strikes every monster within its six-block radius each second for 1.5 health each. A different Storm cast within reach can trigger a half-power strike across the same area once a second. |
 | Bonestorm | Rare | 30 | 6 s | A tap fires one spike. Hold for up to 5 s while 35 3D bone spikes gather in layers. On release or full charge they launch from those positions. Each spike deals 0.7 health. Works with the staff and all five Spellstone controls. |
 | Frost Bomb | Rare | 25 | 6 s | An ice crystal rises from the aimed ground up to 20 blocks away. Three expanding waves deal a quarter of the burst damage and slow monsters within 3.5 blocks. The waves arrive at 1, 2 and 3 s. The bomb bursts for 4.5 health after 4 s. |
 | Flame Wall | Rare | 30 | 9 s | A seven-block wall rises across the aimed ground up to 18 blocks away. It lasts 5 s and deals 2.5 health per second to monsters within 1.65 blocks of the flame line. Your arrows and spell shots passing through it catch fire. |
-| Spark | Uncommon | 18 | 1.4 s | Seven white-blue sparks launch from chest height and zigzag where you aim, lighting nearby blocks and ricocheting on contact. Each lasts up to 5 s and passes through monsters, dealing 1.5 health once per monster per spark. |
+| Spark | Uncommon | 18 | 1.4 s | Seven white-blue sparks launch from chest height and zigzag where you aim, lighting nearby blocks and ricocheting on contact. Each lasts up to 5 s and passes through monsters, dealing 0.85 health once per monster per spark. |
+| Frostbolt | Uncommon | 18 | 2.4 s | A luminous orb moves at 0.31 blocks per tick for up to 17 blocks. It pierces creatures once each for 3 health and Slowness II for 2 s. On touching terrain it shatters within 2.25 blocks for 75% damage and the same chill. |
+| Ember Fusillade | Rare | 28 | 3.5 s | Eight glowing embers gather in an arc overhead for 3 s. They fire together at the creature or direction aimed at as the gathering ends. Each impact deals 1.3 health within 1.25 blocks. |
 
 Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20% shorter cooldown**.
 
@@ -1195,6 +1198,8 @@ Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20%
 | Frost Bomb | 30% wider · 30% farther cast · Slowness II | Crystal Lock roots on the burst · Shatter Ring throws targets outward · Ice Aftershock bursts a second time |
 | Flame Wall | 40% wider · 7 s duration · the wall slows | Kindled Shots adds direct damage to shots through it · Cinder Wake leaves targets burning · Cross Wall adds a perpendicular wall |
 | Spark | two extra sparks · sparks last 7.5 s · Static Shock slows on hit | Fork on Hit arcs to a nearby monster for half damage · Live Wire speeds up bounced sparks · Ground Surge leaves a small delayed burst at each hit |
+| Frostbolt | 30% farther · 35% wider terrain burst · chill lasts 4 s | Flash Freeze freezes on terrain bursts · Gathering Rime gains damage for each enemy pierced · Brittle Ice also weakens struck enemies |
+| Ember Fusillade | 35% wider impact bursts · two extra embers, for ten total · gathers in 2 s | Seeking Volley splits among visible monsters near your aim · Cinders ignites targets · Scorch Mark weakens targets |
 
 ### Night Vision is scarce
 
@@ -2575,15 +2580,3 @@ Faults the owner has asked to have fixed, oldest first.
 - **The Hollow's own danger** (owner, 2026-11-21: "we will think of new danger specifically for hollow later"). The
   Hollow lost its fountains; the owner will design a danger made for it. Fix: take the owner's idea, build it, and
   prove it in a self-test.
-
-### Spells to add: Path of Exile 2 parity
-
-The owner's list (2026-11-23), after comparing Lightborn with Path of Exile 2's classic spells. Not built yet; each
-needs a design pass (school, tier, numbers, three upgrade tiers) before it is added. Lightborn already covers Fireball,
-Ice Nova, Arc, Ball Lightning, Comet, Essence Drain, Contagion, Bone Cage (Cage), Enfeeble (Weaken), minions (Book of
-Souls), the wolf and bear shapeshifts, and the six tomes documented under Eye of Winter.
-
-| Spell | In Path of Exile 2 | Likely school |
-|---|---|---|
-| Ember Fusillade | a volley of embers held over you, then fired together | Fire |
-| Frostbolt | a slow piercing bolt of ice that chills | Frost |

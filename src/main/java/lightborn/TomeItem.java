@@ -123,6 +123,8 @@ public class TomeItem extends Item {
                                         case ORB_OF_STORMS -> " per strike";
                                         case BONESTORM -> " per spike";
                                         case SPARK -> " per spark";
+                                        case FROSTBOLT -> " per pierce, 75% in the terrain burst";
+                                        case EMBER_FUSILLADE -> " per ember";
                                         case FROST_BOMB -> " in the burst, 25% each pulse";
                                         case FLAME_WALL -> " each second inside the wall";
                                         default -> "";

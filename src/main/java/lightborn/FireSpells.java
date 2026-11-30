@@ -41,6 +41,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -62,6 +63,7 @@ public final class FireSpells {
             case FIREBALL -> fireball(level, p, spell, dmg);
             case METEOR -> meteor(level, p, dmg, SpellUpgrades.scale(spell, AREA, METEOR_RADIUS));
             case FLAME_WALL -> flameWall(level, p, dmg);
+            case EMBER_FUSILLADE -> emberFusillade(p, dmg);
             case EMBERWALK -> emberwalk(level, p);
             default -> throw new IllegalArgumentException(spell + " is not a fire spell");
         };
@@ -69,11 +71,14 @@ public final class FireSpells {
 
     static void tick(MinecraftServer server) {
         tickFlameWalls();
+        tickFusillades();
         tickWalks();
     }
 
     static void clear() {
         FLAME_WALLS.clear();
+        FUSILLADES.forEach(Fusillade::clear);
+        FUSILLADES.clear();
         WALKS.clear();
     }
 
@@ -83,6 +88,158 @@ public final class FireSpells {
             case "walks" -> WALKS.size();
             default -> -1;
         };
+    }
+
+    private static final List<Fusillade> FUSILLADES = new ArrayList<>();
+    private static final DustParticleOptions EMBER_TRACE = new DustParticleOptions(0xFF852C, .48f);
+
+    private static final class Fusillade {
+        final ServerPlayer owner;
+        final ServerLevel level;
+        final CastContext.Cast cast = CastContext.current();
+        final List<Display.ItemDisplay> embers = new ArrayList<>();
+        final double damage, radius;
+        final int count, gather;
+        final boolean seeking;
+        int age;
+
+        Fusillade(ServerPlayer owner, double damage) {
+            this.owner = owner;
+            level = owner.level();
+            this.damage = damage;
+            radius = SpellUpgrades.scale(Spell.EMBER_FUSILLADE, AREA, 1.25);
+            count = SpellUpgrades.add(Spell.EMBER_FUSILLADE, COUNT, 8);
+            gather = perk(owner, Spell.EMBER_FUSILLADE, "Quick Ignition") ? 40 : 60;
+            seeking = perk(owner, Spell.EMBER_FUSILLADE, "Seeking Volley");
+        }
+
+        void clear() {
+            embers.forEach(SpellKit::drop);
+        }
+    }
+
+    private static boolean emberFusillade(ServerPlayer owner, double damage) {
+        FUSILLADES.add(new Fusillade(owner, damage));
+        return true;
+    }
+
+    static void tickFusillades() {
+        for (var it = FUSILLADES.iterator(); it.hasNext(); ) {
+            var f = it.next();
+            if (!f.owner.isAlive() || f.owner.isRemoved() || f.owner.level() != f.level) {
+                f.clear();
+                it.remove();
+                continue;
+            }
+            f.age++;
+            int formed = Math.min(f.count, 1 + f.age * f.count / f.gather);
+            for (int i = 0; i < formed; i++) {
+                Vec3 at = emberAnchor(f, i);
+                if (i == f.embers.size()) {
+                    f.embers.add(emberDisplay(f.level, at, .4f));
+                    sound(f.level, at, SoundEvents.BLAZE_AMBIENT, .25f, 1.3f + i * .065f);
+                    f.level.sendParticles(ParticleTypes.SMALL_FLAME, at.x, at.y, at.z, 6, .13, .1, .13, .023);
+                }
+                var model = f.embers.get(i);
+                if (model != null) model.setPos(at.x, at.y, at.z);
+                if ((f.age + i) % 4 == 0) {
+                    StoryGlow.near(f.level, at, 13, 7);
+                    f.level.sendParticles(EMBER_TRACE, at.x, at.y, at.z, 2, .12, .09, .12, .014);
+                    if ((f.age + i) % 8 == 0)
+                        f.level.sendParticles(ParticleTypes.SMALL_FLAME, at.x, at.y, at.z, 1, .03, .05, .03, .008);
+                }
+            }
+            if (f.age < f.gather) continue;
+            CastContext.resume(f.cast, () -> releaseFusillade(f));
+            f.clear();
+            it.remove();
+        }
+    }
+
+    private static Vec3 emberAnchor(Fusillade f, int index) {
+        Vec3 eye = f.owner.getEyePosition();
+        Vec3 forward = Vec3.directionFromRotation(0, f.owner.getYRot());
+        Vec3 side = Vec3.directionFromRotation(0, f.owner.getYRot() + 90);
+        int wing = (index + 1) / 2;
+        double angle = (index % 2 == 0 ? 1 : -1) * wing * 2.3 / f.count;
+        Vec3 at = eye.add(forward.scale(.78 + Math.cos(angle) * 1.34))
+                .add(side.scale(Math.sin(angle) * 1.36))
+                .add(0, .43 + .24 * Math.cos(angle) + .09 * Math.sin(f.age * .41 + index), 0);
+        var ceiling =
+                f.level.clip(new ClipContext(eye, at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, f.owner));
+        return ceiling.getType() == HitResult.Type.MISS
+                ? at
+                : ceiling.getLocation().subtract(at.subtract(eye).normalize().scale(.055));
+    }
+
+    private static void releaseFusillade(Fusillade f) {
+        var p = f.owner;
+        Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
+        LivingEntity target = Spells.lookTarget(p, 20);
+        Vec3 aim = target != null ? chest(target) : eye.add(look.scale(14));
+        var split = f.seeking
+                ? Perks.nearestMonsters(p, target, aim, 6, f.count).stream()
+                        .filter(e -> e.distanceToSqr(p) <= 20 * 20 && p.hasLineOfSight(e))
+                        .toList()
+                : List.<LivingEntity>of();
+        for (int i = 0; i < f.count; i++) {
+            Vec3 at = emberAnchor(f, i);
+            Vec3 mark = i > 0 && i <= split.size() ? chest(split.get(i - 1)) : aim;
+            Vec3 toward = mark.subtract(at).normalize();
+            if (toward.lengthSqr() < .01) toward = look;
+            Spells.shoot(p, Spell.EMBER_FUSILLADE, at, toward.scale(1.06), f.damage, f.radius, 19);
+        }
+        sound(f.level, eye, SoundEvents.BLAZE_SHOOT, 1f, .9f);
+    }
+
+    static Display.ItemDisplay emberDisplay(ServerLevel level, Vec3 at, float size) {
+        var ember = effectItem(level, at, Items.FIRE_CHARGE, "fusillade_ember");
+        if (ember != null) {
+            ember.setBillboardConstraints(Display.BillboardConstraints.CENTER);
+            poseItem(ember, new Quaternionf(), size, size, .24f);
+        }
+        return ember;
+    }
+
+    static void emberTrail(Spells.Projectile ember, Vec3 at) {
+        var a = ember.pos.lerp(at, .35);
+        ember.level.sendParticles(EMBER_TRACE, at.x, at.y, at.z, 4, .09, .09, .09, .015);
+        ember.level.sendParticles(ParticleTypes.SMALL_FLAME, a.x, a.y, a.z, 2, .07, .07, .07, .019);
+    }
+
+    static void emberImpact(Spells.Projectile ember, Vec3 at, LivingEntity direct) {
+        var level = ember.level;
+        var p = ember.owner;
+        Vec3 center = direct == null ? at.subtract(ember.vel.normalize().scale(.08)) : at;
+        double damage = ember.damage * (ember.heat == 2 ? 1.25 : 1);
+        boolean burn = ember.heat > 0 || perk(p, Spell.EMBER_FUSILLADE, "Cinders");
+        boolean weak = perk(p, Spell.EMBER_FUSILLADE, "Scorch Mark");
+        for (var enemy : level.getEntitiesOfClass(
+                LivingEntity.class,
+                new AABB(center, center).inflate(ember.radius),
+                e -> SpellKit.monster(p, e)
+                        && e.getBoundingBox().getCenter().distanceToSqr(center) <= ember.radius * ember.radius
+                        && e != direct)) {
+            if (level.clip(new ClipContext(
+                                    center,
+                                    enemy.getBoundingBox().getCenter(),
+                                    ClipContext.Block.COLLIDER,
+                                    ClipContext.Fluid.NONE,
+                                    p))
+                            .getType()
+                    == HitResult.Type.MISS) hurtWithEmber(p, enemy, damage, burn, weak);
+        }
+        if (direct != null) hurtWithEmber(p, direct, damage, burn, weak);
+        StoryGlow.near(level, center, 15, 8);
+        level.sendParticles(ParticleTypes.SMALL_FLAME, center.x, center.y, center.z, 11, .18, .16, .18, .055);
+        level.sendParticles(ParticleTypes.SMOKE, center.x, center.y, center.z, 6, .14, .14, .14, .045);
+        sound(level, center, SoundEvents.FIRECHARGE_USE, .48f, 1.4f);
+    }
+
+    private static void hurtWithEmber(ServerPlayer p, LivingEntity enemy, double damage, boolean burn, boolean weak) {
+        Spells.hit(p, enemy, damage);
+        if (burn) enemy.igniteForSeconds(3);
+        if (weak) enemy.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60), p);
     }
 
     private static final Map<ServerPlayer, FlameWall> FLAME_WALLS = new IdentityHashMap<>();

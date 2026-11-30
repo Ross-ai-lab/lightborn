@@ -962,7 +962,7 @@ public enum Spell {
     EYE_OF_WINTER(
             "Eye of Winter",
             "minecraft:blue_ice",
-            30,
+            60,
             160,
             5.5,
             4,
@@ -1014,10 +1014,30 @@ public enum Spell {
             "minecraft:lightning_rod",
             18,
             28,
-            3,
+            1.7,
             2,
             true,
             "Scatter seven airborne sparks for up to 5 seconds. They pass through monsters, striking each once per spark, and ricochet off blocks.",
+            Kind.ATTACK),
+    FROSTBOLT(
+            "Frostbolt",
+            "minecraft:packed_ice",
+            18,
+            48,
+            6,
+            2,
+            true,
+            "Send a slow orb of frost through creatures in its path. It chills for 2 seconds and shatters into an icy burst on striking terrain.",
+            Kind.ATTACK),
+    EMBER_FUSILLADE(
+            "Ember Fusillade",
+            "minecraft:fire_charge",
+            28,
+            70,
+            2.6,
+            3,
+            true,
+            "Gather eight embers overhead over 3 seconds. They launch together where you are aiming, each bursting in a small area on impact.",
             Kind.ATTACK);
 
     /** What a spell is for; only ATTACK spells deal damage. */

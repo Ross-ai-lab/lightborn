@@ -388,6 +388,8 @@ final class SelfTest {
         own.put(Spell.FROST_BOMB, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
         own.put(Spell.FLAME_WALL, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.DURATION));
         own.put(Spell.SPARK, EnumSet.of(SpellUpgrades.Stat.COUNT, SpellUpgrades.Stat.DURATION));
+        own.put(Spell.FROSTBOLT, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
+        own.put(Spell.EMBER_FUSILLADE, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT));
         for (Spell s : List.of(
                 Spell.MENDING_LIGHT,
                 Spell.FELLING,

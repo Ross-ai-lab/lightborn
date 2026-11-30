@@ -121,6 +121,8 @@ SPELLS = {
     "orb_of_storms": (3, ["lightning_rod", "copper_bulb", "amethyst_shard"]),
     "bonestorm": (3, ["bone_block", "bone", "soul_sand"]),
     "frost_bomb": (3, ["packed_ice", "snow_block", "gunpowder"]),
+    "frostbolt": (2, ["packed_ice", "snowball", "amethyst_shard"]),
+    "ember_fusillade": (3, ["fire_charge", "blaze_powder", "blaze_rod"]),
     "spark": (2, ["lightning_rod", "redstone", "copper_ingot"]),
     "flame_wall": (3, ["magma_cream", "blaze_powder", "fire_charge"]),
 }

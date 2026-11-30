@@ -79,6 +79,7 @@ final class SpellBalance {
         p(Spell.THORNFIELD, Aim.GROUND, 6, 16, .9, .05, "placed thicket; slows");
         p(Spell.LIGHTBRAND, Aim.MELEE, 2.5, 3, 1, 0, "adds to weapon hits; its burn is measured");
         p(Spell.SPARK, Aim.LOOK, 5, 29, .85, 0, "airborne sparks pierce monsters and bank off blocks");
+        p(Spell.FROSTBOLT, Aim.LOOK, 6, 17, .85, .10, "slow piercing ice with a terrain burst and chill");
         p(
                 Spell.RUNE_SNARE,
                 Aim.GROUND,
@@ -103,6 +104,7 @@ final class SpellBalance {
         p(Spell.BONESTORM, Aim.LOOK, 7, 23, .9, 0, "charged fan of bone spikes");
         p(Spell.FROST_BOMB, Aim.GROUND, 7, 20, .8, .08, "placed pulses and a delayed ice burst; slows");
         p(Spell.FLAME_WALL, Aim.GROUND, 6, 18, .8, .12, "placed narrow wall; kindles passing shots");
+        p(Spell.EMBER_FUSILLADE, Aim.LOOK, 7, 20, .84, 0, "eight delayed embers with small impact bursts");
         p(Spell.BLADE_RING, Aim.AROUND, 1.8, 2.5, 1, 0, "blades round you");
         p(Spell.CYCLONE, Aim.GROUND, 5, 12, .85, .1, "travelling funnel; lifts and flings");
         // Legendary

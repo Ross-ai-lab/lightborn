@@ -1302,6 +1302,28 @@ public final class SpellUpgrades {
                 perk("Fork on Hit", "Each spark arcs to one other nearby monster for half damage."),
                 perk("Live Wire", "Sparks move 38% faster after their first ricochet."),
                 perk("Ground Surge", "After half a second, each hit bursts for 35% damage within 1.8 blocks."));
+        spell(
+                Spell.FROSTBOLT,
+                u("More Damage", "+20% to the bolt and the burst.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                u("Longer Reach", "The bolt travels 30% farther.", REACH, .30),
+                u("Wider Shatter", "The terrain burst reaches 35% farther.", AREA, .35),
+                perk("Lingering Chill", "Slowness lasts 4 seconds."),
+                perk("Flash Freeze", "The terrain burst freezes enemies for 1.5 seconds."),
+                perk("Gathering Rime", "Each monster pierced makes the next direct hit 12% stronger, up to +60%."),
+                perk("Brittle Ice", "The bolt and its burst also inflict Weakness for 3 seconds."));
+        spell(
+                Spell.EMBER_FUSILLADE,
+                u("Hotter Embers", "+20% damage per ember.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                u("Wider Bursts", "Each ember's blast reaches 35% farther.", AREA, .35),
+                u("More Embers", "Gathers two extra embers.", COUNT, 2),
+                perk("Quick Ignition", "The volley gathers in 2 seconds."),
+                perk("Seeking Volley", "Embers spread among visible monsters near your aim."),
+                perk("Cinders", "Hits ignite targets for 3 seconds."),
+                perk("Scorch Mark", "Hits inflict Weakness for 3 seconds."));
     }
 
     private static void eighthShelf() {

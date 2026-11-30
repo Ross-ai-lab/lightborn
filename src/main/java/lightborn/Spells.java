@@ -342,10 +342,16 @@ public final class Spells {
             this.owner = owner;
             this.spell = spell;
             this.level = owner.level();
-            this.model = spell == Spell.BONESTORM ? HexSpells.boneDisplay(level, pos, vel.normalize()) : null;
-            this.cast = spell == Spell.BONESTORM || spell == Spell.EYE_OF_WINTER
-                    ? CastContext.current()
-                    : CastContext.elemental();
+            this.model = switch (spell) {
+                case BONESTORM -> HexSpells.boneDisplay(level, pos, vel.normalize());
+                case FROSTBOLT -> FrostSpells.frostboltDisplay(level, pos);
+                case EMBER_FUSILLADE -> FireSpells.emberDisplay(level, pos, .42f);
+                default -> null;
+            };
+            this.cast = switch (spell) {
+                case BONESTORM, EYE_OF_WINTER, FROSTBOLT, EMBER_FUSILLADE -> CastContext.current();
+                default -> CastContext.elemental();
+            };
             this.pos = pos;
             this.vel = vel;
             this.damage = damage;
@@ -367,6 +373,20 @@ public final class Spells {
             BlockHitResult block = level.clip(
                     new ClipContext(pr.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, pr.owner));
             Vec3 end = block.getType() == HitResult.Type.MISS ? next : block.getLocation();
+            if (pr.spell == Spell.FROSTBOLT) {
+                pr.heat = Math.max(pr.heat, FireSpells.passingHeat(pr.owner, pr.pos, end));
+                trail(level, pr, pr.pos, end);
+                FrostSpells.pierceFrostbolt(pr, end);
+                if (block.getType() == HitResult.Type.MISS) {
+                    pr.pos = end;
+                    if (pr.model != null) pr.model.setPos(end.x, end.y, end.z);
+                } else {
+                    impact(level, pr, end, null);
+                    SpellKit.drop(pr.model);
+                    it.remove();
+                }
+                continue;
+            }
             LivingEntity struck = null;
             double bestDist = Double.MAX_VALUE;
             AABB sweep = new AABB(pr.pos, end).inflate(0.6);
@@ -412,6 +432,14 @@ public final class Spells {
 
     private static void trail(ServerLevel level, Projectile pr, Vec3 a, Vec3 b) {
         StoryGlow.projectile(level, b, ++pr.age);
+        if (pr.spell == Spell.FROSTBOLT) {
+            FrostSpells.frostboltTrail(pr, b);
+            return;
+        }
+        if (pr.spell == Spell.EMBER_FUSILLADE) {
+            FireSpells.emberTrail(pr, b);
+            return;
+        }
         int steps = pr.spell == Spell.EYE_OF_WINTER ? 2 : 4;
         Vec3 eye = pr.owner.getEyePosition();
         for (int i = 0; i < steps; i++) {
@@ -446,6 +474,14 @@ public final class Spells {
     }
 
     private static void impactNow(ServerLevel level, Projectile pr, Vec3 at, LivingEntity struck) {
+        if (pr.spell == Spell.FROSTBOLT) {
+            FrostSpells.frostboltImpact(pr, at, struck);
+            return;
+        }
+        if (pr.spell == Spell.EMBER_FUSILLADE) {
+            FireSpells.emberImpact(pr, at, struck);
+            return;
+        }
         if (pr.spell == Spell.EYE_OF_WINTER || pr.spell == Spell.BONESTORM) {
             boolean frost = pr.spell == Spell.EYE_OF_WINTER;
             StoryGlow.near(level, at, 13, 8);

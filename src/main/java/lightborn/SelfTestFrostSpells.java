@@ -20,6 +20,7 @@ final class SelfTestFrostSpells {
     static void run() {
         try {
             winterSpells();
+            frostbolt();
             sentinel();
             blizzard();
             frostwalk();
@@ -84,6 +85,36 @@ final class SelfTestFrostSpells {
                 aim != null && bomb && timed && level.getBlockState(foundation) == before,
                 "timed=" + timed + ", after burst HP=" + foe.getHealth());
         clean();
+    }
+
+    private static void frostbolt() {
+        faceFresh();
+        var wall = caster.blockPosition().offset(8, 1, 0);
+        var prior = level.getBlockState(wall);
+        try {
+            level.setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+            var a = tough(3.5, 0);
+            var b = tough(5.5, 0);
+            var splash = tough(7, 1.4);
+            boolean cast = cast(Spell.FROSTBOLT);
+            for (int i = 0; i < 22; i++) Spells.tickProjectiles();
+            boolean pierced = a.getHealth() < a.getMaxHealth()
+                    && b.getHealth() < b.getMaxHealth()
+                    && a.hasEffect(MobEffects.SLOWNESS)
+                    && b.hasEffect(MobEffects.SLOWNESS)
+                    && splash.getHealth() == splash.getMaxHealth();
+            for (int i = 0; i < 12; i++) Spells.tickProjectiles();
+            check(
+                    "frostbolt_pierces_then_shatters_at_terrain",
+                    cast
+                            && pierced
+                            && splash.getHealth() < splash.getMaxHealth()
+                            && Spells.PROJECTILES.stream().noneMatch(shot -> shot.spell == Spell.FROSTBOLT),
+                    a.getHealth() + " / " + b.getHealth() + " / " + splash.getHealth());
+        } finally {
+            level.setBlockAndUpdate(wall, prior);
+            clean();
+        }
     }
 
     /** An ice crystal rises where you look; each second it shoots the monster it sees, which is then chilled. */

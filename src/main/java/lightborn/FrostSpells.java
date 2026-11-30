@@ -60,6 +60,7 @@ public final class FrostSpells {
             }
             case EYE_OF_WINTER -> eyeOfWinter(level, p, dmg);
             case FROST_BOMB -> frostBomb(level, p, dmg);
+            case FROSTBOLT -> frostbolt(level, p, dmg);
             case BLIZZARD -> blizzard(level, p, dmg);
             case SENTINEL -> sentinel(level, p, dmg);
             case FROSTWALK -> frostwalk(level, p);
@@ -220,6 +221,95 @@ public final class FrostSpells {
                 && freezeAttempts != null
                 && freezeAttempts.add(target)
                 && owner.getRandom().nextFloat() < .35f) Freeze.freeze(owner.level(), owner, target, 40);
+    }
+
+    private static final DustParticleOptions FROSTBOLT_SHARD = new DustParticleOptions(0xDCF5FF, .48f);
+
+    private static boolean frostbolt(ServerLevel level, ServerPlayer p, double damage) {
+        Vec3 look = p.getLookAngle();
+        Vec3 origin = p.getEyePosition().add(0, -.15, 0);
+        double radius = SpellUpgrades.scale(Spell.FROSTBOLT, AREA, 2.25);
+        int life = SpellUpgrades.scaleInt(Spell.FROSTBOLT, REACH, 55);
+        Spells.shoot(p, Spell.FROSTBOLT, origin, look.scale(.31), damage, radius, life);
+        sound(level, origin, SoundEvents.AMETHYST_BLOCK_CHIME, .85f, 1.35f);
+        return true;
+    }
+
+    static Display.ItemDisplay frostboltDisplay(ServerLevel level, Vec3 at) {
+        var display = effectItem(level, at, Items.SNOWBALL, "frostbolt_core");
+        if (display != null) {
+            display.setBillboardConstraints(Display.BillboardConstraints.CENTER);
+            poseItem(display, new Quaternionf(), .92f, .92f, .28f);
+        }
+        return display;
+    }
+
+    static void frostboltTrail(Spells.Projectile bolt, Vec3 at) {
+        if (bolt.model != null) poseItem(bolt.model, new Quaternionf().rotateZ(bolt.age * .17f), .92f, .92f, .28f);
+        bolt.level.sendParticles(FROSTBOLT_SHARD, at.x, at.y, at.z, 3, .13, .12, .13, .014);
+        if (bolt.age % 2 == 0)
+            bolt.level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 2, .18, .12, .18, .014);
+    }
+
+    static void pierceFrostbolt(Spells.Projectile bolt, Vec3 end) {
+        var targets = bolt.level.getEntitiesOfClass(
+                LivingEntity.class,
+                new AABB(bolt.pos, end).inflate(.36),
+                e -> Spells.canHitDirect(bolt.owner, e) && !bolt.pierced.contains(e));
+        targets.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(bolt.pos)));
+        for (var target : targets) {
+            var box = target.getBoundingBox().inflate(.26);
+            var contact =
+                    box.contains(bolt.pos) ? bolt.pos : box.clip(bolt.pos, end).orElse(null);
+            if (contact == null) continue;
+            Spells.impact(bolt.level, bolt, contact, target);
+            bolt.pierced.add(target);
+        }
+    }
+
+    static void frostboltImpact(Spells.Projectile bolt, Vec3 at, LivingEntity direct) {
+        var p = bolt.owner;
+        var level = bolt.level;
+        double damage = bolt.damage * (bolt.heat == 2 ? 1.25 : 1);
+        if (direct != null) {
+            if (perk(p, Spell.FROSTBOLT, "Gathering Rime")) damage *= 1 + .12 * Math.min(5, bolt.pierced.size());
+            hurtWithFrostbolt(bolt, direct, damage);
+            level.sendParticles(FROSTBOLT_SHARD, at.x, at.y, at.z, 8, .18, .16, .18, .042);
+            return;
+        }
+        Vec3 center = at.subtract(bolt.vel.normalize().scale(.055));
+        double radius = bolt.radius;
+        StoryGlow.near(level, center, 15, 10);
+        Bosses.ring(level, center, radius, FROSTBOLT_SHARD, 28);
+        level.sendParticles(ParticleTypes.SNOWFLAKE, center.x, center.y, center.z, 27, .32, .24, .32, .15);
+        sound(level, center, SoundEvents.GLASS_BREAK, 1.0f, .83f);
+        boolean freeze = perk(p, Spell.FROSTBOLT, "Flash Freeze");
+        for (var enemy : level.getEntitiesOfClass(
+                LivingEntity.class,
+                new AABB(center, center).inflate(radius),
+                e -> SpellKit.monster(p, e)
+                        && e.getBoundingBox().getCenter().distanceToSqr(center) <= radius * radius)) {
+            if (level.clip(new ClipContext(
+                                    center,
+                                    enemy.getBoundingBox().getCenter(),
+                                    ClipContext.Block.COLLIDER,
+                                    ClipContext.Fluid.NONE,
+                                    p))
+                            .getType()
+                    != HitResult.Type.MISS) continue;
+            hurtWithFrostbolt(bolt, enemy, damage * .75);
+            if (freeze && enemy.isAlive()) Freeze.freeze(level, p, enemy, 30);
+        }
+    }
+
+    private static void hurtWithFrostbolt(Spells.Projectile bolt, LivingEntity enemy, double damage) {
+        var p = bolt.owner;
+        Spells.hit(p, enemy, damage);
+        if (!enemy.isAlive()) return;
+        int chill = perk(p, Spell.FROSTBOLT, "Lingering Chill") ? 80 : 40;
+        enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, chill, 1), p);
+        if (perk(p, Spell.FROSTBOLT, "Brittle Ice")) enemy.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60), p);
+        if (bolt.heat > 0) enemy.igniteForSeconds(3);
     }
 
     private static final class FrostBomb {

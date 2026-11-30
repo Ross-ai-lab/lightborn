@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_lazuli",
+    "minecraft:lapis_lazuli",
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:diamond",
+    "minecraft:fire_charge",
+    "minecraft:blaze_powder",
+    "minecraft:blaze_rod"
+  ],
+  "result": {
+    "id": "lightborn:tome_ember_fusillade",
+    "count": 1
+  }
+}
