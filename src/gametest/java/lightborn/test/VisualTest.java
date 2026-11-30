@@ -2531,7 +2531,6 @@ public class VisualTest implements FabricClientGameTest {
                         end.setBlockAndUpdate(cell, Blocks.END_STONE.defaultBlockState());
                 });
                 ctx.waitTicks(120);
-                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
                 sp.getServer().runOnServer(server -> {
                     var p = player(server);
                     p.setGameMode(GameType.SURVIVAL);
@@ -2547,7 +2546,8 @@ public class VisualTest implements FabricClientGameTest {
                     marker = ctx.computeOnClient(mc -> spellDisplayCount(mc, "darkman_afterimage")) > 0;
                 }
                 Soft.require(marker, "The Hollow ambush did not show its afterimage");
-                ctx.waitTicks(4);
+                ctx.getInput().lookAt(90f, 0f);
+                ctx.waitTicks(3);
                 ctx.runOnClient(mc -> {
                     mc.gui.hud.getChat().clearMessages(false);
                     mc.gui.toastManager().clear();
@@ -2555,6 +2555,8 @@ public class VisualTest implements FabricClientGameTest {
                 ctx.takeScreenshot("lightborn_darkman_ambush");
                 sp.getServer().runCommand("kill @e[tag=visual_ambusher]");
 
+                ctx.getInput().lookAt(-90f, 0f);
+                ctx.waitTicks(3);
                 sp.getServer().runOnServer(server -> {
                     var p = player(server);
                     p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_PICKAXE));
@@ -2572,18 +2574,31 @@ public class VisualTest implements FabricClientGameTest {
                                         mc.player.getBoundingBox().inflate(22))
                                 .isEmpty()),
                         "Mining three sparks did not summon the Keeper's Hound");
+                var houndAim = ctx.computeOnClient(mc -> {
+                    var hounds = mc.level.getEntitiesOfClass(
+                            lightborn.KeeperHound.class,
+                            mc.player.getBoundingBox().inflate(22));
+                    if (hounds.isEmpty()) return new float[] {90, 12};
+                    var direction = hounds.getFirst().getEyePosition().subtract(mc.player.getEyePosition());
+                    return new float[] {
+                        (float) Math.toDegrees(Math.atan2(direction.z, direction.x)) - 90,
+                        (float) -Math.toDegrees(Math.atan2(direction.y, direction.horizontalDistance()))
+                    };
+                });
+                ctx.getInput().lookAt(houndAim[0], houndAim[1]);
+                ctx.waitTicks(2);
                 ctx.takeScreenshot("lightborn_keepers_hound");
 
                 sp.getServer().runOnServer(server -> {
                     var p = player(server);
                     p.teleportTo(
                             p.level(),
-                            shelf.getX() + 15.5,
+                            shelf.getX() + 14.5,
                             shelf.getY() + 1,
                             shelf.getZ() + .5,
                             Set.of(),
                             -90f,
-                            13f,
+                            24f,
                             false);
                 });
                 ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
