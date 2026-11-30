@@ -11,7 +11,7 @@ import java.util.Map;
  *
  * <pre>
  *   Strength = sqrt(D1 x Dpack) / F  x  availability  x  reliability  x  range  x  (1 + side)  x  (M / 100)^-0.8
- *   Target   = basic x 1.25^(tier - 1)          Balance = Strength / Target
+ *   Target   = basic x 1.35^(tier - 1)          Balance = Strength / Target
  * </pre>
  *
  * D1 and Dpack are the health one caster strips in a fight of F seconds from one dummy and from a pack of five,
@@ -26,8 +26,8 @@ final class SpellBalance {
     static final double FIGHT_SECONDS = 20;
     /** One fight starts this often (a fight plus the rest after it): a longer cooldown misses some fights. */
     static final double FIGHT_EVERY_SECONDS = 60;
-    /** How much stronger each rarity is than the one below (owner, 2026-11-29: +25%; a Mythic is 2.44 Basics). */
-    static final double TIER_STEP = 1.25;
+    /** How much stronger each rarity is than the one below (owner, 2026-11-30: +35%, was +25%; a Mythic is 3.32 Basics). */
+    static final double TIER_STEP = 1.35;
     /** Dummies in the pack scenario. */
     static final int PACK = 5;
     /**

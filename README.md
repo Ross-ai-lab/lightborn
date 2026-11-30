@@ -1117,7 +1117,7 @@ strikes, which a dummy cannot do.
 
 ```
 Strength = sqrt(D1 x Dpack) / F  x  ready  x  reliability  x  range  x  (1 + side)  x  (M / 100)^-0.8
-Target   = Arcane Bolt's strength x 1.25^(tier - 1)  Balance = Strength / Target
+Target   = Arcane Bolt's strength x 1.35^(tier - 1)  Balance = Strength / Target
 ```
 
 - **D1 and Dpack are measured**, never typed in: the health a caster strips in one **20-second fight** (F) from one
@@ -1153,7 +1153,8 @@ Target   = Arcane Bolt's strength x 1.25^(tier - 1)  Balance = Strength / Target
   third more, Boulder's 6 a sixth less.
 - **Side** (0 to 0.25): what the spell does beside damage, as a share of it: freezes, pulls, slows, healing, a body
   that takes hits, or damage the dummies cannot show (Contagion leaping on a death).
-- **The tier step is +25% per rarity** (owner, 2026-11-29): a Mythic should be 2.44 Basics.
+- **The tier step is +35% per rarity** (owner, 2026-11-30; it was +25%): Basic 1.00, Uncommon 1.35, Rare 1.82,
+  Legendary 2.46, Mythic 3.32 Arcane Bolts.
 - **The golden yardstick is Arcane Bolt** (owner, 2026-11-30; `SpellBalance.GOLDEN`). The starting spell is the one
   spell whose power is set by feel in play: the owner plays it and judges whether it is right for the weakest
   starting spell, and its numbers change until it is. The bench takes its measured strength as the Basic target, so
@@ -1161,12 +1162,10 @@ Target   = Arcane Bolt's strength x 1.25^(tier - 1)  Balance = Strength / Target
   then tuned against it. Before it, the target was the median of all spells (1.679, then 1.899 once the mana charge
   came in), which said only "like the typical spell", never "right". Everything else in this section (the formula,
   its weights, the tier step, the bands) stays a working guess, open to change whenever play says otherwise.
-- **Feel tests** (the owner's verdicts in play, the check on the formula; one spell at a time from a full bar, so they
-  cannot feel mana shared across the Spellstone). 2026-11-30: Arcane Bolt a little strong at 9 mana and 0.8 s, set to
-  10 mana and 1 s; Spirit Wolves right for a Legendary; Smite a bit strong; Blade Ring a bit strong; Incinerate weak
-  for a Rare, far too mana hungry. These four fit a +33% tier step with mana weight about 0.1 almost exactly (+38% at
-  0.2), and fit no tier step at weight 0.8 (best +77%, still reading Blade Ring 2.3 and Smite 0.73). Open: the owner
-  is deciding whether to retest with a full Spellstone in long fights before changing the weight or the step.
+- **Feel tests** (the owner's verdicts in play). 2026-11-30: **Arcane Bolt feels perfect at 10 mana and 1 s** (1.5 a
+  bolt in play), so the golden yardstick is set; it felt a little strong at 9 mana and 0.8 s. The owner set aside his
+  other first verdicts (taken one spell at a time from a full bar, which cannot feel mana shared across the
+  Spellstone) and chose the +35% tier step with mana weight 0.8.
 - **Verdict:** balance within 1.2 either way is green, within 1.5 yellow, beyond red. **Report only** (owner,
   2026-11-29): the bench never fails a build, since a retune can be deliberate.
 
