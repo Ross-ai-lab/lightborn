@@ -820,15 +820,20 @@ world turns into a Water Splash tome, wear and all, the moment it is in an inven
 | Earthshatter | attack | 12 | 25 | 6 s | 15 | the ground splits along your gaze, a block a tick, 14 long: stone spikes (pointed dripstone stacked base, frustum, tip, about 2.4 tall, leaning) burst up, stand 3 s and sink; every creature within 1.6 of the line is struck once and thrown up. Climbs a step, stops at a wall or cliff; needs solid ground under you |
 | Essence Drain | attack | 2.66 a pulse | 40 | 8 s | 15 | blood-red threads on up to 3 creatures in sight within 12 (the one you look at first, then monsters nearest): a pulse each half second for 4 s, half of what it takes heals you; a thread snaps past 18 or out of sight |
 | Contagion | attack | 2 a second | 20 | 8 s | 10 | owner, 2026-11-29: 8 s (was 6 s), which changed nothing since the 8 s plague ran on anyway, then a weaker plague, 1 a time in play (was 1.25); a green plague on the looked-at creature (24) and monsters within 2.5 of it, 8 s; when a sick creature dies, it leaps to every monster within 5 with a fresh 8 s. Only ever spreads to monsters |
-| Spirit Wolves | attack | 6 a bite | 40 | 45 s | 15 | 2 glowing spirit wolves that stay until they die |
+| Spirit Wolves | attack | 6 a bite | 40 | 45 s | 15 | 2 glowing spirit wolves bound to the equipped tome |
 | Mirror Ward | defence | 5 | 30 | 20 s | 15 | 8 s: hits from creatures (blows, arrows, blasts) do half, and the striker takes 150% of the full hit plus the power back as spell damage; falls and fire are not halved |
 | Updraft | utility | - | 10 | 5 s | 10 | hold to gather the wind, release to be thrown up to about 42 blocks |
 
 - **Water Splash:** A wave bursts from you across a 70-degree arc and runs 8 blocks, a block a tick, hugging the ground: every creature it reaches is struck once, put out and thrown back; fire-born (blaze, magma cube, strider) and water-shy (enderman) creatures take double. It puts out fire and campfires, turns lava it crosses to obsidian (a source) or cobblestone (a flow), and puts you out.
-- **Spirit Wolves:** 2 spirit wolves (`lightborn:spirit_wolf`: a tame wolf in glowing spectral blue, drawn a second time full-bright, soul-fire wisps) that stay until they die: a tame wolf's 40 health, they sit, follow and teleport, monsters they bite fight back, they hunt the nearest monster within 16 of you, cannot breed; their bite is the spell's damage. Never more than 2: casting again calls the pack to you, healed, bite updated, and raises one for each that fell or is out of reach.
-  Their sound set uses an original summoning call, the Howl upgrade's layered howl, low spectral calls and growls, soft steps,
-  sharp bites, water effects, equipment chimes, and a fading chord when a wolf vanishes. Damage is silent, including falls,
-  lava, and wolf armor damage. `tools/make_spirit_wolf_audio.py` uses NumPy, SciPy and FFmpeg to regenerate the mono Ogg assets.
+- **Spirit Wolves:** Two glowing blue wolves with 40 health hunt monsters within 16 blocks of you. They sit, follow, and
+  teleport like tame wolves, and their bite uses the spell's damage. Casting again recalls and heals them or fills an empty
+  place in the pack. An owner's bare-handed punches are blocked. Removing the tome from the off hand or the held
+  Spellstone dismisses the pack and frees its Command slots, including wolves in unloaded chunks.
+  The voice tracks preserve real barks, growls and a howl with a short, quiet echo. The movement and fade cues use soft
+  Foley. Damage is silent, including falls, lava, and wolf armor damage. `tools/make_spirit_wolf_audio.py` reads the
+  recordings from `.preview/spirit-wolf-recordings` and rebuilds the positional Ogg tracks.
+  [Barks](https://opengameart.org/content/dog-sounds) · [Growl](https://opengameart.org/content/dog-growl) ·
+  [Howl](https://freesound.org/people/Weak_Hero/sounds/612856/)
 - **Updraft:** Hold to gather the wind, release to be thrown (owner, 2026-11-16): a full 1.5 s charge throws you about 42 blocks up (launch speed 3.12) and a little forward, a shorter hold less (launch speed scales with the square root of the charge, at least 15%); held to full it throws at once. Shoves monsters within 4 away, Slow Falling 20 s.
 
 **The third shelf** (owner, 2026-11-21: "add 10 new spells", the set approved before building, with
@@ -1351,7 +1356,8 @@ Orvane follows on foot and casts ink bolts. Their original pages, kill requireme
 identify them. When an old bound Wither, Dark Dragon, or Giant loads, its replacement inherits its bond and health
 fraction.
 
-Spirit wolves, thralls and souls persist with the world. All share one Command budget of 8: a spirit wolf uses 1, an
+Thralls and souls persist with the world, as do spirit wolves while their owner keeps the tome equipped.
+All share one Command budget of 8: a spirit wolf uses 1, an
 ordinary thrall 2, a giant 4, a soul as many as its book slots (so a full book always fits). Spirit Wolves still maintains a pack of two. Carrying a Bone Staff adds 2 (one bonus, no stacking). The carried bonus stays active while eating or using
 another tool or weapon; storing or dropping the staff removes it. Unloaded companions keep their reserved cost. A new
 binding releases the oldest thrall as needed, preserving the two spirit wolves where possible; a released soul

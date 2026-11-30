@@ -54,6 +54,8 @@ public final class SummonSpells {
     }
 
     static void tick(MinecraftServer server) {
+        // Clear the bonds even when all of a player's wolves are in unloaded chunks.
+        for (var p : server.getPlayerList().getPlayers()) dismissUnequippedWolves(p);
         tickWolves();
         tickThralls();
         tickColossi();
@@ -92,7 +94,8 @@ public final class SummonSpells {
      */
     static boolean onLoad(Entity e) {
         if (e instanceof SpiritWolf w) {
-            if (w.getOwner() instanceof ServerPlayer owner
+            var owner = wolfOwner(w);
+            if (owner != null
                     && !owner.getAttachedOrElse(ModData.BOUND_WOLVES, List.of()).contains(w.getUUID())) {
                 vanish(w);
             } else if (!SPIRITS.contains(w)) {
@@ -134,6 +137,7 @@ public final class SummonSpells {
      * up to date, and raises a new wolf for each one that fell or is too far away (that one fades when next seen).
      */
     static boolean wolves(ServerLevel level, ServerPlayer p, double dmg, boolean upgraded) {
+        if (Spellstone.armed(p, Spell.SPIRIT_WOLVES).isEmpty()) return false;
         double bite = Math.max(1, dmg * (upgraded ? PACK_BITE : 1));
         List<UUID> pack = new ArrayList<>(p.getAttachedOrElse(ModData.BOUND_WOLVES, List.of()));
         List<SpiritWolf> here = new ArrayList<>();
@@ -203,6 +207,20 @@ public final class SummonSpells {
         owner.setAttached(ModData.BOUND_WOLVES, List.copyOf(rest));
     }
 
+    static void dismissUnequippedWolves(ServerPlayer owner) {
+        if (owner.getAttachedOrElse(ModData.BOUND_WOLVES, List.of()).isEmpty()
+                || !Spellstone.armed(owner, Spell.SPIRIT_WOLVES).isEmpty()) return;
+        owner.removeAttached(ModData.BOUND_WOLVES);
+        Command.roster(owner);
+    }
+
+    private static ServerPlayer wolfOwner(SpiritWolf wolf) {
+        if (wolf.getOwner() instanceof ServerPlayer p && !p.isRemoved()) return p;
+        var owner = wolf.getOwnerReference();
+        var server = wolf.level().getServer();
+        return owner == null || server == null ? null : server.getPlayerList().getPlayer(owner.getUUID());
+    }
+
     static void tickWolves() {
         for (Iterator<SpiritWolf> it = SPIRITS.iterator(); it.hasNext(); ) {
             SpiritWolf w = it.next();
@@ -210,8 +228,9 @@ public final class SummonSpells {
                 it.remove();
                 continue;
             }
-            if (!(w.getOwner() instanceof ServerPlayer owner))
-                continue; // master away: an ordinary tame wolf till they return
+            var owner = wolfOwner(w);
+            if (owner == null) continue;
+            dismissUnequippedWolves(owner);
             if (!owner.getAttachedOrElse(ModData.BOUND_WOLVES, List.of()).contains(w.getUUID())) {
                 vanish(w); // replaced while out of reach
                 it.remove();

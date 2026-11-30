@@ -1983,13 +1983,35 @@ public class VisualTest implements FabricClientGameTest {
                                     return sounds != null && sounds.getWeight() > 0;
                                 })),
                         "The Spirit Wolf sound set did not load");
+                sp.getServer()
+                        .runOnServer(server -> player(server)
+                                .setItemInHand(
+                                        InteractionHand.OFF_HAND,
+                                        new ItemStack(ModItems.TOMES.get(Spell.SPIRIT_WOLVES))));
                 castGreater(sp, Spell.SPIRIT_WOLVES);
                 ctx.getInput().lookAt(-60f, 35f);
                 ctx.waitTicks(12);
                 sp.getServer().runCommand("title @a clear");
                 ctx.waitTicks(2);
+                Soft.require(
+                        ctx.computeOnClient(mc -> mc.level
+                                        .getEntitiesOfClass(
+                                                lightborn.SpiritWolf.class,
+                                                mc.player.getBoundingBox().inflate(18))
+                                        .size())
+                                == 2,
+                        "The equipped tome did not keep its Spirit Wolves");
                 ctx.takeScreenshot("lightborn_spirit_wolves");
-                sp.getServer().runCommand("kill @e[type=lightborn:spirit_wolf]");
+                sp.getServer()
+                        .runOnServer(server -> player(server).setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY));
+                ctx.waitTicks(8);
+                Soft.require(
+                        ctx.computeOnClient(mc -> mc.level
+                                .getEntitiesOfClass(
+                                        lightborn.SpiritWolf.class,
+                                        mc.player.getBoundingBox().inflate(18))
+                                .isEmpty()),
+                        "The Spirit Wolves remained after unequipping their tome");
             }
 
             if (scene("boss")) {

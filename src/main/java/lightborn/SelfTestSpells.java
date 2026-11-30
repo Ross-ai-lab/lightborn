@@ -1054,6 +1054,23 @@ final class SelfTestSpells {
             double bite = Math.max(1, Spells.damage(caster, Spell.SPIRIT_WOLVES));
             var wolves = level.getEntitiesOfClass(SpiritWolf.class, new AABB(base).inflate(6));
             var hit = level.damageSources().generic();
+            var priorMainHand = caster.getMainHandItem();
+            caster.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            check(
+                    "spirit_wolves_ignore_owner_punches",
+                    wolves.size() == 2
+                            && wolves.stream().allMatch(wolf -> {
+                                float health = wolf.getHealth();
+                                var click = net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT
+                                        .invoker()
+                                        .interact(caster, level, InteractionHand.MAIN_HAND, wolf, null);
+                                return click == net.minecraft.world.InteractionResult.FAIL
+                                        && !wolf.hurtServer(
+                                                level, level.damageSources().playerAttack(caster), 1)
+                                        && wolf.getHealth() == health;
+                            }),
+                    wolves.size() + " wolves");
+            caster.setItemInHand(InteractionHand.MAIN_HAND, priorMainHand);
             check(
                     "spirit_wolf_damage_is_silent",
                     wolves.size() == 2
@@ -1104,8 +1121,39 @@ final class SelfTestSpells {
                     "spell_spirit_wolves_pack",
                     ok[2] && recast && alive == 2 && listed == 2,
                     "recast keeps two=" + ok[2] + " after a fall=" + alive + " listed=" + listed);
-            for (SpiritWolf w : level.getEntitiesOfClass(SpiritWolf.class, new AABB(base).inflate(40))) w.discard();
-            caster.removeAttached(ModData.BOUND_WOLVES);
+            var stone = new ItemStack(Spellstone.ITEM);
+            Spellstone.store(stone, List.of(ItemStack.EMPTY, caster.getOffhandItem()));
+            caster.setItemInHand(InteractionHand.OFF_HAND, stone);
+            SummonSpells.tickWolves();
+            boolean slotted = SummonSpells.live("wolves") == 2;
+            Spellstone.store(stone, List.of());
+            SummonSpells.tickWolves();
+            check(
+                    "spirit_wolves_fade_when_their_spellstone_tome_leaves",
+                    slotted
+                            && SummonSpells.live("wolves") == 0
+                            && Command.roster(caster).stream().noneMatch(Command.Bond::wolf),
+                    slotted);
+
+            ready.run();
+            boolean loose = castTome(Spell.SPIRIT_WOLVES);
+            caster.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            SummonSpells.tickWolves();
+            check(
+                    "spirit_wolves_fade_when_the_offhand_tome_leaves",
+                    loose
+                            && SummonSpells.live("wolves") == 0
+                            && Command.roster(caster).stream().noneMatch(Command.Bond::wolf),
+                    loose);
+
+            caster.setAttached(ModData.BOUND_WOLVES, List.of(java.util.UUID.randomUUID()));
+            Command.roster(caster);
+            SummonSpells.dismissUnequippedWolves(caster);
+            check(
+                    "spirit_wolves_clear_unloaded_bonds_on_unequip",
+                    caster.getAttachedOrElse(ModData.BOUND_WOLVES, List.of()).isEmpty()
+                            && Command.roster(caster).stream().noneMatch(Command.Bond::wolf),
+                    null);
             SpellSchools.clear();
             sweep.run();
         });
