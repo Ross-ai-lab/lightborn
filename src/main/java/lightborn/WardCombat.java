@@ -26,7 +26,7 @@ public final class WardCombat {
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register(
                 (e, source, amount) -> !SummonSpells.friendlyFire(e, source));
         AttackEntityCallback.EVENT.register((p, l, h, target, hit) -> {
-            if (target instanceof SpiritWolf wolf && wolf.blocksPunch(p)) return InteractionResult.FAIL;
+            if (target instanceof SpiritWolf wolf && wolf.blocksMelee(p)) return InteractionResult.FAIL;
             if (p instanceof ServerPlayer s && LightWards.blocked(target) && inside(s)) {
                 warn(s);
                 return InteractionResult.FAIL;

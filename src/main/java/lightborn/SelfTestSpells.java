@@ -1055,19 +1055,39 @@ final class SelfTestSpells {
             var wolves = level.getEntitiesOfClass(SpiritWolf.class, new AABB(base).inflate(6));
             var hit = level.damageSources().generic();
             var priorMainHand = caster.getMainHandItem();
-            caster.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            var meleeTypes = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE);
             check(
-                    "spirit_wolves_ignore_owner_punches",
+                    "spirit_wolves_block_owner_melee_with_every_held_item",
                     wolves.size() == 2
                             && wolves.stream().allMatch(wolf -> {
                                 float health = wolf.getHealth();
-                                var click = net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT
-                                        .invoker()
-                                        .interact(caster, level, InteractionHand.MAIN_HAND, wolf, null);
-                                return click == net.minecraft.world.InteractionResult.FAIL
-                                        && !wolf.hurtServer(
-                                                level, level.damageSources().playerAttack(caster), 1)
-                                        && wolf.getHealth() == health;
+                                for (var held : List.of(
+                                        ItemStack.EMPTY,
+                                        new ItemStack(Items.DIAMOND_SWORD),
+                                        new ItemStack(Items.IRON_AXE),
+                                        new ItemStack(Items.TORCH))) {
+                                    caster.setItemInHand(InteractionHand.MAIN_HAND, held);
+                                    var click = net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT
+                                            .invoker()
+                                            .interact(caster, level, InteractionHand.MAIN_HAND, wolf, null);
+                                    if (click != net.minecraft.world.InteractionResult.FAIL
+                                            || wolf.hurtServer(
+                                                    level, level.damageSources().playerAttack(caster), 1)) return false;
+                                }
+                                for (var type : List.of(
+                                        net.minecraft.world.damagesource.DamageTypes.MACE_SMASH,
+                                        net.minecraft.world.damagesource.DamageTypes.SPEAR)) {
+                                    caster.setItemInHand(
+                                            InteractionHand.MAIN_HAND,
+                                            new ItemStack(
+                                                    type == net.minecraft.world.damagesource.DamageTypes.MACE_SMASH
+                                                            ? Items.MACE
+                                                            : Items.IRON_SPEAR));
+                                    var melee = new net.minecraft.world.damagesource.DamageSource(
+                                            meleeTypes.getOrThrow(type), caster);
+                                    if (wolf.hurtServer(level, melee, 1)) return false;
+                                }
+                                return wolf.getHealth() == health;
                             }),
                     wolves.size() + " wolves");
             caster.setItemInHand(InteractionHand.MAIN_HAND, priorMainHand);

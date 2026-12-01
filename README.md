@@ -827,7 +827,7 @@ world turns into a Water Splash tome, wear and all, the moment it is in an inven
 - **Water Splash:** A wave bursts from you across a 70-degree arc and runs 8 blocks, a block a tick, hugging the ground: every creature it reaches is struck once, put out and thrown back; fire-born (blaze, magma cube, strider) and water-shy (enderman) creatures take double. It puts out fire and campfires, turns lava it crosses to obsidian (a source) or cobblestone (a flow), and puts you out.
 - **Spirit Wolves:** Two glowing blue wolves with 40 health hunt monsters within 16 blocks of you. They sit, follow, and
   teleport like tame wolves, and their bite uses the spell's damage. Casting again recalls and heals them or fills an empty
-  place in the pack. An owner's bare-handed punches are blocked. Removing the tome from the off hand or the held
+  place in the pack. The owner's direct melee attacks are blocked with an empty hand or any held item. Removing the tome from the off hand or the held
   Spellstone dismisses the pack and frees its Command slots, including wolves in unloaded chunks.
   The voice tracks preserve real barks, growls and a howl with a short, quiet echo. The movement and fade cues use soft
   Foley. Damage is silent, including falls, lava, and wolf armor damage. `tools/make_spirit_wolf_audio.py` reads the

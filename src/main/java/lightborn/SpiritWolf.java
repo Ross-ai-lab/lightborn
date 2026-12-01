@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -34,18 +33,15 @@ public class SpiritWolf extends Wolf {
         super(type, level);
     }
 
-    boolean blocksPunch(Player player) {
+    boolean blocksMelee(Player player) {
         var owner = getOwnerReference();
-        return owner != null
-                && owner.getUUID().equals(player.getUUID())
-                && player.getMainHandItem().isEmpty();
+        return owner != null && owner.getUUID().equals(player.getUUID());
     }
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        if (source.getDirectEntity() instanceof Player player
-                && source.is(DamageTypes.PLAYER_ATTACK)
-                && blocksPunch(player)) return false;
+        if (source.getDirectEntity() instanceof Player player && Crits.isMelee(source) && blocksMelee(player))
+            return false;
         return super.hurtServer(level, source, damage);
     }
 
