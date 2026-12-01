@@ -634,8 +634,12 @@ final class SelfTestPhaseSix {
                     entries.stream().anyMatch(w -> w.value().type() == kind && w.weight() > 0),
                     entries);
         }
+        var ingredientMobs = ModEntities.EGGS.entrySet().stream()
+                .filter(entry -> !(entry.getValue() instanceof RoamingBossEgg))
+                .map(Map.Entry::getKey)
+                .toList();
         boolean tables = true;
-        for (String kind : ModEntities.EGGS.keySet())
+        for (String kind : ingredientMobs)
             try (var stream = SelfTestPhaseSix.class.getResourceAsStream(
                     "/data/lightborn/loot_table/entities/" + kind + ".json")) {
                 tables &= stream != null
@@ -647,8 +651,8 @@ final class SelfTestPhaseSix {
             }
         check(
                 "regional_and_legacy_ingredient_tables",
-                tables && ModEntities.EGGS.size() == 26, // + the Dark Phantom, - the Spider Zombie (owner, 2026-11-18)
-                ModEntities.EGGS.size() + " eggs, tables " + tables);
+                tables && ingredientMobs.size() == 26,
+                ingredientMobs.size() + " ingredient mob eggs, tables " + tables);
     }
 
     private void castBasics(Runnable done) {

@@ -33,6 +33,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.sounds.SoundEventListener;
 import net.minecraft.core.BlockPos;
@@ -52,6 +53,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -158,6 +160,7 @@ public class VisualTest implements FabricClientGameTest {
             "spirit_wolves",
             "roaming_bosses",
             "ancient_bosses",
+            "roaming_boss_eggs",
             "boss",
             "encounter",
             "spellstone",
@@ -2014,6 +2017,45 @@ public class VisualTest implements FabricClientGameTest {
                                         mc.player.getBoundingBox().inflate(18))
                                 .isEmpty()),
                         "The Spirit Wolves remained after unequipping their tome");
+            }
+
+            if (scene("roaming_boss_eggs")) {
+                fresh(ctx, sp, 6000, false);
+                var eggs = List.of("brambleback", "veyra", "asterion", "osskara");
+                var previousHotbar = sp.getServer().computeOnServer(server -> {
+                    var p = player(server);
+                    p.setGameMode(GameType.CREATIVE);
+                    var previous = new ArrayList<ItemStack>();
+                    for (int slot = 0; slot < eggs.size(); slot++) {
+                        previous.add(p.getInventory().getItem(slot).copy());
+                        p.getInventory().setItem(slot, new ItemStack(ModEntities.EGGS.get(eggs.get(slot))));
+                    }
+                    return previous;
+                });
+                ctx.waitTicks(10);
+                ctx.getInput().pressKey(InputConstants.KEY_E);
+                ctx.waitTicks(10);
+                Soft.require(
+                        ctx.computeOnClient(mc -> {
+                            if (!(mc.gui.screen() instanceof CreativeModeInventoryScreen)) return false;
+                            var tab = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(Identifier.parse("lightborn:items"));
+                            return eggs.stream().allMatch(id -> {
+                                var egg = ModEntities.EGGS.get(id);
+                                return tab.getDisplayItems().stream().anyMatch(stack -> stack.is(egg))
+                                        && CreativeModeTabs.searchTab().getDisplayItems().stream()
+                                                .anyMatch(stack -> stack.is(egg));
+                            });
+                        }),
+                        "A roaming boss egg is missing from the Lightborn tab or Creative search");
+                ctx.takeScreenshot("lightborn_roaming_boss_eggs");
+                ctx.setScreen(() -> null);
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    for (int slot = 0; slot < previousHotbar.size(); slot++) {
+                        p.getInventory().setItem(slot, previousHotbar.get(slot));
+                    }
+                    p.setGameMode(GameType.SURVIVAL);
+                });
             }
 
             if (scene("ancient_bosses")) {

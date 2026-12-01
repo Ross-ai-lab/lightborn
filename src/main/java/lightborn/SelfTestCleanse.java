@@ -9,6 +9,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -29,12 +30,14 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Self-test checks for moon nights, the Cleanse, named bosses and the Chest of Light ward. */
@@ -146,6 +149,7 @@ final class SelfTestCleanse {
             level.setBlockAndUpdate(chest, Blocks.AIR.defaultBlockState());
             testBossRoster(center, box, first, now);
             testRoamingBosses(center);
+            testRoamingBossEggs(center.offset(9, 0, 0));
             level.setBlockAndUpdate(chest, ModItems.LIGHT_CHEST.defaultBlockState());
             // Exercise the boundary with an upgraded ward as well as the starting ward.
             first.setAttached(ModData.WARD_TIER, 2);
@@ -158,6 +162,50 @@ final class SelfTestCleanse {
             level.setBlockAndUpdate(chest, Blocks.AIR.defaultBlockState());
             check("moon_ward_removed", !LightWards.covers(level, first.blockPosition()), null);
             level.clockManager().setTotalTicks(clock, originalTime);
+        }
+    }
+
+    private static void testRoamingBossEggs(BlockPos feet) {
+        BlockPos ground = feet.below();
+        var hit = new BlockHitResult(Vec3.atBottomCenterOf(feet), Direction.UP, ground, false);
+        var nearby = new AABB(feet).inflate(4, 8, 4);
+        for (BossKind kind : BossKind.ALL) {
+            if (!kind.roams()) continue;
+            var egg = new ItemStack(ModEntities.EGGS.get(kind.id));
+            var context = new UseOnContext(level, null, InteractionHand.MAIN_HAND, egg, hit);
+            boolean used = egg.getItem().useOn(context).consumesAction();
+            var mobs = level.getEntitiesOfClass(Mob.class, nearby, mob -> mob.getType() == kind.body());
+            var boss = mobs.size() == 1 ? mobs.getFirst() : null;
+            var encounter = Bosses.identity(boss);
+            check(
+                    kind.id + "_egg_spawns_the_full_named_encounter",
+                    used
+                            && egg.isEmpty()
+                            && encounter != null
+                            && encounter.kind() == kind
+                            && Monsters.info(boss).rank() == MonsterInfo.BOSS
+                            && boss.getName().getString().equals(kind.title)
+                            && boss.getHealth() == boss.getMaxHealth(),
+                    "mobs=" + mobs.size() + ", encounter=" + encounter);
+            mobs.forEach(Mob::discard);
+        }
+
+        // Asterion's centre fits, but its wide body would intersect this block.
+        BlockPos obstruction = feet.east(2);
+        var previous = level.getBlockState(obstruction);
+        level.setBlockAndUpdate(obstruction, Blocks.STONE.defaultBlockState());
+        try {
+            var egg = new ItemStack(ModEntities.EGGS.get(BossKind.ASTERION.id));
+            var context = new UseOnContext(level, null, InteractionHand.MAIN_HAND, egg, hit);
+            var result = egg.getItem().useOn(context);
+            var mobs = level.getEntitiesOfClass(Mob.class, nearby, mob -> mob.getType() == BossKind.ASTERION.body());
+            check(
+                    "giant_boss_egg_rejects_an_obstruction_and_keeps_the_egg",
+                    !result.consumesAction() && egg.getCount() == 1 && mobs.isEmpty(),
+                    result);
+            mobs.forEach(Mob::discard);
+        } finally {
+            level.setBlockAndUpdate(obstruction, previous);
         }
     }
 

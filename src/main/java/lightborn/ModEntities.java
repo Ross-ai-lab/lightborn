@@ -250,6 +250,16 @@ public final class ModEntities {
         egg("deep_stalker_spider", DEEP_STALKER_SPIDER);
         egg("drowned_captain", DROWNED_CAPTAIN);
         egg("bat_zombie", BAT_ZOMBIE);
+        for (BossKind kind : BossKind.ALL) {
+            if (kind.roams()) {
+                EGGS.put(
+                        kind.id,
+                        ModItems.register(
+                                kind.id + "_spawn_egg",
+                                properties -> new RoamingBossEgg(properties, kind),
+                                new Item.Properties()));
+            }
+        }
 
         var zombieBiomes = BiomeSelectors.spawnsOneOf(EntityTypes.ZOMBIE);
         BiomeModifications.addSpawn(zombieBiomes, MobCategory.MONSTER, DARKNESS_ZOMBIE, 95, 2, 4);

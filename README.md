@@ -2009,6 +2009,8 @@ faster, and shorten the interval between abilities. Orvane the Last Scribe belon
 Give the boss substantial scale, a hitbox that follows its body, and movement that reflects its anatomy. Design its
 attacks around that anatomy and show players what to dodge. A texture swap on a zombie, skeleton, or other familiar
 mob fails the model requirement. Check its silhouette, size, and attack cues in the Minecraft client before shipping.
+Every new boss must ship with its own Creative spawn egg for testing. The egg must summon the full encounter with
+its name, boss bar, moves, phases, and loot. Test the egg by using it on open ground.
 
 | Boss | Body | Moves | Trophy |
 |---|---|---|---|
@@ -2037,6 +2039,9 @@ mob fails the model requirement. Check its silhouette, size, and attack cues in 
   skeletons use the shared Command budget and are raised only when capacity is available.
 
 ### Overworld roamers
+
+Use the Brambleback, Veyra, Asterion, and Osskara Spawn Eggs in the Lightborn Creative tab to summon these four
+bosses on demand. Give Asterion and Osskara seven blocks of room across and overhead.
 
 | Boss | Where to look | How to fight |
 |---|---|---|
