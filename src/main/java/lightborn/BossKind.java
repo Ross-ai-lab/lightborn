@@ -10,16 +10,15 @@ import net.minecraft.world.entity.Mob;
 
 /** Fixed roster. The order is the scheduled Hunt progression. */
 enum BossKind {
-    GORATH("gorath", "Gorath the Unbroken", "unbroken_plate", () -> ModEntities.GIANT_ZOMBIE),
-    VEXMORA("vexmora", "Vexmora, Bonecaller", "bonecallers_staff", () -> ModEntities.DEADEYE_SKELETON),
-    MAELIS("maelis", "Maelis the Weaver", "silkstep_boots", () -> ModEntities.WEAVER_SPIDER),
-    SYRITH("syrith", "Syrith the Undying", "syriths_fang", () -> ModEntities.VAMPIRE_ZOMBIE),
-    OZRIK("ozrik", "Ozrik Ashbringer", "ashbringer", () -> ModEntities.EMBER_SKELETON),
-    NYX("nyx", "Nyx, Herald of the Dark Moon", "tome_eclipse", () -> ModEntities.DARKNESS_ZOMBIE),
-    BRAMBLEBACK("brambleback", "Brambleback, the Briar King", "", () -> ModEntities.BRIAR_RAVAGER),
-    VEYRA("veyra", "Veyra, the Stormbound", "", () -> ModEntities.STORM_SKELETON),
-    ASTERION("asterion", "Asterion, the Fallen Orrery", "", () -> ModEntities.FALLEN_ORRERY),
-    OSSKARA("osskara", "Osskara, the Walking Mausoleum", "", () -> ModEntities.WALKING_MAUSOLEUM);
+    GORATH("gorath", "The Unbroken", "unbroken_plate", () -> ModEntities.GIANT_ZOMBIE),
+    VEXMORA("vexmora", "Bonecaller", "bonecallers_staff", () -> ModEntities.DEADEYE_SKELETON),
+    MAELIS("maelis", "The Weaver", "silkstep_boots", () -> ModEntities.WEAVER_SPIDER),
+    SYRITH("syrith", "The Undying", "syriths_fang", () -> ModEntities.VAMPIRE_ZOMBIE),
+    OZRIK("ozrik", "Ashbringer", "ashbringer", () -> ModEntities.EMBER_SKELETON),
+    NYX("nyx", "Moon Herald", "tome_eclipse", () -> ModEntities.DARKNESS_ZOMBIE),
+    BRAMBLEBACK("brambleback", "The Briar King", "", () -> ModEntities.BRIAR_RAVAGER),
+    ASTERION("asterion", "Fallen Orrery", "", () -> ModEntities.FALLEN_ORRERY),
+    OSSKARA("osskara", "Walking Mausoleum", "", () -> ModEntities.WALKING_MAUSOLEUM);
 
     static final List<BossKind> ROSTER = List.of(GORATH, VEXMORA, MAELIS, SYRITH, OZRIK, NYX);
     static final List<BossKind> ALL = List.of(values());
@@ -45,7 +44,7 @@ enum BossKind {
     }
 
     boolean roams() {
-        return this == BRAMBLEBACK || this == VEYRA || ancient();
+        return this == BRAMBLEBACK || ancient();
     }
 
     boolean ancient() {

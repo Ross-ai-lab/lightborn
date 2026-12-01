@@ -47,13 +47,7 @@ public final class BossHeads {
 
     static void init() {
         for (BossKind kind : BossKind.ALL) {
-            var key = ResourceKey.create(Registries.BLOCK, ModItems.id(id(kind)));
-            var props = BlockBehaviour.Properties.of()
-                    .setId(key)
-                    .strength(1.2f)
-                    .sound(SoundType.WOOD)
-                    .noOcclusion();
-            var block = Registry.register(BuiltInRegistries.BLOCK, key, new Head(props));
+            var block = registerHead(id(kind));
             BLOCKS.put(kind, block);
             String lore = "Trophy of " + kind.title + ".";
             ModItems.register(
@@ -69,6 +63,28 @@ public final class BossHeads {
                                             .withStyle(s ->
                                                     s.withItalic(false).withColor(ChatFormatting.LIGHT_PURPLE))))));
         }
+        // Keep earned plaques and their block states readable in older worlds.
+        var retired = registerHead("veyra_head");
+        var key = ResourceKey.create(Registries.ITEM, ModItems.id("veyra_head"));
+        Registry.register(
+                BuiltInRegistries.ITEM,
+                key,
+                new BlockItem(
+                        retired,
+                        new Item.Properties()
+                                .setId(key)
+                                .useBlockDescriptionPrefix()
+                                .rarity(Rarity.EPIC)));
+    }
+
+    private static Block registerHead(String id) {
+        var key = ResourceKey.create(Registries.BLOCK, ModItems.id(id));
+        var props = BlockBehaviour.Properties.of()
+                .setId(key)
+                .strength(1.2f)
+                .sound(SoundType.WOOD)
+                .noOcclusion();
+        return Registry.register(BuiltInRegistries.BLOCK, key, new Head(props));
     }
 
     public static boolean isHead(BlockState state) {

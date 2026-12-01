@@ -72,7 +72,6 @@ public final class ModEntities {
 
     public static EntityType<LightDragon> LIGHT_DRAGON;
     public static EntityType<BriarRavager> BRIAR_RAVAGER;
-    public static EntityType<StormSkeleton> STORM_SKELETON;
     public static EntityType<AncientBoss> FALLEN_ORRERY;
     public static EntityType<AncientBoss> WALKING_MAUSOLEUM;
     public static EntityType<WardAura> WARD_AURA;
@@ -137,7 +136,6 @@ public final class ModEntities {
                         .clientTrackingRange(12)
                         .build(dragonKey));
         BRIAR_RAVAGER = mob("briar_ravager", BriarRavager::new, BriarRavager::attributes, 1.95f, 2.2f, 1.6f);
-        STORM_SKELETON = mob("storm_skeleton", StormSkeleton::new, StormSkeleton::attributes, .6f, 1.99f, 1.74f);
         FALLEN_ORRERY = mob("fallen_orrery", AncientBoss::new, AncientBoss::attributes, 5.85f, 6.15f, 3.65f);
         WALKING_MAUSOLEUM = mob("walking_mausoleum", AncientBoss::new, AncientBoss::attributes, 5.55f, 6.05f, 3.85f);
         DARKNESS_ZOMBIE = zombie("darkness_zombie", DarknessZombie::new, Zombie::createAttributes, 1f);
@@ -250,15 +248,25 @@ public final class ModEntities {
         egg("deep_stalker_spider", DEEP_STALKER_SPIDER);
         egg("drowned_captain", DROWNED_CAPTAIN);
         egg("bat_zombie", BAT_ZOMBIE);
+        // Decode eggs already in older inventories, including Chest of Light storage.
+        var retiredEgg = ResourceKey.create(Registries.ITEM, ModItems.id("veyra_spawn_egg"));
+        Registry.register(
+                BuiltInRegistries.ITEM, retiredEgg, new SpawnEggItem(new Item.Properties().setId(retiredEgg)));
         for (BossKind kind : BossKind.ALL) {
-            if (kind.roams()) {
-                EGGS.put(
-                        kind.id,
-                        ModItems.register(
-                                kind.id + "_spawn_egg",
-                                properties -> new RoamingBossEgg(properties, kind),
-                                new Item.Properties()));
-            }
+            EGGS.put(
+                    kind.id,
+                    ModItems.register(
+                            kind.id + "_spawn_egg",
+                            properties -> new BossEgg(properties, kind),
+                            new Item.Properties()));
+        }
+        for (StoryBosses.Kind kind : StoryBosses.Kind.values()) {
+            EGGS.put(
+                    kind.id,
+                    ModItems.register(
+                            kind.id + "_spawn_egg",
+                            properties -> new BossEgg(properties, kind),
+                            new Item.Properties()));
         }
 
         var zombieBiomes = BiomeSelectors.spawnsOneOf(EntityTypes.ZOMBIE);

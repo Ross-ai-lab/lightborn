@@ -147,6 +147,7 @@ public final class Collection {
     static final Set<String> UNOBTAINABLE = Set.of(
             "lightborn:light_chest",
             "lightborn:creative_staff",
+            "lightborn:veyra_head",
             "lightborn:wardrobe",
             "minecraft:bedrock",
             "minecraft:budding_amethyst",

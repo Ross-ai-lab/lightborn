@@ -195,6 +195,7 @@ public final class Monsters {
         if (!isMonster(target)) amount *= (float) damageMultiplier(attacker);
         else if (SummonSpells.isThrall(attacker))
             amount *= (float) (damageMultiplier(attacker) * SummonSpells.THRALL_POWER);
+        if (Bosses.attacker(target, source) != null) amount *= Balance.BOSS_DAMAGE_FACTOR;
         amount = ArcaneSpells.wardSoak(target, source, amount);
         amount = Perks.incoming(target, source, amount);
         amount = Bosses.modifyDamage(target, amount);

@@ -160,7 +160,7 @@ public class VisualTest implements FabricClientGameTest {
             "spirit_wolves",
             "roaming_bosses",
             "ancient_bosses",
-            "roaming_boss_eggs",
+            "boss_eggs",
             "boss",
             "encounter",
             "spellstone",
@@ -2019,14 +2019,25 @@ public class VisualTest implements FabricClientGameTest {
                         "The Spirit Wolves remained after unequipping their tome");
             }
 
-            if (scene("roaming_boss_eggs")) {
+            if (scene("boss_eggs")) {
                 fresh(ctx, sp, 6000, false);
-                var eggs = List.of("brambleback", "veyra", "asterion", "osskara");
+                var eggs = List.of(
+                        "gorath",
+                        "vexmora",
+                        "maelis",
+                        "syrith",
+                        "ozrik",
+                        "nyx",
+                        "brambleback",
+                        "asterion",
+                        "osskara",
+                        "last_scribe",
+                        "bound_dragon");
                 var previousHotbar = sp.getServer().computeOnServer(server -> {
                     var p = player(server);
                     p.setGameMode(GameType.CREATIVE);
                     var previous = new ArrayList<ItemStack>();
-                    for (int slot = 0; slot < eggs.size(); slot++) {
+                    for (int slot = 0; slot < 9; slot++) {
                         previous.add(p.getInventory().getItem(slot).copy());
                         p.getInventory().setItem(slot, new ItemStack(ModEntities.EGGS.get(eggs.get(slot))));
                     }
@@ -2046,8 +2057,8 @@ public class VisualTest implements FabricClientGameTest {
                                                 .anyMatch(stack -> stack.is(egg));
                             });
                         }),
-                        "A roaming boss egg is missing from the Lightborn tab or Creative search");
-                ctx.takeScreenshot("lightborn_roaming_boss_eggs");
+                        "A boss egg is missing from the Lightborn tab or Creative search");
+                ctx.takeScreenshot("lightborn_boss_eggs");
                 ctx.setScreen(() -> null);
                 sp.getServer().runOnServer(server -> {
                     var p = player(server);
@@ -2104,39 +2115,38 @@ public class VisualTest implements FabricClientGameTest {
             }
 
             if (scene("roaming_bosses")) {
-                for (String kind : List.of("brambleback", "veyra")) {
-                    fresh(ctx, sp, 6000, false);
-                    boolean spawned = sp.getServer().computeOnServer(server -> {
-                        var p = player(server);
-                        var boss = Bosses.spawnNamed(p.level(), BlockPos.containing(field.add(9, 0, 0)), kind);
-                        if (boss == null) return false;
-                        boss.addTag("lightborn_visual_roamer");
-                        boss.setNoAi(true);
-                        boss.setYRot(90f);
-                        boss.setYHeadRot(90f);
-                        boss.setTarget(p);
-                        return true;
-                    });
-                    Soft.require(spawned, "Could not spawn roaming boss " + kind);
-                    ctx.getInput().lookAt(-90f, 0f);
-                    ctx.waitTicks(25);
-                    ctx.runOnClient(mc -> {
-                        mc.gui.hud.getChat().clearMessages(false);
-                        mc.gui.toastManager().clear();
-                    });
-                    ctx.takeScreenshot("lightborn_roaming_" + kind);
-                    ctx.waitTicks(kind.equals("veyra") ? 84 : 62);
-                    ctx.takeScreenshot("lightborn_roaming_" + kind + "_ability");
-                    sp.getServer().runOnServer(server -> {
-                        var p = player(server);
-                        p.level()
-                                .getEntitiesOfClass(
-                                        Mob.class,
-                                        p.getBoundingBox().inflate(35),
-                                        mob -> mob.entityTags().contains("lightborn_visual_roamer"))
-                                .forEach(Mob::discard);
-                    });
-                }
+                String kind = "brambleback";
+                fresh(ctx, sp, 6000, false);
+                boolean spawned = sp.getServer().computeOnServer(server -> {
+                    var p = player(server);
+                    var boss = Bosses.spawnNamed(p.level(), BlockPos.containing(field.add(9, 0, 0)), kind);
+                    if (boss == null) return false;
+                    boss.addTag("lightborn_visual_roamer");
+                    boss.setNoAi(true);
+                    boss.setYRot(90f);
+                    boss.setYHeadRot(90f);
+                    boss.setTarget(p);
+                    return true;
+                });
+                Soft.require(spawned, "Could not spawn roaming boss " + kind);
+                ctx.getInput().lookAt(-90f, 0f);
+                ctx.waitTicks(25);
+                ctx.runOnClient(mc -> {
+                    mc.gui.hud.getChat().clearMessages(false);
+                    mc.gui.toastManager().clear();
+                });
+                ctx.takeScreenshot("lightborn_roaming_" + kind);
+                ctx.waitTicks(62);
+                ctx.takeScreenshot("lightborn_roaming_" + kind + "_ability");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    Mob.class,
+                                    p.getBoundingBox().inflate(35),
+                                    mob -> mob.entityTags().contains("lightborn_visual_roamer"))
+                            .forEach(Mob::discard);
+                });
             }
 
             if (scene("boss")) {

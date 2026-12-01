@@ -1,7 +1,6 @@
 package lightborn.mixin;
 
 import lightborn.DarkNests;
-import lightborn.StormSkeleton;
 import net.minecraft.world.entity.Mob;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,6 +13,6 @@ abstract class NestGuardSunMixin {
     @Inject(method = "isSunBurnTick", at = @At("HEAD"), cancellable = true)
     private void lightborn$guardsSunproof(CallbackInfoReturnable<Boolean> cir) {
         var mob = (Mob) (Object) this;
-        if (mob instanceof StormSkeleton || mob.entityTags().contains(DarkNests.GUARD_TAG)) cir.setReturnValue(false);
+        if (mob.entityTags().contains(DarkNests.GUARD_TAG)) cir.setReturnValue(false);
     }
 }

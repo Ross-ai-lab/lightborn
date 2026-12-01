@@ -59,7 +59,7 @@ final class SelfTestFavours {
         // The 48 night kinds (owner, 2026-11-18) and every other monster in the game (2026-11-20).
         check(
                 "souls_every_monster_paged",
-                Souls.NIGHT_PAGES.size() == 48 && Souls.PAGES.size() == 132,
+                Souls.NIGHT_PAGES.size() == 48 && Souls.PAGES.size() == 131,
                 Souls.NIGHT_PAGES.size() + "+" + (Souls.PAGES.size() - Souls.NIGHT_PAGES.size()));
         // Every monster has a page and so a tier (owner, 2026-11-20: "all must be tiered").
         var untiered = new java.util.ArrayList<String>();
@@ -76,7 +76,7 @@ final class SelfTestFavours {
         for (var page : Souls.PAGES) perTier[page.weight()]++;
         check(
                 "souls_five_tiers",
-                perTier[1] == 62 && perTier[2] == 40 && perTier[3] == 16 && perTier[4] == 5 && perTier[5] == 9,
+                perTier[1] == 62 && perTier[2] == 39 && perTier[3] == 16 && perTier[4] == 5 && perTier[5] == 9,
                 java.util.Arrays.toString(perTier));
         var full = new Souls.Spirits(
                 java.util.Map.of("lightborn:giant_zombie", 1, "minecraft:zombie", 1, "minecraft:enderman", 1),
@@ -88,8 +88,8 @@ final class SelfTestFavours {
                         && full.fitted().ranks().size() == 3,
                 full.fitted());
         check(
-                "ten_mounted_heads",
-                BossHeads.BLOCKS.size() == 10
+                "nine_current_mounted_heads",
+                BossHeads.BLOCKS.size() == 9
                         && BossHeads.BLOCKS.values().stream().allMatch(b -> BossHeads.isHead(b.defaultBlockState())),
                 BossHeads.BLOCKS.size());
     }

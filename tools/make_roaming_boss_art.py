@@ -60,18 +60,6 @@ def bramble(files):
     eyes(skin, "briar_ravager", ((18, 29), (19, 29), (26, 29), (27, 29)), (242, 251, 143, 255))
 
 
-def storm(files):
-    skin = recolor(base(files, "skeleton/skeleton"), (15, 23, 54), (159, 194, 222))
-    draw = ImageDraw.Draw(skin)
-    # A split lightning sigil on the brow, and thin silver-blue cracks in the ribs.
-    draw.line([(13, 8), (12, 9), (13, 10), (11, 12)], fill=(44, 193, 224, 255))
-    draw.line([(22, 18), (23, 20), (21, 21), (23, 23), (22, 26)], fill=(82, 196, 232, 255))
-    draw.line([(41, 22), (44, 23), (42, 26), (45, 29)], fill=(63, 169, 217, 255))
-    draw.line([(5, 23), (6, 25), (5, 27), (7, 29)], fill=(38, 161, 213, 255))
-    eyes(skin, "storm_skeleton", ((9, 12), (10, 12), (13, 12), (14, 12)), (144, 253, 255, 255))
-
-
 if __name__ == "__main__":
     with ZipFile(sys.argv[1]) as jar:
         bramble(jar)
-        storm(jar)

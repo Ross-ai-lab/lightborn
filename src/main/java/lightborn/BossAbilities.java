@@ -69,7 +69,7 @@ final class BossAbilities {
                         Bosses.add(level, boss, ModEntities.DARKNESS_ZOMBIE, boss.position(), true);
                 } else gravity(level, boss, target.position());
             }
-            case BRAMBLEBACK, VEYRA -> RoamingBossMoves.cast(kind, move, level, boss, target);
+            case BRAMBLEBACK -> RoamingBossMoves.cast(move, level, boss, target);
             case ASTERION, OSSKARA -> AncientBossMoves.cast(kind, move, level, boss, target);
         }
     }
@@ -230,7 +230,7 @@ final class BossAbilities {
                 16,
                 () -> area(level, boss.position(), 7, p -> {
                     hit(level, boss, p, Balance.OZRIK_NOVA_HIT);
-                    p.igniteForSeconds(3);
+                    Bosses.ignite(boss, p, 3);
                 }));
     }
 
@@ -241,7 +241,7 @@ final class BossAbilities {
             if (boss.isAlive() && boss.level() == level)
                 area(level, at, 3, p -> {
                     hit(level, boss, p, Balance.OZRIK_METEOR_HIT);
-                    p.igniteForSeconds(4);
+                    Bosses.ignite(boss, p, 4);
                 });
         });
     }
@@ -261,7 +261,7 @@ final class BossAbilities {
                 for (ServerPlayer p : level.getEntitiesOfClass(
                         ServerPlayer.class, boss.getBoundingBox().inflate(12))) {
                     if (footprints.stream().noneMatch(at -> p.distanceToSqr(at) <= 2.25)) continue;
-                    if (hit(level, boss, p, Balance.OZRIK_TRAIL_HIT)) p.igniteForSeconds(2);
+                    if (hit(level, boss, p, Balance.OZRIK_TRAIL_HIT)) Bosses.ignite(boss, p, 2);
                 }
             });
         }

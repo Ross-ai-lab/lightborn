@@ -149,7 +149,9 @@ final class SelfTestCleanse {
             level.setBlockAndUpdate(chest, Blocks.AIR.defaultBlockState());
             testBossRoster(center, box, first, now);
             testRoamingBosses(center);
-            testRoamingBossEggs(center.offset(9, 0, 0));
+            testBossEggs(center.offset(9, 0, 0));
+            testStoryBossEggs(center.offset(9, 0, 0));
+            testBossRetreat(center.offset(9, 0, 0), first, second);
             level.setBlockAndUpdate(chest, ModItems.LIGHT_CHEST.defaultBlockState());
             // Exercise the boundary with an upgraded ward as well as the starting ward.
             first.setAttached(ModData.WARD_TIER, 2);
@@ -165,12 +167,11 @@ final class SelfTestCleanse {
         }
     }
 
-    private static void testRoamingBossEggs(BlockPos feet) {
+    private static void testBossEggs(BlockPos feet) {
         BlockPos ground = feet.below();
         var hit = new BlockHitResult(Vec3.atBottomCenterOf(feet), Direction.UP, ground, false);
         var nearby = new AABB(feet).inflate(4, 8, 4);
         for (BossKind kind : BossKind.ALL) {
-            if (!kind.roams()) continue;
             var egg = new ItemStack(ModEntities.EGGS.get(kind.id));
             var context = new UseOnContext(level, null, InteractionHand.MAIN_HAND, egg, hit);
             boolean used = egg.getItem().useOn(context).consumesAction();
@@ -209,32 +210,69 @@ final class SelfTestCleanse {
         }
     }
 
+    private static void testStoryBossEggs(BlockPos feet) {
+        var player = FakePlayer.get(
+                level, new GameProfile(UUID.fromString("140cd8d1-559f-4ecb-bdf7-f5a44477cc76"), "StoryEggTester"));
+        int ending = DragonStory.ending(level);
+        player.setPos(Vec3.atBottomCenterOf(feet.west(3)));
+        var bosses = new java.util.ArrayList<Mob>();
+        for (StoryBosses.Kind kind : StoryBosses.Kind.values()) {
+            var egg = new ItemStack(ModEntities.EGGS.get(kind.id));
+            BlockPos at = feet.south(kind.ordinal() * 9);
+            var hit = new BlockHitResult(Vec3.atBottomCenterOf(at), Direction.UP, at.below(), false);
+            var context = new UseOnContext(level, player, InteractionHand.MAIN_HAND, egg, hit);
+            boolean used = egg.getItem().useOn(context).consumesAction();
+            var mob = level
+                    .getEntitiesOfClass(
+                            Mob.class, new AABB(at).inflate(4, 8, 4), entity -> entity.getType() == kind.body())
+                    .stream()
+                    .findFirst()
+                    .orElse(null);
+            check(
+                    kind.id + "_egg_starts_a_story_practice_fight",
+                    used
+                            && egg.isEmpty()
+                            && mob != null
+                            && mob.getName().getString().equals(kind.title)
+                            && Monsters.info(mob).rank() == MonsterInfo.BOSS,
+                    mob);
+            if (mob != null) bosses.add(mob);
+        }
+        for (Mob boss : bosses) {
+            boss.hurtServer(level, level.damageSources().playerAttack(player), Float.MAX_VALUE);
+        }
+        check(
+                "story_egg_wins_do_not_advance_the_quest",
+                bosses.size() == 2
+                        && bosses.stream().noneMatch(Mob::isAlive)
+                        && DragonStory.ending(level) == ending
+                        && !DragonStory.hasFlag(player, 16),
+                bosses);
+        bosses.forEach(Mob::discard);
+    }
+
     private static void testRoamingBosses(BlockPos center) {
         BlockPos at = center.offset(9, 0, 0);
         var nether = level.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
         boolean outside = !RoamingBosses.validSite(nether, at);
         var briar = Bosses.spawnNamed(level, at, "brambleback");
-        var storm = Bosses.spawnNamed(level, at.offset(-7, 0, 9), "veyra");
+        var retired = Bosses.spawnNamed(level, at.offset(-7, 0, 9), "veyra");
         boolean bodies = briar instanceof BriarRavager
-                && storm instanceof StormSkeleton
+                && briar.getName().getString().equals("The Briar King")
                 && Bosses.identity(briar).kind() == BossKind.BRAMBLEBACK
-                && Bosses.identity(storm).kind() == BossKind.VEYRA
+                && retired == null
+                && !ModEntities.EGGS.containsKey("veyra")
                 && BossKind.ROSTER.stream().noneMatch(BossKind::roams);
         check(
                 "roaming_bosses_have_distinct_bodies_and_overworld_spacing",
                 bodies
                         && outside
                         && !RoamingBosses.validSite(level, at)
-                        && BossHeads.BLOCKS.containsKey(BossKind.BRAMBLEBACK)
-                        && BossHeads.BLOCKS.containsKey(BossKind.VEYRA),
+                        && BossHeads.BLOCKS.containsKey(BossKind.BRAMBLEBACK),
                 "bodies=" + bodies + ", Overworld only=" + outside);
         if (briar != null) {
             briar.discard();
             Bosses.untrack(briar);
-        }
-        if (storm != null) {
-            storm.discard();
-            Bosses.untrack(storm);
         }
         var orrery = Bosses.spawnNamed(level, at, "asterion");
         var mausoleum = Bosses.spawnNamed(level, at.offset(-12, 0, 8), "osskara");
@@ -261,10 +299,8 @@ final class SelfTestCleanse {
         check(
                 "roaming_boss_telegraphs_leave_dodge_space",
                 RoamingBossMoves.inLane(start.add(4, 0, .7), start, end, 1.25)
-                        && !RoamingBossMoves.inLane(start.add(4, 0, 1.7), start, end, 1.25)
-                        && RoamingBossMoves.onWave(start.add(5, 0, 0), start, 5)
-                        && !RoamingBossMoves.onWave(start.add(5, 1, 0), start, 5),
-                "side-step charge and jump the storm wave");
+                        && !RoamingBossMoves.inLane(start.add(4, 0, 1.7), start, end, 1.25),
+                "side-step charge");
         check(
                 "ancient_boss_attacks_leave_center_and_corner_routes",
                 AncientBossMoves.inCorona(start.add(5, 0, 0), start)
@@ -272,6 +308,27 @@ final class SelfTestCleanse {
                         && AncientBossMoves.onBellFront(start.add(5, 0, 2), start, 5)
                         && !AncientBossMoves.onBellFront(start.add(5, 0, 5), start, 5),
                 "the corona leaves its center free and the bell front leaves the diagonals clear");
+    }
+
+    private static void testBossRetreat(BlockPos at, ServerPlayer first, ServerPlayer second) {
+        var boss = Bosses.spawnNamed(level, at, "brambleback");
+        check("retreat_test_boss_spawned", boss != null, at);
+        if (boss == null) return;
+        var hit = level.damageSources().mobAttack(boss);
+        Bosses.rememberDeath(first, hit);
+        boolean firstLossKeepsBoss = boss.isAlive() && Bosses.revengeFor(first) != null;
+        Bosses.rememberDeath(second, hit);
+        boolean separatePlayers = boss.isAlive() && Bosses.revengeFor(second) != null;
+        Bosses.rememberDeath(first, level.damageSources().indirectMagic(boss, boss));
+        check(
+                "boss_retreats_after_two_losses_by_the_same_player",
+                firstLossKeepsBoss && separatePlayers && boss.isRemoved() && Bosses.revengeFor(first) == null,
+                "first loss=" + firstLossKeepsBoss + ", separate players=" + separatePlayers);
+        second.removeAttached(ModData.BOSS_GRUDGE);
+        if (!boss.isRemoved()) {
+            Bosses.untrack(boss);
+            boss.discard();
+        }
     }
 
     private static void testBossRoster(BlockPos center, AABB box, FakePlayer hunter, long now) {

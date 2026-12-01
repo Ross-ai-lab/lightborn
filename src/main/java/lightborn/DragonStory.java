@@ -285,10 +285,10 @@ public final class DragonStory {
             if (p.getAttachedOrElse(ModData.HUNTS_CLEARED, 0L) > 0) flag(p, 32);
             if (p.getAttachedOrElse(ModData.HUNTS_CLEARED, 0L) >= Balance.STORY_ASH_LANTERN_CLEANSES) flag(p, 64);
             if (inStructure(p, "strongholds")) flag(p, 8);
-            if (chapters(p) >= 6
-                    && !hasFlag(p, 16)
-                    && p.level().dimension() == Level.NETHER
-                    && inStructure(p, "fortresses")) StoryBosses.scribe(p);
+            if (chapters(p) >= 6 && !hasFlag(p, 16)) {
+                if (p.level().dimension() == Level.NETHER && inStructure(p, "fortresses")) StoryBosses.scribe(p);
+                else p.removeAttached(StoryBosses.SCRIBE_RETREATED);
+            }
             if (chapters(p) >= 8 && ending(p.level()) == 0 && p.level().dimension() == Level.OVERWORLD) prepareGate(p);
             if (LightDragons.night(p.level())
                     && ending(p.level()) != 3

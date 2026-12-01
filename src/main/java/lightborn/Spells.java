@@ -75,7 +75,6 @@ public final class Spells {
         }
         // Echo Step and Return Trip can bypass the cooldown once within their window.
         var mainHand = player.getMainHandItem();
-        if (mainHand.is(ModItems.CREATIVE_STAFF) && !player.isCreative()) return false;
         boolean echo = Perks.free(player, spell);
         if (player.getCooldowns().isOnCooldown(tome) && !echo && !StaffItem.skipsCooldown(player)) return false;
         if (spell.kind == Spell.Kind.ATTACK && spell.baseDamage > 0 && WardCombat.inside(player)) {

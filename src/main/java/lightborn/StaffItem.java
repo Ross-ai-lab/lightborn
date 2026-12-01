@@ -42,7 +42,7 @@ public class StaffItem extends Item {
     }
 
     static boolean skipsCooldown(Player player) {
-        return player.isCreative() && player.getMainHandItem().is(ModItems.CREATIVE_STAFF);
+        return player.getMainHandItem().is(ModItems.CREATIVE_STAFF);
     }
 
     @Override
@@ -53,7 +53,7 @@ public class StaffItem extends Item {
             Consumer<Component> out,
             TooltipFlag flag) {
         if (stack.is(ModItems.CREATIVE_STAFF))
-            out.accept(Component.literal("Creative mode · No spell cooldown").withStyle(ChatFormatting.LIGHT_PURPLE));
+            out.accept(Component.literal("No spell cooldown").withStyle(ChatFormatting.LIGHT_PURPLE));
         if (BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(ModItems.id("bone_staff")))
             out.accept(Component.literal("While carried: +2 Command").withStyle(ChatFormatting.LIGHT_PURPLE));
     }
@@ -61,7 +61,6 @@ public class StaffItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        if (player.getMainHandItem().is(ModItems.CREATIVE_STAFF) && !player.isCreative()) return InteractionResult.FAIL;
         ItemStack off = player.getOffhandItem();
         boolean stone = Spellstone.is(off);
         ItemStack tome = Spellstone.rightClick(player);

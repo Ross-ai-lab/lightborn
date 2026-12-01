@@ -671,9 +671,9 @@ its key is held (the same wind ring and breath) and throws on release or at full
 tome keeps its place in it, so scrolling back returns the tome before. A small strip of every carried tome shows
 above the hotbar, the held one framed in gold and named, and fades after about two seconds; no screen opens. An empty
 off hand takes up the first tome; a shield, totem or other non-tome in the off hand is never swapped out.
-The cooldown is a vanilla item cooldown on the tome (swept over its slot). The Creative Staff is in Lightborn's
-creative inventory. In Creative it bypasses all spell cooldowns, including ones already running. The staff cannot cast
-in survival and does not count toward the Collection. **A tome lasts forever** (owner,
+The cooldown is a vanilla item cooldown on the tome (swept over its slot). The Creative Staff comes from Lightborn's
+Creative inventory. It works in Survival and Creative and bypasses all spell cooldowns, including ones already running.
+It costs the spell's usual mana and stays outside the Collection. **A tome lasts forever** (owner,
 2026-11-16): no durability, no wear, no repair, one per slot. Tomes are not enchantable.
 In the inventory a tome is a closed book; held, it is a small open book (`items/tome_*.json` switches model
 by display context).
@@ -1291,10 +1291,10 @@ pierces three creatures. An awakened tome gains a glint and a new name.
 The **Book of Souls** is a **tier-3 tome** (owner, 2026-11-18: no longer given at the start), found like any other:
 dropped by tier-3 monsters and up, in chests and the shop, or crafted; like every tome it never wears out. The chest's
 Spirits tab appears once one has been carried. It casts like any tome:
-100 mana, 20-second cooldown. It knows **every monster in the game, 132 kinds** (owner, 2026-11-20: "all must be
+100 mana, 20-second cooldown. It knows **every monster in the game, 131 kinds** (owner, 2026-11-20: "all must be
 tiered", each a page): the **48 night kinds** (vanilla's ten, Lightborn's eleven variants, the Drowned Captain, the Dark
 Phantom, the twelve giants, the two companion mods' eleven mutants; every Overworld fountain's guard is drawn from
-these, `Souls.NIGHT_PAGES`) and **79 others** (the rest of vanilla's monsters from the Piglin to the Warden, Wither and
+these, `Souls.NIGHT_PAGES`) and **83 others** (the rest of vanilla's monsters from the Piglin to the Warden, Wither and
 Ender Dragon, and every companion mod's), each placed in one of **five tiers** (below). **Every monster's numbers live
 in one small file, `src/main/resources/lightborn/monsters.json`** (owner, 2026-11-20: "so we can retier easily later"):
 one line per kind with its health, armour, one Normal hit, its fight-changing power (0 or 1), what it does, and where
@@ -1314,7 +1314,7 @@ the Sparks it pays, the gear and tomes it may drop, and when it may guard a Dark
 | Tier | Kinds | Kills for its spirit | Book slots | Pays | Dark Fountains |
 |---|---|---|---|---|---|
 | 1 | Zombie, Husk, Drowned, Skeleton, Stray, Bogged, Parched, Spider, Cave Spider, Creeper, Crawler, Darkness Zombie, Vampire Zombie, Frostbitten Zombie, Mire Zombie, Ember Skeleton, Dune Skeleton, Weaver Spider, Hunter Spider, Canopy Spider, Deep Stalker, Zombie Villager, Pillager, Slime, Sulfur Cube, Silverfish, Endermite, Zombie Horse, Camel Husk, Zombie Nautilus, Bat Zombie, Endersoul Clone, Explorer, Bloated Corpse, Soul Stealer, Tropical Spider, Cave Creeper, Toxic Slime, Lava Slime, Nightmare, Gelid, Thicket, Verdant, Murk, Venomous Zombie, Snowy Zombie, Frozen Zombie (Nemo's), Venomous Skeleton, Snowy Skeleton, Frozen Skeleton, Crimson Skeleton, Warped Skeleton, Venomous Spider, Snowy Spider, Frozen Spider, Snow Spider, Ice Spider, Sand Spider, Venomous Creeper, Snowy Creeper, Frozen Creeper, Scorched Creeper (62) | 40 | 1 | 1–2 Sparks, 10% for two | starting roster |
-| 2 | Deadeye Skeleton, Enderman, Witch, Drowned Captain, Dark Phantom, Blister Zombie, Split Head Zombie, Rotten Mutant, Giant Bogged, Giant Parched, Giant Spider, Giant Cave Spider, Piglin, Corsair, Frozen Zombie (Mob Variants), Armored Spider, Infected Piglin, Zombified Piglin, Wither Skeleton, Vindicator, Vex, Phantom, Blaze, Ghast, Breeze, Magma Cube, Guardian, Shulker, Hoglin, Zoglin, Creaking, Forgotten, Undead Warrior, Illusioner (Friends & Foes), Iceologer, Barnacle, Orvane, the Last Scribe, Keeper's Hound, Giant, Storm Skeleton (40) | 30 | 2 | 2–4 Sparks | starting roster |
+| 2 | Deadeye Skeleton, Enderman, Witch, Drowned Captain, Dark Phantom, Blister Zombie, Split Head Zombie, Rotten Mutant, Giant Bogged, Giant Parched, Giant Spider, Giant Cave Spider, Piglin, Corsair, Frozen Zombie (Mob Variants), Armored Spider, Infected Piglin, Zombified Piglin, Wither Skeleton, Vindicator, Vex, Phantom, Blaze, Ghast, Breeze, Magma Cube, Guardian, Shulker, Hoglin, Zoglin, Creaking, Forgotten, Undead Warrior, Illusioner (Friends & Foes), Iceologer, Barnacle, Last Scribe, Keeper's Hound, Giant (39) | 30 | 2 | 2–4 Sparks | starting roster |
 | 3 | Giant Zombie, Giant Skeleton, Giant Stray, Giant Husk, Giant Drowned, Giant Creeper, Giant Witch, Spitter, Illusioner, Evoker, Piglin Brute, Executioner, Infected Piglin Brute, Zombified Piglin Brute, Elder Guardian, Briar Ravager (16) | 20 | 3 | 5–6 Sparks and higher gear odds | starting roster |
 | 4 | Giant Enderman, Ravager, Wildfire, Fallen Orrery, Walking Mausoleum (5) | 10 | 4 | 7–10 Sparks and higher gear odds | Nether starter, later Overworld rosters |
 | 5 | Zombie Brute, Mutant Brute, Mutant Zombie, Mutant Skeleton, Mutant Creeper, Mutant Enderman, Warden, Wither, Dark Dragon (9) | 3 | 5 (a whole bought-out book) | 10 Sparks and 40% each for gear and a tome | later rosters |
@@ -1734,7 +1734,7 @@ More Health gear upgrade grants one extra heart.
 
 - **Monsters have no levels** (owner, 2026-11-16): each kind keeps its own natural health and damage, so a zombie is
   always a weak zombie and a mutant always a mutant, wherever and whenever it appears. A boss is the one exception: x14 health
-  and x1.8 damage on its body's own stats ([Bosses](#10-bosses)).
+  and x0.9 damage on its body's own stats ([Bosses](#10-bosses)).
 - **No champions and no name banners.** Several kinds of zombie roam instead, each with its trait built in (below).
   No monster wears a name banner, bosses included: a boss's name is on its boss bar.
 - **More monsters at night.** The Overworld's normal hostile spawning budget rises from **70 to 105** at night, with
@@ -2000,10 +2000,9 @@ receive a healing blessing. Every outcome grants Sparks. A claimed fountain stay
 
 ## 10. Bosses
 
-Six named bosses can headline a Cleanse, and four more patrol the Overworld. Their health bars carry their names.
-At half health they enrage, move
-faster, and shorten the interval between abilities. Orvane the Last Scribe belongs to
-[the Dragon's tale](#orvane-the-last-scribe).
+Lightborn has **11 bosses**. Six headline Cleanses, three roam the Overworld, and the Last Scribe and Bound Dragon
+appear in [the Dragon's tale](#orvane-the-last-scribe). The Cleanse bosses and roamers enrage at half health, move faster,
+and shorten the interval between abilities.
 
 **New boss standard** (owner, 2026-12-01). Build original geometry and a silhouette recognizable at combat distance.
 Give the boss substantial scale, a hitbox that follows its body, and movement that reflects its anatomy. Design its
@@ -2011,25 +2010,31 @@ attacks around that anatomy and show players what to dodge. A texture swap on a 
 mob fails the model requirement. Check its silhouette, size, and attack cues in the Minecraft client before shipping.
 Every new boss must ship with its own Creative spawn egg for testing. The egg must summon the full encounter with
 its name, boss bar, moves, phases, and loot. Test the egg by using it on open ground.
+Keep boss names on the health bar to a short title, such as The Briar King or Walking Mausoleum.
+
+All 11 have a spawn egg in the Lightborn Creative tab. The two story eggs run the Last Scribe and Bound Dragon
+fights on open ground without changing journal progress or the Dragon's ending.
 
 | Boss | Body | Moves | Trophy |
 |---|---|---|---|
-| Gorath the Unbroken | giant zombie | Ground Slam, Boulder Toss with a 3-block impact, one giant and 15% less damage taken after enrage. Nerfed (owner, 2026-11-15: far too tanky): his health counts 28 base (his giant body has 50) | Unbroken Plate stops knockback and gives Stoneskin on a hit once every 20 seconds |
-| Vexmora, Bonecaller | deadeye skeleton | Five-arrow Volley, Raise Dead with three skeleton kinds, three-second Bone Cage of damaging spikes | Bonecaller's Staff raises a skeleton thrall for 30 seconds on 15% of credited kills |
-| Maelis the Weaver | weaver spider | Four-block Web Burst with webs that last four seconds, Pounce, Brood of four cave spiders | No trophy of its own (owner, 2026-11-17): a rolled piece of gear drops in its place; walking through webs is the boots' Web Walker node now |
-| Syrith the Undying | vampire zombie | A visible Drain tether, Mist Step behind the target, one revival at 40% health | No trophy of its own (owner, 2026-11-17): a rolled piece of gear drops in its place |
-| Ozrik Ashbringer | ember skeleton | Fire Nova, Meteor with the player's ground warning and falling rock, Burning Trail that leaves dangerous ground behind him | Ashbringer gives +60% Spell Power and 25% more Fireball and Comet damage |
-| Nyx, Herald of the Dark Moon | darkness zombie | Six seconds of Darkness, three one-hit shadow copies, Gravity Well | No trophy of its own (owner, 2026-11-22: Eclipse became an ordinary Legendary tome): a rolled piece of gear drops in its place |
+| The Unbroken | giant zombie | Ground Slam, Boulder Toss with a 3-block impact, one giant and 15% less damage taken after enrage. Nerfed (owner, 2026-11-15: far too tanky): his health counts 28 base (his giant body has 50) | Unbroken Plate stops knockback and gives Stoneskin on a hit once every 20 seconds |
+| Bonecaller | deadeye skeleton | Five-arrow Volley, Raise Dead with three skeleton kinds, three-second Bone Cage of damaging spikes | Bonecaller's Staff raises a skeleton thrall for 30 seconds on 15% of credited kills |
+| The Weaver | weaver spider | Four-block Web Burst with webs that last four seconds, Pounce, Brood of four cave spiders | No trophy of its own (owner, 2026-11-17): a rolled piece of gear drops in its place; walking through webs is the boots' Web Walker node now |
+| The Undying | vampire zombie | A visible Drain tether, Mist Step behind the target, one revival at 40% health | No trophy of its own (owner, 2026-11-17): a rolled piece of gear drops in its place |
+| Ashbringer | ember skeleton | Fire Nova, Meteor with the player's ground warning and falling rock, Burning Trail that leaves dangerous ground behind him | Ashbringer gives +60% Spell Power and 25% more Fireball and Comet damage |
+| Moon Herald | darkness zombie | Six seconds of Darkness, three one-hit shadow copies, Gravity Well | No trophy of its own (owner, 2026-11-22: Eclipse became an ordinary Legendary tome): a rolled piece of gear drops in its place |
 
 - **Who comes.** A Cleanse fed 6 or more shards ends with one boss after its wave: the caller's grudge if one is
   owed, else a random named boss. Boss Sigils are gone (owner, 2026-11-16): a boss is called with shards, or met in
   the wild. The 0.2% wild boss roll uses a named body where it
   fits.
-- **Strength.** Every boss, named or wild, has x14 its body's health and x1.8 its damage, fixed by kind, never by
-  where or when it appears (owner, 2026-11-16).
-- **Grudge.** A boss that kills you comes back as the boss of your next boss Cleanse, as strong as before, with
-  "remembers you" on its bar. Its trophy is guaranteed. When several players share a Cleanse, the caller's grudge
-  comes and the others wait for their own.
+- **Strength.** Cleanse bosses and roamers have x14 their body's health. All Lightborn bosses deal half their previous
+  damage, including spells, projectiles, burning and their own summoned mobs. The boss rank's effective damage
+  multiplier against players is x0.9.
+- **Retreat.** A boss leaves after defeating the same player twice. Different players' deaths count separately.
+  A retreat ends its active Cleanse without a victory cache. A story fight can be started again for quest progression.
+- **Grudge.** A named boss that defeats you once can return in your next boss Cleanse with a guaranteed trophy.
+  Losing to that rematch also counts as the second defeat. The caller's grudge takes priority in a shared Cleanse.
 - **Rewards.** Every boss kill pays one or two rolled items and a tome, plus 3 Sparks and a 50% chance of a Dark Shard; a named
   boss adds 5 more. Your first credited kill of each named boss grants its trophy (25% after that) and its
   **mounted head**: the boss's face, cut from its own skin and glowing eyes by `tools/make_heads.py`, on an oak and
@@ -2040,22 +2045,22 @@ its name, boss bar, moves, phases, and loot. Test the egg by using it on open gr
 
 ### Overworld roamers
 
-Use the Brambleback, Veyra, Asterion, and Osskara Spawn Eggs in the Lightborn Creative tab to summon these four
-bosses on demand. Give Asterion and Osskara seven blocks of room across and overhead.
+Use the Briar King, Fallen Orrery, and Walking Mausoleum Spawn Eggs in the Lightborn Creative tab. Give the Fallen
+Orrery and Walking Mausoleum seven blocks of room across and overhead. Veyra was retired. Existing plaques remain
+decorative and old eggs are inert.
 
 | Boss | Where to look | How to fight |
 |---|---|---|
-| Brambleback, the Briar King | Forests, taigas and jungles | Step sideways out of the marked charge lane, circle away from persistent briar patches, and move behind him before his horn sweep. |
-| Veyra, the Stormbound | Open Overworld terrain | Leave the pale-blue strike circles, dodge diagonally between the crossing arcs, and jump the expanding ground wave. |
-| Asterion, the Fallen Orrery | Mountains and windswept hills | A six-block brass orrery spins around a luminous sun. Move outside its orbiting suns, get clear of the sweeping solar beam, or step inside the corona's safe center. |
-| Osskara, the Walking Mausoleum | Deserts and badlands | A six-legged stone tomb breathes turquoise fire and raises grave gates. The bell sends a square shock front with safe gaps at the corners. |
+| The Briar King | Forests, taigas and jungles | Step sideways out of the marked charge lane, circle away from persistent briar patches, and move behind him before his horn sweep. |
+| Fallen Orrery | Mountains and windswept hills | A six-block brass orrery spins around a luminous sun. Move outside its orbiting suns, get clear of the sweeping solar beam, or step inside the corona's safe center. |
+| Walking Mausoleum | Deserts and badlands | A six-legged stone tomb breathes turquoise fire and raises grave gates. The bell sends a square shock front with safe gaps at the corners. |
 
 Roamers look for loaded ground 56 to 80 blocks from Overworld players exploring the surface. A search has a one-in-three
 chance every 45 seconds, with 12 minutes before the next successful encounter per player. Sites stay outside wards
 and 256 blocks from a loaded boss. Roamers patrol between fights, keep their health through saves, and appear in
 daylight as well as at night. Their first defeat grants a mounted head and the standard named-boss rewards. Their
 regular hunts are separate from the six-boss Cleanse rotation, and a grudge can still bring one back for revenge.
-Their mounts are built by `tools/make_heads.py`. Asterion and Osskara use original articulated geometry in
+Their mounts are built by `tools/make_heads.py`. Fallen Orrery and Walking Mausoleum use original articulated geometry in
 `AncientBossModel` and the materials atlas from `tools/make_ancient_boss_art.py`.
 
 ## 11. The Light Dragon

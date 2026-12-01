@@ -2,6 +2,7 @@ package lightborn;
 
 import com.mojang.serialization.Codec;
 import java.util.*;
+import java.util.function.Supplier;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.ChatFormatting;
@@ -31,12 +32,33 @@ public final class StoryBosses {
 
     static void init() {}
 
+    enum Kind {
+        LAST_SCRIBE("last_scribe", "Last Scribe", () -> ModEntities.LAST_SCRIBE),
+        BOUND_DRAGON("bound_dragon", "Bound Dragon", () -> ModEntities.LIGHT_DRAGON);
+
+        final String id;
+        final String title;
+        private final Supplier<EntityType<? extends Mob>> body;
+
+        Kind(String id, String title, Supplier<EntityType<? extends Mob>> body) {
+            this.id = id;
+            this.title = title;
+            this.body = body;
+        }
+
+        EntityType<? extends Mob> body() {
+            return body.get();
+        }
+    }
+
     private static final Map<UUID, Fight> FIGHTS = new HashMap<>();
     private static final List<Ally> ALLIES = new ArrayList<>();
     static final AttachmentType<BlockPos> ENTRY =
             AttachmentRegistry.create(ModItems.id("prison_entry"), b -> b.persistent(BlockPos.CODEC));
     private static final AttachmentType<Boolean> RELEASED =
             AttachmentRegistry.create(ModItems.id("dragon_release_finished"), b -> b.persistent(Codec.BOOL));
+    static final AttachmentType<Boolean> SCRIBE_RETREATED = AttachmentRegistry.create(
+            ModItems.id("scribe_retreated"), b -> b.persistent(Codec.BOOL).copyOnDeath());
     private static LightDragon bound, rising;
     private static int releaseAge;
 
@@ -47,20 +69,23 @@ public final class StoryBosses {
         final Mob actor;
         final Vec3 center;
         final boolean dragon;
+        final boolean practice;
         final ServerBossEvent bar;
         long next, wardUntil;
         int move, chain;
+        boolean awaitingReturn;
         Spell copied = Spell.ARCANE_BOLT;
         double copiedDamage = 5;
 
-        Fight(ServerPlayer p, Mob m, boolean dragon) {
+        Fight(ServerPlayer p, Mob m, boolean dragon, boolean practice) {
             owner = p;
             actor = m;
             center = m.position();
             this.dragon = dragon;
+            this.practice = practice;
             bar = new ServerBossEvent(
                     UUID.randomUUID(),
-                    Component.literal(dragon ? "The Bound Dragon" : "Orvane, the Last Scribe"),
+                    m.getName(),
                     dragon ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.PURPLE,
                     BossEvent.BossBarOverlay.NOTCHED_10);
             next = Scheduler.now() + 60;
@@ -90,7 +115,7 @@ public final class StoryBosses {
     }
 
     static void scribe(ServerPlayer p) {
-        if (FIGHTS.containsKey(p.getUUID())) return;
+        if (questFight(p) != null || p.getAttachedOrElse(SCRIBE_RETREATED, false)) return;
         var boss = new LastScribe(ModEntities.LAST_SCRIBE, p.level());
         Vec3 at = null;
         search:
@@ -117,22 +142,61 @@ public final class StoryBosses {
         start(p, boss, false);
     }
 
-    static Fight start(ServerPlayer p, Mob boss, boolean dragon) {
+    private static void prepare(Mob boss, Kind kind) {
         Monsters.setRank(boss, MonsterInfo.BOSS);
         boss.setNoAi(true);
         boss.setPersistenceRequired();
-        boss.setCustomName(Component.literal(dragon ? "The Bound Dragon" : "Orvane, the Last Scribe"));
+        boss.setCustomName(Component.literal(kind.title));
         boss.setCustomNameVisible(false);
         if (boss.getAttribute(Attributes.MAX_HEALTH) != null)
-            boss.getAttribute(Attributes.MAX_HEALTH).setBaseValue(dragon ? 45 : 20);
+            boss.getAttribute(Attributes.MAX_HEALTH).setBaseValue(kind == Kind.BOUND_DRAGON ? 45 : 20);
         boss.setHealth(boss.getMaxHealth());
-        if (!dragon) p.level().addFreshEntity(boss);
-        var f = new Fight(p, boss, dragon);
-        FIGHTS.put(p.getUUID(), f);
+    }
+
+    private static void start(ServerPlayer p, Mob boss, boolean dragon) {
+        prepare(boss, dragon ? Kind.BOUND_DRAGON : Kind.LAST_SCRIBE);
+        if (dragon || p.level().addFreshEntity(boss)) openFight(p, boss, dragon, false);
+    }
+
+    static boolean spawnTest(ServerPlayer p, BlockPos feet, Kind kind) {
+        var level = p.level();
+        Mob boss = kind.body().create(level, EntitySpawnReason.TRIGGERED);
+        if (boss == null) return false;
+        if (boss instanceof LightDragon dragon) {
+            dragon.role(1);
+            dragon.size(STORY_SIZE);
+            dragon.setPermanentlyInvulnerable(false);
+            dragon.refreshDimensions();
+        }
+        boss.setPos(Vec3.atBottomCenterOf(feet));
+        if (level.getBlockCollisions(boss, boss.getBoundingBox()).iterator().hasNext()
+                || level.containsAnyLiquid(boss.getBoundingBox())
+                || !level.getWorldBorder().isWithinBounds(feet)) {
+            boss.discard();
+            return false;
+        }
+        prepare(boss, kind);
+        if (!level.addFreshEntity(boss)) {
+            boss.discard();
+            return false;
+        }
+        openFight(p, boss, kind == Kind.BOUND_DRAGON, true);
+        return true;
+    }
+
+    private static void openFight(ServerPlayer p, Mob boss, boolean dragon, boolean practice) {
+        var f = new Fight(p, boss, dragon, practice);
+        FIGHTS.put(boss.getUUID(), f);
         f.bar.addPlayer(p);
         // No title card (owner, 2026-11-16): the boss bar already names him.
         p.level().playSound(null, p.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 1, .65f);
-        return f;
+    }
+
+    private static Fight questFight(ServerPlayer p) {
+        return FIGHTS.values().stream()
+                .filter(f -> !f.practice && f.owner.getUUID().equals(p.getUUID()))
+                .findFirst()
+                .orElse(null);
     }
 
     static BlockPos prisonRoom(ServerPlayer p) {
@@ -214,7 +278,7 @@ public final class StoryBosses {
     }
 
     static void prisonFight(ServerPlayer p) {
-        if (FIGHTS.containsKey(p.getUUID())) return;
+        if (questFight(p) != null) return;
         var l = p.level();
         var center = prisonRoom(p);
         if (center == null) return;
@@ -230,12 +294,11 @@ public final class StoryBosses {
     }
 
     static void blinked(ServerPlayer p) {
-        var f = FIGHTS.get(p.getUUID());
-        if (f != null) f.chain++;
+        for (var f : FIGHTS.values()) if (f.owner.getUUID().equals(p.getUUID())) f.chain++;
     }
 
     static Spell copied(ServerPlayer p) {
-        return FIGHTS.get(p.getUUID()).copied;
+        return questFight(p).copied;
     }
 
     static void hit(ServerPlayer p, LivingEntity target, Spell spell, double amount) {
@@ -293,14 +356,17 @@ public final class StoryBosses {
                     || !p.isAlive()
                     || p.level() != f.actor.level()
                     || p.position().distanceToSqr(f.center) > (f.dragon ? 38 * 38 : 48 * 48)
-                    || f.dragon
-                            && (Math.abs(p.getY() - f.center.y) > 12
-                                    || p.position().subtract(f.center).horizontalDistanceSqr() > 17 * 17)
-                    || !f.dragon && !DragonStory.inStructureBox(p, "fortresses")) {
+                    || !f.practice
+                            && (f.dragon
+                                    ? Math.abs(p.getY() - f.center.y) > 12
+                                            || p.position().subtract(f.center).horizontalDistanceSqr() > 17 * 17
+                                    : !DragonStory.inStructureBox(p, "fortresses"))) {
+                if (f.awaitingReturn) continue;
                 f.actor.discard();
                 remove(f);
                 continue;
             }
+            f.awaitingReturn = false;
             f.bar.setProgress(f.actor.getHealth() / f.actor.getMaxHealth());
             for (var viewer : p.level().players())
                 if (viewer.distanceToSqr(f.actor) < 2500) f.bar.addPlayer(viewer);
@@ -491,7 +557,7 @@ public final class StoryBosses {
                 for (var v : l.players())
                     if (v.distanceToSqr(mark) < (school == Spell.METEOR ? 16 : 7)) {
                         hurt(f, v, damage);
-                        v.igniteForSeconds(3);
+                        Bosses.ignite(f.actor, v, 3);
                     }
             });
             return;
@@ -557,7 +623,7 @@ public final class StoryBosses {
             for (var v : l.players())
                 if (nearRay(v, from, dir, 20, school == Spell.WATER_SPLASH ? 3 : 1.4)) {
                     hurt(f, v, damage);
-                    if (school == Spell.CONTAGION) v.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0));
+                    if (school == Spell.CONTAGION) Bosses.poison(f.actor, v, 100);
                     if (school == Spell.WATER_SPLASH) {
                         v.clearFire();
                         v.push(dir.x * .8, .2, dir.z * .8);
@@ -568,7 +634,7 @@ public final class StoryBosses {
 
     private static void later(Fight f, int ticks, Runnable r) {
         Scheduler.later(ticks, () -> {
-            if (f.actor.isAlive() && !f.actor.isRemoved() && FIGHTS.get(f.owner.getUUID()) == f) r.run();
+            if (f.actor.isAlive() && !f.awaitingReturn && FIGHTS.get(f.actor.getUUID()) == f) r.run();
         });
     }
 
@@ -609,28 +675,44 @@ public final class StoryBosses {
     }
 
     static boolean died(LivingEntity dead, DamageSource source) {
-        var f = FIGHTS.values().stream()
-                .filter(s -> s.actor == dead)
-                .findFirst()
-                .orElse(null);
-        if (f == null) return false;
+        var f = FIGHTS.get(dead.getUUID());
+        if (f == null || f.actor != dead) return false;
         var p = Lightborn.killer(dead, source);
         if (p == null) p = f.owner;
-        if (f.dragon) DragonStory.setEnding(p, 3);
-        else {
-            DragonStory.flag(p, 16);
+        if (f.dragon) {
+            if (!f.practice) DragonStory.setEnding(p, 3);
+        } else {
+            if (!f.practice) {
+                DragonStory.flag(p, 16);
+                p.removeAttached(DragonStory.TARGET);
+            }
             LightGear.give(p, new ItemStack(DragonStory.LIGHT_KEY));
             LightGear.give(p, new ItemStack(DragonStory.SCRIBE_SEAL));
             LightGear.give(p, DragonStory.keeperNote(true));
-            p.removeAttached(DragonStory.TARGET);
         }
         remove(f);
         return true;
     }
 
+    static void waitForReturn(Mob actor, ServerPlayer player) {
+        var fight = FIGHTS.get(actor.getUUID());
+        if (fight != null && fight.owner.getUUID().equals(player.getUUID())) fight.awaitingReturn = true;
+    }
+
+    static void retreat(Mob actor, ServerPlayer player) {
+        var fight = FIGHTS.get(actor.getUUID());
+        if (fight == null) return;
+        if (!fight.dragon && !fight.practice) {
+            var owner = player.level().getServer().getPlayerList().getPlayer(fight.owner.getUUID());
+            if (owner != null) owner.setAttached(SCRIBE_RETREATED, true);
+            player.setAttached(SCRIBE_RETREATED, true);
+        }
+        remove(fight);
+    }
+
     static void remove(Fight f) {
         f.bar.removeAllPlayers();
-        FIGHTS.remove(f.owner.getUUID());
+        FIGHTS.remove(f.actor.getUUID(), f);
     }
 
     static void clear() {

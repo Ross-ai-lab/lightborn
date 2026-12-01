@@ -19,33 +19,22 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** The forest boss controls lanes and space, while the storm archer sets timed ground hazards. */
+/** The Briar King controls lanes and space. */
 final class RoamingBossMoves {
     private RoamingBossMoves() {}
 
     private static final DustParticleOptions BRIAR = new DustParticleOptions(0xAADA52, 1.25f);
-    private static final DustParticleOptions STORM = new DustParticleOptions(0x75D8FF, 1.25f);
     private static final BlockParticleOption LEAVES =
             new BlockParticleOption(ParticleTypes.BLOCK, Blocks.AZALEA_LEAVES.defaultBlockState());
 
-    static void cast(BossKind kind, int move, ServerLevel level, Mob boss, ServerPlayer target) {
-        if (kind == BossKind.BRAMBLEBACK) {
-            switch (move) {
-                case 0 -> charge(level, boss, target);
-                case 1 -> briars(level, boss, target);
-                default -> sweep(level, boss, target);
-            }
-        } else {
-            switch (move) {
-                case 0 -> strike(level, boss, target);
-                case 1 -> crossedLanes(level, boss, target);
-                default -> wave(level, boss);
-            }
+    static void cast(int move, ServerLevel level, Mob boss, ServerPlayer target) {
+        switch (move) {
+            case 0 -> charge(level, boss, target);
+            case 1 -> briars(level, boss, target);
+            default -> sweep(level, boss, target);
         }
     }
 
@@ -156,78 +145,8 @@ final class RoamingBossMoves {
         });
     }
 
-    private static void strike(ServerLevel level, Mob boss, ServerPlayer target) {
-        Vec3 at = target.position(), ahead = at.add(aim(boss, target).scale(3.2));
-        strikeAt(level, boss, at, 26);
-        strikeAt(level, boss, ahead, 34);
-    }
-
-    private static void strikeAt(ServerLevel level, Mob boss, Vec3 at, int delay) {
-        Bosses.ring(level, at, 2.15, STORM, 26);
-        sound(level, at, SoundEvents.LIGHTNING_BOLT_IMPACT);
-        later(level, boss, 13, () -> Bosses.ring(level, at, 2.15, STORM, 28));
-        later(level, boss, delay, () -> {
-            Vec3 root = at.add(0, .15, 0), tip = at.add(.45, 8.5, .65);
-            SpellKit.line(level, tip, at.add(-.82, 5.1, .3), STORM, .27);
-            SpellKit.line(level, at.add(-.82, 5.1, .3), at.add(.52, 2.75, -.48), STORM, .22);
-            SpellKit.line(level, at.add(.52, 2.75, -.48), root, ParticleTypes.ELECTRIC_SPARK, .19);
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + .7, at.z, 24, .64, .58, .64, .085);
-            sound(level, at, SoundEvents.LIGHTNING_BOLT_THUNDER);
-            area(level, at, 2.15, p -> hit(level, boss, p, 8));
-        });
-    }
-
-    private static void crossedLanes(ServerLevel level, Mob boss, ServerPlayer target) {
-        Vec3 at = target.position(), direction = aim(boss, target).yRot((float) Math.PI / 4);
-        if (direction.lengthSqr() < .1) return;
-        Vec3 side = new Vec3(-direction.z, 0, direction.x);
-        warnLane(level, at.subtract(direction.scale(8)), at.add(direction.scale(8)), STORM, .75);
-        warnLane(level, at.subtract(side.scale(8)), at.add(side.scale(8)), STORM, .75);
-        sound(level, at, SoundEvents.TRIDENT_THUNDER.value());
-        later(level, boss, 27, () -> {
-            for (Vec3 axis : new Vec3[] {direction, side}) {
-                Vec3 from = at.subtract(axis.scale(8)), to = at.add(axis.scale(8));
-                SpellKit.line(level, from.add(0, 1, 0), to.add(0, 1, 0), ParticleTypes.ELECTRIC_SPARK, .23);
-            }
-            area(level, at, 9, p -> {
-                if ((inLane(p.position(), at.subtract(direction.scale(8)), at.add(direction.scale(8)), .8)
-                                || inLane(p.position(), at.subtract(side.scale(8)), at.add(side.scale(8)), .8))
-                        && level.clip(new ClipContext(
-                                                at.add(0, .8, 0),
-                                                p.getEyePosition(),
-                                                ClipContext.Block.COLLIDER,
-                                                ClipContext.Fluid.NONE,
-                                                boss))
-                                        .getType()
-                                == HitResult.Type.MISS) hit(level, boss, p, 7);
-            });
-        });
-    }
-
-    private static void wave(ServerLevel level, Mob boss) {
-        Vec3 at = boss.position();
-        Bosses.ring(level, at, 8, STORM, 42);
-        sound(level, at, SoundEvents.BREEZE_WIND_CHARGE_BURST.value());
-        Set<UUID> hitPlayers = new HashSet<>();
-        for (int i = 1; i <= 5; i++) {
-            double radius = i * 1.6;
-            later(level, boss, 22 + i * 3, () -> {
-                Bosses.ring(level, at, radius, ParticleTypes.ELECTRIC_SPARK, 34);
-                Bosses.ring(level, at, radius, STORM, 29);
-                area(level, at, radius + .95, p -> {
-                    if (onWave(p.position(), at, radius) && hitPlayers.add(p.getUUID())) hit(level, boss, p, 6);
-                });
-            });
-        }
-    }
-
     static boolean inLane(Vec3 point, Vec3 from, Vec3 to, double width) {
         return SpellKit.distToSegment(point, from, to) <= width;
-    }
-
-    static boolean onWave(Vec3 point, Vec3 center, double radius) {
-        var offset = point.subtract(center);
-        return Math.abs(offset.y) < .9 && Math.abs(offset.horizontalDistance() - radius) <= .95;
     }
 
     private static void warnLane(ServerLevel level, Vec3 from, Vec3 to, DustParticleOptions dust, double width) {

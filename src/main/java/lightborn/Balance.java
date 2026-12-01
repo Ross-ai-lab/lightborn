@@ -65,6 +65,7 @@ public final class Balance {
     public static final double WILD_BOSS_CHANCE = 0.002;
     public static final double BOSS_HEALTH = 14;
     public static final double BOSS_DAMAGE = 1.8;
+    public static final float BOSS_DAMAGE_FACTOR = 0.5f;
     static final double WILD_BOSS_SPACING = 256, BOSS_BAR_RANGE = 48, BOSS_MOVE_RANGE = 24;
     static final int BOSS_WARMUP = 80, BOSS_MOVE_COOLDOWN = 120, BOSS_ENRAGED_COOLDOWN = 80;
     static final float BOSS_ENRAGE_HEALTH = 0.5f, GORATH_ENRAGED_DAMAGE = 0.85f, SYRITH_REVIVE_HEALTH = 0.4f;

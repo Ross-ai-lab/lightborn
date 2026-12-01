@@ -120,7 +120,7 @@ final class AncientBossMoves {
         later(level, boss, 32, () -> {
             for (double r = 3.8; r <= 6.65; r += .85) Bosses.ring(level, at, r, ParticleTypes.FLAME, 42);
             area(level, at, 7, p -> {
-                if (inCorona(p.position(), at) && hit(level, boss, p, 9)) p.igniteForSeconds(2);
+                if (inCorona(p.position(), at) && hit(level, boss, p, 9)) Bosses.ignite(boss, p, 2);
             });
         });
     }

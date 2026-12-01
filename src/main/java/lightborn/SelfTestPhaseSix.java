@@ -635,7 +635,7 @@ final class SelfTestPhaseSix {
                     entries);
         }
         var ingredientMobs = ModEntities.EGGS.entrySet().stream()
-                .filter(entry -> !(entry.getValue() instanceof RoamingBossEgg))
+                .filter(entry -> !(entry.getValue() instanceof BossEgg))
                 .map(Map.Entry::getKey)
                 .toList();
         boolean tables = true;

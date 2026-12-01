@@ -204,13 +204,16 @@ final class SelfTestSpells {
 
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.CREATIVE_STAFF));
         var tome = new ItemStack(ModItems.TOMES.get(Spell.OWL_SIGHT));
-        boolean locked = !Spells.cast(player, tome);
-        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        player.setItemInHand(InteractionHand.OFF_HAND, tome);
         Progression.setMana(player, 100);
         player.getCooldowns().addCooldown(tome, 100);
+        boolean survivalCast = !player.isCreative()
+                && ModItems.CREATIVE_STAFF
+                        .use(level, player, InteractionHand.MAIN_HAND)
+                        .consumesAction();
         check(
-                "creative_staff_bypasses_cooldown_in_creative_only",
-                locked && Spells.cooldownTicks(player, Spell.OWL_SIGHT, tome) == 0 && Spells.cast(player, tome),
+                "creative_staff_bypasses_existing_cooldown_in_survival",
+                survivalCast && Spells.cooldownTicks(player, Spell.OWL_SIGHT, tome) == 0 && Spells.cast(player, tome),
                 null);
         player.discard();
     }
@@ -263,7 +266,7 @@ final class SelfTestSpells {
                 flesh.startsWith("Dropped by")
                         && diamond.contains("Mined from")
                         && storm.startsWith("Dropped by monsters")
-                        && trophy.contains("Ozrik")
+                        && trophy.contains(BossKind.OZRIK.title)
                         && saddle.contains("chests"),
                 flesh + " | " + diamond + " | " + storm + " | " + trophy + " | " + saddle);
 

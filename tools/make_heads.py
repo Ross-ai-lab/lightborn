@@ -13,16 +13,15 @@ A = ROOT / 'src/main/resources/assets/lightborn'
 D = ROOT / 'src/main/resources/data/lightborn'
 # boss id -> (body skin, display name, head net origin in the skin: zombies/skeletons at 0,0; spiders at 32,4)
 BOSSES = {
-    'gorath': ('giant_zombie', 'Gorath', (0, 0)),
-    'vexmora': ('deadeye_skeleton', 'Vexmora', (0, 0)),
-    'maelis': ('weaver_spider', 'Maelis', (32, 4)),
-    'syrith': ('vampire_zombie', 'Syrith', (0, 0)),
-    'ozrik': ('ember_skeleton', 'Ozrik', (0, 0)),
-    'nyx': ('darkness_zombie', 'Nyx', (0, 0)),
-    'brambleback': ('briar_ravager', 'Brambleback', (0, 0)),
-    'veyra': ('storm_skeleton', 'Veyra', (0, 0)),
-    'asterion': ('', 'Asterion', (0, 0)),
-    'osskara': ('', 'Osskara', (0, 0)),
+    'gorath': ('giant_zombie', 'the Unbroken', (0, 0)),
+    'vexmora': ('deadeye_skeleton', 'Bonecaller', (0, 0)),
+    'maelis': ('weaver_spider', 'the Weaver', (32, 4)),
+    'syrith': ('vampire_zombie', 'the Undying', (0, 0)),
+    'ozrik': ('ember_skeleton', 'Ashbringer', (0, 0)),
+    'nyx': ('darkness_zombie', 'the Moon Herald', (0, 0)),
+    'brambleback': ('briar_ravager', 'the Briar King', (0, 0)),
+    'asterion': ('', 'the Fallen Orrery', (0, 0)),
+    'osskara': ('', 'the Walking Mausoleum', (0, 0)),
 }
 if len(sys.argv) > 1:
     BOSSES = {name: BOSSES[name] for name in sys.argv[1:]}

@@ -77,11 +77,12 @@ final class RoamingBosses {
                 || biome.is(Biomes.WINDSWEPT_GRAVELLY_HILLS)) return BossKind.ASTERION;
         return biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_JUNGLE)
                 ? BossKind.BRAMBLEBACK
-                : BossKind.VEYRA;
+                : null;
     }
 
     static Mob spawn(ServerLevel level, BlockPos feet) {
-        return Bosses.spawn(level, feet, Bosses.Encounter.normal(profile(level, feet)));
+        var boss = profile(level, feet);
+        return boss == null ? null : Bosses.spawn(level, feet, Bosses.Encounter.normal(boss));
     }
 
     /** Prefer walkable ground around the boss while its combat AI is idle. */

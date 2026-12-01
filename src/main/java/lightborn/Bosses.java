@@ -25,6 +25,9 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -82,11 +85,9 @@ public final class Bosses {
         State(Mob mob, Encounter encounter) {
             this.mob = mob;
             this.encounter = encounter;
-            String title =
-                    encounter.revenge.isPresent() ? encounter.kind.title + " remembers you" : encounter.kind.title;
             this.bar = new ServerBossEvent(
                     UUID.randomUUID(),
-                    Component.literal(title),
+                    Component.literal(encounter.kind.title),
                     enraged(mob) ? BossEvent.BossBarColor.PURPLE : BossEvent.BossBarColor.RED,
                     BossEvent.BossBarOverlay.NOTCHED_10);
         }
@@ -109,8 +110,71 @@ public final class Bosses {
     }
 
     static void rememberDeath(ServerPlayer player, DamageSource source) {
-        var boss = identity(source.getEntity());
-        if (boss != null) player.setAttached(ModData.BOSS_GRUDGE, new Grudge(boss.kind, UUID.randomUUID()));
+        Mob boss = attacker(player, source);
+        if (boss == null || !boss.isAlive()) return;
+        var encounter = identity(boss);
+        var defeated = boss.getAttachedOrElse(ModData.BOSS_DEFEATED_PLAYERS, List.of());
+        UUID victim = player.getUUID();
+        var grudge = player.getAttached(ModData.BOSS_GRUDGE);
+        boolean rematch = encounter != null
+                && grudge != null
+                && encounter
+                        .revenge()
+                        .filter(revenge -> revenge.player().equals(victim)
+                                && revenge.token().equals(grudge.token()))
+                        .isPresent();
+        if (defeated.contains(victim) || rematch) {
+            if (grudge != null && (rematch || grudge.token().equals(boss.getUUID()))) {
+                player.removeAttached(ModData.BOSS_GRUDGE);
+            }
+            StoryBosses.retreat(boss, player);
+            Cleanse.bossRetreated(boss);
+            untrack(boss);
+            boss.discard();
+            player.sendSystemMessage(Component.translatable("message.lightborn.boss_retreats", boss.getName()));
+            return;
+        }
+        var updated = new ArrayList<>(defeated);
+        updated.add(victim);
+        boss.setAttached(ModData.BOSS_DEFEATED_PLAYERS, List.copyOf(updated));
+        if (encounter != null) {
+            player.setAttached(ModData.BOSS_GRUDGE, new Grudge(encounter.kind, boss.getUUID()));
+        } else {
+            StoryBosses.waitForReturn(boss, player);
+        }
+    }
+
+    record LingeringHit(Mob boss, long expires) {}
+
+    static void ignite(Mob boss, LivingEntity target, int seconds) {
+        target.igniteForSeconds(seconds);
+        target.setAttached(
+                ModData.BOSS_BURN, new LingeringHit(boss, target.level().getGameTime() + 20L * seconds));
+    }
+
+    static void poison(Mob boss, LivingEntity target, int ticks) {
+        if (target.addEffect(new MobEffectInstance(MobEffects.POISON, ticks, 0), boss)) {
+            target.setAttached(
+                    ModData.BOSS_POISON, new LingeringHit(boss, target.level().getGameTime() + ticks));
+        }
+    }
+
+    static Mob attacker(LivingEntity target, DamageSource source) {
+        if (source.getEntity() instanceof Mob mob) {
+            var info = Monsters.info(mob);
+            if (identity(mob) != null || StoryBosses.hostile(mob) || info != null && info.rank() == MonsterInfo.BOSS)
+                return mob;
+            if (ADDS.get(mob.getUUID()) == mob) {
+                for (State state : BOSSES.values()) if (state.adds.contains(mob)) return state.mob;
+            }
+        }
+        if (source.getEntity() != null) return null;
+        var linger = source.is(DamageTypes.ON_FIRE)
+                ? target.getAttached(ModData.BOSS_BURN)
+                : source.is(DamageTypes.MAGIC) && target.hasEffect(MobEffects.POISON)
+                        ? target.getAttached(ModData.BOSS_POISON)
+                        : null;
+        return linger != null && linger.expires() >= target.level().getGameTime() ? linger.boss() : null;
     }
 
     static void settleGrudge(ServerPlayer player, Encounter encounter) {
@@ -179,7 +243,7 @@ public final class Bosses {
                 EquipmentSlot.MAINHAND,
                 switch (encounter.kind) {
                     case GORATH -> new ItemStack(Items.NETHERITE_AXE);
-                    case VEXMORA, OZRIK, VEYRA -> new ItemStack(Items.BOW);
+                    case VEXMORA, OZRIK -> new ItemStack(Items.BOW);
                     case SYRITH -> new ItemStack(Items.NETHERITE_SWORD);
                     default -> ItemStack.EMPTY;
                 });

@@ -301,6 +301,13 @@ public final class Cleanse {
         if (run.cleared()) run.finish();
     }
 
+    static void bossRetreated(Mob boss) {
+        Run run = HUNTERS.get(boss.getUUID());
+        if (run == null) return;
+        Hunter hunter = run.hunters.get(boss.getUUID());
+        if (hunter != null && hunter.boss != null) run.close();
+    }
+
     /** Server stop or reload: the saved Cleanse resumes on return, so clear its loaded wave before it can stack. */
     static void clear() {
         Run run = current;

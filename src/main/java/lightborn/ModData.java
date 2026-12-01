@@ -106,10 +106,22 @@ public final class ModData {
             AttachmentRegistry.<Boolean>create(id("boss_revived"), b -> b.persistent(Codec.BOOL));
     static final AttachmentType<Boolean> BOSS_ENRAGED =
             AttachmentRegistry.<Boolean>create(id("boss_enraged"), b -> b.persistent(Codec.BOOL));
+    static final AttachmentType<List<UUID>> BOSS_DEFEATED_PLAYERS =
+            AttachmentRegistry.create(id("boss_defeated_players"), b -> b.persistent(UUIDUtil.CODEC.listOf()));
+    static final AttachmentType<Bosses.LingeringHit> BOSS_BURN = AttachmentRegistry.create(id("boss_burn"));
+    static final AttachmentType<Bosses.LingeringHit> BOSS_POISON = AttachmentRegistry.create(id("boss_poison"));
     static final AttachmentType<Bosses.Grudge> BOSS_GRUDGE = AttachmentRegistry.<Bosses.Grudge>create(
             id("boss_grudge"), b -> b.persistent(Bosses.Grudge.CODEC).copyOnDeath());
     static final AttachmentType<List<BossKind>> BOSS_KILLS = AttachmentRegistry.<List<BossKind>>create(
-            id("boss_kills"), b -> b.persistent(BossKind.CODEC.listOf()).copyOnDeath());
+            id("boss_kills"),
+            b -> b.persistent(Codec.STRING
+                            .listOf()
+                            .xmap(
+                                    ids -> ids.stream()
+                                            .flatMap(id -> BossKind.ALL.stream().filter(kind -> kind.id.equals(id)))
+                                            .toList(),
+                                    kinds -> kinds.stream().map(kind -> kind.id).toList()))
+                    .copyOnDeath());
     static final AttachmentType<Long> ECLIPSE_UNTIL = AttachmentRegistry.create(id("eclipse_until"));
     static final AttachmentType<Long> PLATE_NEXT = AttachmentRegistry.create(id("plate_next"));
     static final AttachmentType<Integer> SPARKS_AFTER_RESPAWN = AttachmentRegistry.create(

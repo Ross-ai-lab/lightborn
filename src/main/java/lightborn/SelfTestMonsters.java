@@ -131,11 +131,20 @@ final class SelfTestMonsters {
         float scaled = Monsters.modifyIncomingDamage(pig, level, hit, 4f);
         float bossHit =
                 Monsters.modifyIncomingDamage(pig, level, level.damageSources().mobAttack(boss), 4f);
+        float bossSpell =
+                Monsters.modifyIncomingDamage(pig, level, level.damageSources().indirectMagic(boss, boss), 4f);
+        Bosses.ignite(boss, pig, 3);
+        float bossBurn =
+                Monsters.modifyIncomingDamage(pig, level, level.damageSources().onFire(), 2f);
+        float expected = (float) (4f * Balance.BOSS_DAMAGE * .5);
         pig.discard();
         check(
-                "monster_damage_natural_boss_fixed",
-                Math.abs(scaled - 4f) < 0.01 && Math.abs(bossHit - 4f * Balance.BOSS_DAMAGE) < 0.01,
-                scaled + " / " + bossHit);
+                "boss_melee_magic_and_burning_deal_half_damage",
+                Math.abs(scaled - 4f) < 0.01
+                        && Math.abs(bossHit - expected) < 0.01
+                        && Math.abs(bossSpell - expected) < 0.01
+                        && Math.abs(bossBurn - 1f) < 0.01,
+                scaled + " / " + bossHit + " / " + bossSpell + " / " + bossBurn);
 
         // Gear drops only in the materials the killer has mined: this killer has mined all three.
         int mined = caster.getAttachedOrElse(OreTiers.MINED, 0);
