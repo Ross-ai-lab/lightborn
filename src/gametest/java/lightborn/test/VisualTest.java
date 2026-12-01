@@ -156,6 +156,7 @@ public class VisualTest implements FabricClientGameTest {
             "frost_nova",
             "moon",
             "spirit_wolves",
+            "roaming_bosses",
             "boss",
             "encounter",
             "spellstone",
@@ -2012,6 +2013,42 @@ public class VisualTest implements FabricClientGameTest {
                                         mc.player.getBoundingBox().inflate(18))
                                 .isEmpty()),
                         "The Spirit Wolves remained after unequipping their tome");
+            }
+
+            if (scene("roaming_bosses")) {
+                for (String kind : List.of("brambleback", "veyra")) {
+                    fresh(ctx, sp, 6000, false);
+                    boolean spawned = sp.getServer().computeOnServer(server -> {
+                        var p = player(server);
+                        var boss = Bosses.spawnNamed(p.level(), BlockPos.containing(field.add(9, 0, 0)), kind);
+                        if (boss == null) return false;
+                        boss.addTag("lightborn_visual_roamer");
+                        boss.setNoAi(true);
+                        boss.setYRot(90f);
+                        boss.setYHeadRot(90f);
+                        boss.setTarget(p);
+                        return true;
+                    });
+                    Soft.require(spawned, "Could not spawn roaming boss " + kind);
+                    ctx.getInput().lookAt(-90f, 0f);
+                    ctx.waitTicks(25);
+                    ctx.runOnClient(mc -> {
+                        mc.gui.hud.getChat().clearMessages(false);
+                        mc.gui.toastManager().clear();
+                    });
+                    ctx.takeScreenshot("lightborn_roaming_" + kind);
+                    ctx.waitTicks(kind.equals("veyra") ? 84 : 62);
+                    ctx.takeScreenshot("lightborn_roaming_" + kind + "_ability");
+                    sp.getServer().runOnServer(server -> {
+                        var p = player(server);
+                        p.level()
+                                .getEntitiesOfClass(
+                                        Mob.class,
+                                        p.getBoundingBox().inflate(35),
+                                        mob -> mob.entityTags().contains("lightborn_visual_roamer"))
+                                .forEach(Mob::discard);
+                    });
+                }
             }
 
             if (scene("boss")) {

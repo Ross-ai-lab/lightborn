@@ -152,8 +152,15 @@ public final class Bosses {
             var health = mob.getAttribute(Attributes.MAX_HEALTH);
             if (health != null) health.setBaseValue(Balance.GORATH_BASE_HEALTH);
         }
+        if (encounter.kind.roams())
+            mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(encounter.kind == BossKind.BRAMBLEBACK ? 27 : 23);
         Monsters.setRank(mob, MonsterInfo.BOSS);
-        Monsters.modifier(mob, Attributes.SCALE, "boss_scale", 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        Monsters.modifier(
+                mob,
+                Attributes.SCALE,
+                "boss_scale",
+                encounter.kind.roams() ? .55 : 1,
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         Monsters.modifier(mob, Attributes.KNOCKBACK_RESISTANCE, "boss_kb", 0.8, AttributeModifier.Operation.ADD_VALUE);
         Monsters.modifier(mob, Attributes.ARMOR, "boss_armor", 8, AttributeModifier.Operation.ADD_VALUE);
         Monsters.modifier(
@@ -165,7 +172,7 @@ public final class Bosses {
                 EquipmentSlot.MAINHAND,
                 switch (encounter.kind) {
                     case GORATH -> new ItemStack(Items.NETHERITE_AXE);
-                    case VEXMORA, OZRIK -> new ItemStack(Items.BOW);
+                    case VEXMORA, OZRIK, VEYRA -> new ItemStack(Items.BOW);
                     case SYRITH -> new ItemStack(Items.NETHERITE_SWORD);
                     default -> ItemStack.EMPTY;
                 });
@@ -198,6 +205,15 @@ public final class Bosses {
 
     public static Mob spawn(ServerLevel level, BlockPos pos, RandomSource random) {
         return spawn(level, pos, Encounter.normal(BossKind.random(random)));
+    }
+
+    /** The named version of the test spawn, with the same kit as a natural encounter. */
+    public static Mob spawnNamed(ServerLevel level, BlockPos pos, String id) {
+        var kind = BossKind.ALL.stream()
+                .filter(entry -> entry.id.equals(id))
+                .findFirst()
+                .orElse(null);
+        return kind == null ? null : spawn(level, pos, Encounter.normal(kind));
     }
 
     static Mob spawn(ServerLevel level, BlockPos pos, Encounter encounter) {
@@ -234,7 +250,7 @@ public final class Bosses {
         var encounter = identity(mob);
         if (encounter == null) {
             // Old named bosses keep their saved body and attributes, then take the matching or a stable kit.
-            BossKind kind = BossKind.ROSTER.stream()
+            BossKind kind = BossKind.ALL.stream()
                     .filter(k -> k.body() == mob.getType())
                     .findFirst()
                     .orElseGet(() ->
@@ -316,6 +332,10 @@ public final class Bosses {
                 }
             }
             if (!enraged(mob) && mob.getHealth() <= mob.getMaxHealth() * Balance.BOSS_ENRAGE_HEALTH) enrage(level, s);
+            if (s.encounter.kind.roams()
+                    && mob.getTarget() == null
+                    && mob.getNavigation().isDone()
+                    && Scheduler.now() % 100 == Math.floorMod(mob.getId(), 100)) RoamingBosses.patrol(level, mob);
             if (mob.getTarget() instanceof ServerPlayer target
                     && target.isAlive()
                     && !BossTrophies.concealed(target)

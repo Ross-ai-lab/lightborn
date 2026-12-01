@@ -15,11 +15,14 @@ enum BossKind {
     MAELIS("maelis", "Maelis the Weaver", "silkstep_boots", () -> ModEntities.WEAVER_SPIDER),
     SYRITH("syrith", "Syrith the Undying", "syriths_fang", () -> ModEntities.VAMPIRE_ZOMBIE),
     OZRIK("ozrik", "Ozrik Ashbringer", "ashbringer", () -> ModEntities.EMBER_SKELETON),
-    NYX("nyx", "Nyx, Herald of the Dark Moon", "tome_eclipse", () -> ModEntities.DARKNESS_ZOMBIE);
+    NYX("nyx", "Nyx, Herald of the Dark Moon", "tome_eclipse", () -> ModEntities.DARKNESS_ZOMBIE),
+    BRAMBLEBACK("brambleback", "Brambleback, the Briar King", "", () -> ModEntities.BRIAR_RAVAGER),
+    VEYRA("veyra", "Veyra, the Stormbound", "", () -> ModEntities.STORM_SKELETON);
 
-    static final List<BossKind> ROSTER = List.of(values());
+    static final List<BossKind> ROSTER = List.of(GORATH, VEXMORA, MAELIS, SYRITH, OZRIK, NYX);
+    static final List<BossKind> ALL = List.of(values());
     static final Codec<BossKind> CODEC = Codec.STRING.comapFlatMap(
-            id -> ROSTER.stream()
+            id -> ALL.stream()
                     .filter(kind -> kind.id.equals(id))
                     .findFirst()
                     .map(DataResult::success)
@@ -37,6 +40,10 @@ enum BossKind {
 
     EntityType<? extends Mob> body() {
         return body.get();
+    }
+
+    boolean roams() {
+        return this == BRAMBLEBACK || this == VEYRA;
     }
 
     static BossKind random(RandomSource random) {

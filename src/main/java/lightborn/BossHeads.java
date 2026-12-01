@@ -46,7 +46,7 @@ public final class BossHeads {
     }
 
     static void init() {
-        for (BossKind kind : BossKind.ROSTER) {
+        for (BossKind kind : BossKind.ALL) {
             var key = ResourceKey.create(Registries.BLOCK, ModItems.id(id(kind)));
             var props = BlockBehaviour.Properties.of()
                     .setId(key)

@@ -93,6 +93,7 @@ public class Lightborn implements ModInitializer {
         StoryBosses.init();
         StoryGlow.init();
         Hordes.init();
+        RoamingBosses.init();
         Cleanse.init();
         Net.init();
         ChestTravel.init();
@@ -262,6 +263,7 @@ public class Lightborn implements ModInitializer {
             LongNights.tick(server);
             Refugee.tick(server);
             GameMusic.tick(server);
+            RoamingBosses.tick(server);
             Bosses.tick(server);
             LootBeams.tick();
             Wilds.tick(server);

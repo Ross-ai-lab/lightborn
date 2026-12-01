@@ -97,6 +97,8 @@
   "item.lightborn.simple_staff": "Simple Staff",
   "item.lightborn.creative_staff": "Creative Staff",
   "entity.lightborn.light_dragon": "The Dragon",
+  "entity.lightborn.briar_ravager": "Briar Ravager",
+  "entity.lightborn.storm_skeleton": "Storm Skeleton",
   "entity.lightborn.keeper_hound": "Keeper's Hound",
   "item.lightborn.light_helm": "Light Helm",
   "item.lightborn.light_chestplate": "Light Chestplate",
@@ -249,5 +251,7 @@
   "item.lightborn.tome_comet_dash": "Tome of Comet Dash",
   "item.lightborn.tome_doom": "Tome of Doom",
   "item.lightborn.tome_lifebloom": "Tome of Lifebloom",
-  "subtitles.lightborn.refugee.wait_shout": "Refugee shouts"
+  "subtitles.lightborn.refugee.wait_shout": "Refugee shouts",
+  "block.lightborn.brambleback_head": "Mounted Head of Brambleback",
+  "block.lightborn.veyra_head": "Mounted Head of Veyra"
 }

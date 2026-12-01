@@ -470,7 +470,8 @@ final class SelfTest {
         check(
                 "items_registered",
                 count
-                        == 40
+                        == 34
+                                + BossHeads.BLOCKS.size()
                                 + Spell.values().length
                                 + ModEntities.EGGS.size() /* + the Spellstone, Dark Shard Ore, Spark Ore */,
                 count);

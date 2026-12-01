@@ -5,6 +5,7 @@ block states, self-drops and English names. Run: py -3 -I tools/make_heads.py
 """
 from pathlib import Path
 import json
+import sys
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,7 +19,11 @@ BOSSES = {
     'syrith': ('vampire_zombie', 'Syrith', (0, 0)),
     'ozrik': ('ember_skeleton', 'Ozrik', (0, 0)),
     'nyx': ('darkness_zombie', 'Nyx', (0, 0)),
+    'brambleback': ('briar_ravager', 'Brambleback', (0, 0)),
+    'veyra': ('storm_skeleton', 'Veyra', (0, 0)),
 }
+if len(sys.argv) > 1:
+    BOSSES = {name: BOSSES[name] for name in sys.argv[1:]}
 
 
 def write(base, path, data):
@@ -60,6 +65,16 @@ for boss, (skin, name, (ox, oy)) in BOSSES.items():
         layer = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
         layer.paste(glow, (0, 0))
         sheet = Image.alpha_composite(sheet, layer)
+    if skin == 'briar_ravager':
+        # The larger ravager atlas uses 16x20 upright faces. Fit each one to the plaque's cube.
+        body = Image.alpha_composite(body, Image.open(eyes).convert('RGBA'))
+        sheet = Image.new('RGBA', (32, 32))
+        for slot, box in enumerate(((0, 16, 16, 36), (16, 16, 32, 36),
+                                    (32, 16, 48, 36), (48, 16, 64, 36))):
+            sheet.paste(body.crop(box).resize((8, 8), Image.Resampling.NEAREST), (slot * 8, 8))
+        for slot in (1, 2):
+            sheet.paste(body.crop((slot * 16, 0, slot * 16 + 16, 16))
+                        .resize((8, 8), Image.Resampling.NEAREST), (slot * 8, 0))
     sheet.save(A / f'textures/block/{boss}_head.png')
     block = f'{boss}_head'
     model = {'parent': 'minecraft:block/block',
@@ -81,4 +96,4 @@ lang = A / 'lang/en_us.json'
 j = json.loads(lang.read_text(encoding='utf-8'))
 j.update({f'block.lightborn.{boss}_head': f'Mounted Head of {name}' for boss, (_, name, _) in BOSSES.items()})
 lang.write_text(json.dumps(j, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-print('Mounted six boss heads: textures, models, block states, drops and names.')
+print(f'Mounted {len(BOSSES)} boss heads: textures, models, block states, drops and names.')

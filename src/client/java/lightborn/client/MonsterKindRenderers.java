@@ -3,10 +3,12 @@ package lightborn.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.ambient.BatModel;
 import net.minecraft.client.model.animal.wolf.WolfModel;
+import net.minecraft.client.model.monster.ravager.RavagerModel;
 import net.minecraft.client.model.monster.spider.SpiderModel;
 import net.minecraft.client.renderer.entity.BatRenderer;
 import net.minecraft.client.renderer.entity.DrownedRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.RavagerRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.SkeletonRenderer;
 import net.minecraft.client.renderer.entity.SpiderRenderer;
@@ -16,6 +18,7 @@ import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.entity.layers.SpiderEyesLayer;
 import net.minecraft.client.renderer.entity.state.BatRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.entity.state.RavagerRenderState;
 import net.minecraft.client.renderer.entity.state.SkeletonRenderState;
 import net.minecraft.client.renderer.entity.state.WolfRenderState;
 import net.minecraft.client.renderer.entity.state.ZombieRenderState;
@@ -33,6 +36,23 @@ public final class MonsterKindRenderers {
 
     static Identifier tex(String name) {
         return Identifier.fromNamespaceAndPath("lightborn", "textures/entity/" + name + ".png");
+    }
+
+    public static final class BriarRavager extends RavagerRenderer {
+        public BriarRavager(EntityRendererProvider.Context ctx) {
+            super(ctx);
+            addLayer(new EyesLayer<RavagerRenderState, RavagerModel>(this) {
+                @Override
+                public RenderType renderType() {
+                    return RenderTypes.eyes(tex("briar_ravager_eyes"));
+                }
+            });
+        }
+
+        @Override
+        public Identifier getTextureLocation(RavagerRenderState state) {
+            return tex("briar_ravager");
+        }
     }
 
     public static class Skeleton extends SkeletonRenderer {

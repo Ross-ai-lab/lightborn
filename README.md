@@ -1291,7 +1291,7 @@ pierces three creatures. An awakened tome gains a glint and a new name.
 The **Book of Souls** is a **tier-3 tome** (owner, 2026-11-18: no longer given at the start), found like any other:
 dropped by tier-3 monsters and up, in chests and the shop, or crafted; like every tome it never wears out. The chest's
 Spirits tab appears once one has been carried. It casts like any tome:
-100 mana, 20-second cooldown. It knows **every monster in the game, 128 kinds** (owner, 2026-11-20: "all must be
+100 mana, 20-second cooldown. It knows **every monster in the game, 130 kinds** (owner, 2026-11-20: "all must be
 tiered", each a page): the **48 night kinds** (vanilla's ten, Lightborn's eleven variants, the Drowned Captain, the Dark
 Phantom, the twelve giants, the two companion mods' eleven mutants; every Overworld fountain's guard is drawn from
 these, `Souls.NIGHT_PAGES`) and **79 others** (the rest of vanilla's monsters from the Piglin to the Warden, Wither and
@@ -1314,8 +1314,8 @@ the Sparks it pays, the gear and tomes it may drop, and when it may guard a Dark
 | Tier | Kinds | Kills for its spirit | Book slots | Pays | Dark Fountains |
 |---|---|---|---|---|---|
 | 1 | Zombie, Husk, Drowned, Skeleton, Stray, Bogged, Parched, Spider, Cave Spider, Creeper, Crawler, Darkness Zombie, Vampire Zombie, Frostbitten Zombie, Mire Zombie, Ember Skeleton, Dune Skeleton, Weaver Spider, Hunter Spider, Canopy Spider, Deep Stalker, Zombie Villager, Pillager, Slime, Sulfur Cube, Silverfish, Endermite, Zombie Horse, Camel Husk, Zombie Nautilus, Bat Zombie, Endersoul Clone, Explorer, Bloated Corpse, Soul Stealer, Tropical Spider, Cave Creeper, Toxic Slime, Lava Slime, Nightmare, Gelid, Thicket, Verdant, Murk, Venomous Zombie, Snowy Zombie, Frozen Zombie (Nemo's), Venomous Skeleton, Snowy Skeleton, Frozen Skeleton, Crimson Skeleton, Warped Skeleton, Venomous Spider, Snowy Spider, Frozen Spider, Snow Spider, Ice Spider, Sand Spider, Venomous Creeper, Snowy Creeper, Frozen Creeper, Scorched Creeper (62) | 40 | 1 | 1–2 Sparks, 10% for two | starting roster |
-| 2 | Deadeye Skeleton, Enderman, Witch, Drowned Captain, Dark Phantom, Blister Zombie, Split Head Zombie, Rotten Mutant, Giant Bogged, Giant Parched, Giant Spider, Giant Cave Spider, Piglin, Corsair, Frozen Zombie (Mob Variants), Armored Spider, Infected Piglin, Zombified Piglin, Wither Skeleton, Vindicator, Vex, Phantom, Blaze, Ghast, Breeze, Magma Cube, Guardian, Shulker, Hoglin, Zoglin, Creaking, Forgotten, Undead Warrior, Illusioner (Friends & Foes), Iceologer, Barnacle, Orvane, the Last Scribe, Keeper's Hound, Giant (39) | 30 | 2 | 2–4 Sparks | starting roster |
-| 3 | Giant Zombie, Giant Skeleton, Giant Stray, Giant Husk, Giant Drowned, Giant Creeper, Giant Witch, Spitter, Illusioner, Evoker, Piglin Brute, Executioner, Infected Piglin Brute, Zombified Piglin Brute, Elder Guardian (15) | 20 | 3 | 5–6 Sparks and higher gear odds | starting roster |
+| 2 | Deadeye Skeleton, Enderman, Witch, Drowned Captain, Dark Phantom, Blister Zombie, Split Head Zombie, Rotten Mutant, Giant Bogged, Giant Parched, Giant Spider, Giant Cave Spider, Piglin, Corsair, Frozen Zombie (Mob Variants), Armored Spider, Infected Piglin, Zombified Piglin, Wither Skeleton, Vindicator, Vex, Phantom, Blaze, Ghast, Breeze, Magma Cube, Guardian, Shulker, Hoglin, Zoglin, Creaking, Forgotten, Undead Warrior, Illusioner (Friends & Foes), Iceologer, Barnacle, Orvane, the Last Scribe, Keeper's Hound, Giant, Storm Skeleton (40) | 30 | 2 | 2–4 Sparks | starting roster |
+| 3 | Giant Zombie, Giant Skeleton, Giant Stray, Giant Husk, Giant Drowned, Giant Creeper, Giant Witch, Spitter, Illusioner, Evoker, Piglin Brute, Executioner, Infected Piglin Brute, Zombified Piglin Brute, Elder Guardian, Briar Ravager (16) | 20 | 3 | 5–6 Sparks and higher gear odds | starting roster |
 | 4 | Giant Enderman, Ravager, Wildfire (3) | 10 | 4 | 7–10 Sparks and higher gear odds | Nether starter, later Overworld rosters |
 | 5 | Zombie Brute, Mutant Brute, Mutant Zombie, Mutant Skeleton, Mutant Creeper, Mutant Enderman, Warden, Wither, Dark Dragon (9) | 3 | 5 (a whole bought-out book) | 10 Sparks and 40% each for gear and a tome | later rosters |
 
@@ -2000,10 +2000,10 @@ receive a healing blessing. Every outcome grants Sparks. A claimed fountain stay
 
 ## 10. Bosses
 
-Six named bosses, Risen by the Dark, use enlarged bodies of Lightborn monster kinds, the boss health multiplier, and
-individual moves. Their health bars carry their names. At half health they enrage, move faster, and shorten the
-interval between abilities. A seventh, Orvane the Last Scribe, belongs to the story and never comes with a
-Cleanse ([The Dragon's Tale](#orvane-the-last-scribe)).
+Six named bosses can headline a Cleanse, and two more patrol the Overworld. They use enlarged bodies, the boss
+health multiplier, and individual moves. Their health bars carry their names. At half health they enrage, move
+faster, and shorten the interval between abilities. Orvane the Last Scribe belongs to
+[the Dragon's tale](#orvane-the-last-scribe).
 
 | Boss | Body | Moves | Trophy |
 |---|---|---|---|
@@ -2030,6 +2030,20 @@ Cleanse ([The Dragon's Tale](#orvane-the-last-scribe)).
   head can be hung anywhere as decoration.
 - **Trophy details.** Bonecaller's
   skeletons use the shared Command budget and are raised only when capacity is available.
+
+### Overworld roamers
+
+| Boss | Where to look | How to fight |
+|---|---|---|
+| Brambleback, the Briar King | Forests, taigas and jungles | Step sideways out of the marked charge lane, circle away from persistent briar patches, and move behind him before his horn sweep. |
+| Veyra, the Stormbound | Open Overworld terrain | Leave the pale-blue strike circles, dodge diagonally between the crossing arcs, and jump the expanding ground wave. |
+
+Roamers look for loaded ground 56 to 80 blocks from Overworld players exploring the surface. A search has a one-in-three
+chance every 45 seconds, with 12 minutes before the next successful encounter per player. Sites stay outside wards
+and 256 blocks from a loaded boss. Roamers patrol between fights, keep their health through saves, and appear in
+daylight as well as at night. Their first defeat grants a mounted head and the standard named-boss rewards. Their
+regular hunts are separate from the six-boss Cleanse rotation, and a grudge can still bring one back for revenge.
+Their skins are built by `tools/make_roaming_boss_art.py` and their mounts by `tools/make_heads.py`.
 
 ## 11. The Light Dragon
 
@@ -2146,13 +2160,13 @@ fortress, then (after chapter 8) the nearest ancient city. Finding places must n
 ### Orvane, the Last Scribe
 
 Orvane, the first Keeper, did not become a Lich: he became the **Last Scribe**, the "something" in the Nether
-fortresses that still copies the Dragon's chain. He is the seventh named boss, fought as part of the story.
+fortresses that still copies the Dragon's chain. He is fought as part of the story.
 
 - Appears with a boss bar and the raid horn (no title card, owner 2026-11-16) the first time the player enters a vanilla Nether fortress after chapter 6
   (only a vanilla fortress can host him). Leaving resets the fight to full health; dying lets the player try again
   at the next fortress visit.
 - A robed, ink-black figure trailing drops of ink, with the same fixed boss strength as the named bosses.
-- Abilities, distinct from the six named bosses: **Ink Script** (rings of ink on the ground that burn
+- Abilities, distinct from the six Cleanse bosses: **Ink Script** (rings of ink on the ground that burn
   after a visible 1.5-second delay), **Copy** (casts back the last spell the player hit him with),
   **Ink Chains** (a two-second rooting tether that Blink breaks).
 - Drops **The Light Key** (the key to the ending), a first-kill trophy and **Orvane's diary** (below). The key is

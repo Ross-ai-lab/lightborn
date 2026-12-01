@@ -114,6 +114,8 @@
   {"id": "friendsandfoes:barnacle", "name": "Barnacle", "health": 40, "armor": 0, "hit": 4, "power": 0, "does": "grabs from the water", "guards": []},
   {"id": "lightborn:last_scribe", "name": "Orvane, the Last Scribe", "health": 20, "armor": 2, "hit": 6, "power": 0, "does": "story foe; copies your spells; stands still", "guards": []},
   {"id": "lightborn:keeper_hound", "name": "Keeper's Hound", "health": 46, "armor": 0, "hit": 6, "power": 0, "does": "tracks Spark Ore miners through the Hollow", "guards": []},
+  {"id": "lightborn:briar_ravager", "name": "Briar Ravager", "health": 62, "armor": 0, "hit": 7.5, "power": 0, "does": "Brambleback's charging beast body", "guards": []},
+  {"id": "lightborn:storm_skeleton", "name": "Storm Skeleton", "health": 34, "armor": 0, "hit": 5, "power": 0, "does": "Veyra's daylight archer body", "guards": []},
   {"id": "minecraft:giant", "name": "Giant", "health": 100, "armor": 0, "hit": 0, "power": 0, "does": "an unfinished vanilla mob: no AI, never attacks", "guards": []},
   {"id": "minecraft:illusioner", "name": "Illusioner", "health": 32, "armor": 0, "hit": 4, "power": 1, "does": "Blindness, mirror images, bow (power +1)", "guards": ["forest"]},
   {"id": "minecraft:evoker", "name": "Evoker", "health": 24, "armor": 0, "hit": 6, "power": 1, "does": "fangs, summons vexes, Totem of Undying (power +1)", "guards": ["forest"]},

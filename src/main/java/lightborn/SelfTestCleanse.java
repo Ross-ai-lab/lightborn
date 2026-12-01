@@ -145,6 +145,7 @@ final class SelfTestCleanse {
             // strike).
             level.setBlockAndUpdate(chest, Blocks.AIR.defaultBlockState());
             testBossRoster(center, box, first, now);
+            testRoamingBosses(center);
             level.setBlockAndUpdate(chest, ModItems.LIGHT_CHEST.defaultBlockState());
             // Exercise the boundary with an upgraded ward as well as the starting ward.
             first.setAttached(ModData.WARD_TIER, 2);
@@ -158,6 +159,43 @@ final class SelfTestCleanse {
             check("moon_ward_removed", !LightWards.covers(level, first.blockPosition()), null);
             level.clockManager().setTotalTicks(clock, originalTime);
         }
+    }
+
+    private static void testRoamingBosses(BlockPos center) {
+        BlockPos at = center.offset(9, 0, 0);
+        var nether = level.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+        boolean outside = !RoamingBosses.validSite(nether, at);
+        var briar = Bosses.spawnNamed(level, at, "brambleback");
+        var storm = Bosses.spawnNamed(level, at.offset(-7, 0, 9), "veyra");
+        boolean bodies = briar instanceof BriarRavager
+                && storm instanceof StormSkeleton
+                && Bosses.identity(briar).kind() == BossKind.BRAMBLEBACK
+                && Bosses.identity(storm).kind() == BossKind.VEYRA
+                && BossKind.ROSTER.stream().noneMatch(BossKind::roams);
+        check(
+                "roaming_bosses_have_distinct_bodies_and_overworld_spacing",
+                bodies
+                        && outside
+                        && !RoamingBosses.validSite(level, at)
+                        && BossHeads.BLOCKS.containsKey(BossKind.BRAMBLEBACK)
+                        && BossHeads.BLOCKS.containsKey(BossKind.VEYRA),
+                "bodies=" + bodies + ", Overworld only=" + outside);
+        if (briar != null) {
+            briar.discard();
+            Bosses.untrack(briar);
+        }
+        if (storm != null) {
+            storm.discard();
+            Bosses.untrack(storm);
+        }
+        Vec3 start = Vec3.atBottomCenterOf(at), end = start.add(8, 0, 0);
+        check(
+                "roaming_boss_telegraphs_leave_dodge_space",
+                RoamingBossMoves.inLane(start.add(4, 0, .7), start, end, 1.25)
+                        && !RoamingBossMoves.inLane(start.add(4, 0, 1.7), start, end, 1.25)
+                        && RoamingBossMoves.onWave(start.add(5, 0, 0), start, 5)
+                        && !RoamingBossMoves.onWave(start.add(5, 1, 0), start, 5),
+                "side-step charge and jump the storm wave");
     }
 
     private static void testBossRoster(BlockPos center, AABB box, FakePlayer hunter, long now) {

@@ -29,7 +29,7 @@ public final class CollectionLedger {
                 9,
                 player.getAttachedOrElse(ModData.BOSS_KILLS, List.of()).size()
                         + (DragonStory.hasFlag(player, 16) ? 1 : 0),
-                BossKind.ROSTER.size() + 1,
+                BossKind.ALL.size() + 1,
                 0,
                 0,
                 player.getAttachedOrElse(ModData.HUNTS_CLEARED, 0L),

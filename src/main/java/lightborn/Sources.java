@@ -88,7 +88,7 @@ public final class Sources {
         if (item instanceof SpawnEggItem) return Component.literal("Creative mode only");
         if (!id.startsWith(Lightborn.MOD_ID + ":")) return null;
         String path = id.substring(Lightborn.MOD_ID.length() + 1);
-        for (BossKind boss : BossKind.ROSTER)
+        for (BossKind boss : BossKind.ALL)
             if (BossTrophies.item(boss) == item) return Component.literal("Dropped by " + boss.title + ", a boss");
         if (item == ModItems.DARK_SHARD)
             return Component.literal("Paid by Dark Fountains; found in chests and sold in the shop");

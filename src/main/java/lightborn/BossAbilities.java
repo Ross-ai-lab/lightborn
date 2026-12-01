@@ -69,6 +69,7 @@ final class BossAbilities {
                         Bosses.add(level, boss, ModEntities.DARKNESS_ZOMBIE, boss.position(), true);
                 } else gravity(level, boss, target.position());
             }
+            case BRAMBLEBACK, VEYRA -> RoamingBossMoves.cast(kind, move, level, boss, target);
         }
     }
 
@@ -304,7 +305,7 @@ final class BossAbilities {
         });
     }
 
-    private static void area(ServerLevel level, Vec3 at, double radius, Consumer<ServerPlayer> effect) {
+    static void area(ServerLevel level, Vec3 at, double radius, Consumer<ServerPlayer> effect) {
         List<ServerPlayer> players = level.getEntitiesOfClass(
                 ServerPlayer.class,
                 new AABB(at, at).inflate(radius),
@@ -312,18 +313,18 @@ final class BossAbilities {
         players.forEach(effect);
     }
 
-    private static boolean hit(ServerLevel level, Mob boss, ServerPlayer player, float amount) {
+    static boolean hit(ServerLevel level, Mob boss, ServerPlayer player, float amount) {
         return Hordes.huntable(player)
                 && player.hurtServer(level, level.damageSources().mobAttack(boss), amount);
     }
 
-    private static void later(ServerLevel level, Mob boss, int delay, Runnable action) {
+    static void later(ServerLevel level, Mob boss, int delay, Runnable action) {
         Scheduler.later(delay, () -> {
             if (boss.isAlive() && boss.level() == level && !boss.isRemoved()) action.run();
         });
     }
 
-    private static void sound(ServerLevel level, Vec3 at, SoundEvent event) {
+    static void sound(ServerLevel level, Vec3 at, SoundEvent event) {
         level.playSound(null, at.x, at.y, at.z, event, SoundSource.HOSTILE, 1.25f, 0.8f);
     }
 }
