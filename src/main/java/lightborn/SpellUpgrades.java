@@ -889,7 +889,7 @@ public final class SpellUpgrades {
                 Spell.COLOSSUS,
                 u("More Damage", "+20% damage.", POWER, .20),
                 u("Less Mana", "Costs 30% less mana.", COST, -.30),
-                u("Lasts Longer", "Stays 50% longer.", DURATION, .50),
+                perk("Reinforced Core", "The golem rises with 250 health."),
                 perk("Swift Golem", "The golem moves with Speed II."),
                 u("Shorter Cooldown", "35% shorter cooldown.", COOLDOWN, -.35),
                 perk("Iron Will", "Resistance I while the golem stands."),

@@ -248,12 +248,6 @@ public final class ModEntities {
         egg("deep_stalker_spider", DEEP_STALKER_SPIDER);
         egg("drowned_captain", DROWNED_CAPTAIN);
         egg("bat_zombie", BAT_ZOMBIE);
-        // Decode eggs already in older inventories, including Chest of Light storage.
-        for (String boss : BossKind.RETIRED_IDS) {
-            var retiredEgg = ResourceKey.create(Registries.ITEM, ModItems.id(boss + "_spawn_egg"));
-            Registry.register(
-                    BuiltInRegistries.ITEM, retiredEgg, new SpawnEggItem(new Item.Properties().setId(retiredEgg)));
-        }
         for (BossKind kind : BossKind.ALL) {
             EGGS.put(
                     kind.id,

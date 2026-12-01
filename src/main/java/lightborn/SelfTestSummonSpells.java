@@ -5,8 +5,11 @@ import static lightborn.SelfTest.check;
 import static lightborn.SelfTest.level;
 import static lightborn.SpellTestKit.*;
 
+import java.util.List;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -28,13 +31,46 @@ final class SelfTestSummonSpells {
     /** A giant golem of light rises at your side, bound to you. */
     private static void colossus() {
         faceHealed();
+        int command = Command.used(caster);
         boolean cast = cast(Spell.COLOSSUS);
-        var golems = level.getEntitiesOfClass(IronGolem.class, new AABB(caster.blockPosition()).inflate(8));
+        var area = new AABB(caster.blockPosition()).inflate(8);
+        var golems = level.getEntitiesOfClass(IronGolem.class, area);
         boolean giant = golems.size() == 1
-                && Math.abs(golems.get(0).getAttributeValue(Attributes.SCALE) - SummonSpells.COLOSSUS_SCALE) < 1e-6
-                && SummonSpells.isThrall(golems.get(0));
-        golems.forEach(IronGolem::discard);
+                && Math.abs(golems.getFirst().getAttributeValue(Attributes.SCALE) - GiantGolems.SCALE) < 1e-6
+                && GiantGolems.owner(golems.getFirst()) == caster
+                && golems.getFirst().getAttached(ModData.RAISED_UNTIL) == null
+                && Command.used(caster) == command;
         check("spell_giant_golem_rises", cast && giant, "golems=" + golems.size());
+        if (giant) {
+            var golem = golems.getFirst();
+            golem.tickCount += 600;
+            GiantGolems.tick(level.getServer());
+            golem.setHealth(100);
+            boolean recalled = cast(Spell.COLOSSUS)
+                    && golem.getHealth() == 200
+                    && golem.isAlive()
+                    && level.getEntitiesOfClass(IronGolem.class, area).equals(List.of(golem));
+            check("giant_golem_stays_and_recast_recalls_only_one", recalled, golem.getHealth());
+            var stone = new ItemStack(Spellstone.ITEM);
+            Spellstone.store(
+                    stone,
+                    List.of(
+                            ItemStack.EMPTY,
+                            caster.getOffhandItem(),
+                            ItemStack.EMPTY,
+                            ItemStack.EMPTY,
+                            ItemStack.EMPTY));
+            caster.setItemInHand(InteractionHand.OFF_HAND, stone);
+            GiantGolems.dismissUnequipped(caster);
+            boolean staysInStone = golem.isAlive();
+            caster.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            GiantGolems.dismissUnequipped(caster);
+            check(
+                    "giant_golem_stays_in_spellstone_and_dismisses_on_removal",
+                    staysInStone && golem.isRemoved() && caster.getAttached(ModData.BOUND_GOLEM) == null,
+                    null);
+        }
+        golems.forEach(IronGolem::discard);
         clean();
     }
 }

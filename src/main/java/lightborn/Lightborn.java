@@ -199,7 +199,6 @@ public class Lightborn implements ModInitializer {
             Perks.afterDamage(entity, source, taken);
             LightGearPerks.afterDamage(entity, source, taken);
             if (blocked) LightGearPerks.blocked(entity, source);
-            BossTrophies.afterHit(entity, source, taken);
             if (source.getEntity() instanceof ServerPlayer striker
                     && entity != striker
                     && BossTrophies.concealed(striker)) BossTrophies.reveal(striker);
@@ -378,6 +377,7 @@ public class Lightborn implements ModInitializer {
         if (dead instanceof ServerPlayer || !(dead.level() instanceof ServerLevel level)) return;
         if (Monsters.isAtmosphericProp(dead)) return;
         Perks.died(dead, source);
+        GiantGolems.died(dead);
         Command.died(dead);
         Cleanse.onDeath(dead);
         HexSpells.onDeath(dead);
@@ -397,7 +397,7 @@ public class Lightborn implements ModInitializer {
                             ModItems.SPARK, Balance.BOSS_SPARKS + (identity != null ? Balance.NAMED_BOSS_SPARKS : 0)));
             if (identity != null) {
                 if (killer != null) BossTrophies.awardKill(killer, dead, identity, level);
-                else if (identity.revenge().isPresent()) BossTrophies.dropTrophy(dead, identity.kind(), level, null);
+                else if (identity.revenge().isPresent()) BossTrophies.dropTrophy(dead, level, null);
             }
         }
         if (killer == null || info == null) return;
@@ -412,7 +412,6 @@ public class Lightborn implements ModInitializer {
         LightGearPerks.onKill(killer);
 
         dropLoot(level, dead, info, killer);
-        BossTrophies.onMonsterKill(killer, dead, level);
         DragonFavours.onMonsterKill(killer, dead);
     }
 

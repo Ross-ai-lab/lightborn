@@ -88,11 +88,34 @@ public final class ModData {
             ItemStack::getCount,
             ItemStack::copyWithCount);
 
+    /** Both saved stack formats can contain an item that has since been removed from the registry. */
+    private static final Codec<ItemStack> REMOVED_BOSS_STACK = Codec.withAlternative(
+                    Codec.STRING.fieldOf("id").codec(),
+                    Codec.STRING.fieldOf("id").fieldOf("item").codec())
+            .comapFlatMap(
+                    id -> {
+                        String path = id.startsWith("lightborn:") ? id.substring("lightborn:".length()) : "";
+                        boolean retired = path.equals("unbroken_plate")
+                                || path.equals("bonecallers_staff")
+                                || path.equals("ashbringer")
+                                || BossKind.RETIRED_IDS.stream()
+                                        .anyMatch(boss ->
+                                                path.equals(boss + "_head") || path.equals(boss + "_spawn_egg"));
+                        return retired
+                                ? com.mojang.serialization.DataResult.success(ItemStack.EMPTY)
+                                : com.mojang.serialization.DataResult.error(() -> "Unknown stored item " + id);
+                    },
+                    ignored -> "");
+
+    static final Codec<List<ItemStack>> CHEST_STORAGE_CODEC = Codec.withAlternative(
+                    Codec.withAlternative(COUNTED_ITEM, ItemStack.CODEC), REMOVED_BOSS_STACK)
+            .listOf()
+            .xmap(items -> items.stream().filter(stack -> !stack.isEmpty()).toList(), items -> items);
+
     /** Chest items are stored per player and survive death. The old stack format still decodes. */
     public static final AttachmentType<List<ItemStack>> STORAGE = AttachmentRegistry.<List<ItemStack>>create(
             id("chest_storage"),
-            b -> b.persistent(
-                            Codec.withAlternative(COUNTED_ITEM, ItemStack.CODEC).listOf())
+            b -> b.persistent(CHEST_STORAGE_CODEC)
                     .copyOnDeath()
                     .syncWith(CHEST_STACK.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.targetOnly()));
 
@@ -121,7 +144,6 @@ public final class ModData {
                                     kinds -> kinds.stream().map(kind -> kind.id).toList()))
                     .copyOnDeath());
     static final AttachmentType<Long> ECLIPSE_UNTIL = AttachmentRegistry.create(id("eclipse_until"));
-    static final AttachmentType<Long> PLATE_NEXT = AttachmentRegistry.create(id("plate_next"));
     static final AttachmentType<Integer> SPARKS_AFTER_RESPAWN = AttachmentRegistry.create(
             id("sparks_after_respawn"), b -> b.persistent(Codec.INT).copyOnDeath());
     static final AttachmentType<Boolean> PLAYER_DEATH_SETTLED = AttachmentRegistry.create(id("player_death_settled"));
@@ -158,6 +180,10 @@ public final class ModData {
                     .syncWith(
                             Command.Bond.STREAM_CODEC.apply(ByteBufCodecs.list()),
                             AttachmentSyncPredicate.targetOnly()));
+    static final AttachmentType<GiantGolems.Bond> GOLEM_BOND =
+            AttachmentRegistry.create(id("golem_bond"), b -> b.persistent(GiantGolems.Bond.CODEC));
+    static final AttachmentType<UUID> BOUND_GOLEM = AttachmentRegistry.create(
+            id("bound_golem"), b -> b.persistent(UUIDUtil.CODEC).copyOnDeath());
     static final AttachmentType<Long> RAISED_UNTIL =
             AttachmentRegistry.<Long>create(id("raised_until"), b -> b.persistent(Codec.LONG));
     static final AttachmentType<Cleanse.Called> CLEANSE =
@@ -167,7 +193,7 @@ public final class ModData {
     static final AttachmentType<List<BlockPos>> LIGHT_WARDS = AttachmentRegistry.create(
             id("light_wards"), b -> b.persistent(BlockPos.CODEC.listOf()).initializer(List::of));
 
-    /** On a thrall (a spirit or a Bonecaller skeleton): the player it serves. Saved, so a thrall stays bound through a reload. */
+    /** On a thrall: the player it serves. Saved so the bond survives a reload. */
     /** Set on every minion while it serves: clients draw it lit from within (see the client's MinionLightMixin). */
     public static final AttachmentType<Boolean> MINION = AttachmentRegistry.<Boolean>create(
             id("minion"), b -> b.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));

@@ -79,6 +79,25 @@ def item_model(name, parent):
 # Ten hand-drawn staffs. Letters: k outline, 1/2/3 shaft dark/mid/light, a/b/c metal dark/mid/light,
 # g/h/i/w gem dark/mid/light/highlight, * soft glow (alpha), x/y/z extra (per staff), '.' empty.
 STAFF_ART = {
+    # Ice Staff: frosted metal with two interlocking jagged crystal prongs.
+    "ice_staff": [
+        "............iw..",
+        "...........hwi..",
+        "...........gwih.",
+        ".......i...hwh..",
+        ".......ghi.iwg..",
+        "........hwiwi...",
+        ".........hwg....",
+        "........chba....",
+        ".......3ba......",
+        "......32a.......",
+        ".....32a........",
+        "....32a.........",
+        "...32a..........",
+        "..32a...........",
+        ".cba............",
+        "ab..............",
+    ],
     # Iron band, one violet shard.
     "apprentice_staff": [
         "............kk..",
@@ -204,6 +223,8 @@ silver = [(110, 116, 130), (190, 196, 210), (245, 248, 255)]
 
 # name: shaft(3), metal(3), gem(4), glow, extras {x,y,z}
 STAFF_PAL = {
+    "ice_staff": ([(30, 50, 79), (58, 98, 140), (132, 188, 215)], steel,
+                  [(28, 108, 160), (57, 178, 218), (149, 236, 251), (233, 255, 255)], (154, 233, 255), {}),
     "apprentice_staff": (wood, iron, [(70, 30, 120), (140, 80, 210), (210, 170, 255), (255, 240, 255)], (190, 140, 255), {}),
     "adept_staff": (wood, gold, [(20, 90, 110), (60, 200, 210), (170, 250, 245), (255, 255, 255)], (120, 240, 240), {}),
     "archmage_staff": (dark_wood, gold, [(110, 10, 20), (210, 40, 50), (255, 140, 130), (255, 230, 220)], (255, 90, 80), {}),
@@ -1005,56 +1026,7 @@ def spawn_eggs(zf):
         item_model(f"{name}_spawn_egg", "minecraft:item/generated")
 
 
-def boss_trophies(zf):
-    palettes = {
-        "unbroken_plate": [(28, 23, 22), (76, 68, 61), (143, 132, 112), (195, 163, 105), (250, 227, 168)],
-    }
-    for name, source, parent in (
-            ("unbroken_plate", "netherite_chestplate", "minecraft:item/generated"),):
-        sprite = gradient_map(read(zf, f"assets/minecraft/textures/item/{source}.png"), palettes[name])
-        accents = {
-            "unbroken_plate": ((6, 8), (7, 7), (7, 9), (8, 7), (8, 9), (9, 8)),
-        }
-        for x, y in accents[name]:
-            if sprite.getpixel((x, y))[3]:
-                sprite.putpixel((x, y), palettes[name][-1] + (255,))
-        save(sprite, f"textures/item/{name}.png")
-        item_model(name, parent)
-        if True:
-            original = read(zf, "assets/minecraft/textures/entity/equipment/humanoid/netherite.png")
-            save(gradient_map(original, palettes[name]), f"textures/entity/equipment/humanoid/{name}.png")
-            write_json(f"equipment/{name}.json", {"layers": {"humanoid": [{"texture": f"lightborn:{name}"}]}})
-
-    staff_rows = {
-        "bonecallers_staff": [
-            "..........kkk...", ".........kwwkk..", ".........kwpwk..", ".........kppwk..",
-            "..........kwk...", "........kkwk....", ".......kwwk.....", "......kwwk......",
-            ".....kwwk.......", "....kwwk........", "...kwwk.........", "..kwwk..........",
-            ".kwwk...........", "kwwk............", "kkk.............", "................",
-        ],
-        "ashbringer": [
-            "............k...", "...........kpk..", ".........kkpwk..", "........kpwwpk..",
-            ".........kwwkk..", "........kpwpk...", ".......kkppk....", "......kwwkk.....",
-            ".....kwwk.......", "....kwwk........", "...kwwk.........", "..kwwk..........",
-            ".kwwk...........", "kwwk............", "kkk.............", "................",
-        ],
-    }
-    colors = {
-        "bonecallers_staff": {"k": (37, 25, 44), "w": (217, 197, 154), "p": (164, 79, 206)},
-        "ashbringer": {"k": (45, 17, 19), "w": (240, 156, 65), "p": (255, 83, 34)},
-    }
-    for name, rows in staff_rows.items():
-        sprite = Image.new("RGBA", (16, 16))
-        for y, row in enumerate(rows):
-            for x, pixel in enumerate(row):
-                if pixel in colors[name]:
-                    color = colors[name][pixel]
-                    if pixel == "w" and (x + y) % 3 == 0:
-                        color = tuple(min(255, c + 33) for c in color)
-                    sprite.putpixel((x, y), color + (255,))
-        save(sprite, f"textures/item/{name}.png")
-        item_model(name, "minecraft:item/handheld")
-
+def eclipse_tome():
     eclipse = ((40, 26, 71), (160, 111, 217), (239, 217, 255), [".##..", "#o...", "#o...", "#o...", ".##.."])
     save(tome(*eclipse), "textures/item/tome_eclipse.png")
     save(open_tome(*eclipse), "textures/item/tome_eclipse_open.png")
@@ -1309,7 +1281,7 @@ def merged_monsters(zf):
 def main():
     with zipfile.ZipFile(JAR) as zf:
         phase6_assets(zf)
-        boss_trophies(zf)
+        eclipse_tome()
         spirit_wolf(zf)
         spawn_eggs(zf)
         merged_monsters(zf)

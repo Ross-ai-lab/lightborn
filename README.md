@@ -992,8 +992,9 @@ pass, and no spell costs more than the 100 mana a player starts with.
   2026-11-23 it changes any solid block, always 10 round you (owner), never inside a ward of light.
 
 Chill, Fierce Tempest and Free Fall are read in the damage hook (`SpellSchools.incoming`). Time Stop tags what it holds
-(`lightborn_time_stopped`): a creature saved while held wakes when it loads again. The Giant Golem is a thrall (takes
-command room, glows as a minion, never hurts its master) that crumbles when its time is up. Gigantify's
+(`lightborn_time_stopped`): a creature saved while held wakes when it loads again. The Giant Golem has one companion
+slot of its own and uses no Command. It has no time limit while its tome stays in the off hand or held Spellstone.
+Recasting recalls and heals it. Removing the tome dismisses it. Gigantify's
 shake also acts on a killing blow: Fabric's AFTER_DAMAGE skips the blow that kills, so an ALLOW_DEATH listener calls
 the same code. A cast's mana is taken from what is left after the spell lands (2026-11-22), so mana a spell gives back
 as it lands is kept.
@@ -1007,7 +1008,7 @@ as it lands is kept.
 | Chain Link (was Soul Link; owner, 2026-11-29) | defence | - | 30 | 30 s | 10 | Rare (owner, 2026-11-29: was Legendary). Iron chains bind the monster you look at (24) to the 4 monsters nearest it within 8, for 8 s: each chain is real chain links (item displays, full-bright) laid from the centre's chest to the chained one's, every other link a quarter turn. The chains drag the chained in toward the centre (0.12 a tick, until 1.6 away; bosses and giants will not budge) and keep all of them, centre too, at Slowness II. No damage (it was 4 and shared 60% of your harm to one with the rest). A monster in an older chain of yours moves to the new one. Its tome keeps the id `tome_soul_link` |
 | Time Stop | defence | - | 100 | 3 min | 20 | Mythic. For 10 s (owner) every monster within 24 and every shot in the air (not players' own) hangs where it is: no AI, no gravity, pinned in place; shots fly on as they were when it ends. Bosses get Slowness IV instead |
 | Tempest | attack | 5.4 a bolt | 50 | 1 min | 20 | Mythic (owner, 2026-11-29: 50 mana, 1 min, 15 s of storm, 2.7 a bolt in play; was 100, 2 min, 12 s, 4.5). For 15 s a dark cloud turns over you and each second lightning (a visual-only bolt; the harm is the spell's own) strikes the 3 monsters nearest you within 20, setting them alight 3 s |
-| Giant Golem | attack | 14 a blow | 100 | 4 min | 20 | Mythic (owner, 2026-11-29: 7 a blow in play, was 6). An iron golem at twice its size (200 health, its blow the spell's power) rises beside you and fights for you for 25 s (owner); every 4 s it slams the ground, striking monsters within 4 for half and throwing them back. Needs command room and space to stand |
+| Giant Golem | attack | 14 a blow | 100 | 4 min | 20 | Mythic (owner, 2026-11-29: 7 a blow in play, was 6). One double-sized iron golem with 200 health follows you while the tome is equipped and persists with the world. Every 4 s it slams the ground, striking monsters within 4 for half and throwing them back. Needs space to stand |
 | Gigantify | utility | - | 100 | 4 min | 20 | Mythic. For 30 s you stand three times as tall (above; owner, 2026-11-23, was five), deal double melee damage, have Resistance I, and each melee blow strikes the monsters within 3 of your target for half of it |
 | Golden Apple | defence | - | 100 | 10 min | 20 | Mythic. Regeneration II 5 s and Absorption I 2 min, as a golden apple gives |
 | Transmute | mining | - | 100 | 3 min | 20 | Mythic. Every solid full block within 10 of you (owner, 2026-11-23: "any block, not just stone ... always 10") becomes coal ore, or an ore its upgrades add (the deepslate kind in deepslate, tuff and below y 0). Left alone: air, liquids, blocks that are not full cubes, ores already there, blocks that hold things (chests, furnaces), unbreakable blocks and anything inside a ward of light, so a home is never turned to ore. Respects claimed land; refuses when nothing round you can change |
@@ -1024,7 +1025,7 @@ neither has the stats to fill them):
 | Chain Link | 30% less mana · the chains hold 50% longer · reaches 50% farther | gathers from 40% farther · chains 2 more monsters · 35% shorter cooldown | Short Leash (drags twice as hard) · Anchor (the centre is held all but still) · Choking Chains (the chained deal 30% less harm) |
 | Time Stop | 25% longer · 30% less mana · 40% farther | Time Runner (speed II while time stands still) · 35% shorter cooldown · Timeless Rest (regeneration I while time stands still) | Stored Blows (harm done to the held lands again at half when time runs on) · Shattered Hour (every held monster struck for 10 as it ends) · Frozen Bosses (bosses held for half as long) |
 | Tempest | +20% damage · 30% less mana · 40% farther | rages 50% longer · strikes 2 more monsters each second · Storm Ward (resistance I while the storm rages) | Chain Bolts (each leaps to a monster within 5 for half) · Charged Air (2 mana a bolt) · Thunderclap (struck monsters slowed hard 2 s) |
-| Giant Golem | +20% damage · 30% less mana · 50% longer | Swift Golem (the golem moves with Speed II) · 35% shorter cooldown · Iron Will (resistance I while the golem stands) | Guardian (monsters within 12 after you turn on it) · Stoneheart (Resistance II) · Earthshaker (slam reaches twice as far) |
+| Giant Golem | +20% damage · 30% less mana · Reinforced Core (250 health) | Swift Golem (the golem moves with Speed II) · 35% shorter cooldown · Iron Will (Resistance I near your golem) | Guardian (monsters within 12 after you turn on it) · Stoneheart (Resistance II) · Earthshaker (slam reaches twice as far) |
 | Gigantify | 25% longer · 30% less mana · 15% shorter cooldown | Thick Skin (resistance II instead of I) · Fire Hide (fire Resistance while you are a giant) · Giant Heart (absorption II while you are a giant) | Titan's Stride (Speed II, Jump Boost II) · Radiant Form (Regeneration I) · Trample (monsters at your feet struck for 4 and thrown, twice a second) |
 | Golden Apple | effects 50% longer · 30% less mana · 15% shorter cooldown | Hearty Meal (it fills 6 hunger as well) · Cleansing Apple (it lifts every harmful effect too) · Golden Stride (speed I for 30 seconds) | Enchanted Golden Apple (Regeneration II 20 s, Absorption IV 2 min, Resistance and Fire Resistance 5 min) · Shared Apple (players within 8) · Golden Feast (hunger and saturation filled) |
 | Transmute | Iron Vein · Copper Vein · Redstone Vein | Gold Vein (gold ore joins the mix) · Lapis Vein (lapis ore joins the mix) · Emerald Vein (emerald ore joins the mix) | Diamond Vein · Ancient Vein · Mother Lode |
@@ -1361,8 +1362,8 @@ All share one Command budget of 8: a spirit wolf uses 1, an
 ordinary thrall 2, a giant 4, a soul as many as its book slots (so a full book always fits). Spirit Wolves still maintains a pack of two. Carrying a Bone Staff adds 2 (one bonus, no stacking). The carried bonus stays active while eating or using
 another tool or weapon; storing or dropping the staff removes it. Unloaded companions keep their reserved cost. A new
 binding releases the oldest thrall as needed, preserving the two spirit wolves where possible; a released soul
-fades. Losing capacity sheds excess thralls as well. Passive Bonecaller raises happen only when there is room, so a
-random proc cannot displace a permanent army. Ownership and Command reservations survive zombie conversion,
+fades. Losing capacity sheds excess thralls as well. The Giant Golem has a separate slot and uses no Command.
+Ownership and Command reservations survive zombie conversion,
 including a conversion while the owner is away.
 
 ### HUD
@@ -1522,9 +1523,10 @@ material was eligible. The current rules use the single tier-based gear roll.
   Netherite. Rarity (Uncommon, Rare, Legendary, Mythic: 1, 2, 3, 4 bonus stats) is a second scale on top. The Dragon's
   Light gear is always the tier of its holder's best ore.
   Plus **Staffs** for the mage (one per tier: Apprentice, Adept, Archmage) with built-in Spell Power and Max Mana
-  (0 / 10 / 15). Three **specialist staffs** replace about 3 in 10 staff drops of their tier, with a signature
-  stat: Thornwood (Iron, +10% Spell Power, +5 mana, +5% Spell Crit Chance), Bone (Diamond, +15%, +10,
-  +4% Life Leech), Storm Rod (Netherite, +22.5%, +15, +15% Cooldown Speed). Every staff is drawn by
+  (0 / 10 / 15). **Specialist staffs** replace about 3 in 10 staff drops of their tier. Thornwood (Iron) gives +10%
+  Spell Power, +5 mana and +5% Spell Crit Chance. Diamond specialist rolls split evenly between Bone (+15% Spell Power,
+  +10 mana, +4% Life Leech) and Ice (+15% Spell Power, +10 mana, +25% Frost spell damage). Storm Rod (Netherite)
+  gives +22.5% Spell Power, +15 mana and +15% Cooldown Speed. Every staff is drawn by
   hand as its own object, and no two staffs may differ only by colour: a violet shard, a gold ring round a cyan orb, a
   gold crescent round a red gem, a thorned branch with a bud, a skull, a forked rod with a spark.
 - Rarity applies to every rolled item, staffs included. **Material does not affect the strength of an affix.** Armour suffix values are halved across every rarity.
@@ -2018,7 +2020,7 @@ fights on open ground without changing journal progress or the Dragon's ending.
 
 | Boss | Body | Moves | Trophy |
 |---|---|---|---|
-| Zomboid | giant zombie | Ground Slam, Boulder Toss with a 3-block impact, one giant and 15% less damage taken after enrage. Nerfed (owner, 2026-11-15: far too tanky): his health counts 28 base (his giant body has 50) | Unbroken Plate stops knockback and gives Stoneskin on a hit once every 20 seconds |
+| Zomboid | giant zombie | Ground Slam, Boulder Toss with a 3-block impact, one giant and 15% less damage taken after enrage. Nerfed (owner, 2026-11-15: far too tanky): his health counts 28 base (his giant body has 50) | Rolled gear |
 | The Weaver | weaver spider at 4× ordinary scale | Four-block Web Burst with webs that last four seconds, Pounce, Brood of four cave spiders | No trophy of its own (owner, 2026-11-17): a rolled piece of gear drops in its place; walking through webs is the boots' Web Walker node now |
 
 - **Who comes.** A Cleanse fed 6 or more shards ends with one boss after its wave: the caller's grudge if one is
@@ -2037,8 +2039,9 @@ fights on open ground without changing journal progress or the Dragon's ending.
   **mounted head**: the boss's face, cut from its own skin and glowing eyes by `tools/make_heads.py`, on an oak and
   ivory plaque (legendary beam; inventory fallback). Trophies and heads join the Chest of Light's Lightborn set, and a
   head can be hung anywhere as decoration.
-- **Retired encounters.** Veyra, Bonecaller, The Undying, Ashbringer and Moon Herald no longer spawn. Old eggs are inert.
-  Earned plaques remain decorative, and existing Bonecaller's Staff and Ashbringer items keep their powers.
+- **Retired content.** Veyra, Bonecaller, The Undying, Ashbringer and Moon Herald are gone with their eggs and mounted
+  heads. Unbroken Plate, Bonecaller's Staff, and the Ashbringer staff have also been removed. Saved Chest of Light
+  inventories skip these retired entries while loading the rest of their contents.
 
 ### Overworld roamers
 

@@ -147,6 +147,7 @@ public class VisualTest implements FabricClientGameTest {
             "upgrades",
             "light_gear",
             "light_arms",
+            "ice_staff",
             "tooltips",
             "meteor",
             "ore_sight",
@@ -2017,6 +2018,19 @@ public class VisualTest implements FabricClientGameTest {
                                         mc.player.getBoundingBox().inflate(18))
                                 .isEmpty()),
                         "The Spirit Wolves remained after unequipping their tome");
+            }
+
+            if (scene("ice_staff")) {
+                fresh(ctx, sp, 6000, false);
+                sp.getServer()
+                        .runOnServer(server -> player(server)
+                                .setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ICE_STAFF)));
+                ctx.waitTicks(12);
+                ctx.runOnClient(mc -> {
+                    mc.gui.hud.getChat().clearMessages(false);
+                    mc.gui.toastManager().clear();
+                });
+                ctx.takeScreenshot("lightborn_ice_staff");
             }
 
             if (scene("boss_eggs")) {

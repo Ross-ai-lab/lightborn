@@ -150,11 +150,12 @@ public final class Spells {
         return (int) Math.max(4, Math.round(base / player.getAttributeValue(ModAttributes.COOLDOWN_SPEED)));
     }
 
-    /** Damage before crit and upgrades: base x global scale x spell power x trophy. */
+    /** Damage before crit and upgrades, including the equipped staff's school bonus. */
     public static double damage(Player player, Spell spell) {
         double mastery = 1.0;
-        if ((spell == Spell.FIREBALL || spell == Spell.METEOR) && BossTrophies.holds(player, BossKind.OZRIK)) {
-            mastery *= Balance.ASHBRINGER_FIRE_MULTIPLIER;
+        if (player.getMainHandItem().is(ModItems.ICE_STAFF)
+                && SpellSchools.school(spell) == SpellSchools.School.FROST) {
+            mastery = 1 + ModItems.ICE_STAFF_FROST_BONUS;
         }
         return spell.baseDamage * Balance.SPELL_DAMAGE * player.getAttributeValue(ModAttributes.SPELL_POWER) * mastery;
     }
@@ -201,7 +202,7 @@ public final class Spells {
         if (e instanceof Player || e instanceof ArmorStand || e instanceof AbstractVillager) return false;
         if (e instanceof LightDragon d && d.role() != 1 || Monsters.isAtmosphericProp(e)) return false;
         if (e instanceof Taunt.Totem) return false; // a Taunt totem is on the players' side
-        if (SummonSpells.thrallOwner(e) == caster) return false; // your own thrall (a spirit or a Bonecaller skeleton)
+        if (SummonSpells.thrallOwner(e) == caster) return false; // Your own thrall or Giant Golem.
         return !(e instanceof OwnableEntity own && own.getOwner() != null);
     }
 

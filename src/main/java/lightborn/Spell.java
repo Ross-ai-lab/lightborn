@@ -722,8 +722,8 @@ public enum Spell {
             14, // owner, 2026-11-29: a bit stronger, 7 a blow in play (was 6)
             5,
             true,
-            "A giant golem of light rises beside you and fights for you for 25 seconds, slamming the ground among"
-                    + " monsters. It takes room in your command.",
+            "One giant golem fights beside you while this tome is equipped. It slams nearby monsters and uses no"
+                    + " Command. Cast again to recall and heal it.",
             Kind.ATTACK),
     ASCENSION(
             "Gigantify",

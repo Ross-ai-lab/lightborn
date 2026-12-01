@@ -87,9 +87,11 @@ public final class ModItems {
     private static final double[] STAFF_POWER = {0.075, 0.125, 0.20};
     private static final double[] STAFF_MANA = {0, 10, 15};
     private static final Set<Item> STAFFS = new HashSet<>();
+    public static Item ICE_STAFF;
+    static final double ICE_STAFF_FROST_BONUS = .25;
 
     /**
-     * Specialist staffs (owner, 2026-11-09): one per tier, a little stronger than that
+     * Specialist staffs (owner, 2026-11-09): a little stronger than their
      * tier's plain staff and carrying one signature stat of its own. Loot picks one for about 3 staff drops in 10.
      */
     public record Specialist(
@@ -121,6 +123,7 @@ public final class ModItems {
                     0.04,
                     AttributeModifier.Operation.ADD_VALUE,
                     "+4% Life Leech"),
+            new Specialist("ice_staff", Tier.DIAMOND, .15, 10, null, 0, AttributeModifier.Operation.ADD_VALUE, ""),
             new Specialist(
                     "storm_staff",
                     Tier.NETHERITE,
@@ -172,7 +175,7 @@ public final class ModItems {
 
         Tier[] tiers = Tier.values();
         for (int i = 0; i < tiers.length; i++) {
-            ItemAttributeModifiers mods = ItemAttributeModifiers.builder()
+            var mods = ItemAttributeModifiers.builder()
                     .add(
                             Attributes.ATTACK_DAMAGE,
                             new AttributeModifier(
@@ -207,7 +210,7 @@ public final class ModItems {
         }
         for (Specialist sp : SPECIALISTS) {
             int i = sp.tier().ordinal();
-            ItemAttributeModifiers mods = ItemAttributeModifiers.builder()
+            var mods = ItemAttributeModifiers.builder()
                     .add(
                             Attributes.ATTACK_DAMAGE,
                             new AttributeModifier(
@@ -229,21 +232,24 @@ public final class ModItems {
                             ModAttributes.MAX_MANA,
                             new AttributeModifier(
                                     id("staff_max_mana"), sp.mana(), AttributeModifier.Operation.ADD_VALUE),
-                            EquipmentSlotGroup.MAINHAND)
-                    .add(
-                            sp.stat(),
-                            new AttributeModifier(id("staff_signature"), sp.value(), sp.op()),
-                            EquipmentSlotGroup.MAINHAND,
-                            ItemAttributeModifiers.Display.override(
-                                    Component.literal(sp.text()).withStyle(ChatFormatting.DARK_GREEN)))
-                    .build();
-            Item.Properties props =
-                    new Item.Properties().stacksTo(1).attributes(mods).rarity(i >= 3 ? Rarity.RARE : Rarity.UNCOMMON);
+                            EquipmentSlotGroup.MAINHAND);
+            if (sp.stat() != null)
+                mods.add(
+                        sp.stat(),
+                        new AttributeModifier(id("staff_signature"), sp.value(), sp.op()),
+                        EquipmentSlotGroup.MAINHAND,
+                        ItemAttributeModifiers.Display.override(
+                                Component.literal(sp.text()).withStyle(ChatFormatting.DARK_GREEN)));
+            Item.Properties props = new Item.Properties()
+                    .stacksTo(1)
+                    .attributes(mods.build())
+                    .rarity(i >= 3 ? Rarity.RARE : Rarity.UNCOMMON);
             if (i >= 2) props.fireResistant();
             Item staff = register(sp.name(), StaffItem::new, props);
             STAFFS.add(staff);
             SPECIALIST_TIER.put(staff, sp.tier());
-            SPECIALIST_OF.put(sp.tier(), staff);
+            if (sp.name().equals("ice_staff")) ICE_STAFF = staff;
+            else SPECIALIST_OF.put(sp.tier(), staff);
         }
 
         // One tome per spell. Tomes never wear out (owner, 2026-11-16): no durability, no repair.
@@ -284,7 +290,6 @@ public final class ModItems {
                 cheatKey,
                 new StaffItem(new Item.Properties().stacksTo(1).setId(cheatKey)));
         STAFFS.add(CREATIVE_STAFF);
-        BossTrophies.init();
         BossHeads.init();
         DarkNests.init();
         DarkGoo.init();

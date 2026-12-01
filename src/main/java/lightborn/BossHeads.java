@@ -63,21 +63,6 @@ public final class BossHeads {
                                             .withStyle(s ->
                                                     s.withItalic(false).withColor(ChatFormatting.LIGHT_PURPLE))))));
         }
-        // Keep earned plaques and their block states readable in older worlds.
-        for (String boss : BossKind.RETIRED_IDS) {
-            String id = boss + "_head";
-            var retired = registerHead(id);
-            var key = ResourceKey.create(Registries.ITEM, ModItems.id(id));
-            Registry.register(
-                    BuiltInRegistries.ITEM,
-                    key,
-                    new BlockItem(
-                            retired,
-                            new Item.Properties()
-                                    .setId(key)
-                                    .useBlockDescriptionPrefix()
-                                    .rarity(Rarity.EPIC)));
-        }
     }
 
     private static Block registerHead(String id) {

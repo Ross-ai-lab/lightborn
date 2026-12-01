@@ -47,6 +47,7 @@ public final class WardCombat {
         for (int i = 0; e != null && i < 5; i++) {
             if (e instanceof ServerPlayer p) return p;
             if (!(e.level() instanceof ServerLevel l)) return null;
+            if (GiantGolems.isBound(e)) return GiantGolems.owner(e);
             var bound = e.getAttached(ModData.THRALL_MASTER);
             if (bound != null) return l.getServer().getPlayerList().getPlayer(bound);
             if (e instanceof OwnableEntity pet && pet.getOwnerReference() != null)

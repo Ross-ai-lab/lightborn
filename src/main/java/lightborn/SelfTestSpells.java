@@ -259,7 +259,7 @@ final class SelfTestSpells {
         String flesh = Sources.hint(level, "minecraft:rotten_flesh").getString(),
                 diamond = Sources.hint(level, "minecraft:diamond").getString(),
                 storm = Sources.hint(level, "lightborn:storm_staff").getString(),
-                trophy = Sources.hint(level, "lightborn:unbroken_plate").getString(),
+                trophy = Sources.hint(level, "lightborn:gorath_head").getString(),
                 saddle = Sources.hint(level, "minecraft:saddle").getString();
         check(
                 "found_hints_say_where",
@@ -269,6 +269,21 @@ final class SelfTestSpells {
                         && trophy.contains(BossKind.GORATH.title)
                         && saddle.contains("chests"),
                 flesh + " | " + diamond + " | " + storm + " | " + trophy + " | " + saddle);
+
+        // The Ice Staff adds a bonus on top of its normal spell power only for frost spells.
+        var savedStaff = caster.getMainHandItem();
+        caster.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ICE_STAFF));
+        try {
+            double base = Balance.SPELL_DAMAGE * caster.getAttributeValue(ModAttributes.SPELL_POWER);
+            check(
+                    "ice_staff_adds_frost_damage_only",
+                    Math.abs(Spells.damage(caster, Spell.FROSTBOLT) - Spell.FROSTBOLT.baseDamage * base * 1.25) < .001
+                            && Math.abs(Spells.damage(caster, Spell.FIREBALL) - Spell.FIREBALL.baseDamage * base)
+                                    < .001,
+                    null);
+        } finally {
+            caster.setItemInHand(InteractionHand.MAIN_HAND, savedStaff);
+        }
 
         // The chest's tabs open as the game reaches them.
         caster.removeAttached(ChestTabs.NIGHTS_SURVIVED);

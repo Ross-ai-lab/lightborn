@@ -203,7 +203,9 @@ public final class LootRoller {
         Item baseItem = ModItems.GEAR.get(tier).get(kind);
         boolean specialist = false;
         if (kind == Kind.STAFF && !noMana && ModItems.SPECIALIST_OF.containsKey(tier) && random.nextFloat() < 0.3f) {
-            baseItem = ModItems.SPECIALIST_OF.get(tier);
+            baseItem = tier == Tier.DIAMOND && random.nextBoolean()
+                    ? ModItems.ICE_STAFF
+                    : ModItems.SPECIALIST_OF.get(tier);
             specialist = true;
         }
         ItemStack stack = new ItemStack(baseItem);

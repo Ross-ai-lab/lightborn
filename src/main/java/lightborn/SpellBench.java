@@ -410,6 +410,7 @@ final class SpellBench {
             c.removeAttached(ModData.BOUND_THRALLS);
             c.removeAttached(ModData.COMMAND_ROSTER);
             c.removeAttached(ModData.BOUND_WOLVES);
+            c.removeAttached(ModData.BOUND_GOLEM);
             c.removeAllEffects();
             c.clearFire();
             Spells.forget(c);

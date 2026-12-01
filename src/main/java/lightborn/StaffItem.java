@@ -54,6 +54,8 @@ public class StaffItem extends Item {
             TooltipFlag flag) {
         if (stack.is(ModItems.CREATIVE_STAFF))
             out.accept(Component.literal("No spell cooldown").withStyle(ChatFormatting.LIGHT_PURPLE));
+        if (stack.is(ModItems.ICE_STAFF))
+            out.accept(Component.literal("+25% Frost Spell Damage").withStyle(ChatFormatting.DARK_GREEN));
         if (BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(ModItems.id("bone_staff")))
             out.accept(Component.literal("While carried: +2 Command").withStyle(ChatFormatting.LIGHT_PURPLE));
     }

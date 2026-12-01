@@ -5,7 +5,6 @@ import static lightborn.SpellKit.chest;
 import static lightborn.SpellKit.line;
 import static lightborn.SpellKit.sound;
 import static lightborn.SpellUpgrades.Stat.*;
-import static lightborn.SpellUpgrades.Stat.DURATION;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -26,7 +25,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -38,8 +36,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Summons: allies that fight for you. Spirit Wolves, the Giant Golem, and the thralls of the Bone Staff and the
- * Book of Souls ({@link Souls}).
+ * Summons: allies that fight for you. Spirit Wolves, the Giant Golem, and the thralls of the Book of Souls.
  */
 public final class SummonSpells {
     private SummonSpells() {}
@@ -47,7 +44,7 @@ public final class SummonSpells {
     static boolean perform(ServerLevel level, ServerPlayer p, Spell spell, double dmg) {
         return switch (spell) {
             case SPIRIT_WOLVES -> wolves(level, p, dmg, SpellUpgrades.special(spell)) && wolvesBranches(p, spell);
-            case COLOSSUS -> colossus(level, p, dmg);
+            case COLOSSUS -> GiantGolems.cast(level, p, dmg);
             case SOULS -> Souls.cast(p);
             default -> throw new IllegalArgumentException(spell + " is not a summons");
         };
@@ -58,14 +55,14 @@ public final class SummonSpells {
         for (var p : server.getPlayerList().getPlayers()) dismissUnequippedWolves(p);
         tickWolves();
         tickThralls();
-        tickColossi();
+        GiantGolems.tick(server);
     }
 
     /** Server stopping: wolves and thralls are saved with the world and pick up again on load. */
     static void clear() {
         SPIRITS.clear();
         THRALLS.clear();
-        COLOSSI.clear();
+        GiantGolems.clear();
     }
 
     /** How many of each effect are running, for the self-test. */
@@ -73,7 +70,7 @@ public final class SummonSpells {
         return switch (what) {
             case "wolves" -> SPIRITS.size();
             case "thralls" -> THRALLS.size();
-            case "colossi" -> COLOSSI.size();
+            case "colossi" -> GiantGolems.live();
             default -> -1;
         };
     }
@@ -93,6 +90,12 @@ public final class SummonSpells {
      * it (replaced while it was out of reach), lets go. True when the entity needs nothing more from the load hook.
      */
     static boolean onLoad(Entity e) {
+        if (e instanceof IronGolem golem && GiantGolems.onLoad(golem, (ServerLevel) e.level())) return true;
+        if (e.getAttached(ModData.RAISED_UNTIL) != null && e.getAttached(ModData.THRALL_MASTER) != null) {
+            Command.died(e);
+            e.discard();
+            return true;
+        }
         if (e instanceof SpiritWolf w) {
             var owner = wolfOwner(w);
             if (owner != null
@@ -256,7 +259,7 @@ public final class SummonSpells {
     }
 
     /** The nearest living monster (not a thrall, not {@code not}) the owner's spells may hit, within r of c. */
-    private static Mob nearestMonster(ServerPlayer owner, Vec3 c, double r, Entity not) {
+    static Mob nearestMonster(ServerPlayer owner, Vec3 c, double r, Entity not) {
         Mob best = null;
         double bestD = r * r;
         for (Mob m : owner.level()
@@ -283,7 +286,7 @@ public final class SummonSpells {
 
     // ---------------------------------------------------------------- Thralls
 
-    // ---- Thralls: bound monsters (the Book of Souls' spirits, the Bonecaller's skeletons) ----
+    // ---- Thralls: bound monsters from the Book of Souls ----
 
     static final double THRALL_LURE = 8, THRALL_SEEK = 16;
     /** A player holds at most this many thralls (owner, 2026-11-10); binding one more frees the oldest. */
@@ -337,6 +340,7 @@ public final class SummonSpells {
 
     /** The player a thrall serves, if online, or null. */
     static ServerPlayer thrallOwner(Entity e) {
+        if (GiantGolems.isBound(e)) return GiantGolems.owner(e);
         Thrall t = e instanceof Mob m ? THRALLS.get(m) : null;
         return t == null ? null : t.owner(e.level().getServer());
     }
@@ -499,6 +503,8 @@ public final class SummonSpells {
     /** Neither the master nor anything of theirs (another minion, an arrow, a spell) can hurt their own minion. */
     static boolean friendlyFire(Entity victim, net.minecraft.world.damagesource.DamageSource source) {
         UUID master = victim.getAttached(ModData.THRALL_MASTER);
+        var bond = victim.getAttached(ModData.GOLEM_BOND);
+        if (bond != null) master = bond.owner();
         if (master == null || source.getEntity() == null) return false;
         var by = WardCombat.owner(source.getEntity());
         return by != null && by.getUUID().equals(master);
@@ -541,162 +547,4 @@ public final class SummonSpells {
     }
     /** A thrall (the master lives in {@link ModData#THRALL_MASTER}); dropped when it goes free. */
     static final String THRALL_TAG = "lightborn_thrall";
-
-    // ---------------------------------------------------------------- Colossus
-
-    static final int COLOSSUS_TICKS = 500, SLAM_PERIOD = 80;
-    static final double COLOSSUS_SCALE = 2, SLAM_RADIUS = 4;
-
-    static final class Giant {
-        final CastContext.Cast cast = CastContext.elemental();
-        final ServerPlayer owner;
-        final IronGolem golem;
-        final double dmg, slam;
-        final boolean guardian;
-        final long until;
-        int age;
-
-        Giant(ServerPlayer owner, IronGolem golem, double dmg, double slam, boolean guardian, long until) {
-            this.owner = owner;
-            this.golem = golem;
-            this.dmg = dmg;
-            this.slam = slam;
-            this.guardian = guardian;
-            this.until = until;
-        }
-    }
-
-    static final List<Giant> COLOSSI = new ArrayList<>();
-
-    /** A giant golem of light rises beside you and fights for you, then sinks back into the ground. */
-    static boolean colossus(ServerLevel level, ServerPlayer p, double dmg) {
-        if (!Command.hasRoom(p, Balance.COMMAND_THRALL)) {
-            say(p, "No room left in your command");
-            return false;
-        }
-        var golem = EntityTypes.IRON_GOLEM.create(level, EntitySpawnReason.MOB_SUMMONED);
-        if (golem == null) return false;
-        golem.setPlayerCreated(true);
-        golem.getAttribute(Attributes.SCALE).setBaseValue(COLOSSUS_SCALE);
-        golem.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
-        golem.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(dmg);
-        golem.setHealth(golem.getMaxHealth());
-        golem.refreshDimensions();
-        Vec3 look = p.getLookAngle().multiply(1, 0, 1);
-        look = look.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : look.normalize();
-        Vec3 spot = null;
-        for (Vec3 at : List.of(
-                p.position().add(look.scale(3.5)),
-                p.position().add(look.scale(-3.5)),
-                p.position().add(look.yRot(1.57f).scale(3.5)),
-                p.position().add(look.yRot(-1.57f).scale(3.5)),
-                p.position())) {
-            Vec3 ground = SpellKit.floor(level, at.add(0, 1, 0), 4);
-            golem.setPos(ground);
-            if (!level.getBlockCollisions(golem, golem.getBoundingBox())
-                    .iterator()
-                    .hasNext()) {
-                spot = ground;
-                break;
-            }
-        }
-        if (spot == null) {
-            golem.discard();
-            say(p, "No room for the Colossus to rise here");
-            return false;
-        }
-        golem.setYRot(p.getYRot());
-        golem.setYHeadRot(p.getYRot());
-        int ticks = SpellUpgrades.scaleInt(Spell.COLOSSUS, DURATION, COLOSSUS_TICKS);
-        long until = level.getGameTime() + ticks;
-        golem.setAttached(ModData.RAISED_UNTIL, until);
-        if (SpellUpgrades.perk(p, Spell.COLOSSUS, "Stoneheart"))
-            golem.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, ticks, 1, false, false, false));
-        if (SpellUpgrades.perk(p, Spell.COLOSSUS, "Swift Golem"))
-            golem.addEffect(new MobEffectInstance(MobEffects.SPEED, ticks, 1, false, false, false));
-        if (SpellUpgrades.perk(p, Spell.COLOSSUS, "Iron Will"))
-            p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, ticks, 0, false, false, true));
-        if (!level.addFreshEntity(golem)) return false;
-        SummonSpells.bindThrall(level, p, golem, true);
-        COLOSSI.add(new Giant(
-                p,
-                golem,
-                dmg,
-                SLAM_RADIUS * (SpellUpgrades.perk(p, Spell.COLOSSUS, "Earthshaker") ? 2 : 1),
-                SpellUpgrades.perk(p, Spell.COLOSSUS, "Guardian"),
-                until));
-        Vec3 top = spot.add(0, golem.getBbHeight() / 2, 0);
-        level.sendParticles(
-                new net.minecraft.core.particles.BlockParticleOption(
-                        ParticleTypes.BLOCK,
-                        level.getBlockState(BlockPos.containing(spot).below())),
-                spot.x,
-                spot.y + .2,
-                spot.z,
-                60,
-                1.2,
-                .2,
-                1.2,
-                .2);
-        level.sendParticles(ParticleTypes.END_ROD, top.x, top.y, top.z, 50, 1, 2, 1, .08);
-        sound(level, spot, SoundEvents.IRON_GOLEM_REPAIR, 1.6f, .5f);
-        sound(level, spot, SoundEvents.ANVIL_LAND, .8f, .5f);
-        return true;
-    }
-
-    static void tickColossi() {
-        for (Iterator<Giant> it = COLOSSI.iterator(); it.hasNext(); ) {
-            var g = it.next();
-            var golem = g.golem;
-            if (golem.isRemoved() || !golem.isAlive()) {
-                it.remove();
-                continue;
-            }
-            var level = (ServerLevel) golem.level();
-            g.age++;
-            if (level.getGameTime() >= g.until) {
-                level.sendParticles(
-                        ParticleTypes.END_ROD, golem.getX(), chest(golem).y, golem.getZ(), 40, 1, 2, 1, .05);
-                sound(level, golem.position(), SoundEvents.IRON_GOLEM_DEATH, 1f, .6f);
-                golem.discard();
-                it.remove();
-                continue;
-            }
-            if (g.age % 5 == 0)
-                level.sendParticles(
-                        new DustParticleOptions(0xFFE7A8, 1.6f),
-                        golem.getX(),
-                        golem.getY() + golem.getBbHeight() * .6,
-                        golem.getZ(),
-                        3,
-                        .9,
-                        1.4,
-                        .9,
-                        0);
-            if (g.guardian && g.age % 20 == 0 && !g.owner.isRemoved())
-                for (var m : level.getEntitiesOfClass(
-                        Mob.class,
-                        g.owner.getBoundingBox().inflate(12),
-                        m -> m instanceof Enemy && m.getTarget() == g.owner && !mighty(m))) m.setTarget(golem);
-            if (g.age % SLAM_PERIOD != 0 || g.owner.isRemoved()) continue;
-            var near = Perks.nearestMonsters(g.owner, null, golem.position(), g.slam, 16);
-            if (near.isEmpty()) continue;
-            // The slam: both fists into the ground, a ring of broken earth, everything near thrown back.
-            for (var e : near) {
-                Spells.hit(g.owner, e, g.dmg * .5, Spell.COLOSSUS, g.cast);
-                throwFrom(e, golem.position(), 1.2, .55);
-            }
-            for (double r = 1; r <= g.slam; r += 1)
-                Spells.ring(
-                        level,
-                        golem.position().add(0, .15, 0),
-                        r,
-                        new net.minecraft.core.particles.BlockParticleOption(
-                                ParticleTypes.BLOCK,
-                                level.getBlockState(golem.blockPosition().below())));
-            level.sendParticles(ParticleTypes.EXPLOSION, golem.getX(), golem.getY() + .3, golem.getZ(), 2, 1, 0, 1, 0);
-            sound(level, golem.position(), SoundEvents.IRON_GOLEM_ATTACK, 1.6f, .5f);
-            sound(level, golem.position(), SoundEvents.GENERIC_EXPLODE.value(), .6f, .7f);
-        }
-    }
 }

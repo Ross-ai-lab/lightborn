@@ -89,12 +89,15 @@ public final class Sources {
         if (!id.startsWith(Lightborn.MOD_ID + ":")) return null;
         String path = id.substring(Lightborn.MOD_ID.length() + 1);
         for (BossKind boss : BossKind.ALL)
-            if (BossTrophies.item(boss) == item) return Component.literal("Dropped by " + boss.title + ", a boss");
+            if (BossHeads.BLOCKS.get(boss).asItem() == item)
+                return Component.literal("Dropped by " + boss.title + ", a boss");
         if (item == ModItems.DARK_SHARD)
             return Component.literal("Paid by Dark Fountains; found in chests and sold in the shop");
         if (item == ModItems.SPARK)
             return Component.literal("Earned from kills, Dark Fountains, the Cleanse and gifts to the Light");
         if (item == ModItems.STARTER_STAFF) return Component.literal("Your first staff, given at the start");
+        if (item == ModItems.ICE_STAFF)
+            return Component.literal("Dropped by monsters, in place of some Diamond staffs");
         if (ModItems.SPECIALIST_TIER.containsKey(item))
             return Component.literal("Dropped by monsters, in place of some " + word(ModItems.SPECIALIST_TIER.get(item))
                     + " staffs; sold in the shop");

@@ -273,8 +273,23 @@ final class SelfTest {
                         && signature
                         && ModItems.isStaff(new ItemStack(storm))
                         && ModItems.tierOf(storm) == ModItems.Tier.NETHERITE
-                        && ModItems.SPECIALISTS.size() == 3,
+                        && ModItems.SPECIALISTS.size() == 4,
                 storms + "/400");
+        int ice = 0, bone = 0;
+        var random = net.minecraft.util.RandomSource.create(612);
+        for (int i = 0; i < 400; i++) {
+            var staff = LootRoller.roll(random, LootRoller.Rarity.RARE, ModItems.Tier.DIAMOND, ModItems.Kind.STAFF);
+            if (staff.is(ModItems.ICE_STAFF)) ice++;
+            else if (staff.is(ModItems.SPECIALIST_OF.get(ModItems.Tier.DIAMOND))) bone++;
+        }
+        check(
+                "diamond_specialist_rolls_include_ice_and_bone",
+                ice > 35
+                        && bone > 35
+                        && ice + bone > 85
+                        && ice + bone < 155
+                        && ModItems.tierOf(ModItems.ICE_STAFF) == ModItems.Tier.DIAMOND,
+                ice + " ice, " + bone + " bone");
     }
 
     /**
@@ -364,7 +379,6 @@ final class SelfTest {
         own.put(
                 Spell.TEMPEST,
                 EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.COUNT));
-        own.put(Spell.COLOSSUS, EnumSet.of(SpellUpgrades.Stat.DURATION));
         own.put(Spell.ASCENSION, EnumSet.of(SpellUpgrades.Stat.DURATION));
         own.put(Spell.RENEWAL, EnumSet.of(SpellUpgrades.Stat.DURATION));
         own.put(Spell.WOLF_FORM, EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.REACH));
@@ -470,7 +484,7 @@ final class SelfTest {
         check(
                 "items_registered",
                 count
-                        == 34
+                        == 32
                                 + BossHeads.BLOCKS.size()
                                 + Spell.values().length
                                 + ModEntities.EGGS.size() /* + the Spellstone, Dark Shard Ore, Spark Ore */,

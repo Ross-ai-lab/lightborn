@@ -193,7 +193,7 @@ public final class Monsters {
         Entity attacker = source.getEntity();
         // Monsters do not get stronger against each other (infighting stays vanilla), except a thrall's hits.
         if (!isMonster(target)) amount *= (float) damageMultiplier(attacker);
-        else if (SummonSpells.isThrall(attacker))
+        else if (SummonSpells.isThrall(attacker) || GiantGolems.isBound(attacker))
             amount *= (float) (damageMultiplier(attacker) * SummonSpells.THRALL_POWER);
         if (Bosses.attacker(target, source) != null) amount *= Balance.BOSS_DAMAGE_FACTOR;
         amount = ArcaneSpells.wardSoak(target, source, amount);

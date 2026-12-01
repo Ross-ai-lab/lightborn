@@ -78,11 +78,8 @@ public final class Balance {
 
     static final int GORATH_ENRAGE_GIANTS = 1;
     static final int BOSS_ADD_CAP = 8;
-    static final double BOSS_TROPHY_REPEAT = 0.25, BONECALLER_CHANCE = 0.15, ASHBRINGER_FIRE_MULTIPLIER = 1.25;
-    static final int BONECALLER_TICKS = 600, ECLIPSE_TICKS = 400, ECLIPSE_COOLDOWN = 2400;
-    static final int PLATE_COOLDOWN = 400, PLATE_SHIELD_TICKS = 240;
-    static final double PLATE_SHIELD = 8;
-
+    static final double BOSS_TROPHY_REPEAT = 0.25;
+    static final int ECLIPSE_TICKS = 400, ECLIPSE_COOLDOWN = 2400;
     static final double BOULDER_RADIUS = 3, WEB_BURST_RADIUS = 4;
     static final int BOULDER_FLIGHT = 24, BOSS_WEB_TICKS = 80;
     static final float GORATH_SLAM_HIT = 7, BOULDER_HIT = 7, BOSS_POUNCE_HIT = 5;

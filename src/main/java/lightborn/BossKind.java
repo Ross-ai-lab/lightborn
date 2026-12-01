@@ -11,18 +11,18 @@ import net.minecraft.world.entity.Mob;
 
 /** Fixed roster. The order is the scheduled Hunt progression. */
 enum BossKind {
-    GORATH("gorath", "Zomboid", "unbroken_plate", () -> ModEntities.GIANT_ZOMBIE),
-    MAELIS("maelis", "The Weaver", "silkstep_boots", () -> ModEntities.WEAVER_SPIDER),
-    BRAMBLEBACK("brambleback", "The Briar King", "", () -> ModEntities.BRIAR_RAVAGER),
-    ASTERION("asterion", "Fallen Orrery", "", () -> ModEntities.FALLEN_ORRERY),
-    OSSKARA("osskara", "Walking Mausoleum", "", () -> ModEntities.WALKING_MAUSOLEUM),
+    GORATH("gorath", "Zomboid", () -> ModEntities.GIANT_ZOMBIE),
+    MAELIS("maelis", "The Weaver", () -> ModEntities.WEAVER_SPIDER),
+    BRAMBLEBACK("brambleback", "The Briar King", () -> ModEntities.BRIAR_RAVAGER),
+    ASTERION("asterion", "Fallen Orrery", () -> ModEntities.FALLEN_ORRERY),
+    OSSKARA("osskara", "Walking Mausoleum", () -> ModEntities.WALKING_MAUSOLEUM),
 
     // Decode old encounters so they can be retired without treating their mobs as another boss.
-    VEXMORA("vexmora", "Bonecaller", "bonecallers_staff", null),
-    SYRITH("syrith", "The Undying", "", null),
-    OZRIK("ozrik", "Ashbringer", "ashbringer", null),
-    NYX("nyx", "Moon Herald", "", null),
-    VEYRA("veyra", "Veyra", "", null);
+    VEXMORA("vexmora", "Bonecaller", null),
+    SYRITH("syrith", "The Undying", null),
+    OZRIK("ozrik", "Ashbringer", null),
+    NYX("nyx", "Moon Herald", null),
+    VEYRA("veyra", "Veyra", null);
 
     static final List<BossKind> ROSTER = List.of(GORATH, MAELIS);
     static final List<BossKind> ALL =
@@ -38,13 +38,12 @@ enum BossKind {
                     .map(DataResult::success)
                     .orElseGet(() -> DataResult.error(() -> "Unknown Lightborn boss " + id)),
             kind -> kind.id);
-    final String id, title, trophyId;
+    final String id, title;
     private final Supplier<EntityType<? extends Mob>> body;
 
-    BossKind(String id, String title, String trophyId, Supplier<EntityType<? extends Mob>> body) {
+    BossKind(String id, String title, Supplier<EntityType<? extends Mob>> body) {
         this.id = id;
         this.title = title;
-        this.trophyId = trophyId;
         this.body = body;
     }
 

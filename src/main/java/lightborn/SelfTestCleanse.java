@@ -18,11 +18,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.clock.WorldClocks;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -31,6 +29,7 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.level.LevelAccessor;
@@ -404,8 +403,7 @@ final class SelfTestCleanse {
             }
             int before = trophyCount(box, kind);
             boss.hurtServer(level, level.damageSources().playerAttack(collector), Float.MAX_VALUE);
-            // The Weaver drops rolled gear in place of a trophy of its own.
-            guaranteed &= BossTrophies.item(kind) == null || trophyCount(box, kind) == before + 1;
+            guaranteed &= trophyCount(box, kind) == before + 1;
         }
         check("named_boss_roster_and_rotation", roster && order, null);
         check("zomboid_enrages", enrage, null);
@@ -415,7 +413,8 @@ final class SelfTestCleanse {
                 guaranteed && history.size() == BossKind.ROSTER.size(),
                 "dropped=" + guaranteed + ", first kills=" + history);
         testBossSpawnSources(center, collector);
-        testTrophyPowers(center, collector);
+        testEclipse(center, collector);
+        testRemovedBossItems();
 
         hunter.setAttached(ModData.BOSS_KILLS, List.of(BossKind.MAELIS));
         var night = moonAt(36, Balance.DUSK_TICK);
@@ -461,8 +460,8 @@ final class SelfTestCleanse {
     }
 
     private static int trophyCount(AABB box, BossKind kind) {
-        if (BossTrophies.item(kind) == null) return 0;
-        return level.getEntitiesOfClass(ItemEntity.class, box, e -> e.getItem().is(BossTrophies.item(kind))).stream()
+        var head = BossHeads.BLOCKS.get(kind).asItem();
+        return level.getEntitiesOfClass(ItemEntity.class, box, e -> e.getItem().is(head)).stream()
                 .mapToInt(e -> e.getItem().getCount())
                 .sum();
     }
@@ -504,54 +503,55 @@ final class SelfTestCleanse {
         wild.forEach(Mob::discard);
     }
 
-    private static void testTrophyPowers(BlockPos center, FakePlayer player) {
-        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(BossTrophies.item(BossKind.GORATH)));
+    private static void testEclipse(BlockPos center, FakePlayer player) {
         var dummy = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
         dummy.setPos(Vec3.atBottomCenterOf(center.north(2)));
         Monsters.setRank(dummy, MonsterInfo.NORMAL);
         level.addFreshEntity(dummy);
-        BossTrophies.afterHit(player, level.damageSources().mobAttack(dummy), 1);
-        check(
-                "boss_trophy_armor",
-                player.hasEffect(MobEffects.RESISTANCE) && player.getAbsorptionAmount() >= Balance.PLATE_SHIELD,
-                null);
-        var raised = BossTrophies.raise(player, Vec3.atBottomCenterOf(center.west(3)), level);
-        boolean timed = raised != null
-                && SummonSpells.thrallOwner(raised) == player
-                && raised.getAttachedOrElse(ModData.RAISED_UNTIL, 0L) == level.getGameTime() + Balance.BONECALLER_TICKS;
-        if (raised != null) {
-            raised.setAttached(ModData.RAISED_UNTIL, level.getGameTime());
-            SpellSchools.tick(level.getServer());
-            timed &= raised.isRemoved();
-        }
-        check("boss_trophy_raised_thrall", timed, null);
-        var ash = new ItemStack(BossTrophies.item(BossKind.OZRIK));
-        player.setItemInHand(InteractionHand.MAIN_HAND, ash);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));
         player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TOMES.get(Spell.ECLIPSE)));
         dummy.setTarget(player);
         boolean cast = Spells.cast(player, player.getOffhandItem());
         dummy.setTarget(player);
         check(
-                "boss_trophy_eclipse",
+                "eclipse_drops_enemy_targets",
                 cast
                         && BossTrophies.concealed(player)
                         && dummy.getTarget() == null
                         && !dummy.canAttack(player)
-                        && player.getCooldowns().isOnCooldown(player.getOffhandItem())
-                        && BossTrophies.item(BossKind.NYX) == null,
+                        && player.getCooldowns().isOnCooldown(player.getOffhandItem()),
                 null);
         // Striking anything ends Eclipse (owner, 2026-11-22); a block placed or broken does not.
         boolean kept = BossTrophies.concealed(player);
         dummy.damageCooldownTime = 0;
         dummy.hurtServer(level, level.damageSources().playerAttack(player), 1);
         check("eclipse_ends_on_a_strike", kept && !BossTrophies.concealed(player), "before=" + kept);
-        double baseDamage =
-                Spell.FIREBALL.baseDamage * Balance.SPELL_DAMAGE * player.getAttributeValue(ModAttributes.SPELL_POWER);
-        check(
-                "boss_trophy_ashbringer",
-                ModItems.isStaff(ash) && Math.abs(Spells.damage(player, Spell.FIREBALL) - baseDamage * 1.25) < 0.001,
-                null);
         dummy.discard();
+    }
+
+    private static void testRemovedBossItems() {
+        var removed = new java.util.ArrayList<>(List.of("unbroken_plate", "bonecallers_staff", "ashbringer"));
+        for (String retired : BossKind.RETIRED_IDS) {
+            removed.add(retired + "_head");
+            removed.add(retired + "_spawn_egg");
+        }
+        check(
+                "retired_boss_items_are_unregistered",
+                removed.stream().noneMatch(id -> BuiltInRegistries.ITEM.containsKey(ModItems.id(id))),
+                removed);
+        var ops = level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+        var encoded = com.google.gson.JsonParser.parseString("""
+                [{"id":"lightborn:unbroken_plate","count":1},
+                 {"item":{"id":"lightborn:veyra_head","count":1},"quantity":3},
+                 {"item":{"id":"minecraft:oak_log","count":1},"quantity":80}]
+                """);
+        var remaining = ModData.CHEST_STORAGE_CODEC.parse(ops, encoded).result().orElse(List.of());
+        check(
+                "old_chest_storage_drops_removed_boss_items_and_keeps_other_stacks",
+                remaining.size() == 1
+                        && remaining.getFirst().is(Items.OAK_LOG)
+                        && remaining.getFirst().getCount() == 80,
+                remaining);
     }
 
     private static void testWard(BlockPos chest, FakePlayer player) {

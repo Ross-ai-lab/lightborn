@@ -435,10 +435,9 @@ final class SelfTestPhaseSix {
                 Command.used(p) == 8
                         && p.getAttachedOrElse(ModData.BOUND_WOLVES, List.of()).size() == 2,
                 Command.used(p));
-        check(
-                "command_passive_raise_cannot_displace_army",
-                BossTrophies.raise(p, Vec3.atCenterOf(at.offset(10, 0, 9)), level) == null && Command.used(p) == 8,
-                null);
+        check("golem_can_join_a_full_command", cast(Spell.COLOSSUS) && Command.used(p) == 8, Command.used(p));
+        p.removeAttached(ModData.BOUND_GOLEM);
+        GiantGolems.tick(level.getServer());
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SPECIALIST_OF.get(ModItems.Tier.DIAMOND)));
         check("command_bone_staff", Command.capacity(p) == 10, Command.capacity(p));
         p.getInventory().setItem(5, new ItemStack(ModItems.SPECIALIST_OF.get(ModItems.Tier.DIAMOND)));
@@ -486,6 +485,9 @@ final class SelfTestPhaseSix {
         p.setYRot(-90);
         p.setXRot(0);
         clearBonds();
+        // The previous Command exercise releases hostile fixtures back into this same field.
+        made.forEach(Mob::discard);
+        made.clear();
         var targets = Map.of(
                 SoulCompanions.WITHER, EntityTypes.WITHER_SKELETON,
                 SoulCompanions.DRAGON, ModEntities.LIGHT_DRAGON,
@@ -510,6 +512,7 @@ final class SelfTestPhaseSix {
             foe.discard();
             spirit.setTarget(null);
             spirit.setPos(p.position().add(8, 0, 0));
+            spirit.setDeltaMovement(Vec3.ZERO);
             spirit.setOnGround(true);
             double distance = spirit.distanceTo(p);
             boolean route = true;
@@ -517,7 +520,12 @@ final class SelfTestPhaseSix {
                 for (int tick = 0; tick < 12; tick++) SoulCompanions.followThroughAir(spirit, p, null);
             } else {
                 route = spirit.getNavigation().moveTo(p, 1.1);
-                for (int tick = 0; tick < 48; tick++) spirit.tick();
+                for (int tick = 0; tick < 48; tick++) {
+                    // The server refreshes idle companion navigation every ten ticks.
+                    if (tick % 10 == 0 && spirit.distanceTo(p) > 6 && spirit.getTarget() == null)
+                        spirit.getNavigation().moveTo(p, 1.1);
+                    spirit.tick();
+                }
             }
             check(
                     "soul_companion_" + kind,

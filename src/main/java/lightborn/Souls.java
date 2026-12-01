@@ -319,7 +319,9 @@ public final class Souls {
     }
 
     public static boolean summoned(Entity e) {
-        return e.getAttached(ModData.SOUL_KIND) != null || e.getAttached(ModData.RAISED_UNTIL) != null;
+        return e.getAttached(ModData.SOUL_KIND) != null
+                || e.getAttached(ModData.RAISED_UNTIL) != null
+                || GiantGolems.isBound(e);
     }
 
     static void killed(ServerPlayer p, Entity dead) {

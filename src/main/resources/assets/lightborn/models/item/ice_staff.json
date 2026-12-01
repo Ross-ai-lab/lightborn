@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "lightborn:item/ashbringer"
+    "layer0": "lightborn:item/ice_staff"
   }
 }
