@@ -11,6 +11,7 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
@@ -70,6 +71,10 @@ final class RoamingBosses {
 
     static BossKind profile(ServerLevel level, BlockPos feet) {
         var biome = level.getBiome(feet);
+        if (biome.is(Biomes.DESERT) || biome.is(BiomeTags.IS_BADLANDS)) return BossKind.OSSKARA;
+        if (biome.is(BiomeTags.IS_MOUNTAIN)
+                || biome.is(Biomes.WINDSWEPT_HILLS)
+                || biome.is(Biomes.WINDSWEPT_GRAVELLY_HILLS)) return BossKind.ASTERION;
         return biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_JUNGLE)
                 ? BossKind.BRAMBLEBACK
                 : BossKind.VEYRA;

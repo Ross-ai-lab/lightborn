@@ -188,6 +188,27 @@ final class SelfTestCleanse {
             storm.discard();
             Bosses.untrack(storm);
         }
+        var orrery = Bosses.spawnNamed(level, at, "asterion");
+        var mausoleum = Bosses.spawnNamed(level, at.offset(-12, 0, 8), "osskara");
+        boolean ancientBodies = orrery instanceof AncientBoss
+                && mausoleum instanceof AncientBoss
+                && orrery.getType() == ModEntities.FALLEN_ORRERY
+                && mausoleum.getType() == ModEntities.WALKING_MAUSOLEUM
+                && orrery.getBbHeight() >= 5.8
+                && mausoleum.getBbHeight() >= 5.8
+                && orrery.getMaxHealth() >= 450
+                && mausoleum.getMaxHealth() >= 450
+                && BossHeads.BLOCKS.containsKey(BossKind.ASTERION)
+                && BossHeads.BLOCKS.containsKey(BossKind.OSSKARA);
+        check("ancient_roamers_have_boss_sized_bodies_and_trophies", ancientBodies, ancientBodies);
+        if (orrery != null) {
+            orrery.discard();
+            Bosses.untrack(orrery);
+        }
+        if (mausoleum != null) {
+            mausoleum.discard();
+            Bosses.untrack(mausoleum);
+        }
         Vec3 start = Vec3.atBottomCenterOf(at), end = start.add(8, 0, 0);
         check(
                 "roaming_boss_telegraphs_leave_dodge_space",
@@ -196,6 +217,13 @@ final class SelfTestCleanse {
                         && RoamingBossMoves.onWave(start.add(5, 0, 0), start, 5)
                         && !RoamingBossMoves.onWave(start.add(5, 1, 0), start, 5),
                 "side-step charge and jump the storm wave");
+        check(
+                "ancient_boss_attacks_leave_center_and_corner_routes",
+                AncientBossMoves.inCorona(start.add(5, 0, 0), start)
+                        && !AncientBossMoves.inCorona(start.add(2, 0, 0), start)
+                        && AncientBossMoves.onBellFront(start.add(5, 0, 2), start, 5)
+                        && !AncientBossMoves.onBellFront(start.add(5, 0, 5), start, 5),
+                "the corona leaves its center free and the bell front leaves the diagonals clear");
     }
 
     private static void testBossRoster(BlockPos center, AABB box, FakePlayer hunter, long now) {

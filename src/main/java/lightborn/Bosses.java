@@ -153,13 +153,20 @@ public final class Bosses {
             if (health != null) health.setBaseValue(Balance.GORATH_BASE_HEALTH);
         }
         if (encounter.kind.roams())
-            mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(encounter.kind == BossKind.BRAMBLEBACK ? 27 : 23);
+            mob.getAttribute(Attributes.MAX_HEALTH)
+                    .setBaseValue(
+                            switch (encounter.kind) {
+                                case BRAMBLEBACK -> 27;
+                                case ASTERION -> 34;
+                                case OSSKARA -> 38;
+                                default -> 23;
+                            });
         Monsters.setRank(mob, MonsterInfo.BOSS);
         Monsters.modifier(
                 mob,
                 Attributes.SCALE,
                 "boss_scale",
-                encounter.kind.roams() ? .55 : 1,
+                encounter.kind.ancient() ? 0 : encounter.kind.roams() ? .55 : 1,
                 AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         Monsters.modifier(mob, Attributes.KNOCKBACK_RESISTANCE, "boss_kb", 0.8, AttributeModifier.Operation.ADD_VALUE);
         Monsters.modifier(mob, Attributes.ARMOR, "boss_armor", 8, AttributeModifier.Operation.ADD_VALUE);

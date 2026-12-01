@@ -70,6 +70,7 @@ final class BossAbilities {
                 } else gravity(level, boss, target.position());
             }
             case BRAMBLEBACK, VEYRA -> RoamingBossMoves.cast(kind, move, level, boss, target);
+            case ASTERION, OSSKARA -> AncientBossMoves.cast(kind, move, level, boss, target);
         }
     }
 

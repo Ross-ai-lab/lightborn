@@ -157,6 +157,7 @@ public class VisualTest implements FabricClientGameTest {
             "moon",
             "spirit_wolves",
             "roaming_bosses",
+            "ancient_bosses",
             "boss",
             "encounter",
             "spellstone",
@@ -2013,6 +2014,51 @@ public class VisualTest implements FabricClientGameTest {
                                         mc.player.getBoundingBox().inflate(18))
                                 .isEmpty()),
                         "The Spirit Wolves remained after unequipping their tome");
+            }
+
+            if (scene("ancient_bosses")) {
+                for (String kind : List.of("asterion", "osskara")) {
+                    fresh(ctx, sp, 12000, false);
+                    boolean spawned = sp.getServer().computeOnServer(server -> {
+                        var p = player(server);
+                        var boss = Bosses.spawnNamed(p.level(), BlockPos.containing(field.add(13, 0, 1)), kind);
+                        if (boss == null) return false;
+                        boss.addTag("lightborn_visual_ancient");
+                        boss.setNoAi(true);
+                        boss.setYRot(110f);
+                        boss.setYHeadRot(110f);
+                        boss.yBodyRot = 110f;
+                        boss.setTarget(p);
+                        return true;
+                    });
+                    Soft.require(spawned, "Could not spawn ancient roaming boss " + kind);
+                    ctx.getInput().lookAt(-84f, -7f);
+                    ctx.waitTicks(33);
+                    ctx.runOnClient(mc -> {
+                        mc.gui.hud.getChat().clearMessages(false);
+                        mc.gui.toastManager().clear();
+                    });
+                    Soft.require(
+                            ctx.computeOnClient(mc -> mc.level
+                                            .getEntitiesOfClass(
+                                                    lightborn.AncientBoss.class,
+                                                    mc.player.getBoundingBox().inflate(30))
+                                            .size())
+                                    == 1,
+                            "Ancient roaming boss did not reach the client");
+                    ctx.takeScreenshot("lightborn_ancient_" + kind);
+                    ctx.waitTicks(76);
+                    ctx.takeScreenshot("lightborn_ancient_" + kind + "_attack");
+                    sp.getServer().runOnServer(server -> {
+                        var p = player(server);
+                        p.level()
+                                .getEntitiesOfClass(
+                                        Mob.class,
+                                        p.getBoundingBox().inflate(35),
+                                        mob -> mob.entityTags().contains("lightborn_visual_ancient"))
+                                .forEach(Mob::discard);
+                    });
+                }
             }
 
             if (scene("roaming_bosses")) {

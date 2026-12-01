@@ -6,7 +6,7 @@ block states, self-drops and English names. Run: py -3 -I tools/make_heads.py
 from pathlib import Path
 import json
 import sys
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 A = ROOT / 'src/main/resources/assets/lightborn'
@@ -21,6 +21,8 @@ BOSSES = {
     'nyx': ('darkness_zombie', 'Nyx', (0, 0)),
     'brambleback': ('briar_ravager', 'Brambleback', (0, 0)),
     'veyra': ('storm_skeleton', 'Veyra', (0, 0)),
+    'asterion': ('', 'Asterion', (0, 0)),
+    'osskara': ('', 'Osskara', (0, 0)),
 }
 if len(sys.argv) > 1:
     BOSSES = {name: BOSSES[name] for name in sys.argv[1:]}
@@ -55,7 +57,31 @@ HEAD = {'from': [4, 4, 6], 'to': [12, 12, 14], 'faces': {
 PLAQUE = [plank([2, 2, 14], [14, 14, 16], 'oak'), plank([3, 3, 13.5], [13, 4, 14], 'ivory'),
           plank([3, 12, 13.5], [13, 13, 14], 'ivory'), plank([7, 1, 13], [9, 2, 16], 'teal')]
 
-for boss, (skin, name, (ox, oy)) in BOSSES.items():
+
+def ancient_crest(boss):
+    """The orrery's lenses and the mausoleum's door each make their own eight-pixel crest."""
+    warm = boss == 'asterion'
+    sheet = Image.new('RGBA', (32, 32))
+    bronze = (131, 92, 38, 255) if warm else (54, 73, 88, 255)
+    bright = (255, 231, 119, 255) if warm else (108, 249, 208, 255)
+    shade = (52, 37, 30, 255) if warm else (25, 33, 42, 255)
+    draw = ImageDraw.Draw(sheet)
+    for x, y in ((0, 8), (8, 8), (16, 8), (24, 8), (8, 0), (16, 0)):
+        draw.rectangle((x, y, x + 7, y + 7), fill=bronze)
+        draw.rectangle((x + 1, y + 1, x + 6, y + 6), fill=shade)
+    if warm:
+        draw.polygon([(11, 9), (13, 9), (15, 11), (15, 13),
+                      (13, 15), (11, 15), (9, 13), (9, 11)], outline=bright)
+        draw.rectangle((11, 11, 12, 13), fill=bright)
+    else:
+        draw.line([(10, 14), (10, 11), (11, 10), (13, 10), (14, 11), (14, 14)], fill=bright)
+        draw.point((12, 13), fill=bright)
+    return sheet
+
+
+def mounted_face(boss, skin, ox, oy):
+    if not skin:
+        return ancient_crest(boss)
     body = Image.open(A / f'textures/entity/{skin}.png').convert('RGBA')
     sheet = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
     sheet.paste(body.crop((ox, oy, ox + 32, oy + 16)), (0, 0))
@@ -75,7 +101,11 @@ for boss, (skin, name, (ox, oy)) in BOSSES.items():
         for slot in (1, 2):
             sheet.paste(body.crop((slot * 16, 0, slot * 16 + 16, 16))
                         .resize((8, 8), Image.Resampling.NEAREST), (slot * 8, 0))
-    sheet.save(A / f'textures/block/{boss}_head.png')
+    return sheet
+
+
+for boss, (skin, name, (ox, oy)) in BOSSES.items():
+    mounted_face(boss, skin, ox, oy).save(A / f'textures/block/{boss}_head.png')
     block = f'{boss}_head'
     model = {'parent': 'minecraft:block/block',
              'textures': {'head': f'lightborn:block/{block}', 'oak': 'minecraft:block/oak_planks',

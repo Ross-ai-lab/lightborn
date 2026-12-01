@@ -106,6 +106,10 @@ public class LightbornClient implements ClientModInitializer {
         EntityRendererRegistry.register(
                 ModEntities.DEADEYE_SKELETON, ctx -> new MonsterKindRenderers.Skeleton(ctx, "deadeye_skeleton"));
         EntityRendererRegistry.register(ModEntities.BRIAR_RAVAGER, MonsterKindRenderers.BriarRavager::new);
+        ModelLayerRegistry.registerModelLayer(AncientBossModel.ORRERY, AncientBossModel::orreryLayer);
+        ModelLayerRegistry.registerModelLayer(AncientBossModel.MAUSOLEUM, AncientBossModel::mausoleumLayer);
+        EntityRendererRegistry.register(ModEntities.FALLEN_ORRERY, ctx -> new AncientBossRenderer(ctx, true));
+        EntityRendererRegistry.register(ModEntities.WALKING_MAUSOLEUM, ctx -> new AncientBossRenderer(ctx, false));
         EntityRendererRegistry.register(
                 ModEntities.STORM_SKELETON, ctx -> new MonsterKindRenderers.Skeleton(ctx, "storm_skeleton"));
         EntityRendererRegistry.register(

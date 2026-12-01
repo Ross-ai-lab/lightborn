@@ -17,7 +17,9 @@ enum BossKind {
     OZRIK("ozrik", "Ozrik Ashbringer", "ashbringer", () -> ModEntities.EMBER_SKELETON),
     NYX("nyx", "Nyx, Herald of the Dark Moon", "tome_eclipse", () -> ModEntities.DARKNESS_ZOMBIE),
     BRAMBLEBACK("brambleback", "Brambleback, the Briar King", "", () -> ModEntities.BRIAR_RAVAGER),
-    VEYRA("veyra", "Veyra, the Stormbound", "", () -> ModEntities.STORM_SKELETON);
+    VEYRA("veyra", "Veyra, the Stormbound", "", () -> ModEntities.STORM_SKELETON),
+    ASTERION("asterion", "Asterion, the Fallen Orrery", "", () -> ModEntities.FALLEN_ORRERY),
+    OSSKARA("osskara", "Osskara, the Walking Mausoleum", "", () -> ModEntities.WALKING_MAUSOLEUM);
 
     static final List<BossKind> ROSTER = List.of(GORATH, VEXMORA, MAELIS, SYRITH, OZRIK, NYX);
     static final List<BossKind> ALL = List.of(values());
@@ -43,7 +45,11 @@ enum BossKind {
     }
 
     boolean roams() {
-        return this == BRAMBLEBACK || this == VEYRA;
+        return this == BRAMBLEBACK || this == VEYRA || ancient();
+    }
+
+    boolean ancient() {
+        return this == ASTERION || this == OSSKARA;
     }
 
     static BossKind random(RandomSource random) {
