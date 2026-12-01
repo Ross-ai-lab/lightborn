@@ -1026,6 +1026,38 @@ def spawn_eggs(zf):
         item_model(f"{name}_spawn_egg", "minecraft:item/generated")
 
 
+def restored_staffs():
+    staff_rows = {
+        "bonecallers_staff": [
+            "..........kkk...", ".........kwwkk..", ".........kwpwk..", ".........kppwk..",
+            "..........kwk...", "........kkwk....", ".......kwwk.....", "......kwwk......",
+            ".....kwwk.......", "....kwwk........", "...kwwk.........", "..kwwk..........",
+            ".kwwk...........", "kwwk............", "kkk.............", "................",
+        ],
+        "ashbringer": [
+            "............k...", "...........kpk..", ".........kkpwk..", "........kpwwpk..",
+            ".........kwwkk..", "........kpwpk...", ".......kkppk....", "......kwwkk.....",
+            ".....kwwk.......", "....kwwk........", "...kwwk.........", "..kwwk..........",
+            ".kwwk...........", "kwwk............", "kkk.............", "................",
+        ],
+    }
+    colors = {
+        "bonecallers_staff": {"k": (37, 25, 44), "w": (217, 197, 154), "p": (164, 79, 206)},
+        "ashbringer": {"k": (45, 17, 19), "w": (240, 156, 65), "p": (255, 83, 34)},
+    }
+    for name, rows in staff_rows.items():
+        sprite = Image.new("RGBA", (16, 16))
+        for y, row in enumerate(rows):
+            for x, pixel in enumerate(row):
+                if pixel in colors[name]:
+                    color = colors[name][pixel]
+                    if pixel == "w" and (x + y) % 3 == 0:
+                        color = tuple(min(255, c + 33) for c in color)
+                    sprite.putpixel((x, y), color + (255,))
+        save(sprite, f"textures/item/{name}.png")
+        item_model(name, "minecraft:item/handheld")
+
+
 def eclipse_tome():
     eclipse = ((40, 26, 71), (160, 111, 217), (239, 217, 255), [".##..", "#o...", "#o...", "#o...", ".##.."])
     save(tome(*eclipse), "textures/item/tome_eclipse.png")
@@ -1281,6 +1313,7 @@ def merged_monsters(zf):
 def main():
     with zipfile.ZipFile(JAR) as zf:
         phase6_assets(zf)
+        restored_staffs()
         eclipse_tome()
         spirit_wolf(zf)
         spawn_eggs(zf)

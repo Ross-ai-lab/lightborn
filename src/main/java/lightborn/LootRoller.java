@@ -199,13 +199,15 @@ public final class LootRoller {
     }
 
     private static ItemStack roll(RandomSource random, Rarity rarity, Tier tier, Kind kind, boolean noMana) {
-        // About 3 staff drops in 10 are the tier's specialist staff, when it has one (never the starter).
+        // Each Diamond specialist takes 15% of the tier's staff rolls. The other tiers keep their 30% roll.
         Item baseItem = ModItems.GEAR.get(tier).get(kind);
         boolean specialist = false;
-        if (kind == Kind.STAFF && !noMana && ModItems.SPECIALIST_OF.containsKey(tier) && random.nextFloat() < 0.3f) {
-            baseItem = tier == Tier.DIAMOND && random.nextBoolean()
-                    ? ModItems.ICE_STAFF
-                    : ModItems.SPECIALIST_OF.get(tier);
+        var specialists = ModItems.SPECIALIST_POOL.get(tier);
+        double specialistChance = tier == Tier.DIAMOND && specialists != null ? .15 * specialists.size() : .30;
+        if (kind == Kind.STAFF && !noMana && specialists != null && random.nextFloat() < specialistChance) {
+            baseItem = specialists.size() == 1
+                    ? specialists.getFirst()
+                    : specialists.get(random.nextInt(specialists.size()));
             specialist = true;
         }
         ItemStack stack = new ItemStack(baseItem);

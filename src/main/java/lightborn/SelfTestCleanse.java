@@ -530,7 +530,7 @@ final class SelfTestCleanse {
     }
 
     private static void testRemovedBossItems() {
-        var removed = new java.util.ArrayList<>(List.of("unbroken_plate", "bonecallers_staff", "ashbringer"));
+        var removed = new java.util.ArrayList<>(List.of("unbroken_plate"));
         for (String retired : BossKind.RETIRED_IDS) {
             removed.add(retired + "_head");
             removed.add(retired + "_spawn_egg");
@@ -543,14 +543,18 @@ final class SelfTestCleanse {
         var encoded = com.google.gson.JsonParser.parseString("""
                 [{"id":"lightborn:unbroken_plate","count":1},
                  {"item":{"id":"lightborn:veyra_head","count":1},"quantity":3},
-                 {"item":{"id":"minecraft:oak_log","count":1},"quantity":80}]
+                 {"item":{"id":"minecraft:oak_log","count":1},"quantity":80},
+                 {"id":"lightborn:bonecallers_staff","count":1},
+                 {"item":{"id":"lightborn:ashbringer","count":1},"quantity":1}]
                 """);
         var remaining = ModData.CHEST_STORAGE_CODEC.parse(ops, encoded).result().orElse(List.of());
         check(
                 "old_chest_storage_drops_removed_boss_items_and_keeps_other_stacks",
-                remaining.size() == 1
+                remaining.size() == 3
                         && remaining.getFirst().is(Items.OAK_LOG)
-                        && remaining.getFirst().getCount() == 80,
+                        && remaining.getFirst().getCount() == 80
+                        && remaining.get(1).is(ModItems.BONECALLERS_STAFF)
+                        && remaining.get(2).is(ModItems.FIRE_STAFF),
                 remaining);
     }
 

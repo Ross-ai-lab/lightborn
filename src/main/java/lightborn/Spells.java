@@ -157,6 +157,8 @@ public final class Spells {
                 && SpellSchools.school(spell) == SpellSchools.School.FROST) {
             mastery = 1 + ModItems.ICE_STAFF_FROST_BONUS;
         }
+        if (player.getMainHandItem().is(ModItems.FIRE_STAFF) && (spell == Spell.FIREBALL || spell == Spell.METEOR))
+            mastery = 1 + ModItems.FIRE_STAFF_BONUS;
         return spell.baseDamage * Balance.SPELL_DAMAGE * player.getAttributeValue(ModAttributes.SPELL_POWER) * mastery;
     }
 

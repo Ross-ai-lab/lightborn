@@ -87,12 +87,13 @@ public final class ModItems {
     private static final double[] STAFF_POWER = {0.075, 0.125, 0.20};
     private static final double[] STAFF_MANA = {0, 10, 15};
     private static final Set<Item> STAFFS = new HashSet<>();
-    public static Item ICE_STAFF;
+    public static Item ICE_STAFF, BONECALLERS_STAFF, FIRE_STAFF;
     static final double ICE_STAFF_FROST_BONUS = .25;
+    static final double FIRE_STAFF_BONUS = .25;
 
     /**
      * Specialist staffs (owner, 2026-11-09): a little stronger than their
-     * tier's plain staff and carrying one signature stat of its own. Loot picks one for about 3 staff drops in 10.
+     * tier's plain staff and carrying a signature stat or spell effect.
      */
     public record Specialist(
             String name,
@@ -125,6 +126,9 @@ public final class ModItems {
                     "+4% Life Leech"),
             new Specialist("ice_staff", Tier.DIAMOND, .15, 10, null, 0, AttributeModifier.Operation.ADD_VALUE, ""),
             new Specialist(
+                    "bonecallers_staff", Tier.DIAMOND, .175, 0, null, 0, AttributeModifier.Operation.ADD_VALUE, ""),
+            new Specialist("ashbringer", Tier.DIAMOND, .30, 0, null, 0, AttributeModifier.Operation.ADD_VALUE, ""),
+            new Specialist(
                     "storm_staff",
                     Tier.NETHERITE,
                     0.225,
@@ -135,8 +139,10 @@ public final class ModItems {
                     "+15% Cooldown Speed"));
     /** specialist staff item -> its tier. */
     public static final Map<Item, Tier> SPECIALIST_TIER = new HashMap<>();
-    /** tier -> its specialist staff (absent for the tiers without one). */
+    /** tier -> its original specialist staff. */
     public static final Map<Tier, Item> SPECIALIST_OF = new EnumMap<>(Tier.class);
+
+    static final Map<Tier, List<Item>> SPECIALIST_POOL = new EnumMap<>(Tier.class);
 
     /** Spells can only be cast with one of these in the main hand. */
     public static boolean isStaff(ItemStack stack) {
@@ -210,11 +216,15 @@ public final class ModItems {
         }
         for (Specialist sp : SPECIALISTS) {
             int i = sp.tier().ordinal();
+            boolean formerTrophy =
+                    sp.name().equals("bonecallers_staff") || sp.name().equals("ashbringer");
             var mods = ItemAttributeModifiers.builder()
                     .add(
                             Attributes.ATTACK_DAMAGE,
                             new AttributeModifier(
-                                    Item.BASE_ATTACK_DAMAGE_ID, 2 + i, AttributeModifier.Operation.ADD_VALUE),
+                                    Item.BASE_ATTACK_DAMAGE_ID,
+                                    formerTrophy ? 6 : 2 + i,
+                                    AttributeModifier.Operation.ADD_VALUE),
                             EquipmentSlotGroup.MAINHAND)
                     .add(
                             Attributes.ATTACK_SPEED,
@@ -243,13 +253,22 @@ public final class ModItems {
             Item.Properties props = new Item.Properties()
                     .stacksTo(1)
                     .attributes(mods.build())
-                    .rarity(i >= 3 ? Rarity.RARE : Rarity.UNCOMMON);
-            if (i >= 2) props.fireResistant();
+                    .rarity(formerTrophy ? Rarity.EPIC : i >= 3 ? Rarity.RARE : Rarity.UNCOMMON);
+            if (formerTrophy || i >= 2) props.fireResistant();
             Item staff = register(sp.name(), StaffItem::new, props);
             STAFFS.add(staff);
             SPECIALIST_TIER.put(staff, sp.tier());
-            if (sp.name().equals("ice_staff")) ICE_STAFF = staff;
-            else SPECIALIST_OF.put(sp.tier(), staff);
+            SPECIALIST_OF.putIfAbsent(sp.tier(), staff);
+            SPECIALIST_POOL
+                    .computeIfAbsent(sp.tier(), ignored -> new java.util.ArrayList<>())
+                    .add(staff);
+            switch (sp.name()) {
+                case "ice_staff" -> ICE_STAFF = staff;
+                case "bonecallers_staff" -> BONECALLERS_STAFF = staff;
+                // Keep the item ID so a saved Ashbringer still decodes as Fire Staff.
+                case "ashbringer" -> FIRE_STAFF = staff;
+                default -> {}
+            }
         }
 
         // One tome per spell. Tomes never wear out (owner, 2026-11-16): no durability, no repair.

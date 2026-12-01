@@ -412,6 +412,7 @@ public class Lightborn implements ModInitializer {
         LightGearPerks.onKill(killer);
 
         dropLoot(level, dead, info, killer);
+        SummonSpells.onBonecallerKill(killer, dead, level);
         DragonFavours.onMonsterKill(killer, dead);
     }
 

@@ -96,8 +96,6 @@ public final class ModData {
                     id -> {
                         String path = id.startsWith("lightborn:") ? id.substring("lightborn:".length()) : "";
                         boolean retired = path.equals("unbroken_plate")
-                                || path.equals("bonecallers_staff")
-                                || path.equals("ashbringer")
                                 || BossKind.RETIRED_IDS.stream()
                                         .anyMatch(boss ->
                                                 path.equals(boss + "_head") || path.equals(boss + "_spawn_egg"));

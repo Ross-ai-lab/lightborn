@@ -56,6 +56,11 @@ public class StaffItem extends Item {
             out.accept(Component.literal("No spell cooldown").withStyle(ChatFormatting.LIGHT_PURPLE));
         if (stack.is(ModItems.ICE_STAFF))
             out.accept(Component.literal("+25% Frost Spell Damage").withStyle(ChatFormatting.DARK_GREEN));
+        if (stack.is(ModItems.FIRE_STAFF))
+            out.accept(Component.literal("+25% Fireball and Comet Damage").withStyle(ChatFormatting.DARK_GREEN));
+        if (stack.is(ModItems.BONECALLERS_STAFF))
+            out.accept(Component.literal("15% of kills summon a skeleton for 30 s when Command has room")
+                    .withStyle(ChatFormatting.DARK_GREEN));
         if (BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(ModItems.id("bone_staff")))
             out.accept(Component.literal("While carried: +2 Command").withStyle(ChatFormatting.LIGHT_PURPLE));
     }

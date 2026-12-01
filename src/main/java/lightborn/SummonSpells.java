@@ -25,6 +25,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -32,6 +34,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -91,7 +95,9 @@ public final class SummonSpells {
      */
     static boolean onLoad(Entity e) {
         if (e instanceof IronGolem golem && GiantGolems.onLoad(golem, (ServerLevel) e.level())) return true;
-        if (e.getAttached(ModData.RAISED_UNTIL) != null && e.getAttached(ModData.THRALL_MASTER) != null) {
+        if (e instanceof IronGolem
+                && e.getAttached(ModData.RAISED_UNTIL) != null
+                && e.getAttached(ModData.THRALL_MASTER) != null) {
             Command.died(e);
             e.discard();
             return true;
@@ -332,6 +338,34 @@ public final class SummonSpells {
         line(level, chest(p).add(p.getLookAngle().scale(1.5)), at, new DustParticleOptions(0xFFE7A8, 0.8f), 0.5);
         level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 30, 0.4, 0.6, 0.4, 0.08);
         sound(level, at, SoundEvents.EVOKER_PREPARE_WOLOLO, 1.5f, 1.0f);
+    }
+
+    static void onBonecallerKill(ServerPlayer player, LivingEntity dead, ServerLevel level) {
+        if (player.getMainHandItem().is(ModItems.BONECALLERS_STAFF)
+                && level.getRandom().nextDouble() < .15) raiseBonecaller(player, dead.position(), level);
+    }
+
+    static Mob raiseBonecaller(ServerPlayer player, Vec3 at, ServerLevel level) {
+        if (!Command.hasRoom(player, Balance.COMMAND_THRALL)) return null;
+        var skeleton = VariantCompat.keepKind(EntityTypes.SKELETON.create(level, EntitySpawnReason.MOB_SUMMONED));
+        if (skeleton == null) return null;
+        skeleton.setPos(at);
+        if (level.getBlockCollisions(skeleton, skeleton.getBoundingBox())
+                .iterator()
+                .hasNext()) {
+            skeleton.discard();
+            return null;
+        }
+        Monsters.setRank(skeleton, MonsterInfo.NORMAL);
+        skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+        skeleton.setDropChance(EquipmentSlot.MAINHAND, 0);
+        skeleton.setAttached(ModData.RAISED_UNTIL, level.getGameTime() + 30L * 20);
+        if (!level.addFreshEntity(skeleton)) {
+            skeleton.discard();
+            return null;
+        }
+        bindThrall(level, player, skeleton, false);
+        return skeleton;
     }
 
     static boolean isThrall(Entity e) {

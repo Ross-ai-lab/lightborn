@@ -281,6 +281,16 @@ final class SelfTestSpells {
                             && Math.abs(Spells.damage(caster, Spell.FIREBALL) - Spell.FIREBALL.baseDamage * base)
                                     < .001,
                     null);
+            caster.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.FIRE_STAFF));
+            base = Balance.SPELL_DAMAGE * caster.getAttributeValue(ModAttributes.SPELL_POWER);
+            check(
+                    "fire_staff_boosts_fireball_and_comet",
+                    Math.abs(Spells.damage(caster, Spell.FIREBALL) - Spell.FIREBALL.baseDamage * base * 1.25) < .001
+                            && Math.abs(Spells.damage(caster, Spell.METEOR) - Spell.METEOR.baseDamage * base * 1.25)
+                                    < .001
+                            && Math.abs(Spells.damage(caster, Spell.FROSTBOLT) - Spell.FROSTBOLT.baseDamage * base)
+                                    < .001,
+                    null);
         } finally {
             caster.setItemInHand(InteractionHand.MAIN_HAND, savedStaff);
         }

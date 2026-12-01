@@ -273,23 +273,23 @@ final class SelfTest {
                         && signature
                         && ModItems.isStaff(new ItemStack(storm))
                         && ModItems.tierOf(storm) == ModItems.Tier.NETHERITE
-                        && ModItems.SPECIALISTS.size() == 4,
+                        && ModItems.SPECIALISTS.size() == 6,
                 storms + "/400");
-        int ice = 0, bone = 0;
+        var counts = new java.util.HashMap<Item, Integer>();
         var random = net.minecraft.util.RandomSource.create(612);
-        for (int i = 0; i < 400; i++) {
+        for (int i = 0; i < 1600; i++) {
             var staff = LootRoller.roll(random, LootRoller.Rarity.RARE, ModItems.Tier.DIAMOND, ModItems.Kind.STAFF);
-            if (staff.is(ModItems.ICE_STAFF)) ice++;
-            else if (staff.is(ModItems.SPECIALIST_OF.get(ModItems.Tier.DIAMOND))) bone++;
+            counts.merge(staff.getItem(), 1, Integer::sum);
         }
+        var diamond = ModItems.SPECIALIST_POOL.get(ModItems.Tier.DIAMOND);
         check(
-                "diamond_specialist_rolls_include_ice_and_bone",
-                ice > 35
-                        && bone > 35
-                        && ice + bone > 85
-                        && ice + bone < 155
-                        && ModItems.tierOf(ModItems.ICE_STAFF) == ModItems.Tier.DIAMOND,
-                ice + " ice, " + bone + " bone");
+                "diamond_specialists_each_drop_at_fifteen_percent",
+                diamond.size() == 4
+                        && diamond.stream().allMatch(item -> {
+                            int count = counts.getOrDefault(item, 0);
+                            return count > 180 && count < 300 && ModItems.tierOf(item) == ModItems.Tier.DIAMOND;
+                        }),
+                counts);
     }
 
     /**
@@ -484,7 +484,7 @@ final class SelfTest {
         check(
                 "items_registered",
                 count
-                        == 32
+                        == 34
                                 + BossHeads.BLOCKS.size()
                                 + Spell.values().length
                                 + ModEntities.EGGS.size() /* + the Spellstone, Dark Shard Ore, Spark Ore */,

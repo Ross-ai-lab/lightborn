@@ -1523,9 +1523,12 @@ material was eligible. The current rules use the single tier-based gear roll.
   Netherite. Rarity (Uncommon, Rare, Legendary, Mythic: 1, 2, 3, 4 bonus stats) is a second scale on top. The Dragon's
   Light gear is always the tier of its holder's best ore.
   Plus **Staffs** for the mage (one per tier: Apprentice, Adept, Archmage) with built-in Spell Power and Max Mana
-  (0 / 10 / 15). **Specialist staffs** replace about 3 in 10 staff drops of their tier. Thornwood (Iron) gives +10%
-  Spell Power, +5 mana and +5% Spell Crit Chance. Diamond specialist rolls split evenly between Bone (+15% Spell Power,
-  +10 mana, +4% Life Leech) and Ice (+15% Spell Power, +10 mana, +25% Frost spell damage). Storm Rod (Netherite)
+  (0 / 10 / 15). Thornwood and Storm Rod take 30% of their tiers' staff rolls. Each Diamond specialist takes 15%,
+  leaving 40% for Adept Staff. Thornwood (Iron) gives +10% Spell Power, +5 mana and +5% Spell Crit Chance.
+  Bone gives +15% Spell Power, +10 mana and +4% Life Leech. Ice gives +15% Spell Power, +10 mana and +25% Frost
+  spell damage. Bonecaller's Staff gives +17.5% Spell Power and a 15% chance on a credited monster kill to raise a
+  skeleton for 30 seconds, if Command has room. Fire Staff (formerly Ashbringer) gives +30% Spell Power and
+  +25% damage with Fireball and Comet. Storm Rod (Netherite)
   gives +22.5% Spell Power, +15 mana and +15% Cooldown Speed. Every staff is drawn by
   hand as its own object, and no two staffs may differ only by colour: a violet shard, a gold ring round a cyan orb, a
   gold crescent round a red gem, a thorned branch with a bud, a skull, a forked rod with a spark.
@@ -2040,8 +2043,8 @@ fights on open ground without changing journal progress or the Dragon's ending.
   ivory plaque (legendary beam; inventory fallback). Trophies and heads join the Chest of Light's Lightborn set, and a
   head can be hung anywhere as decoration.
 - **Retired content.** Veyra, Bonecaller, The Undying, Ashbringer and Moon Herald are gone with their eggs and mounted
-  heads. Unbroken Plate, Bonecaller's Staff, and the Ashbringer staff have also been removed. Saved Chest of Light
-  inventories skip these retired entries while loading the rest of their contents.
+  heads. Unbroken Plate was also removed. Bonecaller's Staff and Fire Staff are Diamond-tier monster loot. Older saves
+  still use the item ID `ashbringer` for Fire Staff.
 
 ### Overworld roamers
 

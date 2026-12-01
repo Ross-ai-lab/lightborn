@@ -436,6 +436,10 @@ final class SelfTestPhaseSix {
                         && p.getAttachedOrElse(ModData.BOUND_WOLVES, List.of()).size() == 2,
                 Command.used(p));
         check("golem_can_join_a_full_command", cast(Spell.COLOSSUS) && Command.used(p) == 8, Command.used(p));
+        check(
+                "bonecaller_does_not_displace_a_full_command",
+                SummonSpells.raiseBonecaller(p, p.position(), level) == null && Command.used(p) == 8,
+                null);
         p.removeAttached(ModData.BOUND_GOLEM);
         GiantGolems.tick(level.getServer());
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SPECIALIST_OF.get(ModItems.Tier.DIAMOND)));
@@ -472,6 +476,19 @@ final class SelfTestPhaseSix {
                 Command.used(p) == 0
                         && p.getAttachedOrElse(ModData.BOUND_THRALLS, List.of()).isEmpty(),
                 Command.used(p));
+        var skeleton = SummonSpells.raiseBonecaller(p, Vec3.atBottomCenterOf(at.west(4)), level);
+        boolean temporary = skeleton != null
+                && SummonSpells.thrallOwner(skeleton) == p
+                && skeleton.getAttachedOrElse(ModData.RAISED_UNTIL, 0L) == level.getGameTime() + 600
+                && Command.used(p) == 2;
+        if (skeleton != null) {
+            skeleton.setAttached(ModData.RAISED_UNTIL, level.getGameTime());
+            SummonSpells.tickThralls();
+        }
+        check(
+                "bonecaller_raises_a_temporary_skeleton",
+                temporary && skeleton.isRemoved() && Command.used(p) == 0,
+                null);
         clearBonds();
         PlayerBonuses.apply(p);
         p.setItemInHand(
