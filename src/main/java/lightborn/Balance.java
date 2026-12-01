@@ -68,7 +68,8 @@ public final class Balance {
     public static final float BOSS_DAMAGE_FACTOR = 0.5f;
     static final double WILD_BOSS_SPACING = 256, BOSS_BAR_RANGE = 48, BOSS_MOVE_RANGE = 24;
     static final int BOSS_WARMUP = 80, BOSS_MOVE_COOLDOWN = 120, BOSS_ENRAGED_COOLDOWN = 80;
-    static final float BOSS_ENRAGE_HEALTH = 0.5f, GORATH_ENRAGED_DAMAGE = 0.85f, SYRITH_REVIVE_HEALTH = 0.4f;
+    static final float BOSS_ENRAGE_HEALTH = 0.5f, GORATH_ENRAGED_DAMAGE = 0.85f;
+    static final double WEAVER_BOSS_SCALE_BONUS = 3;
     /**
      * Gorath walks in a giant zombie's body (50 health against a zombie's 20), so he was by far the tankiest boss
      * (owner, 2026-11-15: nerfed). His body counts this much base health as a boss, and his enrage raises one giant.
@@ -82,11 +83,9 @@ public final class Balance {
     static final int PLATE_COOLDOWN = 400, PLATE_SHIELD_TICKS = 240;
     static final double PLATE_SHIELD = 8;
 
-    static final double BOULDER_RADIUS = 3, CAGE_RADIUS = 3, WEB_BURST_RADIUS = 4, NYX_WELL_RADIUS = 6;
-    static final int BOULDER_FLIGHT = 24, CAGE_TICKS = 60, BOSS_WEB_TICKS = 80, NYX_DARKNESS_TICKS = 120;
-    static final int NYX_WELL_TICKS = 60, OZRIK_TRAIL_TICKS = 80;
-    static final float GORATH_SLAM_HIT = 7, BOULDER_HIT = 7, BOSS_POUNCE_HIT = 5, SYRITH_DRAIN_HIT = 5;
-    static final float OZRIK_NOVA_HIT = 5, OZRIK_METEOR_HIT = 8, OZRIK_TRAIL_HIT = 3, NYX_WELL_HIT = 5;
+    static final double BOULDER_RADIUS = 3, WEB_BURST_RADIUS = 4;
+    static final int BOULDER_FLIGHT = 24, BOSS_WEB_TICKS = 80;
+    static final float GORATH_SLAM_HIT = 7, BOULDER_HIT = 7, BOSS_POUNCE_HIT = 5;
 
     // ---- Moon nights ----
     static final int DUSK_TICK = 12_000, DAWN_TICK = 24_000, SCOUT_START_TICK = 13_000;

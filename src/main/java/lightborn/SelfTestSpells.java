@@ -259,14 +259,14 @@ final class SelfTestSpells {
         String flesh = Sources.hint(level, "minecraft:rotten_flesh").getString(),
                 diamond = Sources.hint(level, "minecraft:diamond").getString(),
                 storm = Sources.hint(level, "lightborn:storm_staff").getString(),
-                trophy = Sources.hint(level, "lightborn:ashbringer").getString(),
+                trophy = Sources.hint(level, "lightborn:unbroken_plate").getString(),
                 saddle = Sources.hint(level, "minecraft:saddle").getString();
         check(
                 "found_hints_say_where",
                 flesh.startsWith("Dropped by")
                         && diamond.contains("Mined from")
                         && storm.startsWith("Dropped by monsters")
-                        && trophy.contains(BossKind.OZRIK.title)
+                        && trophy.contains(BossKind.GORATH.title)
                         && saddle.contains("chests"),
                 flesh + " | " + diamond + " | " + storm + " | " + trophy + " | " + saddle);
 

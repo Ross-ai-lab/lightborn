@@ -2022,22 +2022,12 @@ public class VisualTest implements FabricClientGameTest {
             if (scene("boss_eggs")) {
                 fresh(ctx, sp, 6000, false);
                 var eggs = List.of(
-                        "gorath",
-                        "vexmora",
-                        "maelis",
-                        "syrith",
-                        "ozrik",
-                        "nyx",
-                        "brambleback",
-                        "asterion",
-                        "osskara",
-                        "last_scribe",
-                        "bound_dragon");
+                        "gorath", "maelis", "brambleback", "asterion", "osskara", "last_scribe", "bound_dragon");
                 var previousHotbar = sp.getServer().computeOnServer(server -> {
                     var p = player(server);
                     p.setGameMode(GameType.CREATIVE);
                     var previous = new ArrayList<ItemStack>();
-                    for (int slot = 0; slot < 9; slot++) {
+                    for (int slot = 0; slot < eggs.size(); slot++) {
                         previous.add(p.getInventory().getItem(slot).copy());
                         p.getInventory().setItem(slot, new ItemStack(ModEntities.EGGS.get(eggs.get(slot))));
                     }
@@ -2050,12 +2040,19 @@ public class VisualTest implements FabricClientGameTest {
                         ctx.computeOnClient(mc -> {
                             if (!(mc.gui.screen() instanceof CreativeModeInventoryScreen)) return false;
                             var tab = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(Identifier.parse("lightborn:items"));
-                            return eggs.stream().allMatch(id -> {
-                                var egg = ModEntities.EGGS.get(id);
-                                return tab.getDisplayItems().stream().anyMatch(stack -> stack.is(egg))
-                                        && CreativeModeTabs.searchTab().getDisplayItems().stream()
-                                                .anyMatch(stack -> stack.is(egg));
-                            });
+                            var search = CreativeModeTabs.searchTab().getDisplayItems();
+                            var retired = List.of("vexmora", "syrith", "ozrik", "nyx", "veyra");
+                            return retired.stream()
+                                            .noneMatch(id -> search.stream()
+                                                    .anyMatch(stack -> BuiltInRegistries.ITEM
+                                                            .getKey(stack.getItem())
+                                                            .equals(Identifier.parse(
+                                                                    "lightborn:" + id + "_spawn_egg"))))
+                                    && eggs.stream().allMatch(id -> {
+                                        var egg = ModEntities.EGGS.get(id);
+                                        return tab.getDisplayItems().stream().anyMatch(stack -> stack.is(egg))
+                                                && search.stream().anyMatch(stack -> stack.is(egg));
+                                    });
                         }),
                         "A boss egg is missing from the Lightborn tab or Creative search");
                 ctx.takeScreenshot("lightborn_boss_eggs");
@@ -2115,38 +2112,39 @@ public class VisualTest implements FabricClientGameTest {
             }
 
             if (scene("roaming_bosses")) {
-                String kind = "brambleback";
-                fresh(ctx, sp, 6000, false);
-                boolean spawned = sp.getServer().computeOnServer(server -> {
-                    var p = player(server);
-                    var boss = Bosses.spawnNamed(p.level(), BlockPos.containing(field.add(9, 0, 0)), kind);
-                    if (boss == null) return false;
-                    boss.addTag("lightborn_visual_roamer");
-                    boss.setNoAi(true);
-                    boss.setYRot(90f);
-                    boss.setYHeadRot(90f);
-                    boss.setTarget(p);
-                    return true;
-                });
-                Soft.require(spawned, "Could not spawn roaming boss " + kind);
-                ctx.getInput().lookAt(-90f, 0f);
-                ctx.waitTicks(25);
-                ctx.runOnClient(mc -> {
-                    mc.gui.hud.getChat().clearMessages(false);
-                    mc.gui.toastManager().clear();
-                });
-                ctx.takeScreenshot("lightborn_roaming_" + kind);
-                ctx.waitTicks(62);
-                ctx.takeScreenshot("lightborn_roaming_" + kind + "_ability");
-                sp.getServer().runOnServer(server -> {
-                    var p = player(server);
-                    p.level()
-                            .getEntitiesOfClass(
-                                    Mob.class,
-                                    p.getBoundingBox().inflate(35),
-                                    mob -> mob.entityTags().contains("lightborn_visual_roamer"))
-                            .forEach(Mob::discard);
-                });
+                for (String kind : List.of("brambleback", "gorath", "maelis")) {
+                    fresh(ctx, sp, 6000, false);
+                    boolean spawned = sp.getServer().computeOnServer(server -> {
+                        var p = player(server);
+                        var boss = Bosses.spawnNamed(p.level(), BlockPos.containing(field.add(12, 0, 0)), kind);
+                        if (boss == null) return false;
+                        boss.addTag("lightborn_visual_roamer");
+                        boss.setNoAi(true);
+                        boss.setYRot(90f);
+                        boss.setYHeadRot(90f);
+                        boss.setTarget(p);
+                        return true;
+                    });
+                    Soft.require(spawned, "Could not spawn roaming boss " + kind);
+                    ctx.getInput().lookAt(-90f, kind.equals("gorath") ? -10f : 0f);
+                    ctx.waitTicks(25);
+                    ctx.runOnClient(mc -> {
+                        mc.gui.hud.getChat().clearMessages(false);
+                        mc.gui.toastManager().clear();
+                    });
+                    ctx.takeScreenshot("lightborn_roaming_" + kind);
+                    ctx.waitTicks(62);
+                    ctx.takeScreenshot("lightborn_roaming_" + kind + "_ability");
+                    sp.getServer().runOnServer(server -> {
+                        var p = player(server);
+                        p.level()
+                                .getEntitiesOfClass(
+                                        Mob.class,
+                                        p.getBoundingBox().inflate(35),
+                                        mob -> mob.entityTags().contains("lightborn_visual_roamer"))
+                                .forEach(Mob::discard);
+                    });
+                }
             }
 
             if (scene("boss")) {

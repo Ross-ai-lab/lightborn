@@ -102,8 +102,6 @@ public final class ModData {
 
     static final AttachmentType<Bosses.Encounter> BOSS_IDENTITY =
             AttachmentRegistry.<Bosses.Encounter>create(id("boss_identity"), b -> b.persistent(Bosses.Encounter.CODEC));
-    static final AttachmentType<Boolean> BOSS_REVIVED =
-            AttachmentRegistry.<Boolean>create(id("boss_revived"), b -> b.persistent(Codec.BOOL));
     static final AttachmentType<Boolean> BOSS_ENRAGED =
             AttachmentRegistry.<Boolean>create(id("boss_enraged"), b -> b.persistent(Codec.BOOL));
     static final AttachmentType<List<UUID>> BOSS_DEFEATED_PLAYERS =

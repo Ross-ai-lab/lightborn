@@ -54,9 +54,7 @@ public final class BossTrophies {
                         8,
                         1f,
                         "Stand your ground. A hit grants Stoneskin once every 20 s."));
-        // Maelis, Syrith and Nyx have no trophy of their own (owner, 2026-11-17: Silkstep Boots and Syrith's Fang
-        // removed; 2026-11-22: Eclipse became an ordinary Legendary tome): they drop a legendary piece of gear in its
-        // place (dropTrophy).
+        // Retired staffs stay functional in existing saves. Their bosses no longer award them.
         ITEMS.put(
                 BossKind.VEXMORA,
                 staff(BossKind.VEXMORA, 0.35, "15% of your kills rise as skeleton thralls for 30 s."));

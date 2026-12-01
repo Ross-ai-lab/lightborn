@@ -293,6 +293,10 @@ public final class Spells {
 
     /** The creature the player is looking at (generous aim cone), up to {@code range} blocks, not behind walls. */
     public static LivingEntity lookTarget(ServerPlayer p, double range) {
+        return lookTarget(p, range, e -> true);
+    }
+
+    static LivingEntity lookTarget(ServerPlayer p, double range, java.util.function.Predicate<LivingEntity> eligible) {
         Vec3 eye = p.getEyePosition();
         Vec3 look = p.getLookAngle();
         ServerLevel level = p.level();
@@ -304,7 +308,8 @@ public final class Spells {
         LivingEntity best = null;
         double bestScore = Double.MAX_VALUE;
         AABB area = p.getBoundingBox().expandTowards(look.scale(max)).inflate(2);
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, area, e -> canHitDirect(p, e))) {
+        for (LivingEntity e :
+                level.getEntitiesOfClass(LivingEntity.class, area, e -> canHitDirect(p, e) && eligible.test(e))) {
             Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
             double along = to.dot(look);
             if (along <= 0 || along > max) continue;

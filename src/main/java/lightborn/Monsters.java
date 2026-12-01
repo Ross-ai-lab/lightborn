@@ -200,7 +200,7 @@ public final class Monsters {
         amount = Perks.incoming(target, source, amount);
         amount = Bosses.modifyDamage(target, amount);
         MonsterInfo info = info(target);
-        if (info != null && !target.entityTags().contains(Bosses.SHADOW_TAG)) amount /= (float) overflow(target);
+        if (info != null) amount /= (float) overflow(target);
         return amount;
     }
 

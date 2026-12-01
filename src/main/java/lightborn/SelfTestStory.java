@@ -432,6 +432,22 @@ final class SelfTestStory {
                     "dragon_fight_does_not_consume_spell_use",
                     dragon.mobInteract(p, InteractionHand.MAIN_HAND) == InteractionResult.PASS,
                     null);
+            p.lookAt(
+                    net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                    dragon.getBoundingBox().getCenter());
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));
+            var smite = new ItemStack(ModItems.TOMES.get(Spell.BANISH));
+            p.setItemInHand(InteractionHand.OFF_HAND, smite);
+            Progression.setMana(p, (float) Progression.maxMana(p));
+            float beforeSmite = dragon.getHealth();
+            boolean smote = Spells.cast(p, smite);
+            check(
+                    "smite_hits_the_bound_dragon",
+                    smote
+                            && dragon.getHealth() < beforeSmite
+                            && p.getCooldowns().isOnCooldown(smite),
+                    beforeSmite + " -> " + dragon.getHealth());
+            dragon.damageCooldownTime = 0;
             dragon.hurtServer(l, p.damageSources().playerAttack(p), 100000);
             check("fight_ending", DragonStory.ending(l) == 3, null);
             p.setGameMode(GameType.SURVIVAL);

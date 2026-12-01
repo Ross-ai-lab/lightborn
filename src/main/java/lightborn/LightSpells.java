@@ -1620,8 +1620,11 @@ public final class LightSpells {
 
     /** A pillar of light strikes the one monster looked at for a huge blow. Only that monster. */
     static boolean smite(ServerLevel level, ServerPlayer p, double dmg) {
-        LivingEntity target = Spells.lookTarget(p, SpellUpgrades.scale(Spell.BANISH, REACH, BANISH_REACH));
-        if (target == null || !monster(p, target)) {
+        LivingEntity target = Spells.lookTarget(
+                p,
+                SpellUpgrades.scale(Spell.BANISH, REACH, BANISH_REACH),
+                e -> e instanceof Enemy || StoryBosses.hostile(e));
+        if (target == null) {
             say(p, "Look at a monster to smite it");
             return false;
         }

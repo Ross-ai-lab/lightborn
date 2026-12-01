@@ -88,8 +88,8 @@ final class SelfTestFavours {
                         && full.fitted().ranks().size() == 3,
                 full.fitted());
         check(
-                "nine_current_mounted_heads",
-                BossHeads.BLOCKS.size() == 9
+                "five_current_mounted_heads",
+                BossHeads.BLOCKS.size() == 5
                         && BossHeads.BLOCKS.values().stream().allMatch(b -> BossHeads.isHead(b.defaultBlockState())),
                 BossHeads.BLOCKS.size());
     }

@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,6 +36,7 @@ import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -188,6 +190,22 @@ final class SelfTestCleanse {
                             && boss.getName().getString().equals(kind.title)
                             && boss.getHealth() == boss.getMaxHealth(),
                     "mobs=" + mobs.size() + ", encounter=" + encounter);
+            if (kind == BossKind.MAELIS && boss != null) {
+                float newWidth = boss.getBbWidth();
+                Monsters.modifier(
+                        boss,
+                        Attributes.SCALE,
+                        "boss_scale",
+                        1,
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+                boss.refreshDimensions();
+                float oldWidth = boss.getBbWidth();
+                Bosses.track(boss);
+                check(
+                        "existing_weaver_doubles_in_size",
+                        Math.abs(newWidth - 2 * oldWidth) < .001 && Math.abs(newWidth - boss.getBbWidth()) < .001,
+                        oldWidth + " -> " + boss.getBbWidth());
+            }
             mobs.forEach(Mob::discard);
         }
 
@@ -262,7 +280,7 @@ final class SelfTestCleanse {
                 && Bosses.identity(briar).kind() == BossKind.BRAMBLEBACK
                 && retired == null
                 && !ModEntities.EGGS.containsKey("veyra")
-                && BossKind.ROSTER.stream().noneMatch(BossKind::roams);
+                && BossKind.ALL.size() == 5;
         check(
                 "roaming_bosses_have_distinct_bodies_and_overworld_spacing",
                 bodies
@@ -296,6 +314,23 @@ final class SelfTestCleanse {
             Bosses.untrack(mausoleum);
         }
         Vec3 start = Vec3.atBottomCenterOf(at), end = start.add(8, 0, 0);
+        var biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
+        var roamers =
+                List.of(Biomes.PLAINS, Biomes.SWAMP, Biomes.FOREST, Biomes.WINDSWEPT_HILLS, Biomes.DESERT).stream()
+                        .map(key -> RoamingBosses.profile(biomes.getOrThrow(key)))
+                        .toList();
+        check("all_active_non_story_bosses_have_roaming_habitats", roamers.equals(BossKind.ALL), roamers);
+        check(
+                "retired_bosses_have_no_spawn_eggs_or_named_summon",
+                BossKind.RETIRED_IDS.stream().noneMatch(ModEntities.EGGS::containsKey)
+                        && BossKind.RETIRED_IDS.stream().allMatch(id -> Bosses.spawnNamed(level, at, id) == null),
+                BossKind.RETIRED_IDS);
+        var oldBoss = ModEntities.DEADEYE_SKELETON.create(level, EntitySpawnReason.LOAD);
+        oldBoss.setPos(start);
+        oldBoss.setAttached(ModData.BOSS_IDENTITY, Bosses.Encounter.normal(BossKind.VEXMORA));
+        Monsters.setRank(oldBoss, MonsterInfo.BOSS);
+        level.addFreshEntity(oldBoss);
+        check("saved_retired_boss_is_discarded", oldBoss.isRemoved(), oldBoss);
         check(
                 "roaming_boss_telegraphs_leave_dodge_space",
                 RoamingBossMoves.inLane(start.add(4, 0, .7), start, end, 1.25)
@@ -335,7 +370,7 @@ final class SelfTestCleanse {
         var collector = FakePlayer.get(
                 level, new GameProfile(UUID.fromString("92780c4a-cc50-4331-a9fb-208a4bd42f7e"), "RosterTester"));
         collector.setPos(Vec3.atBottomCenterOf(center));
-        boolean roster = true, guaranteed = true, revived = false, enrage = false, order = true;
+        boolean roster = true, guaranteed = true, enrage = false, order = true;
         for (BossKind kind : BossKind.ROSTER) {
             int index = kind.ordinal();
             order &= BossKind.scheduled(index + 2, level.getRandom()) == kind;
@@ -349,19 +384,10 @@ final class SelfTestCleanse {
             roster &= boss.getType() == kind.body()
                     && boss.getName().getString().equals(kind.title)
                     && !boss.isCustomNameVisible()
-                    && boss.getAttributeValue(Attributes.SCALE) >= 2;
-            if (kind == BossKind.NYX) {
+                    && boss.getAttributeValue(Attributes.SCALE) == (kind == BossKind.MAELIS ? 4 : 2)
+                    && (!(boss instanceof GiantZombie giant) || !giant.isSunSensitive());
+            if (kind == BossKind.MAELIS) {
                 Bosses.rememberDeath(hunter, level.damageSources().mobAttack(boss));
-                BossAbilities.cast(kind, 1, level, boss, collector);
-                var shadows = level.getEntitiesOfClass(
-                        Mob.class, new AABB(at).inflate(8), m -> m.entityTags().contains(Bosses.SHADOW_TAG));
-                boolean oneHit = shadows.size() == 3;
-                for (Mob shadow : shadows) {
-                    oneHit &= shadow.getMaxHealth() == 1;
-                    shadow.hurtServer(level, level.damageSources().playerAttack(collector), 1);
-                    oneHit &= !shadow.isAlive();
-                }
-                check("nyx_three_one_hit_shadows", oneHit, shadows.size());
             }
             if (kind == BossKind.GORATH) {
                 boss.setHealth(boss.getMaxHealth() * 0.49f);
@@ -378,29 +404,20 @@ final class SelfTestCleanse {
             }
             int before = trophyCount(box, kind);
             boss.hurtServer(level, level.damageSources().playerAttack(collector), Float.MAX_VALUE);
-            if (kind == BossKind.SYRITH) {
-                revived = boss.isAlive()
-                        && Math.abs(boss.getHealth() / boss.getMaxHealth() - Balance.SYRITH_REVIVE_HEALTH) < 0.01
-                        && !collector
-                                .getAttachedOrElse(ModData.BOSS_KILLS, List.of())
-                                .contains(kind);
-                boss.damageCooldownTime = 0;
-                boss.hurtServer(level, level.damageSources().playerAttack(collector), Float.MAX_VALUE);
-            }
-            // Maelis, Syrith and Nyx drop a rolled legendary in place of a trophy of their own.
+            // The Weaver drops rolled gear in place of a trophy of its own.
             guaranteed &= BossTrophies.item(kind) == null || trophyCount(box, kind) == before + 1;
         }
         check("named_boss_roster_and_rotation", roster && order, null);
-        check("boss_phase_triggers", revived && enrage, "Syrith revived=" + revived + ", Gorath enraged=" + enrage);
+        check("zomboid_enrages", enrage, null);
         var history = collector.getAttachedOrElse(ModData.BOSS_KILLS, List.of());
         check(
                 "boss_first_trophies",
-                guaranteed && history.size() == 6,
+                guaranteed && history.size() == BossKind.ROSTER.size(),
                 "dropped=" + guaranteed + ", first kills=" + history);
         testBossSpawnSources(center, collector);
         testTrophyPowers(center, collector);
 
-        hunter.setAttached(ModData.BOSS_KILLS, List.of(BossKind.NYX));
+        hunter.setAttached(ModData.BOSS_KILLS, List.of(BossKind.MAELIS));
         var night = moonAt(36, Balance.DUSK_TICK);
         var chest = center.offset(0, 0, 2);
         level.setBlockAndUpdate(chest, ModItems.LIGHT_CHEST.defaultBlockState());
@@ -420,7 +437,7 @@ final class SelfTestCleanse {
                 var identity = Bosses.identity(m);
                 if (identity != null) {
                     bosses++;
-                    revenge |= identity.kind() == BossKind.NYX
+                    revenge |= identity.kind() == BossKind.MAELIS
                             && identity.revenge().isPresent()
                             && Monsters.info(m).rank() == MonsterInfo.BOSS;
                     bossSeen =

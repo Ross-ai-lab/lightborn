@@ -2,6 +2,7 @@ package lightborn;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.util.RandomSource;
@@ -10,20 +11,28 @@ import net.minecraft.world.entity.Mob;
 
 /** Fixed roster. The order is the scheduled Hunt progression. */
 enum BossKind {
-    GORATH("gorath", "The Unbroken", "unbroken_plate", () -> ModEntities.GIANT_ZOMBIE),
-    VEXMORA("vexmora", "Bonecaller", "bonecallers_staff", () -> ModEntities.DEADEYE_SKELETON),
+    GORATH("gorath", "Zomboid", "unbroken_plate", () -> ModEntities.GIANT_ZOMBIE),
     MAELIS("maelis", "The Weaver", "silkstep_boots", () -> ModEntities.WEAVER_SPIDER),
-    SYRITH("syrith", "The Undying", "syriths_fang", () -> ModEntities.VAMPIRE_ZOMBIE),
-    OZRIK("ozrik", "Ashbringer", "ashbringer", () -> ModEntities.EMBER_SKELETON),
-    NYX("nyx", "Moon Herald", "tome_eclipse", () -> ModEntities.DARKNESS_ZOMBIE),
     BRAMBLEBACK("brambleback", "The Briar King", "", () -> ModEntities.BRIAR_RAVAGER),
     ASTERION("asterion", "Fallen Orrery", "", () -> ModEntities.FALLEN_ORRERY),
-    OSSKARA("osskara", "Walking Mausoleum", "", () -> ModEntities.WALKING_MAUSOLEUM);
+    OSSKARA("osskara", "Walking Mausoleum", "", () -> ModEntities.WALKING_MAUSOLEUM),
 
-    static final List<BossKind> ROSTER = List.of(GORATH, VEXMORA, MAELIS, SYRITH, OZRIK, NYX);
-    static final List<BossKind> ALL = List.of(values());
+    // Decode old encounters so they can be retired without treating their mobs as another boss.
+    VEXMORA("vexmora", "Bonecaller", "bonecallers_staff", null),
+    SYRITH("syrith", "The Undying", "", null),
+    OZRIK("ozrik", "Ashbringer", "ashbringer", null),
+    NYX("nyx", "Moon Herald", "", null),
+    VEYRA("veyra", "Veyra", "", null);
+
+    static final List<BossKind> ROSTER = List.of(GORATH, MAELIS);
+    static final List<BossKind> ALL =
+            Arrays.stream(values()).filter(BossKind::active).toList();
+    static final List<String> RETIRED_IDS = Arrays.stream(values())
+            .filter(kind -> !kind.active())
+            .map(kind -> kind.id)
+            .toList();
     static final Codec<BossKind> CODEC = Codec.STRING.comapFlatMap(
-            id -> ALL.stream()
+            id -> Arrays.stream(values())
                     .filter(kind -> kind.id.equals(id))
                     .findFirst()
                     .map(DataResult::success)
@@ -43,12 +52,8 @@ enum BossKind {
         return body.get();
     }
 
-    boolean roams() {
-        return this == BRAMBLEBACK || ancient();
-    }
-
-    boolean ancient() {
-        return this == ASTERION || this == OSSKARA;
+    boolean active() {
+        return body != null;
     }
 
     static BossKind random(RandomSource random) {

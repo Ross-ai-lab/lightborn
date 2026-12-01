@@ -148,6 +148,11 @@ public class Lightborn implements ModInitializer {
         });
 
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+            var encounter = Bosses.identity(entity);
+            if (encounter != null && !encounter.kind().active()) {
+                entity.discard();
+                return;
+            }
             if (LightWards.rejectsCreeperMinion(level, entity) || DarkNests.obsoleteGuard(entity)) {
                 entity.discard();
                 return;
@@ -209,7 +214,6 @@ public class Lightborn implements ModInitializer {
                 DamageNumbers.spawn(level, entity, taken, Spells.critHit || Crits.landed(entity));
             }
         });
-        ServerLivingEntityEvents.ALLOW_DEATH.register(Bosses::allowDeath);
         ServerLivingEntityEvents.ALLOW_DEATH.register(LightGearPerks::allowDeath);
         ServerLivingEntityEvents.AFTER_DEATH.register(Lightborn::onDeath);
         // Dying in a nest fight resets the fight (owner, 2026-11-17).

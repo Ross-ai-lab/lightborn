@@ -48,6 +48,12 @@ public class GiantZombie extends Zombie implements Giants.Giant {
         return false;
     }
 
+    @Override
+    protected boolean isSunSensitive() {
+        var encounter = Bosses.identity(this);
+        return (encounter == null || encounter.kind() != BossKind.GORATH) && super.isSunSensitive();
+    }
+
     // Deeper (owner): a low, loud voice and footfalls you hear coming.
     @Override
     public float getVoicePitch() {

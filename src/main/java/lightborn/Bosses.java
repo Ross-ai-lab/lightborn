@@ -21,7 +21,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -70,7 +69,6 @@ public final class Bosses {
     }
 
     static final String ADD_TAG = "lightborn_boss_add";
-    static final String SHADOW_TAG = "lightborn_boss_shadow";
     private static final Map<UUID, State> BOSSES = new HashMap<>();
     private static final Map<UUID, Mob> ADDS = new HashMap<>();
 
@@ -104,9 +102,12 @@ public final class Bosses {
 
     static Encounter revengeFor(ServerPlayer player) {
         var grudge = player.getAttached(ModData.BOSS_GRUDGE);
-        return grudge == null
-                ? null
-                : new Encounter(grudge.kind, Optional.of(new Revenge(player.getUUID(), grudge.token)));
+        if (grudge == null) return null;
+        if (!grudge.kind.active()) {
+            player.removeAttached(ModData.BOSS_GRUDGE);
+            return null;
+        }
+        return new Encounter(grudge.kind, Optional.of(new Revenge(player.getUUID(), grudge.token)));
     }
 
     static void rememberDeath(ServerPlayer player, DamageSource source) {
@@ -212,26 +213,25 @@ public final class Bosses {
 
     static void promote(Mob mob, Encounter encounter) {
         mob.setAttached(ModData.BOSS_IDENTITY, encounter);
-        if (encounter.kind == BossKind.GORATH) {
-            var health = mob.getAttribute(Attributes.MAX_HEALTH);
-            if (health != null) health.setBaseValue(Balance.GORATH_BASE_HEALTH);
+        double health = switch (encounter.kind) {
+            case GORATH -> Balance.GORATH_BASE_HEALTH;
+            case BRAMBLEBACK -> 27;
+            case ASTERION -> 34;
+            case OSSKARA -> 38;
+            default -> 0;
+        };
+        if (health > 0) {
+            mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
         }
-        if (encounter.kind.roams())
-            mob.getAttribute(Attributes.MAX_HEALTH)
-                    .setBaseValue(
-                            switch (encounter.kind) {
-                                case BRAMBLEBACK -> 27;
-                                case ASTERION -> 34;
-                                case OSSKARA -> 38;
-                                default -> 23;
-                            });
         Monsters.setRank(mob, MonsterInfo.BOSS);
+        double extraScale = switch (encounter.kind) {
+            case MAELIS -> Balance.WEAVER_BOSS_SCALE_BONUS;
+            case ASTERION, OSSKARA -> 0;
+            case BRAMBLEBACK -> .55;
+            default -> 1;
+        };
         Monsters.modifier(
-                mob,
-                Attributes.SCALE,
-                "boss_scale",
-                encounter.kind.ancient() ? 0 : encounter.kind.roams() ? .55 : 1,
-                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+                mob, Attributes.SCALE, "boss_scale", extraScale, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         Monsters.modifier(mob, Attributes.KNOCKBACK_RESISTANCE, "boss_kb", 0.8, AttributeModifier.Operation.ADD_VALUE);
         Monsters.modifier(mob, Attributes.ARMOR, "boss_armor", 8, AttributeModifier.Operation.ADD_VALUE);
         Monsters.modifier(
@@ -241,12 +241,7 @@ public final class Bosses {
         mob.setPersistenceRequired();
         mob.setItemSlot(
                 EquipmentSlot.MAINHAND,
-                switch (encounter.kind) {
-                    case GORATH -> new ItemStack(Items.NETHERITE_AXE);
-                    case VEXMORA, OZRIK -> new ItemStack(Items.BOW);
-                    case SYRITH -> new ItemStack(Items.NETHERITE_SWORD);
-                    default -> ItemStack.EMPTY;
-                });
+                encounter.kind == BossKind.GORATH ? new ItemStack(Items.NETHERITE_AXE) : ItemStack.EMPTY);
         for (EquipmentSlot slot : EquipmentSlot.values()) mob.setDropChance(slot, 0f);
         mob.refreshDimensions();
         mob.setHealth(mob.getMaxHealth());
@@ -303,6 +298,7 @@ public final class Bosses {
     }
 
     private static Mob create(ServerLevel level, Vec3 at, Encounter encounter) {
+        if (!encounter.kind.active()) return null;
         Mob mob = VariantCompat.keepKind(encounter.kind.body().create(level, EntitySpawnReason.TRIGGERED));
         if (mob == null) return null;
         mob.setPos(at);
@@ -328,6 +324,19 @@ public final class Bosses {
                             BossKind.ROSTER.get(Math.floorMod(mob.getUUID().hashCode(), BossKind.ROSTER.size())));
             encounter = Encounter.normal(kind);
             mob.setAttached(ModData.BOSS_IDENTITY, encounter);
+        }
+        if (encounter.kind == BossKind.MAELIS) {
+            var scale = mob.getAttribute(Attributes.SCALE);
+            var old = scale.getModifier(ModItems.id("boss_scale"));
+            if (old == null || old.amount() != Balance.WEAVER_BOSS_SCALE_BONUS) {
+                Monsters.modifier(
+                        mob,
+                        Attributes.SCALE,
+                        "boss_scale",
+                        Balance.WEAVER_BOSS_SCALE_BONUS,
+                        AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+                mob.refreshDimensions();
+            }
         }
         name(mob, encounter.kind);
         State current = BOSSES.get(mob.getUUID());
@@ -364,27 +373,10 @@ public final class Bosses {
     }
 
     static float modifyDamage(LivingEntity target, float amount) {
-        if (target.entityTags().contains(SHADOW_TAG))
-            return Math.max(amount, 6 * (target.getHealth() + target.getAbsorptionAmount()));
         var encounter = identity(target);
         return encounter != null && encounter.kind == BossKind.GORATH && enraged(target)
                 ? amount * Balance.GORATH_ENRAGED_DAMAGE
                 : amount;
-    }
-
-    static boolean allowDeath(LivingEntity mob, DamageSource source, float amount) {
-        var encounter = identity(mob);
-        if (encounter == null
-                || encounter.kind != BossKind.SYRITH
-                || Boolean.TRUE.equals(mob.getAttached(ModData.BOSS_REVIVED))
-                || !(mob.level() instanceof ServerLevel level)
-                || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
-        mob.setAttached(ModData.BOSS_REVIVED, true);
-        mob.setHealth(mob.getMaxHealth() * Balance.SYRITH_REVIVE_HEALTH);
-        mob.clearFire();
-        level.playSound(null, mob.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.HOSTILE, 1.1f, 0.55f);
-        ring(level, mob.position(), 3, ParticleTypes.SOUL, 32);
-        return false;
     }
 
     static void tick(MinecraftServer server) {
@@ -403,7 +395,7 @@ public final class Bosses {
                 }
             }
             if (!enraged(mob) && mob.getHealth() <= mob.getMaxHealth() * Balance.BOSS_ENRAGE_HEALTH) enrage(level, s);
-            if (s.encounter.kind.roams()
+            if (!mob.entityTags().contains(Hordes.HUNTER_TAG)
                     && mob.getTarget() == null
                     && mob.getNavigation().isDone()
                     && Scheduler.now() % 100 == Math.floorMod(mob.getId(), 100)) RoamingBosses.patrol(level, mob);
@@ -430,7 +422,7 @@ public final class Bosses {
         if (s.encounter.kind == BossKind.GORATH) BossAbilities.gorathEnrage(level, mob);
     }
 
-    static void add(ServerLevel level, Mob master, EntityType<? extends Mob> type, Vec3 around, boolean shadow) {
+    static void add(ServerLevel level, Mob master, EntityType<? extends Mob> type, Vec3 around) {
         var state = BOSSES.get(master.getUUID());
         if (state == null) return;
         state.adds.removeIf(add -> {
@@ -451,16 +443,6 @@ public final class Bosses {
             if (mob instanceof AbstractSkeleton) mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
             for (EquipmentSlot slot : EquipmentSlot.values()) mob.setDropChance(slot, 0);
             mob.addTag(ADD_TAG);
-            if (shadow) {
-                mob.addTag(SHADOW_TAG);
-                mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1);
-                mob.getAttribute(Attributes.MAX_HEALTH).removeModifier(ModItems.id("level_health"));
-                mob.setHealth(1);
-                Monsters.modifier(
-                        mob, Attributes.SCALE, "boss_shadow_scale", 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-                mob.refreshDimensions();
-                if (!level.noCollision(mob)) continue;
-            }
             ADDS.put(mob.getUUID(), mob);
             if (level.addFreshEntity(mob)) {
                 state.adds.add(mob);

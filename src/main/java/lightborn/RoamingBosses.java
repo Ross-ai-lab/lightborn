@@ -5,12 +5,14 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -70,19 +72,23 @@ final class RoamingBosses {
     }
 
     static BossKind profile(ServerLevel level, BlockPos feet) {
-        var biome = level.getBiome(feet);
+        return profile(level.getBiome(feet));
+    }
+
+    static BossKind profile(Holder<Biome> biome) {
         if (biome.is(Biomes.DESERT) || biome.is(BiomeTags.IS_BADLANDS)) return BossKind.OSSKARA;
         if (biome.is(BiomeTags.IS_MOUNTAIN)
                 || biome.is(Biomes.WINDSWEPT_HILLS)
                 || biome.is(Biomes.WINDSWEPT_GRAVELLY_HILLS)) return BossKind.ASTERION;
-        return biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_JUNGLE)
-                ? BossKind.BRAMBLEBACK
-                : null;
+        if (biome.is(Biomes.DARK_FOREST) || biome.is(Biomes.SWAMP) || biome.is(Biomes.MANGROVE_SWAMP))
+            return BossKind.MAELIS;
+        if (biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_JUNGLE))
+            return BossKind.BRAMBLEBACK;
+        return BossKind.GORATH;
     }
 
     static Mob spawn(ServerLevel level, BlockPos feet) {
-        var boss = profile(level, feet);
-        return boss == null ? null : Bosses.spawn(level, feet, Bosses.Encounter.normal(boss));
+        return Bosses.spawn(level, feet, Bosses.Encounter.normal(profile(level, feet)));
     }
 
     /** Prefer walkable ground around the boss while its combat AI is idle. */

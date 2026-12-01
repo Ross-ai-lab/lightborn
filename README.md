@@ -979,7 +979,7 @@ pass, and no spell costs more than the 100 mana a player starts with.
   because mana never runs down while it lasts.
 - **Smite**: one huge blow to the one monster looked at, never anything near it. The owner first ruled "no insta
   killing, way too op", then on 2026-11-29 chose a blow of 60 in play, which kills most ordinary monsters outright,
-  over a 10 s cooldown, to bring it up to its Legendary target.
+  over a 10 s cooldown, to bring it up to its Legendary target. It can also strike the Bound Dragon during combat.
 - **Gigantify** (owner: five times as tall, then three, 2026-11-23): it grows only as far as the space round you allows (3, then 2 times;
   refused below 2), so it never wedges you in stone. A body that size also gets reach (+2.25 a size step, entity and
   block), step height, jump, safe fall and speed in proportion; vanilla scales none of these with `scale`.
@@ -2000,8 +2000,8 @@ receive a healing blessing. Every outcome grants Sparks. A claimed fountain stay
 
 ## 10. Bosses
 
-Lightborn has **11 bosses**. Six headline Cleanses, three roam the Overworld, and the Last Scribe and Bound Dragon
-appear in [the Dragon's tale](#orvane-the-last-scribe). The Cleanse bosses and roamers enrage at half health, move faster,
+Lightborn has **seven bosses**. Five roam the Overworld, and two of those also headline Cleanses. The Last Scribe and
+Bound Dragon appear in [the Dragon's tale](#orvane-the-last-scribe). Overworld bosses enrage at half health, move faster,
 and shorten the interval between abilities.
 
 **New boss standard** (owner, 2026-12-01). Build original geometry and a silhouette recognizable at combat distance.
@@ -2011,18 +2011,15 @@ mob fails the model requirement. Check its silhouette, size, and attack cues in 
 Every new boss must ship with its own Creative spawn egg for testing. The egg must summon the full encounter with
 its name, boss bar, moves, phases, and loot. Test the egg by using it on open ground.
 Keep boss names on the health bar to a short title, such as The Briar King or Walking Mausoleum.
+Every non-story boss must also roam the Overworld naturally.
 
-All 11 have a spawn egg in the Lightborn Creative tab. The two story eggs run the Last Scribe and Bound Dragon
+All seven have a spawn egg in the Lightborn Creative tab. The two story eggs run the Last Scribe and Bound Dragon
 fights on open ground without changing journal progress or the Dragon's ending.
 
 | Boss | Body | Moves | Trophy |
 |---|---|---|---|
-| The Unbroken | giant zombie | Ground Slam, Boulder Toss with a 3-block impact, one giant and 15% less damage taken after enrage. Nerfed (owner, 2026-11-15: far too tanky): his health counts 28 base (his giant body has 50) | Unbroken Plate stops knockback and gives Stoneskin on a hit once every 20 seconds |
-| Bonecaller | deadeye skeleton | Five-arrow Volley, Raise Dead with three skeleton kinds, three-second Bone Cage of damaging spikes | Bonecaller's Staff raises a skeleton thrall for 30 seconds on 15% of credited kills |
-| The Weaver | weaver spider | Four-block Web Burst with webs that last four seconds, Pounce, Brood of four cave spiders | No trophy of its own (owner, 2026-11-17): a rolled piece of gear drops in its place; walking through webs is the boots' Web Walker node now |
-| The Undying | vampire zombie | A visible Drain tether, Mist Step behind the target, one revival at 40% health | No trophy of its own (owner, 2026-11-17): a rolled piece of gear drops in its place |
-| Ashbringer | ember skeleton | Fire Nova, Meteor with the player's ground warning and falling rock, Burning Trail that leaves dangerous ground behind him | Ashbringer gives +60% Spell Power and 25% more Fireball and Comet damage |
-| Moon Herald | darkness zombie | Six seconds of Darkness, three one-hit shadow copies, Gravity Well | No trophy of its own (owner, 2026-11-22: Eclipse became an ordinary Legendary tome): a rolled piece of gear drops in its place |
+| Zomboid | giant zombie | Ground Slam, Boulder Toss with a 3-block impact, one giant and 15% less damage taken after enrage. Nerfed (owner, 2026-11-15: far too tanky): his health counts 28 base (his giant body has 50) | Unbroken Plate stops knockback and gives Stoneskin on a hit once every 20 seconds |
+| The Weaver | weaver spider at 4× ordinary scale | Four-block Web Burst with webs that last four seconds, Pounce, Brood of four cave spiders | No trophy of its own (owner, 2026-11-17): a rolled piece of gear drops in its place; walking through webs is the boots' Web Walker node now |
 
 - **Who comes.** A Cleanse fed 6 or more shards ends with one boss after its wave: the caller's grudge if one is
   owed, else a random named boss. Boss Sigils are gone (owner, 2026-11-16): a boss is called with shards, or met in
@@ -2040,17 +2037,17 @@ fights on open ground without changing journal progress or the Dragon's ending.
   **mounted head**: the boss's face, cut from its own skin and glowing eyes by `tools/make_heads.py`, on an oak and
   ivory plaque (legendary beam; inventory fallback). Trophies and heads join the Chest of Light's Lightborn set, and a
   head can be hung anywhere as decoration.
-- **Trophy details.** Bonecaller's
-  skeletons use the shared Command budget and are raised only when capacity is available.
+- **Retired encounters.** Veyra, Bonecaller, The Undying, Ashbringer and Moon Herald no longer spawn. Old eggs are inert.
+  Earned plaques remain decorative, and existing Bonecaller's Staff and Ashbringer items keep their powers.
 
 ### Overworld roamers
 
-Use the Briar King, Fallen Orrery, and Walking Mausoleum Spawn Eggs in the Lightborn Creative tab. Give the Fallen
-Orrery and Walking Mausoleum seven blocks of room across and overhead. Veyra was retired. Existing plaques remain
-decorative and old eggs are inert.
+Give Fallen Orrery and Walking Mausoleum seven blocks of room across and overhead when summoning them.
 
 | Boss | Where to look | How to fight |
 |---|---|---|
+| Zomboid | Plains and other open terrain | Move away from his marked slam ring and the boulder's landing circle. Watch for a giant when he enrages. |
+| The Weaver | Dark forests and swamps | Leave the web patch before the brood arrives, and step out of the marked pounce. |
 | The Briar King | Forests, taigas and jungles | Step sideways out of the marked charge lane, circle away from persistent briar patches, and move behind him before his horn sweep. |
 | Fallen Orrery | Mountains and windswept hills | A six-block brass orrery spins around a luminous sun. Move outside its orbiting suns, get clear of the sweeping solar beam, or step inside the corona's safe center. |
 | Walking Mausoleum | Deserts and badlands | A six-legged stone tomb breathes turquoise fire and raises grave gates. The bell sends a square shock front with safe gaps at the corners. |
@@ -2059,7 +2056,7 @@ Roamers look for loaded ground 56 to 80 blocks from Overworld players exploring 
 chance every 45 seconds, with 12 minutes before the next successful encounter per player. Sites stay outside wards
 and 256 blocks from a loaded boss. Roamers patrol between fights, keep their health through saves, and appear in
 daylight as well as at night. Their first defeat grants a mounted head and the standard named-boss rewards. Their
-regular hunts are separate from the six-boss Cleanse rotation, and a grudge can still bring one back for revenge.
+surface encounters are separate from the Cleanse rotation, and a grudge can bring any of the five back for revenge.
 Their mounts are built by `tools/make_heads.py`. Fallen Orrery and Walking Mausoleum use original articulated geometry in
 `AncientBossModel` and the materials atlas from `tools/make_ancient_boss_art.py`.
 
