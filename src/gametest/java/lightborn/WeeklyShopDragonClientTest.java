@@ -63,8 +63,8 @@ public final class WeeklyShopDragonClientTest implements FabricClientGameTest {
                 var offers = LightShop.wares(server.overworld(), foodDay);
                 require(
                         !offers.get(1).stack().has(DataComponents.CUSTOM_NAME)
-                                && !ModItems.SPECIALIST_TIER.containsKey(
-                                        offers.get(1).stack().getItem()),
+                                && ModItems.isStaff(offers.get(1).stack())
+                                && ModItems.tierOf(offers.get(1).stack()) == ModItems.Tier.IRON,
                         "Week one is not basic");
             });
             ctx.runOnClient(mc -> {

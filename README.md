@@ -493,7 +493,7 @@ stay the week's, and the capped staff rolls from its own seed, so the other ware
 
 | Week | Staff | Tome tiers (band, `Spell.shopTier`) | Drop slot |
 |---|---|---|---|
-| 1 | Unrolled Apprentice, +7.5% Spell Power, no affixes/specialist | tier 1 (1) | 8 amethyst shards |
+| 1 | Basic Iron school staff, no rarity affixes | tier 1 (1) | 8 amethyst shards |
 | 2 | Uncommon Iron | tier 2 (5) | Dark Shard |
 | 3 | Uncommon Diamond | tier 3 (10) | Dark Shard |
 | 4 | Rare Netherite | tiers 4 and 5 (15, 20) | Larger Dark Shard bundles |
@@ -629,7 +629,7 @@ ticking, clearing and the shared damage hooks fan out from `SpellSchools`:
 | Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify |
 | Light | `LightSpells` | Light, Incinerate, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Fire Infusion, Blade Ring, Ward, Light Bridge, Light Steed |
 | Hex | `HexSpells` | Essence Drain, Contagion, Chain Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt, Bonestorm |
-| Travel | `TravelSpells` | Blink, Tether, Transpose, Moongate, Homeward, Updraft, Comet Dash, Flight |
+| Travel | `TravelSpells` | Blink, Tether, Transpose, Moongate, Homeward, Jump, Comet Dash, Flight |
 | Form | `FormSpells` | Wolf, Bear, Spider, Blaze and Warden Form, Spirit Walk, Shrinking, Gills, Gigantify |
 | Summon | `SummonSpells` | Spirit Wolves, Giant Golem, Book of Souls (and the thralls) |
 | Work | `WorkSpells` | Trees, Reap, Felling, Herd Call, Quickening, Excavate, Ore Sight, Forge Fire, Transmute, Light Bore, Wayglow, Gathering, Ender Pocket, Workbench, Skies, Owl Sight, Radiant Pulse, Treasure Thread |
@@ -642,7 +642,7 @@ Book of Souls (`Souls`) and Eclipse (`BossTrophies`). The casting engine (mana, 
 `Spells`.
 
 **Every spell lives in a tome.** Hold the tome in the off hand and a staff in the main hand, then right-click
-(holding the button repeats most spells). Updraft and Bonestorm charge while held and cast on release or
+(holding the button repeats most spells). Jump and Bonestorm charge while held and cast on release or
 at full charge. A shield or torch in the off hand works as normal.
 
 **The Spellstone** (owner, 2026-11-18; first named the Codex, renamed with a clean break: a Codex in an older world
@@ -650,7 +650,7 @@ is gone) has **five slots** for tomes or totems. It casts from the off hand, wit
 **right-click**, slots 2 to 5 on **R, Q, C and V**, in that order in the Spellstone menu, tooltip, and HUD.
 C has its own Cast Spellstone Slot 4 binding. Existing stones keep their physical slots. Tomes in those slots
 follow the new bindings. R, Q and V keep their own jobs whenever a staff and Spellstone are not both held; while they
-are, Q never drops and R and V call no Dragon power. A held key recasts like a held right-click; Updraft gathers while
+are, Q never drops and R and V call no Dragon power. A held key recasts like a held right-click; Jump gathers while
 its key is held (the same wind ring and breath) and throws on release or at full charge.
 - **A bag, like the bundle.** Click a tome or eligible totem onto it to fill the first free slot, or scroll over it
   to pick the exact slot. Right-click with an empty cursor to take out the picked or last-filled item.
@@ -750,7 +750,7 @@ Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was 
 |---|---|---|
 | 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Spirit Walk (19) |
 | 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Fire Infusion, Trap, Owl Sight, Moongate, Comet Dash, Cyclone, Spark, Frostbolt (23) |
-| 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Updraft, Book of Souls, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Ember Fusillade (25) |
+| 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Jump, Book of Souls, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Ember Fusillade (25) |
 | 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter (19) |
 | 5 | Mythic | Comet, Flight, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form (10) |
 
@@ -822,7 +822,7 @@ world turns into a Water Splash tome, wear and all, the moment it is in an inven
 | Contagion | attack | 2 a second | 20 | 8 s | 10 | owner, 2026-11-29: 8 s (was 6 s), which changed nothing since the 8 s plague ran on anyway, then a weaker plague, 1 a time in play (was 1.25); a green plague on the looked-at creature (24) and monsters within 2.5 of it, 8 s; when a sick creature dies, it leaps to every monster within 5 with a fresh 8 s. Only ever spreads to monsters |
 | Spirit Wolves | attack | 6 a bite | 40 | 45 s | 15 | 2 glowing spirit wolves bound to the equipped tome |
 | Mirror Ward | defence | 5 | 30 | 20 s | 15 | 8 s: hits from creatures (blows, arrows, blasts) do half, and the striker takes 150% of the full hit plus the power back as spell damage; falls and fire are not halved |
-| Updraft | utility | - | 10 | 5 s | 10 | hold to gather the wind, release to be thrown up to about 42 blocks |
+| Jump | utility | - | 10 | 5 s | 10 | hold to gather the wind, release to be thrown up to about 42 blocks |
 
 - **Water Splash:** A wave bursts from you across a 70-degree arc and runs 8 blocks, a block a tick, hugging the ground: every creature it reaches is struck once, put out and thrown back; fire-born (blaze, magma cube, strider) and water-shy (enderman) creatures take double. It puts out fire and campfires, turns lava it crosses to obsidian (a source) or cobblestone (a flow), and puts you out.
 - **Spirit Wolves:** Two glowing blue wolves with 40 health hunt monsters within 16 blocks of you. They sit, follow, and
@@ -834,7 +834,7 @@ world turns into a Water Splash tome, wear and all, the moment it is in an inven
   recordings from `.preview/spirit-wolf-recordings` and rebuilds the positional Ogg tracks.
   [Barks](https://opengameart.org/content/dog-sounds) · [Growl](https://opengameart.org/content/dog-growl) ·
   [Howl](https://freesound.org/people/Weak_Hero/sounds/612856/)
-- **Updraft:** Hold to gather the wind, release to be thrown (owner, 2026-11-16): a full 1.5 s charge throws you about 42 blocks up (launch speed 3.12) and a little forward, a shorter hold less (launch speed scales with the square root of the charge, at least 15%); held to full it throws at once. Shoves monsters within 4 away, Slow Falling 20 s.
+- **Jump** (item ID `tome_updraft`): Hold to gather the wind, release to be thrown (owner, 2026-11-16): a full 1.5 s charge throws you about 42 blocks up (launch speed 3.12) and a little forward, a shorter hold less (launch speed scales with the square root of the charge, at least 15%); held to full it throws at once. Shoves monsters within 4 away, Slow Falling 20 s.
 
 **The third shelf** (owner, 2026-11-21: "add 10 new spells", the set approved before building, with
 Sanctuary in place of a planned Veil that only copied Nyx's Eclipse). Ten more, each doing something no older spell
@@ -886,7 +886,7 @@ from the set because Excavate's Vein Follower perk already does it. Wayglow's mo
 (`lightborn:glow_mote`, light 15, no item, no drops, a touch breaks them) and stay for good, like torches. The Blade
 Ring's swords are item displays that are never saved with the world. Twincast's echo is the same spell again from a copy
 of the tome, at the cast's power, with no mana or cooldown; it skips spells whose second cast would be wasted (a steed, a
-sight, a brand, a ward, Homeward, Flight, Updraft, Skies, the Book of Souls, Spirit Wolves, Eclipse, Incinerate's pulse,
+sight, a brand, a ward, Homeward, Flight, Jump, Skies, the Book of Souls, Spirit Wolves, Eclipse, Incinerate's pulse,
 Rewind, Twincast).
 
 | Spell | Kind | Base | Mana | Cooldown | Shop band (week) | Effect |
@@ -1437,7 +1437,7 @@ carry theirs in their II column). Read from `SpellUpgrades.java`:
 | Contagion | the plague leaps 8 blocks instead of 5 · Feverish (infected monsters are slowed for 3 seconds) · Plague Glow (infected monsters glow for 5 seconds) |
 | Spirit Wolves | wolves bite half as hard again and mend 1 health a second · Pack Speed (speed I for 30 seconds as they come) · Howl (their howl sends monsters within 8 blocks running for 2 seconds) |
 | Mirror Ward | holds 12 seconds instead of 8 · Glass Skin (resistance I while the ward holds) · Mirror Mend (raising the ward heals you two hearts) |
-| Updraft | throws you half as high again, with 30 seconds of Slow Falling · Cloud Step (jump Boost II for 10 seconds) · Gust (monsters within 3 blocks are blown away as you rise) |
+| Jump | throws you half as high again, with 30 seconds of Slow Falling · Cloud Step (jump Boost II for 10 seconds) · Gust (monsters within 3 blocks are blown away as you rise) |
 | Book of Souls | Grave Speed (speed I for 20 seconds) · Soul Mend (calling them heals you two hearts) · Swift Dead (your spirits move 30% faster) |
 | Radiant Pulse | Radiant Ward (resistance I for 10 seconds) · Pulse Burst (monsters within 4 blocks are thrown back) · Holy Glow (monsters within 16 blocks glow for 10 seconds) |
 | Treasure Thread | Treasure Stride (speed I for 20 seconds) · costs 50% less mana · Lucky Find (luck for 2 minutes) |
@@ -1519,21 +1519,21 @@ material was eligible. The current rules use the single tier-based gear roll.
   starts without upgrades.
 
 - **Gear tiers** (owner, 2026-11-20), a ladder beside the monster tiers, never shown on items: 1 Crude (wood, stone,
-  leather, copper, gold: crafted, never dropped), 2 Iron (iron, chainmail, the Apprentice staff), 3 Diamond, 4
+  leather, copper, gold: crafted, never dropped), 2 Iron (iron and chainmail), 3 Diamond, 4
   Netherite. Rarity (Uncommon, Rare, Legendary, Mythic: 1, 2, 3, 4 bonus stats) is a second scale on top. The Dragon's
   Light gear is always the tier of its holder's best ore.
-  Plus **Staffs** for the mage (one per tier: Apprentice, Adept, Archmage) with built-in Spell Power and Max Mana
-  (0 / 10 / 15). **School staffs** take 80% of staff drops in Iron, Diamond and Netherite, split evenly among the
+  **School staffs** take 80% of staff drops in Iron, Diamond and Netherite, split evenly among the
   same 12 schools at every tier (6⅔% per school). Material sets the base stats and rarity adds normal affixes.
   Each school staff gives its full signature bonus from Basic through Mythic. Work costs 25% less mana for its
   spells. Travel's spell cooldowns are 25% shorter. Arcane, Fire, Storm, Frost, Earth, Nature, Light, Hex, Form and
   Summon give +25% spell damage in their schools, including spell upgrades that deal damage. Fire also covers
   Incinerate, Fire Infusion and Blaze Form's fireballs, and Ice covers Ice Crystal's Shard Burst.
-  The other 20% uses the ordinary staff and the existing non-school specialists. Those specialists take 30% of
-  that remaining pool where available. Thornwood, Bone and Bonecaller's Staff keep their signature perks.
-  The Chest of Light shop uses its weekly staff rotation.
-  Older saves discard the retired Storm Rod (`lightborn:storm_staff`) when loaded.
-  Give each staff a distinct hand-drawn silhouette.
+  Bone Staff and Bonecaller's Staff take 10% each at every material. The Chest of Light shop rotates school staffs
+  daily at its weekly rarity and the buyer's material cap. Older saves discard Thornwood Staff, Apprentice Staff,
+  Adept Staff, Archmage Staff and Storm Rod when loaded.
+  **Every staff must look epic** (owner, 2026-12-02). Draw a distinct silhouette for each with a strong focal point.
+  Check the head and key details in first person and at hotbar size. Give the Light Staff luminous ivory and gold,
+  and make the Fire Staff read as flame through its shape as well as its colours.
 - Rarity applies to every rolled item, staffs included. **Material does not affect the strength of an affix.** Armour suffix values are halved across every rarity.
 - **A staff's rarity adds Max Mana** outside the affix count (owner, 2026-11-16): Basic +0, Uncommon +5, Rare +10,
   Legendary +17.5, Mythic +27.5 (`Balance.STAFF_RARITY_MANA`). It joins the staff's one Max Mana line (each stat shows once), on top
@@ -2422,7 +2422,7 @@ second at one block if they stand still, so walking away always works. A narrow 
 **Crouching holds them**, since a crouching player never steps off an edge. White ash streams toward the edge and the
 wind sighs now and then. Flying, gliding, riding and spectating players are never pulled, nor are monsters.
 
-**Ash Tides** repeat every two minutes of game ticks. Four seconds of sideways ash warn of a twelve-second gust
+**Ash Tides** repeat every minute of game ticks. Four seconds of sideways ash warn of a twelve-second gust
 that makes the pull 65% stronger along exposed edges. A roof over your head keeps the ordinary pull, and crouching
 holds you through either phase.
 

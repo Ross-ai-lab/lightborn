@@ -7,6 +7,7 @@ import static lightborn.SpellTestKit.*;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,12 +21,49 @@ final class SelfTestFireSpells {
 
     static void run() {
         try {
+            fireballDragon();
             flameWall();
             fusillade();
             emberwalk();
         } finally {
             clean();
             faceFresh();
+        }
+    }
+
+    private static void fireballDragon() {
+        faceFresh();
+        var dragon = EntityTypes.ENDER_DRAGON.create(level, EntitySpawnReason.COMMAND);
+        dragon.setNoAi(true);
+        dragon.setPos(caster.position().add(20, 0, 0));
+        // Put only the head in the flight path so a parent-box collision cannot pass this check.
+        dragon.head.setPos(caster.getEyePosition().add(6, -.6, 0));
+        level.addFreshEntity(dragon);
+        try {
+            float before = dragon.getHealth();
+            boolean cast = cast(Spell.FIREBALL);
+            for (int i = 0; i < 8; i++) Spells.tickProjectiles();
+            check(
+                    "fireball_hits_dark_dragon_head_outside_parent_box",
+                    cast
+                            && dragon.getHealth() < before
+                            && Spells.PROJECTILES.stream()
+                                    .noneMatch(ball -> ball.owner == caster && ball.spell == Spell.FIREBALL),
+                    before + " -> " + dragon.getHealth());
+            var wing = dragon.getSubEntities()[6];
+            var blast = caster.getEyePosition().add(8, 0, 3);
+            wing.setPos(blast.add(1, -.6, 0));
+            before = dragon.getHealth();
+            var ball =
+                    new Spells.Projectile(caster, Spell.FIREBALL, blast, net.minecraft.world.phys.Vec3.ZERO, 6, 2, 1);
+            Spells.impact(level, ball, blast, null);
+            check(
+                    "fireball_splash_hurts_dark_dragon_parts",
+                    dragon.getHealth() < before,
+                    before + " -> " + dragon.getHealth());
+        } finally {
+            dragon.discard();
+            clean();
         }
     }
 

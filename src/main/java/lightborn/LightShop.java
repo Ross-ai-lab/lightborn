@@ -329,8 +329,6 @@ public final class LightShop {
      * material a player's ore caps it at, and the other wares never shift with it.
      */
     private static ItemStack staff(ServerLevel level, long day, ModItems.Tier tier, LootRoller.Rarity rarity) {
-        if (rarity == LootRoller.Rarity.PLAIN)
-            return new ItemStack(ModItems.GEAR.get(tier).get(ModItems.Kind.STAFF));
         var random = RandomSource.create(level.getServer().overworld().getSeed() ^ (day * 0x5DEECE66DL) ^ 0x57AFFL);
         return LootRoller.rollShopStaff(random, rarity, tier);
     }

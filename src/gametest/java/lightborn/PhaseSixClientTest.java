@@ -87,9 +87,7 @@ public class PhaseSixClientTest implements FabricClientGameTest {
             sp.getServer().runOnServer(server -> {
                 var p = server.getPlayerList().getPlayers().getFirst();
                 p.getInventory().clearContent();
-                p.setItemInHand(
-                        InteractionHand.MAIN_HAND,
-                        new ItemStack(ModItems.GEAR.get(ModItems.Tier.IRON).get(ModItems.Kind.STAFF)));
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));
                 p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TOMES.get(lightborn.Spell.SOULS)));
                 p.setAttached(ModData.SOUL_COUNTS, Map.of("minecraft:zombie", 40, "minecraft:husk", 40));
                 p.setAttached(
@@ -154,7 +152,7 @@ public class PhaseSixClientTest implements FabricClientGameTest {
             System.out.println("LIGHTBORN PHASE6 REAL SOULS PASS");
             sp.getServer().runOnServer(server -> {
                 var p = server.getPlayerList().getPlayers().getFirst();
-                p.getInventory().setItem(5, new ItemStack(ModItems.SPECIALIST_OF.get(ModItems.Tier.DIAMOND)));
+                p.getInventory().setItem(5, new ItemStack(ModItems.BONE_STAFF));
                 p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BREAD));
             });
             ctx.waitTicks(10);

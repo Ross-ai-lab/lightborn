@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -19,6 +20,8 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
@@ -233,8 +236,13 @@ public final class Spells {
 
     /** Applies spell damage with crit roll. Spell damage ignores invulnerability frames and armour. */
     static void hit(ServerPlayer caster, LivingEntity target, double amount) {
+        hit(caster, target, amount, (EnderDragonPart) null);
+    }
+
+    private static void hit(ServerPlayer caster, LivingEntity target, double amount, EnderDragonPart part) {
         ServerLevel level = caster.level();
-        if (WardCombat.prevents(target, level.damageSources().indirectMagic(caster, caster))) return;
+        var source = level.damageSources().indirectMagic(caster, caster);
+        if (WardCombat.prevents(target, source)) return;
         amount = Perks.beforeHit(caster, target, CONTEXT.get(), amount);
         StoryBosses.hit(caster, target, CONTEXT.get(), amount);
         if (LightDragons.night(level) && caster.getMainHandItem().is(LightGear.ITEMS.get(5)))
@@ -249,7 +257,9 @@ public final class Spells {
         boolean alive = target.isAlive();
         boolean landed;
         try {
-            landed = target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), (float) amount);
+            landed = part == null
+                    ? target.hurtServer(level, source, (float) amount)
+                    : part.hurtServer(level, source, (float) amount);
         } finally {
             critHit = false;
         }
@@ -280,9 +290,21 @@ public final class Spells {
     }
 
     static void areaHit(ServerPlayer caster, Vec3 center, double radius, double amount, Consumer<LivingEntity> extra) {
+        areaHit(caster, center, radius, amount, extra, entity -> true);
+    }
+
+    private static void areaHit(
+            ServerPlayer caster,
+            Vec3 center,
+            double radius,
+            double amount,
+            Consumer<LivingEntity> extra,
+            Predicate<LivingEntity> eligible) {
         ServerLevel level = caster.level();
         for (LivingEntity e : level.getEntitiesOfClass(
-                LivingEntity.class, new AABB(center, center).inflate(radius), e -> canHitArea(caster, e))) {
+                LivingEntity.class,
+                new AABB(center, center).inflate(radius),
+                e -> eligible.test(e) && canHitArea(caster, e))) {
             if (e.distanceToSqr(center) > radius * radius) continue;
             hit(caster, e, amount);
             if (extra != null) extra.accept(e);
@@ -413,10 +435,16 @@ public final class Spells {
                 continue;
             }
             LivingEntity struck = null;
+            EnderDragonPart dragonPart = null;
+            boolean fireball = pr.spell == Spell.FIREBALL;
             double bestDist = Double.MAX_VALUE;
             AABB sweep = new AABB(pr.pos, end).inflate(0.6);
             for (LivingEntity e : level.getEntitiesOfClass(
-                    LivingEntity.class, sweep, e -> canHitDirect(pr.owner, e) && !pr.pierced.contains(e))) {
+                    LivingEntity.class,
+                    sweep,
+                    e -> (!fireball || !(e instanceof EnderDragon))
+                            && canHitDirect(pr.owner, e)
+                            && !pr.pierced.contains(e))) {
                 var clip = e.getBoundingBox().inflate(0.35).clip(pr.pos, end);
                 if (clip.isPresent()) {
                     double d = clip.get().distanceToSqr(pr.pos);
@@ -426,13 +454,30 @@ public final class Spells {
                     }
                 }
             }
+            if (fireball) {
+                for (var dragon : nearbyDragons(pr.owner, sweep)) {
+                    for (var part : dragon.getSubEntities()) {
+                        var bounds = part.getBoundingBox().inflate(.35);
+                        Vec3 impactAt = bounds.contains(pr.pos)
+                                ? pr.pos
+                                : bounds.clip(pr.pos, end).orElse(null);
+                        if (impactAt == null) continue;
+                        double distance = impactAt.distanceToSqr(pr.pos);
+                        if (distance >= bestDist) continue;
+                        bestDist = distance;
+                        struck = dragon;
+                        dragonPart = part;
+                    }
+                }
+            }
             Vec3 heatEnd = struck == null || pr.pierce > 0
                     ? end
                     : pr.pos.add(end.subtract(pr.pos).normalize().scale(Math.sqrt(bestDist)));
             pr.heat = Math.max(pr.heat, FireSpells.passingHeat(pr.owner, pr.pos, heatEnd));
             trail(level, pr, pr.pos, end);
             if (struck != null) {
-                impact(level, pr, struck.position().add(0, struck.getBbHeight() * 0.5, 0), struck);
+                Vec3 at = dragonPart == null ? struck.position().add(0, struck.getBbHeight() * 0.5, 0) : heatEnd;
+                impact(level, pr, at, struck, dragonPart);
                 if (pr.pierce > 0 && block.getType() == HitResult.Type.MISS) {
                     // Arcane Lance: flies on through, never striking the same creature twice.
                     pr.pierce--;
@@ -488,17 +533,23 @@ public final class Spells {
     }
 
     static void impact(ServerLevel level, Projectile pr, Vec3 at, LivingEntity struck) {
+        impact(level, pr, at, struck, null);
+    }
+
+    private static void impact(
+            ServerLevel level, Projectile pr, Vec3 at, LivingEntity struck, EnderDragonPart dragonPart) {
         var old = CONTEXT.get();
         CONTEXT.set(pr.spell);
         try {
-            if (pr.cast == null) impactNow(level, pr, at, struck);
-            else CastContext.resume(pr.cast, () -> impactNow(level, pr, at, struck));
+            if (pr.cast == null) impactNow(level, pr, at, struck, dragonPart);
+            else CastContext.resume(pr.cast, () -> impactNow(level, pr, at, struck, dragonPart));
         } finally {
             CONTEXT.set(old);
         }
     }
 
-    private static void impactNow(ServerLevel level, Projectile pr, Vec3 at, LivingEntity struck) {
+    private static void impactNow(
+            ServerLevel level, Projectile pr, Vec3 at, LivingEntity struck, EnderDragonPart dragonPart) {
         if (pr.spell == Spell.FROSTBOLT) {
             FrostSpells.frostboltImpact(pr, at, struck);
             return;
@@ -560,12 +611,44 @@ public final class Spells {
                     level, new Vec3(at.x, at.y - 0.4, at.z), pr.radius, new DustParticleOptions(0xFF7A1A, 1.0f), 28);
             level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 8, 0.5, 0.3, 0.5, 0);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.2f, 1.3f);
-            areaHit(pr.owner, at, pr.radius, damage, e -> e.igniteForSeconds(burn));
+            areaHit(
+                    pr.owner,
+                    at,
+                    pr.radius,
+                    damage,
+                    e -> e.igniteForSeconds(burn),
+                    e -> pr.spell != Spell.FIREBALL || !(e instanceof EnderDragon));
+            if (pr.spell == Spell.FIREBALL) fireballDragonBlast(pr.owner, at, pr.radius, damage, dragonPart);
             if (pr.spell == Spell.FIREBALL && SpellUpgrades.perk(pr.owner, Spell.FIREBALL, "Lingering Flames"))
                 Perks.firePatch(pr.owner, Spell.FIREBALL, at, pr.radius, 80, pr.damage * .2);
             // The direct target is hit even if it is a non-hostile creature the player aimed at.
             if (struck != null && !canHitArea(pr.owner, struck)) hit(pr.owner, struck, damage);
         }
+    }
+
+    /** A dragon's head, wings and tail can be outside the explosion even when its parent entity is nearby. */
+    private static void fireballDragonBlast(
+            ServerPlayer caster, Vec3 at, double radius, double damage, EnderDragonPart direct) {
+        for (var dragon : nearbyDragons(caster, new AABB(at, at).inflate(radius))) {
+            if (direct != null && direct.parentMob == dragon) {
+                hit(caster, dragon, damage, direct);
+                continue;
+            }
+            EnderDragonPart closest = null;
+            double distance = radius * radius;
+            for (var part : dragon.getSubEntities()) {
+                double candidate = part.getBoundingBox().distanceToSqr(at);
+                if (candidate > distance) continue;
+                distance = candidate;
+                closest = part;
+            }
+            if (closest != null) hit(caster, dragon, damage, closest);
+        }
+    }
+
+    private static List<EnderDragon> nearbyDragons(ServerPlayer caster, AABB area) {
+        // The parent is indexed by its own box, even when only a far wing or tail intersects the spell.
+        return caster.level().getEntitiesOfClass(EnderDragon.class, area.inflate(24), e -> canHitDirect(caster, e));
     }
 
     /**

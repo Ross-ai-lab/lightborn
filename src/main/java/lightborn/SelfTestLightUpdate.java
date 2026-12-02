@@ -131,7 +131,8 @@ final class SelfTestLightUpdate {
                 var staff = row.get(1).stack();
                 basic &= TomeItem.spellOf(row.get(0).stack()).shopTier == 1
                         && !staff.has(DataComponents.CUSTOM_NAME)
-                        && !ModItems.SPECIALIST_TIER.containsKey(staff.getItem())
+                        && ModItems.staffSchool(staff.getItem()) != null
+                        && ModItems.tierOf(staff) == ModItems.Tier.IRON
                         && row.get(2).stack().is(Items.AMETHYST_SHARD);
             }
             SelfTest.check("shop_first_week_basic_unlocked_wares", basic, null);
@@ -148,7 +149,7 @@ final class SelfTestLightUpdate {
             for (long day : new long[] {21, 28, 35, 70}) {
                 var staff = LightShop.wares(level, day).get(1).stack();
                 boolean legendary = staff.has(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
-                topTier &= ModItems.tierOf(staff.getItem()) == ModItems.Tier.NETHERITE && legendary == (day >= 28);
+                topTier &= ModItems.tierOf(staff) == ModItems.Tier.NETHERITE && legendary == (day >= 28);
             }
             SelfTest.check("shop_staff_tops_out_at_legendary_netherite", topTier, null);
             // The staff's material is capped by the buyer's mined ore (owner, 2026-11-17); iron is the floor.
@@ -163,14 +164,14 @@ final class SelfTestLightUpdate {
             var world = LightShop.wares(level, 35).get(1);
             SelfTest.check(
                     "shop_staff_capped_by_mined_ore",
-                    ModItems.tierOf(none.stack().getItem()) == ModItems.Tier.IRON
-                            && ModItems.tierOf(diamond.stack().getItem()) == ModItems.Tier.DIAMOND
-                            && ModItems.tierOf(all.stack().getItem()) == ModItems.Tier.NETHERITE
+                    ModItems.tierOf(none.stack()) == ModItems.Tier.IRON
+                            && ModItems.tierOf(diamond.stack()) == ModItems.Tier.DIAMOND
+                            && ModItems.tierOf(all.stack()) == ModItems.Tier.NETHERITE
                             && none.stack().has(DataComponents.ENCHANTMENT_GLINT_OVERRIDE)
                             && none.price() == world.price(),
-                    ModItems.tierOf(none.stack().getItem()) + "/"
-                            + ModItems.tierOf(diamond.stack().getItem()) + "/"
-                            + ModItems.tierOf(all.stack().getItem()));
+                    ModItems.tierOf(none.stack()) + "/"
+                            + ModItems.tierOf(diamond.stack()) + "/"
+                            + ModItems.tierOf(all.stack()));
             p.getInventory().clearContent();
             p.getInventory().setItem(0, new ItemStack(ModItems.SPARK, 64));
             p.getInventory().setItem(1, new ItemStack(ModItems.SPARK, 64));

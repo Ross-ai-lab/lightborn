@@ -83,13 +83,11 @@ public final class ModItems {
     /** spell -> its tome. */
     public static final Map<Spell, Item> TOMES = new EnumMap<>(Spell.class);
 
-    // Staff implicit stats per tier: melee damage bonus, spell power, max mana.
-    // Found Apprentice staffs have a spell-power implicit; the separate Simple Staff starter has no attributes.
-    private static final String[] STAFF_NAMES = {"apprentice_staff", "adept_staff", "archmage_staff"};
+    // Material offsets for rolled staffs. The Simple Staff has no implicit stats.
     private static final double[] STAFF_POWER = {0.075, 0.125, 0.20};
     private static final double[] STAFF_MANA = {0, 10, 15};
     private static final Set<Item> STAFFS = new HashSet<>();
-    public static Item ICE_STAFF, BONECALLERS_STAFF, FIRE_STAFF, STORM_STAFF;
+    public static Item ICE_STAFF, BONE_STAFF, BONECALLERS_STAFF, FIRE_STAFF, STORM_STAFF;
     static final double SCHOOL_STAFF_BONUS = .25;
     private static final String STAFF_MATERIAL = "lightborn_staff_material";
     static final Map<SpellSchools.School, Item> SCHOOL_STAFFS = new EnumMap<>(SpellSchools.School.class);
@@ -131,15 +129,6 @@ public final class ModItems {
     }
 
     public static final List<Specialist> SPECIALISTS = List.of(
-            new Specialist(
-                    "thornwood_staff",
-                    Tier.IRON,
-                    0.10,
-                    5,
-                    ModAttributes.SPELL_CRIT,
-                    0.05,
-                    AttributeModifier.Operation.ADD_VALUE,
-                    "+5% Spell Crit Chance"),
             new Specialist(
                     "bone_staff",
                     Tier.DIAMOND,
@@ -192,11 +181,6 @@ public final class ModItems {
             schoolStaff("work_staff", SpellSchools.School.WORK));
     /** specialist staff item -> its tier. */
     public static final Map<Item, Tier> SPECIALIST_TIER = new HashMap<>();
-    /** tier -> its original specialist staff. */
-    public static final Map<Tier, Item> SPECIALIST_OF = new EnumMap<>(Tier.class);
-
-    static final Map<Tier, List<Item>> SPECIALIST_POOL = new EnumMap<>(Tier.class);
-
     /** Spells can only be cast with one of these in the main hand. */
     public static boolean isStaff(ItemStack stack) {
         return !stack.isEmpty() && STAFFS.contains(stack.getItem());
@@ -232,41 +216,6 @@ public final class ModItems {
                         Items.NETHERITE_LEGGINGS,
                         Items.NETHERITE_BOOTS));
 
-        Tier[] tiers = Tier.values();
-        for (int i = 0; i < tiers.length; i++) {
-            var mods = ItemAttributeModifiers.builder()
-                    .add(
-                            Attributes.ATTACK_DAMAGE,
-                            new AttributeModifier(
-                                    Item.BASE_ATTACK_DAMAGE_ID, 2 + i, AttributeModifier.Operation.ADD_VALUE),
-                            EquipmentSlotGroup.MAINHAND)
-                    .add(
-                            Attributes.ATTACK_SPEED,
-                            new AttributeModifier(
-                                    Item.BASE_ATTACK_SPEED_ID, -2.8, AttributeModifier.Operation.ADD_VALUE),
-                            EquipmentSlotGroup.MAINHAND)
-                    .add(
-                            ModAttributes.SPELL_POWER,
-                            new AttributeModifier(
-                                    id("staff_spell_power"),
-                                    STAFF_POWER[i],
-                                    AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
-                            EquipmentSlotGroup.MAINHAND)
-                    .add(
-                            ModAttributes.MAX_MANA,
-                            new AttributeModifier(
-                                    id("staff_max_mana"), STAFF_MANA[i], AttributeModifier.Operation.ADD_VALUE),
-                            EquipmentSlotGroup.MAINHAND)
-                    .build();
-            Item.Properties props = new Item.Properties()
-                    .stacksTo(1)
-                    .attributes(mods)
-                    .rarity(i >= 3 ? (i == 5 ? Rarity.EPIC : Rarity.RARE) : Rarity.UNCOMMON);
-            if (i >= 2) props.fireResistant();
-            Item staff = register(STAFF_NAMES[i], StaffItem::new, props);
-            GEAR.get(tiers[i]).put(Kind.STAFF, staff);
-            STAFFS.add(staff);
-        }
         for (Specialist sp : SPECIALISTS) {
             int i = sp.tier().ordinal();
             boolean formerTrophy =
@@ -311,17 +260,13 @@ public final class ModItems {
             Item staff = register(sp.name(), StaffItem::new, props);
             STAFFS.add(staff);
             SPECIALIST_TIER.put(staff, sp.tier());
-            if (sp.school() == null) {
-                SPECIALIST_OF.putIfAbsent(sp.tier(), staff);
-                SPECIALIST_POOL
-                        .computeIfAbsent(sp.tier(), ignored -> new ArrayList<>())
-                        .add(staff);
-            } else {
+            if (sp.school() != null) {
                 SCHOOL_STAFFS.put(sp.school(), staff);
                 STAFF_SCHOOLS.put(staff, sp.school());
             }
             switch (sp.name()) {
                 case "ice_staff" -> ICE_STAFF = staff;
+                case "bone_staff" -> BONE_STAFF = staff;
                 case "bonecallers_staff" -> BONECALLERS_STAFF = staff;
                 // Keep the item ID so a saved Ashbringer still decodes as Fire Staff.
                 case "ashbringer" -> FIRE_STAFF = staff;
@@ -403,7 +348,7 @@ public final class ModItems {
                 id("items"),
                 FabricCreativeModeTab.builder()
                         .title(Component.literal("Lightborn"))
-                        .icon(() -> new ItemStack(GEAR.get(Tier.NETHERITE).get(Kind.STAFF)))
+                        .icon(() -> new ItemStack(FIRE_STAFF))
                         .displayItems((params, output) -> {
                             for (Item item : MOD_ITEMS) output.accept(item);
                             output.accept(CREATIVE_STAFF);
@@ -446,7 +391,7 @@ public final class ModItems {
     }
 
     public static Tier tierOf(ItemStack stack) {
-        if (staffSchool(stack.getItem()) != null) {
+        if (SPECIALIST_TIER.containsKey(stack.getItem())) {
             String material = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
                     .copyTag()
                     .getStringOr(STAFF_MATERIAL, "");
@@ -456,7 +401,10 @@ public final class ModItems {
     }
 
     static ItemStack schoolStaff(Tier tier, SpellSchools.School school) {
-        Item item = SCHOOL_STAFFS.get(school);
+        return staffInMaterial(tier, SCHOOL_STAFFS.get(school));
+    }
+
+    static ItemStack staffInMaterial(Tier tier, Item item) {
         var stack = new ItemStack(item);
         Tier defaultTier = tierOf(item);
         if (tier == defaultTier) return stack;
@@ -471,15 +419,14 @@ public final class ModItems {
             if (entry.attribute().equals(ModAttributes.SPELL_POWER)) amount += STAFF_POWER[to] - STAFF_POWER[from];
             if (entry.attribute().equals(ModAttributes.MAX_MANA))
                 amount = Math.max(0, amount + STAFF_MANA[to] - STAFF_MANA[from]);
-            modifiers.add(
-                    entry.attribute(),
-                    new AttributeModifier(modifier.id(), amount, modifier.operation()),
-                    entry.slot());
+            var scaled = new AttributeModifier(modifier.id(), amount, modifier.operation());
+            if (entry.display() == null) modifiers.add(entry.attribute(), scaled, entry.slot());
+            else modifiers.add(entry.attribute(), scaled, entry.slot(), entry.display());
         }
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers.build());
         CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(STAFF_MATERIAL, tier.name()));
         if (tier == Tier.NETHERITE) {
-            var resistance = new ItemStack(GEAR.get(tier).get(Kind.STAFF)).get(DataComponents.DAMAGE_RESISTANT);
+            var resistance = new ItemStack(Items.NETHERITE_SWORD).get(DataComponents.DAMAGE_RESISTANT);
             if (resistance != null) stack.set(DataComponents.DAMAGE_RESISTANT, resistance);
         }
         return stack;

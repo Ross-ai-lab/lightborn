@@ -702,7 +702,9 @@ final class SelfTestFavours {
             double covered = walker.getDeltaMovement().x;
             check(
                     "ash_tide_warns_then_pushes_only_exposed_standing_players",
-                    Hollow.tide(gust - Hollow.TIDE_WARNING) == Hollow.Tide.WARNING
+                    Hollow.TIDE_PERIOD == 1200
+                            && Hollow.tide(gust + 1200) == Hollow.Tide.GUST
+                            && Hollow.tide(gust - Hollow.TIDE_WARNING) == Hollow.Tide.WARNING
                             && Hollow.tide(gust) == Hollow.Tide.GUST
                             && crouched
                             && Math.abs(exposed - Hollow.PULL * Hollow.GUST_PULL) < .001

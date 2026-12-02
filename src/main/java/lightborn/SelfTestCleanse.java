@@ -538,7 +538,13 @@ final class SelfTestCleanse {
     }
 
     private static void testRetiredItems() {
-        var removed = new java.util.ArrayList<>(List.of("unbroken_plate", "storm_staff"));
+        var removed = new java.util.ArrayList<>(List.of(
+                "unbroken_plate",
+                "storm_staff",
+                "thornwood_staff",
+                "archmage_staff",
+                "adept_staff",
+                "apprentice_staff"));
         for (String retired : BossKind.RETIRED_IDS) {
             removed.add(retired + "_head");
             removed.add(retired + "_spawn_egg");
@@ -553,6 +559,10 @@ final class SelfTestCleanse {
                  {"item":{"id":"lightborn:veyra_head","count":1},"quantity":3},
                  {"item":{"id":"lightborn:storm_staff","count":1},"quantity":1},
                  {"id":"lightborn:storm_staff","count":1},
+                 {"item":{"id":"lightborn:thornwood_staff","count":1},"quantity":2},
+                 {"id":"lightborn:archmage_staff","count":1},
+                 {"id":"lightborn:adept_staff","count":1},
+                 {"id":"lightborn:apprentice_staff","count":1},
                  {"item":{"id":"minecraft:oak_log","count":1},"quantity":80},
                  {"id":"lightborn:bonecallers_staff","count":1},
                  {"item":{"id":"lightborn:ashbringer","count":1},"quantity":1}]

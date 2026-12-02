@@ -21,7 +21,12 @@ import net.minecraft.world.item.ItemStack;
 public final class ModData {
     private ModData() {}
 
-    private static final String RETIRED_STORM_ROD = "lightborn:storm_staff";
+    private static final java.util.Set<String> RETIRED_STAFFS = java.util.Set.of(
+            "lightborn:storm_staff",
+            "lightborn:thornwood_staff",
+            "lightborn:archmage_staff",
+            "lightborn:adept_staff",
+            "lightborn:apprentice_staff");
     public static final AttachmentType<Boolean> ICE_CRYSTAL = AttachmentRegistry.<Boolean>create(
             id("ice_crystal_active"), b -> b.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
 
@@ -48,7 +53,7 @@ public final class ModData {
                             .listOf()
                             .xmap(
                                     entries -> entries.stream()
-                                            .filter(id -> !id.equals(RETIRED_STORM_ROD))
+                                            .filter(id -> !RETIRED_STAFFS.contains(id))
                                             .toList(),
                                     entries -> entries))
                     .copyOnDeath()
@@ -102,7 +107,7 @@ public final class ModData {
             .comapFlatMap(
                     id -> {
                         String path = id.startsWith("lightborn:") ? id.substring("lightborn:".length()) : "";
-                        boolean retired = id.equals(RETIRED_STORM_ROD)
+                        boolean retired = RETIRED_STAFFS.contains(id)
                                 || path.equals("unbroken_plate")
                                 || BossKind.RETIRED_IDS.stream()
                                         .anyMatch(boss ->

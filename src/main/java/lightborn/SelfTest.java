@@ -128,8 +128,9 @@ final class SelfTest {
             if (r.top()) legendary++; // Legendary and Mythic, 5% between them
             if (r == LootRoller.Rarity.RARE) rare++;
             ItemStack stack = LootRoller.roll(level.getRandom(), tier, r);
-            var school = ModItems.staffSchool(stack.getItem());
-            var baseStack = school == null ? new ItemStack(stack.getItem()) : ModItems.schoolStaff(tier, school);
+            var baseStack = ModItems.SPECIALIST_TIER.containsKey(stack.getItem())
+                    ? ModItems.staffInMaterial(tier, stack.getItem())
+                    : new ItemStack(stack.getItem());
             var plain = baseStack
                     .getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
                     .modifiers();
@@ -489,13 +490,14 @@ final class SelfTest {
         check(
                 "items_registered",
                 count
-                        == 43
+                        == 39
                                 + BossHeads.BLOCKS.size()
                                 + Spell.values().length
                                 + ModEntities.EGGS.size() /* + the Spellstone, Dark Shard Ore, Spark Ore */,
                 count);
         for (ModItems.Tier t : ModItems.Tier.values()) {
             for (ModItems.Kind k : ModItems.Kind.values()) {
+                if (k == ModItems.Kind.STAFF) continue;
                 Item item = ModItems.GEAR.get(t).get(k);
                 if (item == null) check("items_" + t + "_" + k, false, "missing");
             }

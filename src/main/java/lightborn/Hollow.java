@@ -54,7 +54,7 @@ public final class Hollow {
     /** Added to a player's speed each tick at full strength: about 1.4 blocks a second of drift when standing still. */
     public static final double PULL = .03;
 
-    static final int TIDE_PERIOD = 2400, TIDE_WARNING = 80, TIDE_GUST = 240;
+    static final int TIDE_PERIOD = 1200, TIDE_WARNING = 80, TIDE_GUST = 240;
     static final double GUST_PULL = 1.65;
 
     enum Tide {

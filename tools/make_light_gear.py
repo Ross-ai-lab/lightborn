@@ -241,29 +241,35 @@ def sword():
 
 
 def staff():
+    """A bright pearl held between the ivory wings of an open golden sunburst."""
     ic = Icon()
     o = (2, 29)
-    ic.shape("ivory", diag(*o, lambda u, v: 1 <= u <= 18 and abs(v) <= 0.6), base=2.4, grad=0.6)
-    for a in (1, 6, 11.5, 16.5):  # gold bands and foot cap
-        ic.shape("gold", diag(*o, lambda u, v, a=a: a - 0.6 <= u <= a + 0.6 and abs(v) <= 1.1), base=2.2)
-    ic.shape("gold", diag(*o, lambda u, v: 0 <= u < 1 and abs(v) <= 0.6), base=1.6)
-    cx, cy, r = 22, 7, 5.0
-    ring = {(x, y) for y in range(N) for x in range(N)
-            if r - 1.4 <= math.hypot(x - cx, y - cy) <= r and not (x > cx + 1 and y < cy - 1)}
-    ic.shape("gold", ring, base=2.4)  # an open sun ring, gap to the top right where the light spills out
-    for a in (-0.4, 0.9, 2.2):  # three ivory talons gripping the stone
-        tip = (round(cx + math.cos(a) * 2.2), round(cy - math.sin(a) * 2.2))
-        base_ = (round(cx + math.cos(a) * 4.3), round(cy - math.sin(a) * 4.3))
-        ic.shape("ivory", {tip, base_, ((tip[0] + base_[0]) // 2, (tip[1] + base_[1]) // 2)}, base=3, bevel=False)
-    crystal = diag(*o, lambda u, v: 16.5 <= u <= 24.5 and abs(v) <= 1.6 * (1 - abs(u - 20) / 4.5))
-    ic.shape("teal", crystal, base=2.5, grad=1.4)
-    for x, y in ((26, 3), (28, 2), (27, 1), (29, 4), (25, 1)):  # light spilling from the gap
-        ic.shape("teal", {(x, y)}, base=3.4, bevel=False)
-    ic.glint(21, 6)
-    ic.glint(20, 7)
-    ic.glint(18, 3)
-    ic.glint(17, 4)
-    return ic.render()
+    ic.shape("gold", diag(*o, lambda u, v: 0 <= u <= 18 and abs(v) <= 1.3), base=2.6, grad=.65)
+    ic.shape("ivory", diag(*o, lambda u, v: 1 <= u <= 17.5 and abs(v) < .8), base=3.5, grad=.35)
+    for a in (1, 5, 10, 15.5):
+        ic.shape("gold", diag(*o, lambda u, v, a=a: abs(u - a) <= .55 and abs(v) <= 1.6), base=3.2)
+
+    cx, cy, r = 22, 8, 6.5
+    halo = {(x, y) for y in range(N) for x in range(N)
+            if r - 1.25 <= math.hypot(x - cx, y - cy) <= r and y >= 4}
+    ic.shape("gold", halo, base=3.3, grad=.4)
+    left = [(20, 14), (15, 13), (10, 7), (11, 3), (13, 7), (15, 5), (16, 8), (19, 7), (18, 11)]
+    right = [(23, 14), (27, 12), (31, 8), (31, 4), (28, 7), (28, 3), (25, 6), (25, 10)]
+    for wing in (left, right):
+        ic.shape("gold", poly_mask(wing), base=3.25, grad=.45)
+    ic.shape("ivory", poly_mask([(19, 13), (14, 11), (12, 5), (15, 8), (16, 7), (18, 10)]), base=3.9, grad=.35)
+    ic.shape("ivory", poly_mask([(23, 13), (27, 9), (30, 5), (29, 9), (26, 12)]), base=3.8, grad=.35)
+    crystal = poly_mask([(22, 1), (26, 7), (25, 10), (22, 13), (18, 10), (18, 6)])
+    ic.shape("teal", crystal, base=3.3, grad=.65)
+    ic.shape("ivory", poly_mask([(22, 2), (23, 5), (22, 11), (20, 9), (20, 6)]),
+             base=4, grad=.15, bevel=False)
+    for x, y in ((22, 5), (21, 6), (12, 6), (29, 6), (25, 9), (7, 24), (13, 18)):
+        ic.glint(x, y)
+    sprite = ic.render()
+    for at, color in { (16, 2): (255, 229, 153, 205), (27, 1): (244, 255, 252, 225),
+                       (19, 0): (244, 255, 252, 205), (30, 10): (255, 231, 153, 190) }.items():
+        sprite.putpixel(at, color)
+    return sprite
 
 
 def wings(broken=False):

@@ -60,9 +60,7 @@ final class SelfTestPhaseSix {
         PlayerBonuses.apply(p);
         p.getAttribute(ModAttributes.SPELL_CRIT).setBaseValue(0);
         p.getInventory().clearContent();
-        p.setItemInHand(
-                InteractionHand.MAIN_HAND,
-                new ItemStack(ModItems.GEAR.get(ModItems.Tier.IRON).get(ModItems.Kind.STAFF)));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));
         for (int x = -12; x <= 24; x++)
             for (int z = -12; z <= 12; z++) {
                 level.setBlockAndUpdate(at.offset(x, -1, z), Blocks.STONE.defaultBlockState());
@@ -163,9 +161,7 @@ final class SelfTestPhaseSix {
 
     private void holdStaff() {
         p.getInventory().clearContent();
-        p.setItemInHand(
-                InteractionHand.MAIN_HAND,
-                new ItemStack(ModItems.GEAR.get(ModItems.Tier.IRON).get(ModItems.Kind.STAFF)));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));
     }
 
     private void soulsAndCommand() {
@@ -194,9 +190,7 @@ final class SelfTestPhaseSix {
                 Spell.SOULS.tier == 3 && Spell.SOULS.drops && dropped && notFromWeak && hidden && ChestTabs.spirits(p),
                 "dropped=" + dropped + " notFromWeak=" + notFromWeak + " hidden=" + hidden + " found=" + found);
         p.getInventory().clearContent();
-        p.setItemInHand(
-                InteractionHand.MAIN_HAND,
-                new ItemStack(ModItems.GEAR.get(ModItems.Tier.IRON).get(ModItems.Kind.STAFF)));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));
         // Forty kills of a tier 1 kind earn its spirit (owner, 2026-11-20: 40/30/20/10/3); the chest hands it over and
         // places it.
         var firstKill = mob(EntityTypes.ZOMBIE, 10, 7);
@@ -382,9 +376,7 @@ final class SelfTestPhaseSix {
                 null);
         // Sneak + scroll: the off-hand tome turns through the carried tomes, both ways, in a steady order.
         p.getInventory().clearContent();
-        p.setItemInHand(
-                InteractionHand.MAIN_HAND,
-                new ItemStack(ModItems.GEAR.get(ModItems.Tier.IRON).get(ModItems.Kind.STAFF)));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));
         p.setItemInHand(InteractionHand.OFF_HAND, tome(Spell.ARCANE_BOLT));
         p.getInventory().setItem(3, tome(Spell.FIREBALL));
         p.getInventory().setItem(7, tome(Spell.FROST_NOVA));
@@ -409,9 +401,7 @@ final class SelfTestPhaseSix {
                 null);
         TomeCycle.forget(p);
         p.getInventory().clearContent();
-        p.setItemInHand(
-                InteractionHand.MAIN_HAND,
-                new ItemStack(ModItems.GEAR.get(ModItems.Tier.IRON).get(ModItems.Kind.STAFF)));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));
         clearBonds();
         var giant = mob(ModEntities.GIANT_ZOMBIE, 10, -6);
         SummonSpells.bindThrall(level, p, giant, false);
@@ -442,9 +432,9 @@ final class SelfTestPhaseSix {
                 null);
         p.removeAttached(ModData.BOUND_GOLEM);
         GiantGolems.tick(level.getServer());
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SPECIALIST_OF.get(ModItems.Tier.DIAMOND)));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BONE_STAFF));
         check("command_bone_staff", Command.capacity(p) == 10, Command.capacity(p));
-        p.getInventory().setItem(5, new ItemStack(ModItems.SPECIALIST_OF.get(ModItems.Tier.DIAMOND)));
+        p.getInventory().setItem(5, new ItemStack(ModItems.BONE_STAFF));
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BREAD));
         check("command_eating_and_tools_keep_bone_bonus", Command.capacity(p) == 10, Command.capacity(p));
         SummonSpells.bindThrall(level, p, mob(EntityTypes.HUSK, 10, 10), false);
@@ -491,9 +481,7 @@ final class SelfTestPhaseSix {
                 null);
         clearBonds();
         PlayerBonuses.apply(p);
-        p.setItemInHand(
-                InteractionHand.MAIN_HAND,
-                new ItemStack(ModItems.GEAR.get(ModItems.Tier.IRON).get(ModItems.Kind.STAFF)));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));
     }
 
     private void repairedSouls() {

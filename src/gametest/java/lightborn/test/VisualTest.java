@@ -150,6 +150,7 @@ public class VisualTest implements FabricClientGameTest {
             "ice_staff",
             "storm_staff",
             "school_staffs",
+            "epic_staffs",
             "tooltips",
             "meteor",
             "ore_sight",
@@ -2020,6 +2021,22 @@ public class VisualTest implements FabricClientGameTest {
                                         mc.player.getBoundingBox().inflate(18))
                                 .isEmpty()),
                         "The Spirit Wolves remained after unequipping their tome");
+            }
+
+            if (scene("epic_staffs")) {
+                for (String id : List.of("ashbringer", "light_staff")) {
+                    fresh(ctx, sp, 6000, false);
+                    sp.getServer().runOnServer(server -> {
+                        var item = BuiltInRegistries.ITEM.getValue(Identifier.parse("lightborn:" + id));
+                        player(server).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
+                    });
+                    ctx.waitTicks(24);
+                    ctx.runOnClient(mc -> {
+                        mc.gui.hud.getChat().clearMessages(false);
+                        mc.gui.toastManager().clear();
+                    });
+                    ctx.takeScreenshot("lightborn_epic_" + id);
+                }
             }
 
             if (scene("school_staffs")) {

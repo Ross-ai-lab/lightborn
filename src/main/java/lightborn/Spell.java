@@ -257,7 +257,7 @@ public enum Spell {
             "For 8 s creatures' hits do half damage, and whoever struck takes one and a half times the hit back.",
             Kind.DEFENCE),
     UPDRAFT(
-            "Updraft",
+            "Jump",
             "minecraft:phantom_membrane",
             10,
             100, // 5 s (owner, 2026-11-18)

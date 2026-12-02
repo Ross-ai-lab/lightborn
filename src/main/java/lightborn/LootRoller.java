@@ -17,7 +17,6 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -188,40 +187,29 @@ public final class LootRoller {
         return roll(random, rarity, tier, KIND_WEIGHTS[random.nextInt(KIND_WEIGHTS.length)]);
     }
 
-    /** Rolls affixes onto a chosen base item (quest rewards and the like). */
+    /** Rolls a piece of combat loot at the chosen material and rarity. */
     public static ItemStack roll(RandomSource random, Rarity rarity, Tier tier, Kind kind) {
-        ItemStack stack = new ItemStack(ModItems.GEAR.get(tier).get(kind));
-        if (kind == Kind.STAFF) {
-            var schools = SpellSchools.School.values();
-            if (random.nextFloat() < .80f) {
-                stack = ModItems.schoolStaff(tier, schools[random.nextInt(schools.length)]);
-            } else {
-                var specialists = ModItems.SPECIALIST_POOL.get(tier);
-                if (specialists != null && random.nextFloat() < .30f)
-                    stack = new ItemStack(specialists.get(random.nextInt(specialists.size())));
-            }
+        ItemStack stack;
+        if (kind != Kind.STAFF) {
+            stack = new ItemStack(ModItems.GEAR.get(tier).get(kind));
+        } else if (random.nextFloat() < .80f) {
+            stack = randomSchoolStaff(random, tier);
+        } else {
+            stack = ModItems.staffInMaterial(
+                    tier, random.nextBoolean() ? ModItems.BONE_STAFF : ModItems.BONECALLERS_STAFF);
         }
         return rollAffixes(random, rarity, kind, stack);
     }
 
-    /** The shop's dated staff rotation uses its original selection and the usual rarity affixes. */
+    /** The daily shop rolls a school independently of the buyer's material cap. */
     static ItemStack rollShopStaff(RandomSource random, Rarity rarity, Tier tier) {
-        var item = ModItems.GEAR.get(tier).get(Kind.STAFF);
-        var choices = switch (tier) {
-            case IRON -> List.of(ModItems.SPECIALIST_OF.get(Tier.IRON));
-            case DIAMOND ->
-                List.of(
-                        ModItems.SPECIALIST_OF.get(Tier.DIAMOND),
-                        ModItems.ICE_STAFF,
-                        ModItems.BONECALLERS_STAFF,
-                        ModItems.FIRE_STAFF,
-                        ModItems.STORM_STAFF);
-            case NETHERITE -> List.<Item>of();
-        };
-        double chance = tier == Tier.DIAMOND ? .75 : .30;
-        if (!choices.isEmpty() && random.nextFloat() < chance)
-            item = choices.size() == 1 ? choices.getFirst() : choices.get(random.nextInt(choices.size()));
-        return rollAffixes(random, rarity, Kind.STAFF, new ItemStack(item));
+        var stack = randomSchoolStaff(random, tier);
+        return rarity == Rarity.PLAIN ? stack : rollAffixes(random, rarity, Kind.STAFF, stack);
+    }
+
+    private static ItemStack randomSchoolStaff(RandomSource random, Tier tier) {
+        var schools = SpellSchools.School.values();
+        return ModItems.schoolStaff(tier, schools[random.nextInt(schools.length)]);
     }
 
     /** A plain casting tool: no implicit attributes, affixes or rarity roll. */
@@ -247,11 +235,10 @@ public final class LootRoller {
         ItemAttributeModifiers base =
                 stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
         EquipmentSlotGroup slotGroup = slot;
-        pool.removeIf(affix -> affix.style() != Style.CHANCE
-                && base.modifiers().stream()
-                        .anyMatch(e -> e.attribute().equals(affix.attribute())
-                                && e.slot() == slotGroup
-                                && e.modifier().operation() == affix.op()));
+        pool.removeIf(affix -> base.modifiers().stream()
+                .anyMatch(e -> e.attribute().equals(affix.attribute())
+                        && e.slot() == slotGroup
+                        && e.modifier().operation() == affix.op()));
         boolean mythicStaff = kind == Kind.STAFF && rarity == Rarity.MYTHIC;
         // A Mythic staff's regeneration is given, so the shuffle must not pick it again (it rolled 3 affixes, not 4).
         if (mythicStaff) pool.remove(REGEN);
@@ -463,12 +450,6 @@ public final class LootRoller {
                     attribute = current.attribute();
                     mod = current.modifier();
                     display = current.display();
-                } else if (staff && path.equals("staff_signature") && attribute.equals(ModAttributes.MANA_REGEN)) {
-                    var spec = ModItems.SPECIALISTS.getFirst();
-                    attribute = spec.stat();
-                    mod = new AttributeModifier(mod.id(), spec.value(), spec.op());
-                    display = ItemAttributeModifiers.Display.override(
-                            Component.literal(spec.text()).withStyle(ChatFormatting.DARK_GREEN));
                 } else if (armor && path.startsWith("affix_")
                         || staff
                                 && !path.startsWith("light_tree_")
