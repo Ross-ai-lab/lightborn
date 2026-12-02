@@ -2045,8 +2045,7 @@ fights on open ground without changing journal progress or the Dragon's ending.
   ivory plaque (legendary beam; inventory fallback). Trophies and heads join the Chest of Light's Lightborn set, and a
   head can be hung anywhere as decoration.
 - **Retired content.** Veyra, Bonecaller, The Undying, Ashbringer and Moon Herald are gone with their eggs and mounted
-  heads. Unbroken Plate was also removed. Bonecaller's Staff and Fire Staff are Diamond-tier monster loot. Older saves
-  still use the item ID `ashbringer` for Fire Staff.
+  heads. Unbroken Plate was also removed. Older saves still use the item ID `ashbringer` for Fire Staff.
 
 ### Overworld roamers
 
