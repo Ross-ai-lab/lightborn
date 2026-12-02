@@ -135,16 +135,7 @@ public final class ModItems {
                     "bonecallers_staff", Tier.DIAMOND, .175, 0, null, 0, AttributeModifier.Operation.ADD_VALUE, ""),
             new Specialist("ashbringer", Tier.DIAMOND, .30, 0, null, 0, AttributeModifier.Operation.ADD_VALUE, ""),
             new Specialist(
-                    "diamond_storm_staff", Tier.DIAMOND, .15, 10, null, 0, AttributeModifier.Operation.ADD_VALUE, ""),
-            new Specialist(
-                    "storm_staff",
-                    Tier.NETHERITE,
-                    0.225,
-                    15,
-                    ModAttributes.COOLDOWN_SPEED,
-                    0.15,
-                    AttributeModifier.Operation.ADD_MULTIPLIED_BASE,
-                    "+15% Cooldown Speed"));
+                    "diamond_storm_staff", Tier.DIAMOND, .15, 10, null, 0, AttributeModifier.Operation.ADD_VALUE, ""));
     /** specialist staff item -> its tier. */
     public static final Map<Item, Tier> SPECIALIST_TIER = new HashMap<>();
     /** tier -> its original specialist staff. */

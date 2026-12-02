@@ -1523,16 +1523,15 @@ material was eligible. The current rules use the single tier-based gear roll.
   Netherite. Rarity (Uncommon, Rare, Legendary, Mythic: 1, 2, 3, 4 bonus stats) is a second scale on top. The Dragon's
   Light gear is always the tier of its holder's best ore.
   Plus **Staffs** for the mage (one per tier: Apprentice, Adept, Archmage) with built-in Spell Power and Max Mana
-  (0 / 10 / 15). Thornwood and Storm Rod take 30% of their tiers' staff rolls. Each Diamond specialist takes 15%,
+  (0 / 10 / 15). Thornwood takes 30% of Iron staff rolls. Each Diamond specialist takes 15%,
   leaving 25% for Adept Staff. Thornwood (Iron) gives +10% Spell Power, +5 mana and +5% Spell Crit Chance.
   Bone gives +15% Spell Power, +10 mana and +4% Life Leech. Ice gives +15% Spell Power, +10 mana and +25% Frost
   spell damage. Bonecaller's Staff gives +17.5% Spell Power and a 15% chance on a credited monster kill to raise a
   skeleton for 30 seconds, if Command has room. Fire Staff (formerly Ashbringer) gives +30% Spell Power and
   +25% Fire spell damage. It also boosts Incinerate, Fire Infusion and Blaze Form. Ice Staff also boosts Ice Crystal's
-  Shard Burst. Storm Staff gives +15% Spell Power, +10 mana and +25% Storm spell damage. Storm Rod (Netherite)
-  gives +22.5% Spell Power, +15 mana and +15% Cooldown Speed. Every staff is drawn by
-  hand as its own object, and no two staffs may differ only by colour: a violet shard, a gold ring round a cyan orb, a
-  gold crescent round a red gem, a thorned branch with a bud, a skull, a forked rod with a spark.
+  Shard Burst. Storm Staff gives +15% Spell Power, +10 mana and +25% Storm spell damage. Archmage Staff takes the
+  Netherite staff rolls. Older saves discard the retired Storm Rod (`lightborn:storm_staff`) when loaded.
+  Give each staff a distinct hand-drawn silhouette.
 - Rarity applies to every rolled item, staffs included. **Material does not affect the strength of an affix.** Armour suffix values are halved across every rarity.
 - **A staff's rarity adds Max Mana** outside the affix count (owner, 2026-11-16): Basic +0, Uncommon +5, Rare +10,
   Legendary +17.5, Mythic +27.5 (`Balance.STAFF_RARITY_MANA`). It joins the staff's one Max Mana line (each stat shows once), on top

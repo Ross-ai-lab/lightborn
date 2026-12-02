@@ -21,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 public final class ModData {
     private ModData() {}
 
+    private static final String RETIRED_STORM_ROD = "lightborn:storm_staff";
     public static final AttachmentType<Boolean> ICE_CRYSTAL = AttachmentRegistry.<Boolean>create(
             id("ice_crystal_active"), b -> b.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
 
@@ -43,7 +44,13 @@ public final class ModData {
     /** On a player: every material given to a Chest of Light (item ids). Saved, kept through death, synced to its player. */
     public static final AttachmentType<List<String>> COLLECTION = AttachmentRegistry.<List<String>>create(
             id("collection"),
-            b -> b.persistent(Codec.STRING.listOf())
+            b -> b.persistent(Codec.STRING
+                            .listOf()
+                            .xmap(
+                                    entries -> entries.stream()
+                                            .filter(id -> !id.equals(RETIRED_STORM_ROD))
+                                            .toList(),
+                                    entries -> entries))
                     .copyOnDeath()
                     .syncWith(
                             ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()),
@@ -89,13 +96,14 @@ public final class ModData {
             ItemStack::copyWithCount);
 
     /** Both saved stack formats can contain an item that has since been removed from the registry. */
-    private static final Codec<ItemStack> REMOVED_BOSS_STACK = Codec.withAlternative(
+    private static final Codec<ItemStack> REMOVED_CHEST_STACK = Codec.withAlternative(
                     Codec.STRING.fieldOf("id").codec(),
                     Codec.STRING.fieldOf("id").fieldOf("item").codec())
             .comapFlatMap(
                     id -> {
                         String path = id.startsWith("lightborn:") ? id.substring("lightborn:".length()) : "";
-                        boolean retired = path.equals("unbroken_plate")
+                        boolean retired = id.equals(RETIRED_STORM_ROD)
+                                || path.equals("unbroken_plate")
                                 || BossKind.RETIRED_IDS.stream()
                                         .anyMatch(boss ->
                                                 path.equals(boss + "_head") || path.equals(boss + "_spawn_egg"));
@@ -106,7 +114,7 @@ public final class ModData {
                     ignored -> "");
 
     static final Codec<List<ItemStack>> CHEST_STORAGE_CODEC = Codec.withAlternative(
-                    Codec.withAlternative(COUNTED_ITEM, ItemStack.CODEC), REMOVED_BOSS_STACK)
+                    Codec.withAlternative(COUNTED_ITEM, ItemStack.CODEC), REMOVED_CHEST_STACK)
             .listOf()
             .xmap(items -> items.stream().filter(stack -> !stack.isEmpty()).toList(), items -> items);
 

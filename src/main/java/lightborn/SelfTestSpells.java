@@ -278,7 +278,7 @@ final class SelfTestSpells {
         // Where an item no hand can make comes from.
         String flesh = Sources.hint(level, "minecraft:rotten_flesh").getString(),
                 diamond = Sources.hint(level, "minecraft:diamond").getString(),
-                storm = Sources.hint(level, "lightborn:storm_staff").getString(),
+                storm = Sources.hint(level, "lightborn:diamond_storm_staff").getString(),
                 trophy = Sources.hint(level, "lightborn:gorath_head").getString(),
                 saddle = Sources.hint(level, "minecraft:saddle").getString();
         check(

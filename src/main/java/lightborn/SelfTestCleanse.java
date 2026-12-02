@@ -10,13 +10,17 @@ import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -30,6 +34,8 @@ import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.level.LevelAccessor;
@@ -37,6 +43,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -414,7 +421,8 @@ final class SelfTestCleanse {
                 "dropped=" + guaranteed + ", first kills=" + history);
         testBossSpawnSources(center, collector);
         testEclipse(center, collector);
-        testRemovedBossItems();
+        testRetiredItems();
+        testOldStormRodInventories();
 
         hunter.setAttached(ModData.BOSS_KILLS, List.of(BossKind.MAELIS));
         var night = moonAt(36, Balance.DUSK_TICK);
@@ -529,8 +537,8 @@ final class SelfTestCleanse {
         dummy.discard();
     }
 
-    private static void testRemovedBossItems() {
-        var removed = new java.util.ArrayList<>(List.of("unbroken_plate"));
+    private static void testRetiredItems() {
+        var removed = new java.util.ArrayList<>(List.of("unbroken_plate", "storm_staff"));
         for (String retired : BossKind.RETIRED_IDS) {
             removed.add(retired + "_head");
             removed.add(retired + "_spawn_egg");
@@ -543,6 +551,8 @@ final class SelfTestCleanse {
         var encoded = com.google.gson.JsonParser.parseString("""
                 [{"id":"lightborn:unbroken_plate","count":1},
                  {"item":{"id":"lightborn:veyra_head","count":1},"quantity":3},
+                 {"item":{"id":"lightborn:storm_staff","count":1},"quantity":1},
+                 {"id":"lightborn:storm_staff","count":1},
                  {"item":{"id":"minecraft:oak_log","count":1},"quantity":80},
                  {"id":"lightborn:bonecallers_staff","count":1},
                  {"item":{"id":"lightborn:ashbringer","count":1},"quantity":1}]
@@ -556,6 +566,66 @@ final class SelfTestCleanse {
                         && remaining.get(1).is(ModItems.BONECALLERS_STAFF)
                         && remaining.get(2).is(ModItems.FIRE_STAFF),
                 remaining);
+    }
+
+    private static void testOldStormRodInventories() {
+        var player = FakePlayer.get(
+                level, new GameProfile(UUID.fromString("493dde65-963c-4a06-a307-7d686b9d45b1"), "RetiredItemTester"));
+        net.minecraft.nbt.CompoundTag legacy;
+        try {
+            legacy = TagParser.parseCompoundFully("""
+                    {Inventory:[
+                      {Slot:0b,id:"lightborn:storm_staff",count:1},
+                      {Slot:1b,id:"lightborn:diamond_storm_staff",count:1},
+                      {Slot:2b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[
+                        {slot:0,item:{id:"lightborn:storm_staff",count:1}},
+                        {slot:1,item:{id:"minecraft:diamond",count:4}}
+                      ]}},
+                      {Slot:3b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[
+                        {id:"lightborn:storm_staff",count:1},{id:"minecraft:oak_log",count:3}
+                      ]}}
+                    ],EnderItems:[
+                      {Slot:0b,id:"lightborn:storm_staff",count:1},
+                      {Slot:1b,id:"minecraft:emerald",count:2}
+                    ]}
+                    """);
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException error) {
+            throw new IllegalStateException("Invalid legacy Storm Rod inventory fixture", error);
+        }
+        var input = TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), legacy);
+        var inventory = player.getInventory();
+        inventory.load(input.listOrEmpty("Inventory", ItemStackWithSlot.CODEC));
+        var enderChest = player.getEnderChestInventory();
+        enderChest.fromSlots(input.listOrEmpty("EnderItems", ItemStackWithSlot.CODEC));
+        var boxed = inventory
+                .getItem(2)
+                .getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
+                .nonEmptyItemCopyStream()
+                .toList();
+        var bundled = inventory
+                .getItem(3)
+                .getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
+                .itemCopies()
+                .toList();
+        check(
+                "old_storm_rod_drops_from_player_and_ender_chest_inventories",
+                inventory.getItem(0).isEmpty()
+                        && inventory.getItem(1).is(ModItems.STORM_STAFF)
+                        && enderChest.getItem(0).isEmpty()
+                        && enderChest.getItem(1).is(Items.EMERALD)
+                        && enderChest.getItem(1).getCount() == 2,
+                inventory.getItem(0) + " / " + enderChest.getItem(0));
+        check(
+                "old_storm_rod_preserves_shulkers_bundles_and_their_other_contents",
+                inventory.getItem(2).is(Items.SHULKER_BOX)
+                        && inventory.getItem(3).is(Items.BUNDLE)
+                        && boxed.size() == 1
+                        && boxed.getFirst().is(Items.DIAMOND)
+                        && boxed.getFirst().getCount() == 4
+                        && bundled.size() == 1
+                        && bundled.getFirst().is(Items.OAK_LOG)
+                        && bundled.getFirst().getCount() == 3,
+                boxed + " / " + bundled);
     }
 
     private static void testWard(BlockPos chest, FakePlayer player) {

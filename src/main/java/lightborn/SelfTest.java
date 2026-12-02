@@ -255,26 +255,31 @@ final class SelfTest {
                 "loot_power_from_rarity_only",
                 low[1] > 0 && Math.abs(lowMean - highMean) / lowMean < .12,
                 String.format("iron=%.2f netherite=%.2f", lowMean, highMean));
-        // Specialist staffs: about 3 netherite staff drops in 10 are the Storm Rod, with its signature stat.
-        int storms = 0;
+        var specialistRandom = net.minecraft.util.RandomSource.create(164);
+        var archmage = ModItems.GEAR.get(ModItems.Tier.NETHERITE).get(ModItems.Kind.STAFF);
+        var thornwood = ModItems.SPECIALIST_OF.get(ModItems.Tier.IRON);
+        int thorns = 0;
+        boolean netheriteIsArchmage = true;
         for (int i = 0; i < 400; i++) {
-            ItemStack st = LootRoller.roll(
-                    level.getRandom(), LootRoller.Rarity.UNCOMMON, ModItems.Tier.NETHERITE, ModItems.Kind.STAFF);
-            if (st.is(ModItems.SPECIALIST_OF.get(ModItems.Tier.NETHERITE))) storms++;
+            netheriteIsArchmage &= LootRoller.roll(
+                            specialistRandom, LootRoller.Rarity.UNCOMMON, ModItems.Tier.NETHERITE, ModItems.Kind.STAFF)
+                    .is(archmage);
+            if (LootRoller.roll(specialistRandom, LootRoller.Rarity.UNCOMMON, ModItems.Tier.IRON, ModItems.Kind.STAFF)
+                    .is(thornwood)) thorns++;
         }
-        Item storm = ModItems.SPECIALIST_OF.get(ModItems.Tier.NETHERITE);
-        boolean signature = new ItemStack(storm)
+        boolean signature = new ItemStack(thornwood)
                 .getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).modifiers().stream()
-                        .anyMatch(e -> e.attribute().equals(ModAttributes.COOLDOWN_SPEED));
+                        .anyMatch(e -> e.attribute().equals(ModAttributes.SPELL_CRIT));
         check(
                 "loot_specialist_staffs",
-                storms > 80
-                        && storms < 160
+                netheriteIsArchmage
+                        && thorns > 80
+                        && thorns < 160
                         && signature
-                        && ModItems.isStaff(new ItemStack(storm))
-                        && ModItems.tierOf(storm) == ModItems.Tier.NETHERITE
-                        && ModItems.SPECIALISTS.size() == 7,
-                storms + "/400");
+                        && ModItems.isStaff(new ItemStack(thornwood))
+                        && ModItems.tierOf(thornwood) == ModItems.Tier.IRON
+                        && ModItems.SPECIALISTS.size() == 6,
+                thorns + "/400 Thornwood, Netherite all Archmage=" + netheriteIsArchmage);
         var counts = new java.util.HashMap<Item, Integer>();
         var random = net.minecraft.util.RandomSource.create(612);
         for (int i = 0; i < 1600; i++) {
@@ -485,7 +490,7 @@ final class SelfTest {
         check(
                 "items_registered",
                 count
-                        == 35
+                        == 34
                                 + BossHeads.BLOCKS.size()
                                 + Spell.values().length
                                 + ModEntities.EGGS.size() /* + the Spellstone, Dark Shard Ore, Spark Ore */,
