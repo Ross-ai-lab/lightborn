@@ -218,6 +218,26 @@ final class SelfTestSpells {
         player.discard();
     }
 
+    private static void testElementalStaffDamage(net.minecraft.world.item.Item staff, String name, Spell... boosted) {
+        var savedStaff = caster.getMainHandItem();
+        caster.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(staff));
+        try {
+            var expectedSpells = java.util.EnumSet.copyOf(List.of(boosted));
+            var mismatches = new ArrayList<Spell>();
+            double base = Balance.SPELL_DAMAGE * caster.getAttributeValue(ModAttributes.SPELL_POWER);
+            for (Spell spell : Spell.values()) {
+                double multiplier = expectedSpells.contains(spell) ? 1.25 : 1;
+                if (Spells.staffDamageMultiplier(caster, spell) != multiplier
+                        || Math.abs(Spells.damage(caster, spell) - spell.baseDamage * base * multiplier) >= .001) {
+                    mismatches.add(spell);
+                }
+            }
+            check(name, mismatches.isEmpty(), mismatches);
+        } finally {
+            caster.setItemInHand(InteractionHand.MAIN_HAND, savedStaff);
+        }
+    }
+
     /** The owner's round of 2026-11-18: tiers, tome drops, the Spellstone in the upgrade tree, hints, night, tabs. */
     private static void testRound18() {
         check(
@@ -270,30 +290,38 @@ final class SelfTestSpells {
                         && saddle.contains("chests"),
                 flesh + " | " + diamond + " | " + storm + " | " + trophy + " | " + saddle);
 
-        // The Ice Staff adds a bonus on top of its normal spell power only for frost spells.
-        var savedStaff = caster.getMainHandItem();
-        caster.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ICE_STAFF));
-        try {
-            double base = Balance.SPELL_DAMAGE * caster.getAttributeValue(ModAttributes.SPELL_POWER);
-            check(
-                    "ice_staff_adds_frost_damage_only",
-                    Math.abs(Spells.damage(caster, Spell.FROSTBOLT) - Spell.FROSTBOLT.baseDamage * base * 1.25) < .001
-                            && Math.abs(Spells.damage(caster, Spell.FIREBALL) - Spell.FIREBALL.baseDamage * base)
-                                    < .001,
-                    null);
-            caster.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.FIRE_STAFF));
-            base = Balance.SPELL_DAMAGE * caster.getAttributeValue(ModAttributes.SPELL_POWER);
-            check(
-                    "fire_staff_boosts_fireball_and_comet",
-                    Math.abs(Spells.damage(caster, Spell.FIREBALL) - Spell.FIREBALL.baseDamage * base * 1.25) < .001
-                            && Math.abs(Spells.damage(caster, Spell.METEOR) - Spell.METEOR.baseDamage * base * 1.25)
-                                    < .001
-                            && Math.abs(Spells.damage(caster, Spell.FROSTBOLT) - Spell.FROSTBOLT.baseDamage * base)
-                                    < .001,
-                    null);
-        } finally {
-            caster.setItemInHand(InteractionHand.MAIN_HAND, savedStaff);
-        }
+        testElementalStaffDamage(
+                ModItems.ICE_STAFF,
+                "ice_staff_boosts_frost_spells",
+                Spell.FROST_NOVA,
+                Spell.BLIZZARD,
+                Spell.SENTINEL,
+                Spell.FROSTWALK,
+                Spell.FROST_BOMB,
+                Spell.EYE_OF_WINTER,
+                Spell.FROSTBOLT,
+                Spell.CRYSTAL_SHELL);
+        testElementalStaffDamage(
+                ModItems.FIRE_STAFF,
+                "fire_staff_boosts_fire_spells",
+                Spell.FIREBALL,
+                Spell.METEOR,
+                Spell.EMBERWALK,
+                Spell.FLAME_WALL,
+                Spell.EMBER_FUSILLADE,
+                Spell.SUNBEAM,
+                Spell.LIGHTBRAND,
+                Spell.BLAZE_FORM);
+        testElementalStaffDamage(
+                ModItems.STORM_STAFF,
+                "storm_staff_boosts_storm_spells",
+                Spell.CHAIN_LIGHTNING,
+                Spell.BALL_LIGHTNING,
+                Spell.TEMPEST,
+                Spell.CYCLONE,
+                Spell.WATER_SPLASH,
+                Spell.ORB_OF_STORMS,
+                Spell.SPARK);
 
         // The chest's tabs open as the game reaches them.
         caster.removeAttached(ChestTabs.NIGHTS_SURVIVED);

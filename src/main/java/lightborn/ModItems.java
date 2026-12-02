@@ -87,9 +87,15 @@ public final class ModItems {
     private static final double[] STAFF_POWER = {0.075, 0.125, 0.20};
     private static final double[] STAFF_MANA = {0, 10, 15};
     private static final Set<Item> STAFFS = new HashSet<>();
-    public static Item ICE_STAFF, BONECALLERS_STAFF, FIRE_STAFF;
-    static final double ICE_STAFF_FROST_BONUS = .25;
-    static final double FIRE_STAFF_BONUS = .25;
+    public static Item ICE_STAFF, BONECALLERS_STAFF, FIRE_STAFF, STORM_STAFF;
+    static final double ELEMENTAL_STAFF_BONUS = .25;
+
+    static SpellSchools.School staffElement(ItemStack stack) {
+        if (stack.is(ICE_STAFF)) return SpellSchools.School.FROST;
+        if (stack.is(FIRE_STAFF)) return SpellSchools.School.FIRE;
+        if (stack.is(STORM_STAFF)) return SpellSchools.School.STORM;
+        return null;
+    }
 
     /**
      * Specialist staffs (owner, 2026-11-09): a little stronger than their
@@ -128,6 +134,8 @@ public final class ModItems {
             new Specialist(
                     "bonecallers_staff", Tier.DIAMOND, .175, 0, null, 0, AttributeModifier.Operation.ADD_VALUE, ""),
             new Specialist("ashbringer", Tier.DIAMOND, .30, 0, null, 0, AttributeModifier.Operation.ADD_VALUE, ""),
+            new Specialist(
+                    "diamond_storm_staff", Tier.DIAMOND, .15, 10, null, 0, AttributeModifier.Operation.ADD_VALUE, ""),
             new Specialist(
                     "storm_staff",
                     Tier.NETHERITE,
@@ -267,6 +275,7 @@ public final class ModItems {
                 case "bonecallers_staff" -> BONECALLERS_STAFF = staff;
                 // Keep the item ID so a saved Ashbringer still decodes as Fire Staff.
                 case "ashbringer" -> FIRE_STAFF = staff;
+                case "diamond_storm_staff" -> STORM_STAFF = staff;
                 default -> {}
             }
         }

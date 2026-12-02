@@ -1524,11 +1524,12 @@ material was eligible. The current rules use the single tier-based gear roll.
   Light gear is always the tier of its holder's best ore.
   Plus **Staffs** for the mage (one per tier: Apprentice, Adept, Archmage) with built-in Spell Power and Max Mana
   (0 / 10 / 15). Thornwood and Storm Rod take 30% of their tiers' staff rolls. Each Diamond specialist takes 15%,
-  leaving 40% for Adept Staff. Thornwood (Iron) gives +10% Spell Power, +5 mana and +5% Spell Crit Chance.
+  leaving 25% for Adept Staff. Thornwood (Iron) gives +10% Spell Power, +5 mana and +5% Spell Crit Chance.
   Bone gives +15% Spell Power, +10 mana and +4% Life Leech. Ice gives +15% Spell Power, +10 mana and +25% Frost
   spell damage. Bonecaller's Staff gives +17.5% Spell Power and a 15% chance on a credited monster kill to raise a
   skeleton for 30 seconds, if Command has room. Fire Staff (formerly Ashbringer) gives +30% Spell Power and
-  +25% damage with Fireball and Comet. Storm Rod (Netherite)
+  +25% Fire spell damage. It also boosts Incinerate, Fire Infusion and Blaze Form. Ice Staff also boosts Ice Crystal's
+  Shard Burst. Storm Staff gives +15% Spell Power, +10 mana and +25% Storm spell damage. Storm Rod (Netherite)
   gives +22.5% Spell Power, +15 mana and +15% Cooldown Speed. Every staff is drawn by
   hand as its own object, and no two staffs may differ only by colour: a violet shard, a gold ring round a cyan orb, a
   gold crescent round a red gem, a thorned branch with a bud, a skull, a forked rod with a spark.

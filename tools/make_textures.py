@@ -79,6 +79,25 @@ def item_model(name, parent):
 # Ten hand-drawn staffs. Letters: k outline, 1/2/3 shaft dark/mid/light, a/b/c metal dark/mid/light,
 # g/h/i/w gem dark/mid/light/highlight, * soft glow (alpha), x/y/z extra (per staff), '.' empty.
 STAFF_ART = {
+    # Storm Staff: a copper loop suspended around a jagged lightning bolt.
+    "diamond_storm_staff": [
+        "..........cb....",
+        "........cb..bc..",
+        ".......b...w.bc.",
+        ".......a..wi..b.",
+        ".......a...w..c.",
+        "........a.ih.cb.",
+        ".........abbc...",
+        "........cba.....",
+        ".......32a......",
+        "......31a.......",
+        ".....32a........",
+        "....31a.........",
+        "...32a..........",
+        "..31a...........",
+        ".cba............",
+        "ab..............",
+    ],
     # Ice Staff: frosted metal with two interlocking jagged crystal prongs.
     "ice_staff": [
         "............iw..",
@@ -223,6 +242,10 @@ silver = [(110, 116, 130), (190, 196, 210), (245, 248, 255)]
 
 # name: shaft(3), metal(3), gem(4), glow, extras {x,y,z}
 STAFF_PAL = {
+    "diamond_storm_staff": ([(35, 28, 51), (67, 53, 96), (114, 95, 150)],
+                            [(75, 38, 33), (164, 93, 58), (245, 177, 104)],
+                            [(73, 53, 160), (107, 138, 225), (157, 217, 255), (248, 250, 255)],
+                            (167, 190, 255), {}),
     "ice_staff": ([(30, 50, 79), (58, 98, 140), (132, 188, 215)], steel,
                   [(28, 108, 160), (57, 178, 218), (149, 236, 251), (233, 255, 255)], (154, 233, 255), {}),
     "apprentice_staff": (wood, iron, [(70, 30, 120), (140, 80, 210), (210, 170, 255), (255, 240, 255)], (190, 140, 255), {}),

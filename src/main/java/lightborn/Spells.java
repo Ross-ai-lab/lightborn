@@ -152,14 +152,16 @@ public final class Spells {
 
     /** Damage before crit and upgrades, including the equipped staff's school bonus. */
     public static double damage(Player player, Spell spell) {
-        double mastery = 1.0;
-        if (player.getMainHandItem().is(ModItems.ICE_STAFF)
-                && SpellSchools.school(spell) == SpellSchools.School.FROST) {
-            mastery = 1 + ModItems.ICE_STAFF_FROST_BONUS;
-        }
-        if (player.getMainHandItem().is(ModItems.FIRE_STAFF) && (spell == Spell.FIREBALL || spell == Spell.METEOR))
-            mastery = 1 + ModItems.FIRE_STAFF_BONUS;
-        return spell.baseDamage * Balance.SPELL_DAMAGE * player.getAttributeValue(ModAttributes.SPELL_POWER) * mastery;
+        return spell.baseDamage
+                * Balance.SPELL_DAMAGE
+                * player.getAttributeValue(ModAttributes.SPELL_POWER)
+                * staffDamageMultiplier(player, spell);
+    }
+
+    static double staffDamageMultiplier(Player player, Spell spell) {
+        return ModItems.staffElement(player.getMainHandItem()) == SpellSchools.damageElement(spell)
+                ? 1 + ModItems.ELEMENTAL_STAFF_BONUS
+                : 1;
     }
 
     static void withSpell(Spell spell, Runnable action) {

@@ -106,6 +106,15 @@ public final class SpellSchools {
         };
     }
 
+    /** A spell's damage element can differ from the school that implements its mechanics. */
+    static School damageElement(Spell spell) {
+        return switch (spell) {
+            case SUNBEAM, LIGHTBRAND, BLAZE_FORM -> School.FIRE;
+            case CRYSTAL_SHELL -> School.FROST;
+            default -> school(spell);
+        };
+    }
+
     static void init() {
         WorkSpells.init(); // Owl Sight's packet, Wayglow's Kindled Stride
         ServerLivingEntityEvents.ALLOW_DEATH.register(ArcaneSpells::allowDeath); // Rewind

@@ -273,7 +273,7 @@ final class SelfTest {
                         && signature
                         && ModItems.isStaff(new ItemStack(storm))
                         && ModItems.tierOf(storm) == ModItems.Tier.NETHERITE
-                        && ModItems.SPECIALISTS.size() == 6,
+                        && ModItems.SPECIALISTS.size() == 7,
                 storms + "/400");
         var counts = new java.util.HashMap<Item, Integer>();
         var random = net.minecraft.util.RandomSource.create(612);
@@ -284,7 +284,8 @@ final class SelfTest {
         var diamond = ModItems.SPECIALIST_POOL.get(ModItems.Tier.DIAMOND);
         check(
                 "diamond_specialists_each_drop_at_fifteen_percent",
-                diamond.size() == 4
+                diamond.size() == 5
+                        && diamond.contains(ModItems.STORM_STAFF)
                         && diamond.stream().allMatch(item -> {
                             int count = counts.getOrDefault(item, 0);
                             return count > 180 && count < 300 && ModItems.tierOf(item) == ModItems.Tier.DIAMOND;
@@ -484,7 +485,7 @@ final class SelfTest {
         check(
                 "items_registered",
                 count
-                        == 34
+                        == 35
                                 + BossHeads.BLOCKS.size()
                                 + Spell.values().length
                                 + ModEntities.EGGS.size() /* + the Spellstone, Dark Shard Ore, Spark Ore */,

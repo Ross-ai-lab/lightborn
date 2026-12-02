@@ -96,7 +96,10 @@ public final class Sources {
         if (item == ModItems.SPARK)
             return Component.literal("Earned from kills, Dark Fountains, the Cleanse and gifts to the Light");
         if (item == ModItems.STARTER_STAFF) return Component.literal("Your first staff, given at the start");
-        if (item == ModItems.ICE_STAFF || item == ModItems.FIRE_STAFF || item == ModItems.BONECALLERS_STAFF)
+        if (item == ModItems.ICE_STAFF
+                || item == ModItems.FIRE_STAFF
+                || item == ModItems.STORM_STAFF
+                || item == ModItems.BONECALLERS_STAFF)
             return Component.literal("Dropped by monsters, in place of some Diamond staffs");
         if (ModItems.SPECIALIST_TIER.containsKey(item))
             return Component.literal("Dropped by monsters, in place of some " + word(ModItems.SPECIALIST_TIER.get(item))

@@ -5,9 +5,11 @@ import static lightborn.SelfTest.check;
 import static lightborn.SelfTest.level;
 import static lightborn.SpellTestKit.*;
 
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * The earth school's spells ({@link EarthSpells}), each cast for real by the test player on the
@@ -20,6 +22,7 @@ final class SelfTestEarthSpells {
         try {
             stoneWall();
             crystalShell();
+            iceStaffShards();
             boulder();
         } finally {
             clean();
@@ -87,5 +90,30 @@ final class SelfTestEarthSpells {
                 cast && lost >= dmg - 1e-3 && EarthSpells.live("boulders") == 0,
                 "lost " + lost + " of " + dmg);
         clean();
+    }
+
+    private static void iceStaffShards() {
+        faceFresh();
+        var target = mob(EntityTypes.ZOMBIE, 5, 0);
+        target.getAttribute(Attributes.ARMOR).setBaseValue(0);
+        var crit = caster.getAttribute(ModAttributes.SPELL_CRIT);
+        double previousCrit = crit.getBaseValue();
+        crit.setBaseValue(0);
+        try {
+            caster.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ICE_STAFF));
+            boolean cast = castWith(Spell.CRYSTAL_SHELL, new int[] {1, 0, 1});
+            // Swapping staves during the shell must preserve the elemental bonus of the original cast.
+            caster.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));
+            double expected = Perks.flat(caster, 8) * 1.25;
+            float before = target.getHealth();
+            for (int i = 0; i <= EarthSpells.SHELL_TICKS; i++) EarthSpells.tickShells();
+            check(
+                    "ice_staff_boosts_ice_crystal_shards_after_staff_swap",
+                    cast && Math.abs(before - target.getHealth() - expected) < .001,
+                    before - target.getHealth());
+        } finally {
+            crit.setBaseValue(previousCrit);
+            clean();
+        }
     }
 }

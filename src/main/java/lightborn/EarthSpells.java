@@ -551,11 +551,13 @@ public final class EarthSpells {
 
     static final class Shell {
         final CastContext.Cast cast = CastContext.elemental();
+        final double staffMultiplier;
         int ticks;
         final List<Display.BlockDisplay> walls = new ArrayList<>();
 
-        Shell(int ticks) {
+        Shell(int ticks, double staffMultiplier) {
             this.ticks = ticks;
+            this.staffMultiplier = staffMultiplier;
         }
     }
 
@@ -565,7 +567,9 @@ public final class EarthSpells {
     static boolean crystalShell(ServerLevel level, ServerPlayer p) {
         var old = SHELLS.remove(p);
         if (old != null) old.walls.forEach(SpellKit::drop);
-        var shell = new Shell(SpellUpgrades.scaleInt(Spell.CRYSTAL_SHELL, DURATION, SHELL_TICKS));
+        var shell = new Shell(
+                SpellUpgrades.scaleInt(Spell.CRYSTAL_SHELL, DURATION, SHELL_TICKS),
+                Spells.staffDamageMultiplier(p, Spell.CRYSTAL_SHELL));
         SHELLS.put(p, shell);
         p.setAttached(ModData.ICE_CRYSTAL, true);
         purify(p);
@@ -667,18 +671,18 @@ public final class EarthSpells {
             s.walls.forEach(SpellKit::drop);
             free(p);
             it.remove();
-            shatter(p, s.cast);
+            shatter(p, s);
         }
     }
 
-    private static void shatter(ServerPlayer p, CastContext.Cast cast) {
+    private static void shatter(ServerPlayer p, Shell shell) {
         var level = p.level();
         double radius = SpellUpgrades.scale(Spell.CRYSTAL_SHELL, AREA, SHELL_SHATTER);
         boolean shards = SpellUpgrades.perk(p, Spell.CRYSTAL_SHELL, "Shard Burst");
         boolean blind = SpellUpgrades.perk(p, Spell.CRYSTAL_SHELL, "Blinding Shatter");
         purify(p);
         for (var e : Perks.nearestMonsters(p, null, p.position(), radius, Integer.MAX_VALUE)) {
-            if (shards) Spells.hit(p, e, Perks.flat(p, 8), Spell.CRYSTAL_SHELL, cast);
+            if (shards) Spells.hit(p, e, Perks.flat(p, 8) * shell.staffMultiplier, Spell.CRYSTAL_SHELL, shell.cast);
             throwFrom(e, p.position(), 2.2, .55);
             Freeze.freeze(level, p, e, 60, true);
             if (blind) daze(e, p, DAZE_TICKS);
