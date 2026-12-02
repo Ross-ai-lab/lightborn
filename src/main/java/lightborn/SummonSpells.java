@@ -507,6 +507,8 @@ public final class SummonSpells {
         if (info != null) Monsters.setRank(fresh, info.rank());
         String soul = original.getAttached(ModData.SOUL_KIND);
         if (soul != null) fresh.setAttached(ModData.SOUL_KIND, soul);
+        if (original.getAttachedOrElse(ModData.SCHOOL_STAFF_SOUL, false))
+            fresh.setAttached(ModData.SCHOOL_STAFF_SOUL, true);
         Integer rank = original.getAttached(ModData.SOUL_RANK);
         if (rank != null) Souls.setRank(fresh, rank);
         fresh.setHealth((float) (fresh.getMaxHealth() * health));

@@ -149,6 +149,7 @@ public class VisualTest implements FabricClientGameTest {
             "light_arms",
             "ice_staff",
             "storm_staff",
+            "school_staffs",
             "tooltips",
             "meteor",
             "ore_sight",
@@ -2019,6 +2020,46 @@ public class VisualTest implements FabricClientGameTest {
                                         mc.player.getBoundingBox().inflate(18))
                                 .isEmpty()),
                         "The Spirit Wolves remained after unequipping their tome");
+            }
+
+            if (scene("school_staffs")) {
+                fresh(ctx, sp, 6000, false);
+                var ids = List.of(
+                        "arcane_staff",
+                        "earth_staff",
+                        "nature_staff",
+                        "radiant_staff",
+                        "hex_staff",
+                        "travel_staff",
+                        "form_staff",
+                        "summon_staff",
+                        "work_staff");
+                var previous = sp.getServer().computeOnServer(server -> {
+                    var p = player(server);
+                    var stacks = new ArrayList<ItemStack>();
+                    p.setGameMode(GameType.CREATIVE);
+                    for (int slot = 0; slot < ids.size(); slot++) {
+                        stacks.add(p.getInventory().getItem(slot).copy());
+                        var item = BuiltInRegistries.ITEM.getValue(Identifier.parse("lightborn:" + ids.get(slot)));
+                        p.getInventory().setItem(slot, new ItemStack(item));
+                    }
+                    return stacks;
+                });
+                ctx.waitTicks(12);
+                ctx.getInput().pressKey(InputConstants.KEY_E);
+                ctx.waitTicks(12);
+                ctx.runOnClient(mc -> {
+                    mc.gui.hud.getChat().clearMessages(false);
+                    mc.gui.toastManager().clear();
+                });
+                ctx.takeScreenshot("lightborn_school_staffs");
+                ctx.setScreen(() -> null);
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    for (int slot = 0; slot < previous.size(); slot++)
+                        p.getInventory().setItem(slot, previous.get(slot));
+                    p.setGameMode(GameType.SURVIVAL);
+                });
             }
 
             if (scene("storm_staff")) {

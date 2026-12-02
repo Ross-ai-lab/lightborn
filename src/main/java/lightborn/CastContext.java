@@ -20,6 +20,7 @@ public final class CastContext {
             int[] upgrades,
             boolean replay,
             LightGearPerks.SpellElement element,
+            double staffDamageMultiplier,
             int heldTicks) {}
 
     private static final ThreadLocal<Cast> CAST = new ThreadLocal<>();
@@ -53,6 +54,28 @@ public final class CastContext {
             LightGearPerks.SpellElement element,
             int heldTicks,
             BooleanSupplier work) {
+        return perform(
+                player,
+                spell,
+                tome,
+                power,
+                replay,
+                element,
+                heldTicks,
+                Spells.staffDamageMultiplier(player, spell),
+                work);
+    }
+
+    static boolean perform(
+            ServerPlayer player,
+            Spell spell,
+            ItemStack tome,
+            double power,
+            boolean replay,
+            LightGearPerks.SpellElement element,
+            int heldTicks,
+            double staffMultiplier,
+            BooleanSupplier work) {
         Cast before = CAST.get();
         int[] chosen = SpellUpgrades.chosen(tome);
         CAST.set(new Cast(
@@ -63,6 +86,7 @@ public final class CastContext {
                 chosen,
                 replay,
                 element,
+                staffMultiplier,
                 Math.clamp(heldTicks, 0, StaffItem.chargeTicks(spell))));
         SpellUpgrades.armed(player, spell, chosen);
         try {
@@ -93,7 +117,11 @@ public final class CastContext {
 
     static Cast elemental() {
         var cast = current();
-        return cast != null && cast.element() != null ? cast : null;
+        return cast != null && (cast.element() != null || cast.staffDamageMultiplier() > 1) ? cast : null;
+    }
+
+    static double staffDamage(Cast cast, Spell spell) {
+        return cast != null && cast.spell() == spell ? cast.staffDamageMultiplier() : 1;
     }
 
     static int heldTicks(Spell spell) {

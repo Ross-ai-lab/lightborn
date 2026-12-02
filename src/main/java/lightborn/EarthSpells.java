@@ -456,13 +456,14 @@ public final class EarthSpells {
         }
         if (cells.isEmpty()) return false;
         boolean rising = SpellUpgrades.perk(p, Spell.STONE_WALL, "Rising Wall");
+        var cast = CastContext.elemental();
         var placed = new ArrayList<BlockPos>();
         for (int y = 0; y < WALL_HEIGHT; y++) {
             int row = y;
             Runnable raise = () -> {
                 for (var cell : cells) {
                     if (cell.getY() - floorY(cells, cell) != row) continue;
-                    shove(level, p, cell, rising);
+                    shove(level, p, cell, rising, cast);
                     if (conjure(level, cell, ConjuredBlock.STONE, ticks - row * 2)) {
                         placed.add(cell);
                         level.sendParticles(
@@ -513,14 +514,15 @@ public final class EarthSpells {
     }
 
     /** A creature standing where the wall rises is pushed out of it; with Rising Wall, thrown up and back and struck. */
-    private static void shove(ServerLevel level, ServerPlayer p, BlockPos cell, boolean rising) {
+    private static void shove(ServerLevel level, ServerPlayer p, BlockPos cell, boolean rising, CastContext.Cast cast) {
         for (var e : level.getEntitiesOfClass(LivingEntity.class, new AABB(cell))) {
             if (e == p) continue;
             Vec3 away = e.position().subtract(p.position()).multiply(1, 0, 1);
             away = away.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : away.normalize();
             e.setDeltaMovement(away.scale(rising ? 1.1 : .5).add(0, rising ? .7 : .3, 0));
             e.needsSync = true;
-            if (rising && Spells.canHitArea(p, e)) Spells.hit(p, e, Perks.flat(p, 4), Spell.STONE_WALL);
+            if (rising && Spells.canHitArea(p, e))
+                Spells.hit(p, e, Perks.flat(p, 4, Spell.STONE_WALL, cast), Spell.STONE_WALL, cast);
         }
     }
 
@@ -537,7 +539,9 @@ public final class EarthSpells {
                 if (!(w.level.getBlockState(cell).getBlock() instanceof ConjuredBlock)) continue;
                 for (var e : w.level.getEntitiesOfClass(
                         LivingEntity.class, new AABB(cell).inflate(.3), e -> monster(w.owner, e)))
-                    if (struck.add(e)) Spells.hit(w.owner, e, Perks.flat(w.owner, 1), Spell.STONE_WALL, w.cast);
+                    if (struck.add(e))
+                        Spells.hit(
+                                w.owner, e, Perks.flat(w.owner, 1, Spell.STONE_WALL, w.cast), Spell.STONE_WALL, w.cast);
             }
         }
     }

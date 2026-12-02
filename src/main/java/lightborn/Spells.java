@@ -87,7 +87,9 @@ public final class Spells {
                 ? 40
                 : echo || ArcaneSpells.flowing(player)
                         ? 0
-                        : spell.mana * Math.max(.1, 1 + SpellUpgrades.total(spell, chosen, SpellUpgrades.Stat.COST));
+                        : spell.mana
+                                * Math.max(.1, 1 + SpellUpgrades.total(spell, chosen, SpellUpgrades.Stat.COST))
+                                * workStaffManaMultiplier(player, spell);
         if (mana < cost) {
             player.sendSystemMessage(
                     Component.literal(
@@ -137,8 +139,10 @@ public final class Spells {
     }
 
     /** Twincast's echo: the spell again, from a copy of the tome, at the given power, with no mana or cooldown. */
-    static void recast(ServerPlayer player, Spell spell, ItemStack tome, double power, int heldTicks) {
-        CastContext.perform(player, spell, tome, power, true, null, heldTicks, () -> perform(player, spell));
+    static void recast(
+            ServerPlayer player, Spell spell, ItemStack tome, double power, int heldTicks, double staffMultiplier) {
+        CastContext.perform(
+                player, spell, tome, power, true, null, heldTicks, staffMultiplier, () -> perform(player, spell));
     }
 
     /** The tome's cooldown: the spell's own, shortened by its cooldown upgrades and the player's Cooldown Speed. */
@@ -147,7 +151,17 @@ public final class Spells {
         double base = spell.cooldownTicks
                 * Math.max(.1, 1 + SpellUpgrades.total(spell, SpellUpgrades.chosen(tome), SpellUpgrades.Stat.COOLDOWN));
         if (base <= 0) return 0;
+        if (SpellSchools.school(spell) == SpellSchools.School.TRAVEL
+                && ModItems.staffSchool(player.getMainHandItem().getItem()) == SpellSchools.School.TRAVEL)
+            base *= 1 - ModItems.SCHOOL_STAFF_BONUS;
         return (int) Math.max(4, Math.round(base / player.getAttributeValue(ModAttributes.COOLDOWN_SPEED)));
+    }
+
+    static double workStaffManaMultiplier(Player player, Spell spell) {
+        return SpellSchools.school(spell) == SpellSchools.School.WORK
+                        && ModItems.staffSchool(player.getMainHandItem().getItem()) == SpellSchools.School.WORK
+                ? 1 - ModItems.SCHOOL_STAFF_BONUS
+                : 1;
     }
 
     /** Damage before crit and upgrades, including the equipped staff's school bonus. */
@@ -159,8 +173,10 @@ public final class Spells {
     }
 
     static double staffDamageMultiplier(Player player, Spell spell) {
-        return ModItems.staffElement(player.getMainHandItem()) == SpellSchools.damageElement(spell)
-                ? 1 + ModItems.ELEMENTAL_STAFF_BONUS
+        var school = ModItems.staffSchool(player.getMainHandItem().getItem());
+        if (school == null || school == SpellSchools.School.WORK || school == SpellSchools.School.TRAVEL) return 1;
+        return school == SpellSchools.school(spell) || school == SpellSchools.damageElement(spell)
+                ? 1 + ModItems.SCHOOL_STAFF_BONUS
                 : 1;
     }
 

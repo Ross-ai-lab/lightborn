@@ -45,7 +45,7 @@ final class SelfTestFormSpells {
         double scale = caster.getAttributeValue(Attributes.SCALE);
         double reach = caster.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
         double step = caster.getAttributeValue(Attributes.STEP_HEIGHT);
-        FormSpells.ASCENTS.put(caster, new FormSpells.Ascent(level.getGameTime(), false));
+        FormSpells.ASCENTS.put(caster, new FormSpells.Ascent(level.getGameTime(), false, null));
         FormSpells.tickAscents();
         double back = caster.getAttributeValue(Attributes.SCALE),
                 reachBack = caster.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);

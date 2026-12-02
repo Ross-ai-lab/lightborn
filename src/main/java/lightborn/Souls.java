@@ -439,6 +439,7 @@ public final class Souls {
         Vec3 look = p.getLookAngle().multiply(1, 0, 1);
         look = look.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : look.normalize();
         boolean soulbinder = SpellUpgrades.special(Spell.SOULS);
+        boolean schoolBonus = Spells.staffDamageMultiplier(p, Spell.SOULS) > 1;
         int raised = 0, n = placed.size();
         for (int i = 0; i < n; i++) {
             Page page = page(placed.get(i));
@@ -460,6 +461,7 @@ public final class Souls {
             if (mob instanceof Zombie zombie) zombie.setBaby(false);
             if (mob instanceof Skeleton) mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
             applyRank(p, mob);
+            if (schoolBonus) mob.setAttached(ModData.SCHOOL_STAFF_SOUL, true);
             SummonSpells.bindThrall(level, p, mob, soulbinder);
             if (soulbinder) mob.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 400, 0));
             if (SpellUpgrades.perk(p, Spell.SOULS, "Swift Dead")) {

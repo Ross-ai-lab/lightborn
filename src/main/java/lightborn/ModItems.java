@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -30,6 +31,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -88,13 +90,13 @@ public final class ModItems {
     private static final double[] STAFF_MANA = {0, 10, 15};
     private static final Set<Item> STAFFS = new HashSet<>();
     public static Item ICE_STAFF, BONECALLERS_STAFF, FIRE_STAFF, STORM_STAFF;
-    static final double ELEMENTAL_STAFF_BONUS = .25;
+    static final double SCHOOL_STAFF_BONUS = .25;
+    private static final String STAFF_MATERIAL = "lightborn_staff_material";
+    static final Map<SpellSchools.School, Item> SCHOOL_STAFFS = new EnumMap<>(SpellSchools.School.class);
+    private static final Map<Item, SpellSchools.School> STAFF_SCHOOLS = new HashMap<>();
 
-    static SpellSchools.School staffElement(ItemStack stack) {
-        if (stack.is(ICE_STAFF)) return SpellSchools.School.FROST;
-        if (stack.is(FIRE_STAFF)) return SpellSchools.School.FIRE;
-        if (stack.is(STORM_STAFF)) return SpellSchools.School.STORM;
-        return null;
+    static SpellSchools.School staffSchool(Item item) {
+        return STAFF_SCHOOLS.get(item);
     }
 
     /**
@@ -109,7 +111,24 @@ public final class ModItems {
             Holder<Attribute> stat,
             double value,
             AttributeModifier.Operation op,
-            String text) {}
+            String text,
+            SpellSchools.School school) {
+        Specialist(
+                String name,
+                Tier tier,
+                double power,
+                double mana,
+                Holder<Attribute> stat,
+                double value,
+                AttributeModifier.Operation op,
+                String text) {
+            this(name, tier, power, mana, stat, value, op, text, null);
+        }
+    }
+
+    private static Specialist schoolStaff(String name, SpellSchools.School school) {
+        return new Specialist(name, Tier.IRON, .10, 0, null, 0, AttributeModifier.Operation.ADD_VALUE, "", school);
+    }
 
     public static final List<Specialist> SPECIALISTS = List.of(
             new Specialist(
@@ -130,12 +149,47 @@ public final class ModItems {
                     0.04,
                     AttributeModifier.Operation.ADD_VALUE,
                     "+4% Life Leech"),
-            new Specialist("ice_staff", Tier.DIAMOND, .15, 10, null, 0, AttributeModifier.Operation.ADD_VALUE, ""),
+            new Specialist(
+                    "ice_staff",
+                    Tier.DIAMOND,
+                    .15,
+                    10,
+                    null,
+                    0,
+                    AttributeModifier.Operation.ADD_VALUE,
+                    "",
+                    SpellSchools.School.FROST),
             new Specialist(
                     "bonecallers_staff", Tier.DIAMOND, .175, 0, null, 0, AttributeModifier.Operation.ADD_VALUE, ""),
-            new Specialist("ashbringer", Tier.DIAMOND, .30, 0, null, 0, AttributeModifier.Operation.ADD_VALUE, ""),
             new Specialist(
-                    "diamond_storm_staff", Tier.DIAMOND, .15, 10, null, 0, AttributeModifier.Operation.ADD_VALUE, ""));
+                    "ashbringer",
+                    Tier.DIAMOND,
+                    .30,
+                    0,
+                    null,
+                    0,
+                    AttributeModifier.Operation.ADD_VALUE,
+                    "",
+                    SpellSchools.School.FIRE),
+            new Specialist(
+                    "diamond_storm_staff",
+                    Tier.DIAMOND,
+                    .15,
+                    10,
+                    null,
+                    0,
+                    AttributeModifier.Operation.ADD_VALUE,
+                    "",
+                    SpellSchools.School.STORM),
+            schoolStaff("arcane_staff", SpellSchools.School.ARCANE),
+            schoolStaff("earth_staff", SpellSchools.School.EARTH),
+            schoolStaff("nature_staff", SpellSchools.School.NATURE),
+            schoolStaff("radiant_staff", SpellSchools.School.LIGHT),
+            schoolStaff("hex_staff", SpellSchools.School.HEX),
+            schoolStaff("travel_staff", SpellSchools.School.TRAVEL),
+            schoolStaff("form_staff", SpellSchools.School.FORM),
+            schoolStaff("summon_staff", SpellSchools.School.SUMMON),
+            schoolStaff("work_staff", SpellSchools.School.WORK));
     /** specialist staff item -> its tier. */
     public static final Map<Item, Tier> SPECIALIST_TIER = new HashMap<>();
     /** tier -> its original specialist staff. */
@@ -257,10 +311,15 @@ public final class ModItems {
             Item staff = register(sp.name(), StaffItem::new, props);
             STAFFS.add(staff);
             SPECIALIST_TIER.put(staff, sp.tier());
-            SPECIALIST_OF.putIfAbsent(sp.tier(), staff);
-            SPECIALIST_POOL
-                    .computeIfAbsent(sp.tier(), ignored -> new java.util.ArrayList<>())
-                    .add(staff);
+            if (sp.school() == null) {
+                SPECIALIST_OF.putIfAbsent(sp.tier(), staff);
+                SPECIALIST_POOL
+                        .computeIfAbsent(sp.tier(), ignored -> new ArrayList<>())
+                        .add(staff);
+            } else {
+                SCHOOL_STAFFS.put(sp.school(), staff);
+                STAFF_SCHOOLS.put(staff, sp.school());
+            }
             switch (sp.name()) {
                 case "ice_staff" -> ICE_STAFF = staff;
                 case "bonecallers_staff" -> BONECALLERS_STAFF = staff;
@@ -384,5 +443,45 @@ public final class ModItems {
     public static Tier tierOf(Item item) {
         for (var e : GEAR.entrySet()) if (e.getValue().containsValue(item)) return e.getKey();
         return SPECIALIST_TIER.get(item);
+    }
+
+    public static Tier tierOf(ItemStack stack) {
+        if (staffSchool(stack.getItem()) != null) {
+            String material = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
+                    .copyTag()
+                    .getStringOr(STAFF_MATERIAL, "");
+            for (Tier tier : Tier.values()) if (tier.name().equals(material)) return tier;
+        }
+        return tierOf(stack.getItem());
+    }
+
+    static ItemStack schoolStaff(Tier tier, SpellSchools.School school) {
+        Item item = SCHOOL_STAFFS.get(school);
+        var stack = new ItemStack(item);
+        Tier defaultTier = tierOf(item);
+        if (tier == defaultTier) return stack;
+
+        int from = defaultTier.ordinal(), to = tier.ordinal();
+        var modifiers = ItemAttributeModifiers.builder();
+        for (var entry : stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
+                .modifiers()) {
+            var modifier = entry.modifier();
+            double amount = modifier.amount();
+            if (entry.attribute().equals(Attributes.ATTACK_DAMAGE)) amount += to - from;
+            if (entry.attribute().equals(ModAttributes.SPELL_POWER)) amount += STAFF_POWER[to] - STAFF_POWER[from];
+            if (entry.attribute().equals(ModAttributes.MAX_MANA))
+                amount = Math.max(0, amount + STAFF_MANA[to] - STAFF_MANA[from]);
+            modifiers.add(
+                    entry.attribute(),
+                    new AttributeModifier(modifier.id(), amount, modifier.operation()),
+                    entry.slot());
+        }
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers.build());
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(STAFF_MATERIAL, tier.name()));
+        if (tier == Tier.NETHERITE) {
+            var resistance = new ItemStack(GEAR.get(tier).get(Kind.STAFF)).get(DataComponents.DAMAGE_RESISTANT);
+            if (resistance != null) stack.set(DataComponents.DAMAGE_RESISTANT, resistance);
+        }
+        return stack;
     }
 }

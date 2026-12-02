@@ -168,6 +168,8 @@ public final class ModData {
             AttachmentRegistry.create(id("soul_kind"), b -> b.persistent(Codec.STRING));
     static final AttachmentType<Integer> SOUL_RANK =
             AttachmentRegistry.create(id("soul_rank"), b -> b.persistent(Codec.INT));
+    static final AttachmentType<Boolean> SCHOOL_STAFF_SOUL =
+            AttachmentRegistry.create(id("school_staff_soul"), b -> b.persistent(Codec.BOOL));
     public static final AttachmentType<Souls.Spirits> SPIRITS = AttachmentRegistry.create(
             id("spirits"),
             b -> b.persistent(Souls.Spirits.CODEC)

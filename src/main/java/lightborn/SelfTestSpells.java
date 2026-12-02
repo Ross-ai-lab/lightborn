@@ -322,6 +322,23 @@ final class SelfTestSpells {
                 Spell.WATER_SPLASH,
                 Spell.ORB_OF_STORMS,
                 Spell.SPARK);
+        for (var school : java.util.List.of(
+                SpellSchools.School.ARCANE,
+                SpellSchools.School.EARTH,
+                SpellSchools.School.NATURE,
+                SpellSchools.School.LIGHT,
+                SpellSchools.School.HEX,
+                SpellSchools.School.FORM,
+                SpellSchools.School.SUMMON)) {
+            var spells = java.util.Arrays.stream(Spell.values())
+                    .filter(spell -> SpellSchools.school(spell) == school)
+                    .toArray(Spell[]::new);
+            testElementalStaffDamage(
+                    ModItems.SCHOOL_STAFFS.get(school),
+                    school.name().toLowerCase(java.util.Locale.ROOT) + "_staff_boosts_its_school",
+                    spells);
+        }
+        testUtilityStaffs();
 
         // The chest's tabs open as the game reaches them.
         caster.removeAttached(ChestTabs.NIGHTS_SURVIVED);
@@ -623,6 +640,36 @@ final class SelfTestSpells {
         testTaunt();
         testUtilitySpells();
         testCollection();
+    }
+
+    private static void testUtilityStaffs() {
+        var p = net.fabricmc.fabric.api.entity.FakePlayer.get(
+                level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "SchoolStaffTester"));
+        p.setPos(caster.position());
+        var owl = new ItemStack(ModItems.TOMES.get(Spell.OWL_SIGHT));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SCHOOL_STAFFS.get(SpellSchools.School.WORK)));
+        Progression.setMana(p, 100);
+        boolean cast = Spells.cast(p, owl);
+        check(
+                "work_staff_reduces_work_mana_cost",
+                cast
+                        && Math.abs(Progression.mana(p) - 77.5) < .001
+                        && Spells.workStaffManaMultiplier(p, Spell.FIREBALL) == 1,
+                Progression.mana(p));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));
+        var blink = new ItemStack(ModItems.TOMES.get(Spell.BLINK));
+        int base = Spells.cooldownTicks(p, Spell.BLINK, blink);
+        int workCooldown = Spells.cooldownTicks(p, Spell.OWL_SIGHT, owl);
+        p.setItemInHand(
+                InteractionHand.MAIN_HAND, new ItemStack(ModItems.SCHOOL_STAFFS.get(SpellSchools.School.TRAVEL)));
+        int shorter = Spells.cooldownTicks(p, Spell.BLINK, blink);
+        check(
+                "travel_staff_shortens_travel_cooldown",
+                shorter == Math.round(base * .75)
+                        && Spells.cooldownTicks(p, Spell.OWL_SIGHT, owl) == workCooldown
+                        && Spells.staffDamageMultiplier(p, Spell.COMET_DASH) == 1,
+                base + " -> " + shorter);
+        p.discard();
     }
 
     private static void testEchoStep() {

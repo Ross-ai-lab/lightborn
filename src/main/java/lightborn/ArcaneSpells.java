@@ -252,7 +252,8 @@ public final class ArcaneSpells {
             return;
         if (!Spells.canHitDirect(p, attacker)) return;
         double full = hit / (1 - WARD_SOAK);
-        Spells.hit(p, attacker, full * WARD_REFLECT + w.power, Spell.MIRROR_WARD, w.cast);
+        double reflected = full * WARD_REFLECT * CastContext.staffDamage(w.cast, Spell.MIRROR_WARD);
+        Spells.hit(p, attacker, reflected + w.power, Spell.MIRROR_WARD, w.cast);
         ServerLevel level = p.level();
         line(level, chest(p), chest(attacker), ParticleTypes.END_ROD, 0.6);
         Vec3 at = chest(attacker);
@@ -558,7 +559,7 @@ public final class ArcaneSpells {
         Vec3 left = p.position();
         if (SpellUpgrades.perk(p, Spell.REWIND, "Parting Shock")) {
             for (var e : Perks.nearestMonsters(p, null, left, 4, 64)) {
-                Spells.hit(p, e, Perks.flat(p, 6), Spell.REWIND, m.cast);
+                Spells.hit(p, e, Perks.flat(p, 6, Spell.REWIND, m.cast), Spell.REWIND, m.cast);
                 Vec3 away = e.position().subtract(left).multiply(1, 0, 1);
                 away = away.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : away.normalize();
                 e.setDeltaMovement(away.scale(1.1).add(0, .45, 0));
@@ -654,6 +655,7 @@ public final class ArcaneSpells {
     static final class Twin {
         int ticks, charges;
         final int delay;
+        final CastContext.Cast cast = CastContext.elemental();
 
         Twin(int ticks, int charges, int delay) {
             this.ticks = ticks;
@@ -694,10 +696,26 @@ public final class ArcaneSpells {
         double echo = power * (SpellUpgrades.perk(p, Spell.TWINCAST, "Empowered Echo") ? 1.25 : 1);
         int times = SpellUpgrades.perk(p, Spell.TWINCAST, "Triple Cast") ? 2 : 1;
         for (int k = 1; k <= times; k++)
-            ECHOES.add(new Echo(p, spell, copy, echo, heldTicks, new int[] {twin.delay * k}));
+            ECHOES.add(new Echo(
+                    p,
+                    spell,
+                    copy,
+                    echo,
+                    heldTicks,
+                    new int[] {twin.delay * k},
+                    twin.cast,
+                    Spells.staffDamageMultiplier(p, spell)));
     }
 
-    record Echo(ServerPlayer p, Spell spell, ItemStack tome, double power, int heldTicks, int[] left) {}
+    record Echo(
+            ServerPlayer p,
+            Spell spell,
+            ItemStack tome,
+            double power,
+            int heldTicks,
+            int[] left,
+            CastContext.Cast staffCast,
+            double spellStaffMultiplier) {}
 
     static final List<Echo> ECHOES = new ArrayList<>();
 
@@ -714,13 +732,13 @@ public final class ArcaneSpells {
             if (p.isRemoved() || !p.isAlive()) continue;
             atFeet(p, new DustParticleOptions(0xD59BFF, 1f), ParticleTypes.WITCH, 8);
             sound(p.level(), p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, .8f, 2f);
-            Spells.recast(p, e.spell(), e.tome(), e.power(), e.heldTicks());
+            Spells.recast(p, e.spell(), e.tome(), e.power(), e.heldTicks(), e.spellStaffMultiplier());
             if (SpellUpgrades.perk(p, Spell.TWINCAST, "Mana Echo")) Perks.mana(p, 5);
             if (SpellUpgrades.perk(p, Spell.TWINCAST, "Echo Ward"))
                 p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 200, 0, false, false, true));
             if (SpellUpgrades.perk(p, Spell.TWINCAST, "Echo Sparks"))
                 for (var near : Perks.nearestMonsters(p, null, p.position(), 8, 2)) {
-                    Spells.hit(p, near, Perks.flat(p, 3), Spell.TWINCAST);
+                    Spells.hit(p, near, Perks.flat(p, 3, Spell.TWINCAST, e.staffCast()), Spell.TWINCAST, e.staffCast());
                     p.level()
                             .sendParticles(
                                     ParticleTypes.WITCH, near.getX(), chest(near).y, near.getZ(), 8, .2, .3, .2, .1);
@@ -1110,7 +1128,8 @@ public final class ArcaneSpells {
         if (e instanceof Mob m) m.setNoAi(h.noAi);
         if (e instanceof net.minecraft.world.entity.projectile.Projectile) push(e, h.motion);
         if (!(e instanceof LivingEntity living) || !living.isAlive() || h.owner.isRemoved()) return;
-        double blow = (h.stored ? h.harm * .5 : 0) + SHATTER.getOrDefault(h.owner, 0.0);
+        double blow = ((h.stored ? h.harm * .5 : 0) + SHATTER.getOrDefault(h.owner, 0.0))
+                * CastContext.staffDamage(h.cast, Spell.TIME_STOP);
         if (blow > 0) {
             releasing = true;
             try {

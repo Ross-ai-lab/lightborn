@@ -846,7 +846,7 @@ public final class LightSpells {
                 if (e instanceof Mob m && m.getNavigation().isInProgress())
                     m.getNavigation().stop();
                 if (d.smitten.add(e) && SpellUpgrades.perk(d.owner, Spell.SANCTUARY, "Smiting Edge"))
-                    Spells.hit(d.owner, e, Perks.flat(d.owner, 3), Spell.SANCTUARY, d.cast);
+                    Spells.hit(d.owner, e, Perks.flat(d.owner, 3, Spell.SANCTUARY, d.cast), Spell.SANCTUARY, d.cast);
             }
             for (var shot : d.level.getEntitiesOfClass(Projectile.class, box)) {
                 if (shot.getOwner() instanceof Player) continue;
@@ -1099,7 +1099,7 @@ public final class LightSpells {
                         LivingEntity.class, horse.getBoundingBox().inflate(.6), e -> monster(p, e))) {
                     if (now - s.trampled.getOrDefault(e, -100L) < 20) continue;
                     s.trampled.put(e, now);
-                    Spells.hit(p, e, Perks.flat(p, 6), Spell.SPIRIT_STEED, s.cast);
+                    Spells.hit(p, e, Perks.flat(p, 6, Spell.SPIRIT_STEED, s.cast), Spell.SPIRIT_STEED, s.cast);
                     Vec3 away = e.position().subtract(horse.position()).multiply(1, 0, 1);
                     away = away.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : away.normalize();
                     e.setDeltaMovement(away.scale(.9).add(0, .4, 0));
@@ -1416,7 +1416,8 @@ public final class LightSpells {
                 if (now - r.cut.getOrDefault(e, -1000L) < every) continue;
                 r.cut.put(e, now);
                 Spells.hit(p, e, r.dmg, Spell.BLADE_RING, r.cast);
-                if (SpellUpgrades.perk(p, Spell.BLADE_RING, "Bleeding Blades")) FormSpells.bleed(p, e, 60);
+                if (SpellUpgrades.perk(p, Spell.BLADE_RING, "Bleeding Blades"))
+                    FormSpells.bleed(p, e, 60, Spell.BLADE_RING, r.cast);
                 level.sendParticles(
                         ParticleTypes.SWEEP_ATTACK, e.getX(), e.getY() + e.getBbHeight() * .5, e.getZ(), 1, 0, 0, 0, 0);
                 if (throwBack) {

@@ -179,6 +179,7 @@ public final class Monsters {
         MonsterInfo info = attacker == null ? null : info(attacker);
         if (info == null) return 1.0;
         double m = 1 + Souls.bonus(attacker.getAttachedOrElse(ModData.SOUL_RANK, 1));
+        if (attacker.getAttachedOrElse(ModData.SCHOOL_STAFF_SOUL, false)) m *= 1 + ModItems.SCHOOL_STAFF_BONUS;
         if (info.rank() == MonsterInfo.BOSS) m *= Balance.BOSS_DAMAGE;
         return m;
     }

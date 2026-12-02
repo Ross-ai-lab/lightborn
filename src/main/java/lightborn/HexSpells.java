@@ -851,7 +851,7 @@ public final class HexSpells {
         boolean blow = perk(p, Spell.FRIGHT, "Scattering Blow");
         for (var e : Perks.nearestMonsters(p, null, p.position(), r, 64)) {
             if (blow) {
-                Spells.hit(p, e, Perks.flat(p, 3), Spell.FRIGHT);
+                Spells.hit(p, e, Perks.flat(p, 3, Spell.FRIGHT, CastContext.current()), Spell.FRIGHT);
                 Vec3 away = e.position().subtract(p.position()).multiply(1, 0, 1);
                 away = away.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : away.normalize();
                 double keep = 1 - SpellKit.knockResist(e);
@@ -1052,7 +1052,7 @@ public final class HexSpells {
             }
             case BURNING -> e.igniteForTicks(ticks);
             case FROSTBITE -> Frostbite.bite(e, p, ticks);
-            case BLEEDING -> FormSpells.bleed(p, e, ticks);
+            case BLEEDING -> FormSpells.bleed(p, e, ticks, Spell.DOOM, CastContext.current());
             case ROOTED -> Perks.root(e, p, ticks);
             case TERROR -> HexSpells.frighten(p, e, ticks, false, false);
         }

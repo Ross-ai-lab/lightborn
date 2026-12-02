@@ -134,7 +134,7 @@ public final class FormSpells {
             FALL_ID = ModItems.id("ascension_fall"),
             SPEED_ID = ModItems.id("ascension_speed");
 
-    record Ascent(long until, boolean trample) {}
+    record Ascent(long until, boolean trample, CastContext.Cast cast) {}
 
     static final Map<ServerPlayer, Ascent> ASCENTS = new IdentityHashMap<>();
 
@@ -232,7 +232,12 @@ public final class FormSpells {
         }
         if (SpellUpgrades.perk(p, Spell.ASCENSION, "Radiant Form"))
             p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, ticks, 0, false, true, true));
-        ASCENTS.put(p, new Ascent(level.getGameTime() + ticks, SpellUpgrades.perk(p, Spell.ASCENSION, "Trample")));
+        ASCENTS.put(
+                p,
+                new Ascent(
+                        level.getGameTime() + ticks,
+                        SpellUpgrades.perk(p, Spell.ASCENSION, "Trample"),
+                        CastContext.elemental()));
         if (scale < GIANT_SCALE) say(p, "Only room to grow " + Math.round(scale) + " times as tall here");
         atFeet(p, new DustParticleOptions(0xFFE27A, 1.5f), ParticleTypes.END_ROD, 30);
         forOthers(p, ParticleTypes.END_ROD, p.position().add(0, 1.5, 0), 40, .8, .1);
@@ -297,7 +302,7 @@ public final class FormSpells {
                 double r = p.getBbWidth() / 2 + 1;
                 for (var e : Perks.nearestMonsters(p, null, p.position(), r, 16))
                     if (e.getY() < p.getY() + 2) {
-                        Spells.hit(p, e, Perks.flat(p, 4), Spell.ASCENSION);
+                        Spells.hit(p, e, Perks.flat(p, 4, Spell.ASCENSION, a.cast()), Spell.ASCENSION, a.cast());
                         throwFrom(e, p.position(), .9, .4);
                     }
             }
@@ -505,7 +510,9 @@ public final class FormSpells {
 
     private static final Map<Display.BlockDisplay, Web> WEBS = new IdentityHashMap<>();
     /** Feral Bite: monsters bleeding, who made them bleed and until when. */
-    private static final Map<LivingEntity, Map.Entry<ServerPlayer, Long>> BLEEDING = new IdentityHashMap<>();
+    private record Bleed(ServerPlayer owner, long until, double staffMultiplier) {}
+
+    private static final Map<LivingEntity, Bleed> BLEEDING = new IdentityHashMap<>();
 
     static void initForms() {
         ServerLivingEntityEvents.AFTER_DAMAGE.register((e, source, base, taken, blocked) -> bitten(e, source, taken));
@@ -678,7 +685,7 @@ public final class FormSpells {
             if (!p.isRemoved() && p.isAlive()) {
                 if (sh.has("Haunting"))
                     for (var e : Perks.nearestMonsters(p, null, p.position(), 6, 32)) {
-                        Spells.hit(p, e, Perks.flat(p, 8), Spell.SPIRIT_WALK, sh.cast);
+                        Spells.hit(p, e, Perks.flat(p, 8, Spell.SPIRIT_WALK, sh.cast), Spell.SPIRIT_WALK, sh.cast);
                         HexSpells.frighten(p, e, 60, false, false);
                     }
                 if (sh.has("Unseen Return")) {
@@ -834,17 +841,15 @@ public final class FormSpells {
         for (var it = BLEEDING.entrySet().iterator(); it.hasNext(); ) {
             var en = it.next();
             LivingEntity e = en.getKey();
-            ServerPlayer by = en.getValue().getKey();
+            var bleed = en.getValue();
+            ServerPlayer by = bleed.owner();
             long now = e.level().getGameTime();
-            if (e.isRemoved()
-                    || !e.isAlive()
-                    || by.isRemoved()
-                    || now >= en.getValue().getValue()) {
+            if (e.isRemoved() || !e.isAlive() || by.isRemoved() || now >= bleed.until()) {
                 it.remove();
                 continue;
             }
             if ((now + e.getId()) % 20 == 0) {
-                Spells.hit(by, e, Perks.flat(by, 1), Spell.WOLF_FORM);
+                Spells.hit(by, e, Perks.flat(by, 1) * bleed.staffMultiplier(), Spell.WOLF_FORM);
                 if (e.level() instanceof ServerLevel l)
                     l.sendParticles(
                             new DustParticleOptions(0x8A0E0E, 1f), e.getX(), chest(e).y, e.getZ(), 4, .2, .3, .2, 0);
@@ -958,7 +963,7 @@ public final class FormSpells {
         if (sh.has("Rending Pounce")) bitten.addAll(Perks.nearestMonsters(p, prey, prey.position(), 2.5, 16));
         for (var e : bitten) {
             Spells.hit(p, e, sh.dmg, Spell.WOLF_FORM, sh.cast);
-            if (sh.has("Feral Bite")) bleed(p, e);
+            if (sh.has("Feral Bite")) bleed(p, e, 100, Spell.WOLF_FORM, sh.cast);
             level.sendParticles(ParticleTypes.SWEEP_ATTACK, e.getX(), chest(e).y, e.getZ(), 1, 0, 0, 0, 0);
         }
         if (sh.has("Healing Bite")) p.heal(2);
@@ -966,13 +971,10 @@ public final class FormSpells {
         sound(level, prey.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1f, .8f);
     }
 
-    private static void bleed(ServerPlayer by, LivingEntity e) {
-        bleed(by, e, 100);
-    }
-
     /** {@code e} bleeds for {@code ticks}, one harm a second, as a blow of {@code by}'s. */
-    static void bleed(ServerPlayer by, LivingEntity e, int ticks) {
-        if (e.isAlive()) BLEEDING.put(e, Map.entry(by, e.level().getGameTime() + ticks));
+    static void bleed(ServerPlayer by, LivingEntity e, int ticks, Spell spell, CastContext.Cast cast) {
+        if (e.isAlive())
+            BLEEDING.put(e, new Bleed(by, e.level().getGameTime() + ticks, CastContext.staffDamage(cast, spell)));
     }
 
     /** Bear: a roar that strikes and throws back every monster near. */
@@ -1139,7 +1141,7 @@ public final class FormSpells {
                     sh.has("Venom")
                             ? new MobEffectInstance(MobEffects.POISON, 120, 1)
                             : new MobEffectInstance(MobEffects.POISON, 60, 0));
-        if (sh.form == Form.WOLF && sh.has("Feral Bite")) bleed(p, e);
+        if (sh.form == Form.WOLF && sh.has("Feral Bite")) bleed(p, e, 100, Spell.WOLF_FORM, sh.cast);
         if (sh.form == Form.SPIDER && sh.has("Sticky Bite") && e.isAlive())
             e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0, false, true, true));
         if (sh.form == Form.BLAZE && sh.has("Searing Touch") && e.isAlive()) e.igniteForSeconds(4);

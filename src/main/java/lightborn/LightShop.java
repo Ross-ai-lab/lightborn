@@ -332,7 +332,7 @@ public final class LightShop {
         if (rarity == LootRoller.Rarity.PLAIN)
             return new ItemStack(ModItems.GEAR.get(tier).get(ModItems.Kind.STAFF));
         var random = RandomSource.create(level.getServer().overworld().getSeed() ^ (day * 0x5DEECE66DL) ^ 0x57AFFL);
-        return LootRoller.roll(random, rarity, tier, ModItems.Kind.STAFF);
+        return LootRoller.rollShopStaff(random, rarity, tier);
     }
 
     private static LootRoller.Rarity weekRarity(int week) {

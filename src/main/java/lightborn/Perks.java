@@ -53,6 +53,10 @@ final class Perks {
         return base * Balance.SPELL_DAMAGE * p.getAttributeValue(ModAttributes.SPELL_POWER);
     }
 
+    static double flat(ServerPlayer p, double base, Spell spell, CastContext.Cast cast) {
+        return flat(p, base) * CastContext.staffDamage(cast, spell);
+    }
+
     static void mana(ServerPlayer p, double amount) {
         Progression.setMana(p, (float) Math.min(Progression.maxMana(p), Progression.mana(p) + amount));
     }
@@ -170,7 +174,8 @@ final class Perks {
                     target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false, false), caster);
             }
             case EARTHSHATTER -> {
-                if (target.isAlive() && has(caster, spell, "Shrapnel")) FormSpells.bleed(caster, target, 60);
+                if (target.isAlive() && has(caster, spell, "Shrapnel"))
+                    FormSpells.bleed(caster, target, 60, Spell.EARTHSHATTER, CastContext.current());
                 if (has(caster, spell, "Stone Skin"))
                     caster.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100, 0, false, false, true));
                 if (target.isAlive() && has(caster, spell, "Quicksand")) root(target, caster, 60);

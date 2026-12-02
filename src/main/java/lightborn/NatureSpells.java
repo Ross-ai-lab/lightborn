@@ -633,7 +633,7 @@ public final class NatureSpells {
         }
         if (b.thorns && !b.owner.isRemoved())
             for (var e : Perks.nearestMonsters(b.owner, null, b.at, b.radius, 32)) {
-                Spells.hit(b.owner, e, Perks.flat(b.owner, 2), Spell.LIFEBLOOM, b.cast);
+                Spells.hit(b.owner, e, Perks.flat(b.owner, 2, Spell.LIFEBLOOM, b.cast), Spell.LIFEBLOOM, b.cast);
                 level.sendParticles(ParticleTypes.CRIT, e.getX(), chest(e).y, e.getZ(), 6, .3, .3, .3, .1);
             }
         if (b.manaBloom && !b.owner.isRemoved() && b.owner.position().distanceToSqr(b.at) <= b.radius * b.radius)

@@ -128,7 +128,9 @@ final class SelfTest {
             if (r.top()) legendary++; // Legendary and Mythic, 5% between them
             if (r == LootRoller.Rarity.RARE) rare++;
             ItemStack stack = LootRoller.roll(level.getRandom(), tier, r);
-            var plain = new ItemStack(stack.getItem())
+            var school = ModItems.staffSchool(stack.getItem());
+            var baseStack = school == null ? new ItemStack(stack.getItem()) : ModItems.schoolStaff(tier, school);
+            var plain = baseStack
                     .getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
                     .modifiers();
             ItemAttributeModifiers mods = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
@@ -183,7 +185,7 @@ final class SelfTest {
                         dupes,
                         folded,
                         manaOk);
-            ModItems.Tier t = ModItems.tierOf(stack.getItem());
+            ModItems.Tier t = ModItems.tierOf(stack);
             if (t != tier) tierBad++;
         }
         double leg = 100.0 * legendary / n, rar = 100.0 * rare / n;
@@ -255,47 +257,44 @@ final class SelfTest {
                 "loot_power_from_rarity_only",
                 low[1] > 0 && Math.abs(lowMean - highMean) / lowMean < .12,
                 String.format("iron=%.2f netherite=%.2f", lowMean, highMean));
-        var specialistRandom = net.minecraft.util.RandomSource.create(164);
-        var archmage = ModItems.GEAR.get(ModItems.Tier.NETHERITE).get(ModItems.Kind.STAFF);
-        var thornwood = ModItems.SPECIALIST_OF.get(ModItems.Tier.IRON);
-        int thorns = 0;
-        boolean netheriteIsArchmage = true;
-        for (int i = 0; i < 400; i++) {
-            netheriteIsArchmage &= LootRoller.roll(
-                            specialistRandom, LootRoller.Rarity.UNCOMMON, ModItems.Tier.NETHERITE, ModItems.Kind.STAFF)
-                    .is(archmage);
-            if (LootRoller.roll(specialistRandom, LootRoller.Rarity.UNCOMMON, ModItems.Tier.IRON, ModItems.Kind.STAFF)
-                    .is(thornwood)) thorns++;
+        var specialistRandom = net.minecraft.util.RandomSource.create(612);
+        var results = new EnumMap<ModItems.Tier, Integer>(ModItems.Tier.class);
+        boolean complete = true;
+        int sample = 3600;
+        for (var material : ModItems.Tier.values()) {
+            var rarities = new EnumMap<SpellSchools.School, EnumSet<LootRoller.Rarity>>(SpellSchools.School.class);
+            var counts = new EnumMap<SpellSchools.School, Integer>(SpellSchools.School.class);
+            int schoolRolls = 0;
+            for (int i = 0; i < sample; i++) {
+                var rarity = LootRoller.Rarity.values()[i % LootRoller.Rarity.values().length];
+                var stack = LootRoller.roll(specialistRandom, rarity, material, ModItems.Kind.STAFF);
+                complete &= ModItems.tierOf(stack) == material;
+                var school = ModItems.staffSchool(stack.getItem());
+                if (school == null) continue;
+                schoolRolls++;
+                counts.merge(school, 1, Integer::sum);
+                rarities.computeIfAbsent(school, ignored -> EnumSet.noneOf(LootRoller.Rarity.class))
+                        .add(LootRoller.rarity(stack));
+            }
+            results.put(material, schoolRolls);
+            complete &= Math.abs(schoolRolls - sample * .8) < sample * .04;
+            for (var school : SpellSchools.School.values()) {
+                complete &= Math.abs(counts.getOrDefault(school, 0) - sample / 15.0) < sample * .025
+                        && rarities.getOrDefault(school, EnumSet.noneOf(LootRoller.Rarity.class))
+                                        .size()
+                                == LootRoller.Rarity.values().length;
+            }
         }
-        boolean signature = new ItemStack(thornwood)
-                .getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).modifiers().stream()
-                        .anyMatch(e -> e.attribute().equals(ModAttributes.SPELL_CRIT));
         check(
-                "loot_specialist_staffs",
-                netheriteIsArchmage
-                        && thorns > 80
-                        && thorns < 160
-                        && signature
-                        && ModItems.isStaff(new ItemStack(thornwood))
-                        && ModItems.tierOf(thornwood) == ModItems.Tier.IRON
-                        && ModItems.SPECIALISTS.size() == 6,
-                thorns + "/400 Thornwood, Netherite all Archmage=" + netheriteIsArchmage);
-        var counts = new java.util.HashMap<Item, Integer>();
-        var random = net.minecraft.util.RandomSource.create(612);
-        for (int i = 0; i < 1600; i++) {
-            var staff = LootRoller.roll(random, LootRoller.Rarity.RARE, ModItems.Tier.DIAMOND, ModItems.Kind.STAFF);
-            counts.merge(staff.getItem(), 1, Integer::sum);
-        }
-        var diamond = ModItems.SPECIALIST_POOL.get(ModItems.Tier.DIAMOND);
+                "school_staffs_share_eighty_percent_at_all_materials_and_rarities",
+                complete && ModItems.SCHOOL_STAFFS.size() == 12,
+                results + " of " + sample + " rolls per tier");
         check(
-                "diamond_specialists_each_drop_at_fifteen_percent",
-                diamond.size() == 5
-                        && diamond.contains(ModItems.STORM_STAFF)
-                        && diamond.stream().allMatch(item -> {
-                            int count = counts.getOrDefault(item, 0);
-                            return count > 180 && count < 300 && ModItems.tierOf(item) == ModItems.Tier.DIAMOND;
-                        }),
-                counts);
+                "legacy_elemental_staves_keep_diamond_material",
+                ModItems.tierOf(new ItemStack(ModItems.FIRE_STAFF)) == ModItems.Tier.DIAMOND
+                        && ModItems.tierOf(new ItemStack(ModItems.ICE_STAFF)) == ModItems.Tier.DIAMOND
+                        && ModItems.tierOf(new ItemStack(ModItems.STORM_STAFF)) == ModItems.Tier.DIAMOND,
+                null);
     }
 
     /**
@@ -490,7 +489,7 @@ final class SelfTest {
         check(
                 "items_registered",
                 count
-                        == 34
+                        == 43
                                 + BossHeads.BLOCKS.size()
                                 + Spell.values().length
                                 + ModEntities.EGGS.size() /* + the Spellstone, Dark Shard Ore, Spark Ore */,

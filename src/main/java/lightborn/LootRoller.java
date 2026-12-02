@@ -190,7 +190,38 @@ public final class LootRoller {
 
     /** Rolls affixes onto a chosen base item (quest rewards and the like). */
     public static ItemStack roll(RandomSource random, Rarity rarity, Tier tier, Kind kind) {
-        return roll(random, rarity, tier, kind, false);
+        ItemStack stack = new ItemStack(ModItems.GEAR.get(tier).get(kind));
+        if (kind == Kind.STAFF) {
+            var schools = SpellSchools.School.values();
+            if (random.nextFloat() < .80f) {
+                stack = ModItems.schoolStaff(tier, schools[random.nextInt(schools.length)]);
+            } else {
+                var specialists = ModItems.SPECIALIST_POOL.get(tier);
+                if (specialists != null && random.nextFloat() < .30f)
+                    stack = new ItemStack(specialists.get(random.nextInt(specialists.size())));
+            }
+        }
+        return rollAffixes(random, rarity, kind, stack);
+    }
+
+    /** The shop's dated staff rotation uses its original selection and the usual rarity affixes. */
+    static ItemStack rollShopStaff(RandomSource random, Rarity rarity, Tier tier) {
+        var item = ModItems.GEAR.get(tier).get(Kind.STAFF);
+        var choices = switch (tier) {
+            case IRON -> List.of(ModItems.SPECIALIST_OF.get(Tier.IRON));
+            case DIAMOND ->
+                List.of(
+                        ModItems.SPECIALIST_OF.get(Tier.DIAMOND),
+                        ModItems.ICE_STAFF,
+                        ModItems.BONECALLERS_STAFF,
+                        ModItems.FIRE_STAFF,
+                        ModItems.STORM_STAFF);
+            case NETHERITE -> List.<Item>of();
+        };
+        double chance = tier == Tier.DIAMOND ? .75 : .30;
+        if (!choices.isEmpty() && random.nextFloat() < chance)
+            item = choices.size() == 1 ? choices.getFirst() : choices.get(random.nextInt(choices.size()));
+        return rollAffixes(random, rarity, Kind.STAFF, new ItemStack(item));
     }
 
     /** A plain casting tool: no implicit attributes, affixes or rarity roll. */
@@ -198,19 +229,7 @@ public final class LootRoller {
         return new ItemStack(ModItems.STARTER_STAFF);
     }
 
-    private static ItemStack roll(RandomSource random, Rarity rarity, Tier tier, Kind kind, boolean noMana) {
-        // Each Diamond specialist takes 15% of the tier's staff rolls. The other tiers keep their 30% roll.
-        Item baseItem = ModItems.GEAR.get(tier).get(kind);
-        boolean specialist = false;
-        var specialists = ModItems.SPECIALIST_POOL.get(tier);
-        double specialistChance = tier == Tier.DIAMOND && specialists != null ? .15 * specialists.size() : .30;
-        if (kind == Kind.STAFF && !noMana && specialists != null && random.nextFloat() < specialistChance) {
-            baseItem = specialists.size() == 1
-                    ? specialists.getFirst()
-                    : specialists.get(random.nextInt(specialists.size()));
-            specialist = true;
-        }
-        ItemStack stack = new ItemStack(baseItem);
+    private static ItemStack rollAffixes(RandomSource random, Rarity rarity, Kind kind, ItemStack stack) {
         EquipmentSlotGroup slot = slotOf(kind);
 
         List<Affix> pool = new ArrayList<>(
@@ -219,7 +238,6 @@ public final class LootRoller {
                     case STAFF -> STAFF_AFFIXES;
                     default -> ARMOR_AFFIXES;
                 });
-        if (noMana) pool.remove(MANA);
         if (kind != Kind.BOOTS) pool.remove(SPEED);
         // Start from the item's own stats (base damage, armour, staff spell power) so they are kept. An affix never
         // lands

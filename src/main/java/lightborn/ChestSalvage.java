@@ -47,7 +47,7 @@ public final class ChestSalvage {
             case LEGENDARY -> 3;
             case MYTHIC -> 5;
         };
-        var tier = ModItems.tierOf(item.getItem());
+        var tier = ModItems.tierOf(item);
         String path = BuiltInRegistries.ITEM.getKey(item.getItem()).getPath();
         int material =
                 tier == null ? path.startsWith("netherite_") ? 2 : path.startsWith("diamond_") ? 1 : 0 : tier.ordinal();

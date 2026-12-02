@@ -54,11 +54,11 @@ public class StaffItem extends Item {
             TooltipFlag flag) {
         if (stack.is(ModItems.CREATIVE_STAFF))
             out.accept(Component.literal("No spell cooldown").withStyle(ChatFormatting.LIGHT_PURPLE));
-        var element = ModItems.staffElement(stack);
-        if (element != null)
+        var school = ModItems.staffSchool(stack.getItem());
+        if (school != null)
             out.accept(Component.translatable(
-                            "tooltip.lightborn.staff." + element.name().toLowerCase(java.util.Locale.ROOT),
-                            Math.round(100 * ModItems.ELEMENTAL_STAFF_BONUS))
+                            "tooltip.lightborn.staff." + school.name().toLowerCase(java.util.Locale.ROOT),
+                            Math.round(100 * ModItems.SCHOOL_STAFF_BONUS))
                     .withStyle(ChatFormatting.DARK_GREEN));
         if (stack.is(ModItems.BONECALLERS_STAFF))
             out.accept(Component.literal("15% of kills summon a skeleton for 30 s when Command has room")
