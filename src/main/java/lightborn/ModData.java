@@ -26,7 +26,9 @@ public final class ModData {
             "lightborn:thornwood_staff",
             "lightborn:archmage_staff",
             "lightborn:adept_staff",
-            "lightborn:apprentice_staff");
+            "lightborn:apprentice_staff",
+            "lightborn:bone_staff",
+            "lightborn:bonecallers_staff");
     public static final AttachmentType<Boolean> ICE_CRYSTAL = AttachmentRegistry.<Boolean>create(
             id("ice_crystal_active"), b -> b.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
 

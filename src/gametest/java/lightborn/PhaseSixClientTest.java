@@ -152,19 +152,12 @@ public class PhaseSixClientTest implements FabricClientGameTest {
             System.out.println("LIGHTBORN PHASE6 REAL SOULS PASS");
             sp.getServer().runOnServer(server -> {
                 var p = server.getPlayerList().getPlayers().getFirst();
-                p.getInventory().setItem(5, new ItemStack(ModItems.BONE_STAFF));
                 p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BREAD));
             });
             ctx.waitTicks(10);
             ctx.runOnClient(mc -> require(
-                    Command.capacity(mc.player) == 10 && Command.used(mc.player) == 2,
-                    "Carried Bone Staff capacity did not sync while holding food"));
-            sp.getServer()
-                    .runOnServer(server -> server.getPlayerList()
-                            .getPlayers()
-                            .getFirst()
-                            .getInventory()
-                            .setItem(5, ItemStack.EMPTY));
+                    Command.capacity(mc.player) == 8 && Command.used(mc.player) == 2,
+                    "Command capacity or the bound soul count changed while holding food"));
             System.out.println("LIGHTBORN PHASE6 REAL CARRIED COMMAND PASS");
 
             UUID stalker = sp.getServer().computeOnServer(server -> {

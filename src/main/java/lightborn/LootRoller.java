@@ -189,15 +189,9 @@ public final class LootRoller {
 
     /** Rolls a piece of combat loot at the chosen material and rarity. */
     public static ItemStack roll(RandomSource random, Rarity rarity, Tier tier, Kind kind) {
-        ItemStack stack;
-        if (kind != Kind.STAFF) {
-            stack = new ItemStack(ModItems.GEAR.get(tier).get(kind));
-        } else if (random.nextFloat() < .80f) {
-            stack = randomSchoolStaff(random, tier);
-        } else {
-            stack = ModItems.staffInMaterial(
-                    tier, random.nextBoolean() ? ModItems.BONE_STAFF : ModItems.BONECALLERS_STAFF);
-        }
+        ItemStack stack = kind == Kind.STAFF
+                ? randomSchoolStaff(random, tier)
+                : new ItemStack(ModItems.GEAR.get(tier).get(kind));
         return rollAffixes(random, rarity, kind, stack);
     }
 

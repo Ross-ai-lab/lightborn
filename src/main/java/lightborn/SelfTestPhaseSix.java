@@ -426,23 +426,14 @@ final class SelfTestPhaseSix {
                         && p.getAttachedOrElse(ModData.BOUND_WOLVES, List.of()).size() == 2,
                 Command.used(p));
         check("golem_can_join_a_full_command", cast(Spell.COLOSSUS) && Command.used(p) == 8, Command.used(p));
-        check(
-                "bonecaller_does_not_displace_a_full_command",
-                SummonSpells.raiseBonecaller(p, p.position(), level) == null && Command.used(p) == 8,
-                null);
         p.removeAttached(ModData.BOUND_GOLEM);
         GiantGolems.tick(level.getServer());
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BONE_STAFF));
-        check("command_bone_staff", Command.capacity(p) == 10, Command.capacity(p));
-        p.getInventory().setItem(5, new ItemStack(ModItems.BONE_STAFF));
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BREAD));
-        check("command_eating_and_tools_keep_bone_bonus", Command.capacity(p) == 10, Command.capacity(p));
-        SummonSpells.bindThrall(level, p, mob(EntityTypes.HUSK, 10, 10), false);
-        check("command_expanded_capacity_holds_army", Command.used(p) == 10, Command.used(p));
-        p.getInventory().setItem(5, ItemStack.EMPTY);
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
-        Command.enforce(p);
-        check("command_capacity_drop_is_enforced", Command.used(p) == 8, Command.used(p));
+        p.setItemInHand(
+                InteractionHand.MAIN_HAND, new ItemStack(ModItems.SCHOOL_STAFFS.get(SpellSchools.School.SUMMON)));
+        check(
+                "summon_staff_has_the_normal_command_capacity",
+                Command.capacity(p) == 8 && Command.used(p) == 8,
+                Command.used(p));
         clearBonds();
         var dying = mob(EntityTypes.HUSK, 16, 10);
         SummonSpells.bindThrall(level, p, dying, false);
@@ -466,19 +457,6 @@ final class SelfTestPhaseSix {
                 Command.used(p) == 0
                         && p.getAttachedOrElse(ModData.BOUND_THRALLS, List.of()).isEmpty(),
                 Command.used(p));
-        var skeleton = SummonSpells.raiseBonecaller(p, Vec3.atBottomCenterOf(at.west(4)), level);
-        boolean temporary = skeleton != null
-                && SummonSpells.thrallOwner(skeleton) == p
-                && skeleton.getAttachedOrElse(ModData.RAISED_UNTIL, 0L) == level.getGameTime() + 600
-                && Command.used(p) == 2;
-        if (skeleton != null) {
-            skeleton.setAttached(ModData.RAISED_UNTIL, level.getGameTime());
-            SummonSpells.tickThralls();
-        }
-        check(
-                "bonecaller_raises_a_temporary_skeleton",
-                temporary && skeleton.isRemoved() && Command.used(p) == 0,
-                null);
         clearBonds();
         PlayerBonuses.apply(p);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));

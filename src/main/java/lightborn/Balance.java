@@ -28,7 +28,7 @@ public final class Balance {
     /** Each rank above I adds this much health and damage. */
     public static final double SPIRIT_RANK_BONUS = .2;
 
-    public static final int COMMAND_BASE = 8, COMMAND_BONE_STAFF = 2;
+    public static final int COMMAND_BASE = 8;
     public static final int COMMAND_WOLF = 1, COMMAND_THRALL = 2, COMMAND_GIANT = 4;
     public static final double REGIONAL_SPAWN_SHARE = .2, STALKER_REVEAL = 6, CAPTAIN_PULL = .9;
     public static final int FROSTBITE_TICKS = 100,

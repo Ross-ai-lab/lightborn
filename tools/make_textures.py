@@ -76,7 +76,7 @@ def item_model(name, parent):
     write_json(f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"lightborn:item/{name}"}})
 
 
-# Ten hand-drawn staffs. Letters: k outline, 1/2/3 shaft dark/mid/light, a/b/c metal dark/mid/light,
+# Hand-drawn staff sprites. Letters: k outline, 1/2/3 shaft dark/mid/light, a/b/c metal dark/mid/light,
 # g/h/i/w gem dark/mid/light/highlight, * soft glow (alpha), x/y/z extra (per staff), '.' empty.
 STAFF_ART = {
     "arcane_staff": [
@@ -206,22 +206,40 @@ STAFF_ART = {
         "ab..............",
     ],
     "summon_staff": [
-        "...........c....",
-        "..........cbc...",
-        ".........cbcba..",
-        ".........b.ghi..",
-        ".........a.gwi..",
-        ".........a.hhi..",
-        ".........a.bca..",
-        ".........baa....",
-        ".......32a......",
-        "......31a.......",
-        ".....32a........",
-        "....31a.........",
-        "...32a..........",
-        "..31a...........",
-        ".cba............",
-        "ab..............",
+        "..........xxxx..",
+        ".........xxxxxx.",
+        ".........xhxxhx.",
+        ".........xgxxgy.",
+        "..........xxxy..",
+        "..........yxyx..",
+        ".......xyy......",
+        ".......xy.......",
+        "......xy........",
+        ".....yx.........",
+        "....xyy.........",
+        "...xy...........",
+        "..xy............",
+        ".xy.............",
+        "yyy.............",
+        "yy..............",
+    ],
+    "creative_staff": [
+        ".........c....c.",
+        "........cb....bc",
+        "........b..w...b",
+        "........b.wih..b",
+        "........bkihgk.a",
+        ".........bkggkb.",
+        "........cbbaab..",
+        ".......3ab......",
+        "......31........",
+        ".....31.........",
+        "....31..........",
+        "...31...........",
+        "..31............",
+        ".31.............",
+        "b1..............",
+        "aa..............",
     ],
     "work_staff": [
         "........ccc.....",
@@ -280,24 +298,6 @@ STAFF_ART = {
         "ab..............",
     ],
     # Bone: knuckled bone shaft, a small skull with glowing eyes.
-    "bone_staff": [
-        "..........xxxx..",
-        ".........xxxxxx.",
-        ".........xhxxhx.",
-        ".........xgxxgy.",
-        "..........xxxy..",
-        "..........yxyx..",
-        ".......xyy......",
-        ".......xy.......",
-        "......xy........",
-        ".....yx.........",
-        "....xyy.........",
-        "...xy...........",
-        "..xy............",
-        ".xy.............",
-        "yyy.............",
-        "yy..............",
-    ],
 }
 
 wood = [(58, 38, 20), (112, 76, 42), (150, 108, 62)]
@@ -316,7 +316,9 @@ STAFF_PAL = {
     "hex_staff": ([(37, 17, 37), (76, 31, 63), (138, 67, 113)], [(54, 30, 54), (110, 65, 106), (188, 117, 167)], [(106, 20, 59), (172, 38, 97), (242, 101, 148), (255, 220, 222)], (242, 101, 148), {}),
     "travel_staff": ([(24, 41, 55), (44, 83, 114), (87, 139, 173)], [(49, 55, 72), (106, 133, 156), (186, 212, 216)], [(44, 101, 137), (80, 172, 195), (161, 228, 232), (233, 255, 251)], (161, 228, 232), {}),
     "form_staff": ([(64, 36, 20), (136, 82, 41), (205, 138, 76)], [(79, 50, 34), (142, 99, 62), (208, 158, 112)], [(109, 51, 34), (173, 85, 43), (239, 161, 86), (255, 229, 166)], (239, 161, 86), {}),
-    "summon_staff": ([(34, 34, 44), (63, 83, 92), (109, 143, 141)], [(40, 61, 63), (81, 113, 108), (171, 203, 179)], [(31, 120, 110), (71, 180, 157), (150, 235, 196), (231, 255, 220)], (150, 235, 196), {}),
+    "summon_staff": (wood, iron, [(120, 0, 0), (255, 60, 40), (255, 160, 120), (255, 255, 255)], (255, 80, 60),
+                   {"x": (232, 226, 200), "y": (176, 168, 138)}),
+    "creative_staff": (dark_wood, gold, [(110, 10, 20), (210, 40, 50), (255, 140, 130), (255, 230, 220)], (255, 90, 80), {}),
     "work_staff": ([(60, 34, 23), (104, 62, 35), (157, 102, 58)], [(63, 60, 58), (146, 139, 117), (220, 210, 169)], [(93, 63, 30), (166, 110, 49), (228, 172, 80), (253, 230, 171)], (228, 172, 80), {}),
     "diamond_storm_staff": ([(35, 28, 51), (67, 53, 96), (114, 95, 150)],
                             [(75, 38, 33), (164, 93, 58), (245, 177, 104)],
@@ -324,8 +326,6 @@ STAFF_PAL = {
                             (167, 190, 255), {}),
     "ice_staff": ([(30, 50, 79), (58, 98, 140), (132, 188, 215)], steel,
                   [(28, 108, 160), (57, 178, 218), (149, 236, 251), (233, 255, 255)], (154, 233, 255), {}),
-    "bone_staff": (wood, iron, [(120, 0, 0), (255, 60, 40), (255, 160, 120), (255, 255, 255)], (255, 80, 60),
-                   {"x": (232, 226, 200), "y": (176, 168, 138)}),
 }
 
 
@@ -1155,33 +1155,6 @@ def fire_staff():
     return sprite
 
 
-def restored_staffs():
-    staff_rows = {
-        "bonecallers_staff": [
-            "..........kkk...", ".........kwwkk..", ".........kwpwk..", ".........kppwk..",
-            "..........kwk...", "........kkwk....", ".......kwwk.....", "......kwwk......",
-            ".....kwwk.......", "....kwwk........", "...kwwk.........", "..kwwk..........",
-            ".kwwk...........", "kwwk............", "kkk.............", "................",
-        ],
-    }
-    colors = {
-        "bonecallers_staff": {"k": (37, 25, 44), "w": (217, 197, 154), "p": (164, 79, 206)},
-    }
-    for name, rows in staff_rows.items():
-        sprite = Image.new("RGBA", (16, 16))
-        for y, row in enumerate(rows):
-            for x, pixel in enumerate(row):
-                if pixel in colors[name]:
-                    color = colors[name][pixel]
-                    if pixel == "w" and (x + y) % 3 == 0:
-                        color = tuple(min(255, c + 33) for c in color)
-                    sprite.putpixel((x, y), color + (255,))
-        save(sprite, f"textures/item/{name}.png")
-        item_model(name, "minecraft:item/handheld")
-    save(fire_staff(), "textures/item/ashbringer.png")
-    item_model("ashbringer", "minecraft:item/handheld")
-
-
 def eclipse_tome():
     eclipse = ((40, 26, 71), (160, 111, 217), (239, 217, 255), [".##..", "#o...", "#o...", "#o...", ".##.."])
     save(tome(*eclipse), "textures/item/tome_eclipse.png")
@@ -1437,7 +1410,8 @@ def merged_monsters(zf):
 def main():
     with zipfile.ZipFile(JAR) as zf:
         phase6_assets(zf)
-        restored_staffs()
+        save(fire_staff(), "textures/item/ashbringer.png")
+        item_model("ashbringer", "minecraft:item/handheld")
         eclipse_tome()
         spirit_wolf(zf)
         spawn_eggs(zf)

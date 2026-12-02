@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -20,7 +19,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 
 /** Persistent shared capacity. Unloaded companions still reserve their place. */
 public final class Command {
@@ -43,14 +41,7 @@ public final class Command {
     }
 
     public static int capacity(Player p) {
-        boolean bone = isBone(p.getMainHandItem()) || isBone(p.getOffhandItem());
-        for (int i = 0; i < p.getInventory().getContainerSize() && !bone; i++)
-            bone = isBone(p.getInventory().getItem(i));
-        return Balance.COMMAND_BASE + (bone ? Balance.COMMAND_BONE_STAFF : 0);
-    }
-
-    private static boolean isBone(ItemStack stack) {
-        return BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(ModItems.id("bone_staff"));
+        return Balance.COMMAND_BASE;
     }
 
     private static Entity find(ServerPlayer p, UUID id) {
@@ -126,10 +117,6 @@ public final class Command {
                 : p.getAttachedOrElse(ModData.COMMAND_ROSTER, List.<Bond>of()).stream()
                         .mapToInt(Bond::cost)
                         .sum();
-    }
-
-    static boolean hasRoom(ServerPlayer p, int cost) {
-        return used(p) + cost <= capacity(p);
     }
 
     static void relink(ServerPlayer p, Mob converted) {

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "lightborn:item/bone_staff"
+    "layer0": "lightborn:item/creative_staff"
   }
 }

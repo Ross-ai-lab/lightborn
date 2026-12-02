@@ -1359,8 +1359,8 @@ fraction.
 
 Thralls and souls persist with the world, as do spirit wolves while their owner keeps the tome equipped.
 All share one Command budget of 8: a spirit wolf uses 1, an
-ordinary thrall 2, a giant 4, a soul as many as its book slots (so a full book always fits). Spirit Wolves still maintains a pack of two. Carrying a Bone Staff adds 2 (one bonus, no stacking). The carried bonus stays active while eating or using
-another tool or weapon; storing or dropping the staff removes it. Unloaded companions keep their reserved cost. A new
+ordinary thrall 2, a giant 4, a soul as many as its book slots (so a full book always fits). Spirit Wolves maintains a
+pack of two. Unloaded companions keep their reserved cost. A new
 binding releases the oldest thrall as needed, preserving the two spirit wolves where possible; a released soul
 fades. Losing capacity sheds excess thralls as well. The Giant Golem has a separate slot and uses no Command.
 Ownership and Command reservations survive zombie conversion,
@@ -1522,15 +1522,15 @@ material was eligible. The current rules use the single tier-based gear roll.
   leather, copper, gold: crafted, never dropped), 2 Iron (iron and chainmail), 3 Diamond, 4
   Netherite. Rarity (Uncommon, Rare, Legendary, Mythic: 1, 2, 3, 4 bonus stats) is a second scale on top. The Dragon's
   Light gear is always the tier of its holder's best ore.
-  **School staffs** take 80% of staff drops in Iron, Diamond and Netherite, split evenly among the
-  same 12 schools at every tier (6⅔% per school). Material sets the base stats and rarity adds normal affixes.
+  **School staffs** take all staff drops in Iron, Diamond and Netherite, split evenly among the
+  same 12 schools at every tier (8⅓% per school). Material sets the base stats and rarity adds normal affixes.
   Each school staff gives its full signature bonus from Basic through Mythic. Work costs 25% less mana for its
   spells. Travel's spell cooldowns are 25% shorter. Arcane, Fire, Storm, Frost, Earth, Nature, Light, Hex, Form and
   Summon give +25% spell damage in their schools, including spell upgrades that deal damage. Fire also covers
   Incinerate, Fire Infusion and Blaze Form's fireballs, and Ice covers Ice Crystal's Shard Burst.
-  Bone Staff and Bonecaller's Staff take 10% each at every material. The Chest of Light shop rotates school staffs
-  daily at its weekly rarity and the buyer's material cap. Older saves discard Thornwood Staff, Apprentice Staff,
-  Adept Staff, Archmage Staff and Storm Rod when loaded.
+  The Chest of Light shop rotates school staffs daily at its weekly rarity and the buyer's material cap. Older
+  saves discard Bone Staff, Bonecaller's Staff, Thornwood Staff, Apprentice Staff, Adept Staff, Archmage Staff and
+  Storm Rod when loaded.
   **Every staff must look epic** (owner, 2026-12-02). Draw a distinct silhouette for each with a strong focal point.
   Check the head and key details in first person and at hotbar size. Give the Light Staff luminous ivory and gold,
   and make the Fire Staff read as flame through its shape as well as its colours.

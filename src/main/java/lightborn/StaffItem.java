@@ -3,7 +3,6 @@ package lightborn;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -60,11 +59,6 @@ public class StaffItem extends Item {
                             "tooltip.lightborn.staff." + school.name().toLowerCase(java.util.Locale.ROOT),
                             Math.round(100 * ModItems.SCHOOL_STAFF_BONUS))
                     .withStyle(ChatFormatting.DARK_GREEN));
-        if (stack.is(ModItems.BONECALLERS_STAFF))
-            out.accept(Component.literal("15% of kills summon a skeleton for 30 s when Command has room")
-                    .withStyle(ChatFormatting.DARK_GREEN));
-        if (BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(ModItems.id("bone_staff")))
-            out.accept(Component.literal("While carried: +2 Command").withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 
     @Override

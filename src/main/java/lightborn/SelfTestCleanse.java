@@ -544,13 +544,15 @@ final class SelfTestCleanse {
                 "thornwood_staff",
                 "archmage_staff",
                 "adept_staff",
-                "apprentice_staff"));
+                "apprentice_staff",
+                "bone_staff",
+                "bonecallers_staff"));
         for (String retired : BossKind.RETIRED_IDS) {
             removed.add(retired + "_head");
             removed.add(retired + "_spawn_egg");
         }
         check(
-                "retired_boss_items_are_unregistered",
+                "retired_items_are_unregistered",
                 removed.stream().noneMatch(id -> BuiltInRegistries.ITEM.containsKey(ModItems.id(id))),
                 removed);
         var ops = level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
@@ -564,17 +566,17 @@ final class SelfTestCleanse {
                  {"id":"lightborn:adept_staff","count":1},
                  {"id":"lightborn:apprentice_staff","count":1},
                  {"item":{"id":"minecraft:oak_log","count":1},"quantity":80},
+                 {"item":{"id":"lightborn:bone_staff","count":1},"quantity":1},
                  {"id":"lightborn:bonecallers_staff","count":1},
                  {"item":{"id":"lightborn:ashbringer","count":1},"quantity":1}]
                 """);
         var remaining = ModData.CHEST_STORAGE_CODEC.parse(ops, encoded).result().orElse(List.of());
         check(
                 "old_chest_storage_drops_removed_boss_items_and_keeps_other_stacks",
-                remaining.size() == 3
+                remaining.size() == 2
                         && remaining.getFirst().is(Items.OAK_LOG)
                         && remaining.getFirst().getCount() == 80
-                        && remaining.get(1).is(ModItems.BONECALLERS_STAFF)
-                        && remaining.get(2).is(ModItems.FIRE_STAFF),
+                        && remaining.get(1).is(ModItems.FIRE_STAFF),
                 remaining);
     }
 
@@ -587,6 +589,7 @@ final class SelfTestCleanse {
                     {Inventory:[
                       {Slot:0b,id:"lightborn:storm_staff",count:1},
                       {Slot:1b,id:"lightborn:diamond_storm_staff",count:1},
+                      {Slot:4b,id:"lightborn:bone_staff",count:1},
                       {Slot:2b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[
                         {slot:0,item:{id:"lightborn:storm_staff",count:1}},
                         {slot:1,item:{id:"minecraft:diamond",count:4}}
@@ -596,6 +599,7 @@ final class SelfTestCleanse {
                       ]}}
                     ],EnderItems:[
                       {Slot:0b,id:"lightborn:storm_staff",count:1},
+                      {Slot:2b,id:"lightborn:bonecallers_staff",count:1},
                       {Slot:1b,id:"minecraft:emerald",count:2}
                     ]}
                     """);
@@ -618,11 +622,13 @@ final class SelfTestCleanse {
                 .itemCopies()
                 .toList();
         check(
-                "old_storm_rod_drops_from_player_and_ender_chest_inventories",
+                "retired_staffs_leave_loaded_player_and_ender_chest_inventories",
                 inventory.getItem(0).isEmpty()
                         && inventory.getItem(1).is(ModItems.STORM_STAFF)
+                        && inventory.getItem(4).isEmpty()
                         && enderChest.getItem(0).isEmpty()
                         && enderChest.getItem(1).is(Items.EMERALD)
+                        && enderChest.getItem(2).isEmpty()
                         && enderChest.getItem(1).getCount() == 2,
                 inventory.getItem(0) + " / " + enderChest.getItem(0));
         check(

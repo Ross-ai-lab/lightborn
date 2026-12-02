@@ -151,6 +151,7 @@ public class VisualTest implements FabricClientGameTest {
             "storm_staff",
             "school_staffs",
             "epic_staffs",
+            "staff_repairs",
             "tooltips",
             "meteor",
             "ore_sight",
@@ -2023,8 +2024,11 @@ public class VisualTest implements FabricClientGameTest {
                         "The Spirit Wolves remained after unequipping their tome");
             }
 
-            if (scene("epic_staffs")) {
-                for (String id : List.of("ashbringer", "light_staff")) {
+            if (scene("epic_staffs") || scene("staff_repairs")) {
+                var staffs = new ArrayList<String>();
+                if (scene("epic_staffs")) staffs.addAll(List.of("ashbringer", "light_staff"));
+                if (scene("staff_repairs")) staffs.addAll(List.of("creative_staff", "summon_staff"));
+                for (String id : staffs) {
                     fresh(ctx, sp, 6000, false);
                     sp.getServer().runOnServer(server -> {
                         var item = BuiltInRegistries.ITEM.getValue(Identifier.parse("lightborn:" + id));

@@ -98,8 +98,6 @@ public final class Sources {
         if (item == ModItems.STARTER_STAFF) return Component.literal("Your first staff, given at the start");
         if (ModItems.staffSchool(item) != null)
             return Component.literal("Dropped by monsters in the shared Iron, Diamond and Netherite staff pool");
-        if (item == ModItems.BONECALLERS_STAFF || item == ModItems.BONE_STAFF)
-            return Component.literal("Dropped by monsters as Iron, Diamond or Netherite staff loot");
         if (ModItems.SPECIALIST_TIER.containsKey(item))
             return Component.literal("Dropped by monsters, in place of some " + word(ModItems.SPECIALIST_TIER.get(item))
                     + " staffs; sold in the shop");

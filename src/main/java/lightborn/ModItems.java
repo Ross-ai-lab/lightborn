@@ -9,8 +9,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
-import net.minecraft.ChatFormatting;
-import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,7 +20,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -87,7 +84,7 @@ public final class ModItems {
     private static final double[] STAFF_POWER = {0.075, 0.125, 0.20};
     private static final double[] STAFF_MANA = {0, 10, 15};
     private static final Set<Item> STAFFS = new HashSet<>();
-    public static Item ICE_STAFF, BONE_STAFF, BONECALLERS_STAFF, FIRE_STAFF, STORM_STAFF;
+    public static Item ICE_STAFF, FIRE_STAFF, STORM_STAFF;
     static final double SCHOOL_STAFF_BONUS = .25;
     private static final String STAFF_MATERIAL = "lightborn_staff_material";
     static final Map<SpellSchools.School, Item> SCHOOL_STAFFS = new EnumMap<>(SpellSchools.School.class);
@@ -97,79 +94,16 @@ public final class ModItems {
         return STAFF_SCHOOLS.get(item);
     }
 
-    /**
-     * Specialist staffs (owner, 2026-11-09): a little stronger than their
-     * tier's plain staff and carrying a signature stat or spell effect.
-     */
-    public record Specialist(
-            String name,
-            Tier tier,
-            double power,
-            double mana,
-            Holder<Attribute> stat,
-            double value,
-            AttributeModifier.Operation op,
-            String text,
-            SpellSchools.School school) {
-        Specialist(
-                String name,
-                Tier tier,
-                double power,
-                double mana,
-                Holder<Attribute> stat,
-                double value,
-                AttributeModifier.Operation op,
-                String text) {
-            this(name, tier, power, mana, stat, value, op, text, null);
-        }
+    private record SchoolStaffSpec(String name, Tier tier, double power, double mana, SpellSchools.School school) {}
+
+    private static SchoolStaffSpec schoolStaff(String name, SpellSchools.School school) {
+        return new SchoolStaffSpec(name, Tier.IRON, .10, 0, school);
     }
 
-    private static Specialist schoolStaff(String name, SpellSchools.School school) {
-        return new Specialist(name, Tier.IRON, .10, 0, null, 0, AttributeModifier.Operation.ADD_VALUE, "", school);
-    }
-
-    public static final List<Specialist> SPECIALISTS = List.of(
-            new Specialist(
-                    "bone_staff",
-                    Tier.DIAMOND,
-                    0.15,
-                    10,
-                    ModAttributes.LIFE_LEECH,
-                    0.04,
-                    AttributeModifier.Operation.ADD_VALUE,
-                    "+4% Life Leech"),
-            new Specialist(
-                    "ice_staff",
-                    Tier.DIAMOND,
-                    .15,
-                    10,
-                    null,
-                    0,
-                    AttributeModifier.Operation.ADD_VALUE,
-                    "",
-                    SpellSchools.School.FROST),
-            new Specialist(
-                    "bonecallers_staff", Tier.DIAMOND, .175, 0, null, 0, AttributeModifier.Operation.ADD_VALUE, ""),
-            new Specialist(
-                    "ashbringer",
-                    Tier.DIAMOND,
-                    .30,
-                    0,
-                    null,
-                    0,
-                    AttributeModifier.Operation.ADD_VALUE,
-                    "",
-                    SpellSchools.School.FIRE),
-            new Specialist(
-                    "diamond_storm_staff",
-                    Tier.DIAMOND,
-                    .15,
-                    10,
-                    null,
-                    0,
-                    AttributeModifier.Operation.ADD_VALUE,
-                    "",
-                    SpellSchools.School.STORM),
+    private static final List<SchoolStaffSpec> SCHOOL_SPECS = List.of(
+            new SchoolStaffSpec("ice_staff", Tier.DIAMOND, .15, 10, SpellSchools.School.FROST),
+            new SchoolStaffSpec("ashbringer", Tier.DIAMOND, .30, 0, SpellSchools.School.FIRE),
+            new SchoolStaffSpec("diamond_storm_staff", Tier.DIAMOND, .15, 10, SpellSchools.School.STORM),
             schoolStaff("arcane_staff", SpellSchools.School.ARCANE),
             schoolStaff("earth_staff", SpellSchools.School.EARTH),
             schoolStaff("nature_staff", SpellSchools.School.NATURE),
@@ -216,10 +150,9 @@ public final class ModItems {
                         Items.NETHERITE_LEGGINGS,
                         Items.NETHERITE_BOOTS));
 
-        for (Specialist sp : SPECIALISTS) {
+        for (SchoolStaffSpec sp : SCHOOL_SPECS) {
             int i = sp.tier().ordinal();
-            boolean formerTrophy =
-                    sp.name().equals("bonecallers_staff") || sp.name().equals("ashbringer");
+            boolean formerTrophy = sp.name().equals("ashbringer");
             var mods = ItemAttributeModifiers.builder()
                     .add(
                             Attributes.ATTACK_DAMAGE,
@@ -245,29 +178,18 @@ public final class ModItems {
                             new AttributeModifier(
                                     id("staff_max_mana"), sp.mana(), AttributeModifier.Operation.ADD_VALUE),
                             EquipmentSlotGroup.MAINHAND);
-            if (sp.stat() != null)
-                mods.add(
-                        sp.stat(),
-                        new AttributeModifier(id("staff_signature"), sp.value(), sp.op()),
-                        EquipmentSlotGroup.MAINHAND,
-                        ItemAttributeModifiers.Display.override(
-                                Component.literal(sp.text()).withStyle(ChatFormatting.DARK_GREEN)));
             Item.Properties props = new Item.Properties()
                     .stacksTo(1)
                     .attributes(mods.build())
-                    .rarity(formerTrophy ? Rarity.EPIC : i >= 3 ? Rarity.RARE : Rarity.UNCOMMON);
+                    .rarity(formerTrophy ? Rarity.EPIC : Rarity.UNCOMMON);
             if (formerTrophy || i >= 2) props.fireResistant();
             Item staff = register(sp.name(), StaffItem::new, props);
             STAFFS.add(staff);
             SPECIALIST_TIER.put(staff, sp.tier());
-            if (sp.school() != null) {
-                SCHOOL_STAFFS.put(sp.school(), staff);
-                STAFF_SCHOOLS.put(staff, sp.school());
-            }
+            SCHOOL_STAFFS.put(sp.school(), staff);
+            STAFF_SCHOOLS.put(staff, sp.school());
             switch (sp.name()) {
                 case "ice_staff" -> ICE_STAFF = staff;
-                case "bone_staff" -> BONE_STAFF = staff;
-                case "bonecallers_staff" -> BONECALLERS_STAFF = staff;
                 // Keep the item ID so a saved Ashbringer still decodes as Fire Staff.
                 case "ashbringer" -> FIRE_STAFF = staff;
                 case "diamond_storm_staff" -> STORM_STAFF = staff;

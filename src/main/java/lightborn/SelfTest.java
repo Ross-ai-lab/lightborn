@@ -278,16 +278,16 @@ final class SelfTest {
                         .add(LootRoller.rarity(stack));
             }
             results.put(material, schoolRolls);
-            complete &= Math.abs(schoolRolls - sample * .8) < sample * .04;
+            complete &= schoolRolls == sample;
             for (var school : SpellSchools.School.values()) {
-                complete &= Math.abs(counts.getOrDefault(school, 0) - sample / 15.0) < sample * .025
+                complete &= Math.abs(counts.getOrDefault(school, 0) - sample / 12.0) < sample * .025
                         && rarities.getOrDefault(school, EnumSet.noneOf(LootRoller.Rarity.class))
                                         .size()
                                 == LootRoller.Rarity.values().length;
             }
         }
         check(
-                "school_staffs_share_eighty_percent_at_all_materials_and_rarities",
+                "school_staffs_take_all_rolls_at_all_materials_and_rarities",
                 complete && ModItems.SCHOOL_STAFFS.size() == 12,
                 results + " of " + sample + " rolls per tier");
         check(
@@ -490,7 +490,7 @@ final class SelfTest {
         check(
                 "items_registered",
                 count
-                        == 39
+                        == 37
                                 + BossHeads.BLOCKS.size()
                                 + Spell.values().length
                                 + ModEntities.EGGS.size() /* + the Spellstone, Dark Shard Ore, Spark Ore */,
