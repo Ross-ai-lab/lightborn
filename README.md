@@ -1207,6 +1207,8 @@ survives reconnects and respawns. You can switch away from your staff once the R
 to arm it boosts the blast by 25%. Undying totems and active Rewind resolve first. The Rose doesn't trigger on
 void damage or `/kill`.
 
+Second Breath raises the survival health from 3 hearts to 5.
+
 A flare, expanding shockwave and rose-shaped smoke plume mark the blast. It deals up to 100 damage at neutral Spell
 Power, falling to 50 at the edge of its 40-block radius, and throws surviving monsters back. An 18-power explosion
 breaks nearby terrain outside wards. Inside a ward, only the save and visuals apply. The save clears fire and grants
@@ -1215,12 +1217,18 @@ breaks nearby terrain outside wards. Inside a ward, only the save and visuals ap
 ### 100-Type Guanyin Bodhisattva
 
 A Mythic Light spell inspired by Netero's golden guardian. Hold staff right-click or the tome's Spellstone key to
-channel for up to 4 seconds. The caster stays in place on the ground or in midair and can turn to aim. Releasing
-the input, switching away from the staff or tome, or running out of mana ends the channel. Base cost is 22 mana to
-begin and 10 per palm. The 30-second base cooldown starts at the cast. A seated golden figure with ten articulated
-arms rises behind the caster. After a short windup, one palm at a time strikes the aim point, up to 18 blocks away,
-about twice a second. Each lands for 14 damage at neutral Spell Power within 2.8 blocks of impact. Palms light the
-impact site and respect intervening blocks and wards. The Light Staff boosts the strikes by 25%.
+channel with no time limit or cooldown. The caster stays in place on the ground or in midair and can turn to aim.
+Releasing the input, switching away from the staff or tome, or running out of mana ends the channel.
+
+A seated golden figure with ten articulated arms rises behind the caster. The first palm launches after 3 seconds.
+The gap between palms starts at 0.9 seconds and shrinks over 6 seconds to 0.1 seconds, with multiple palms in flight
+at full speed. Palms strike up to 18 blocks away for 7 damage at neutral Spell Power within 2.8 blocks of impact.
+They light the impact site and respect intervening blocks and wards. The Light Staff boosts damage by 25%.
+
+Base cost is 10 mana to begin, 5 per second while channeling, and 1 per palm. The full-speed barrage spends
+15 mana per second before regeneration. Steady Prayer cuts upkeep to 4 per second, Quickening Hands shortens the
+ramp to 4.5 seconds, Centered Breath cuts the palm cost to 0.75, and Hundred Hands raises the peak to 20 palms a
+second. These upgrades occupy the existing branches so purchased choices carry over.
 
 ### Eye of Winter, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Spark, Frostbolt, and Ember Fusillade
 

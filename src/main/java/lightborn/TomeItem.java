@@ -142,11 +142,17 @@ public class TomeItem extends Item {
         double cooldown = spell.cooldownTicks
                 * Math.max(.1, 1 + SpellUpgrades.total(spell, chosen, SpellUpgrades.Stat.COOLDOWN))
                 / 20.0;
-        String cooldownText = spell == Spell.POOR_MANS_ROSE
-                ? "8 min cooldown"
-                : trim(Math.round(cooldown * 100) / 100.0) + " s base cooldown";
-        out.accept(Component.literal(trim(Math.round(mana * 10) / 10.0) + " mana  ·  " + cooldownText)
-                .withStyle(ChatFormatting.BLUE));
+        String manaText = trim(Math.round(mana * 10) / 10.0) + " mana";
+        String costLine = switch (spell) {
+            case GUANYIN -> manaText + " to start  ·  No cooldown";
+            case POOR_MANS_ROSE -> manaText + "  ·  8 min cooldown";
+            default -> manaText + "  ·  " + trim(Math.round(cooldown * 100) / 100.0) + " s base cooldown";
+        };
+        out.accept(Component.literal(costLine).withStyle(ChatFormatting.BLUE));
+        if (spell == Spell.GUANYIN)
+            out.accept(Component.literal(
+                            Guanyin.UPKEEP_PER_SECOND + " mana/s  ·  " + Guanyin.PALM_MANA + " mana per palm (base)")
+                    .withStyle(ChatFormatting.BLUE));
         TomeAwakening.tooltip(stack, out);
         SpellUpgrades.tooltip(stack, out);
         out.accept(Component.literal(

@@ -1053,13 +1053,13 @@ public enum Spell {
     GUANYIN(
             "100-Type Guanyin Bodhisattva",
             "minecraft:totem_of_undying",
-            22,
-            30 * 20,
-            28,
+            10,
+            0,
+            14,
             5,
             true,
-            "Hold to summon a golden guardian for up to 4 seconds. Its palms strike where you aim for 10 mana each."
-                    + " You remain still even in midair. Release to move.",
+            "Hold to summon a golden guardian. The first palm launches after 3 seconds, then the barrage quickens."
+                    + " You stay still, even in midair, until you release or run out of mana.",
             Kind.ATTACK);
 
     /** What a spell is primarily for. Some defensive spells retaliate with damage. */

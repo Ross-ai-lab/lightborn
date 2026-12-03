@@ -1328,7 +1328,7 @@ public final class SpellUpgrades {
                 Spell.POOR_MANS_ROSE,
                 u("Hotter Bloom", "+20% blast damage.", POWER, .20),
                 u("Wider Shockwave", "+25% blast radius.", AREA, .25),
-                perk("Second Breath", "Survive with 5 hearts."),
+                perk("Second Breath", "Survive with 5 hearts instead of 3."),
                 perk("Afterburn", "Monsters hit burn for 5 seconds."),
                 perk("Concussive Force", "The shockwave throws monsters 50% harder."),
                 perk("Ember Shield", "Your resistance lasts 4 seconds."),
@@ -1338,14 +1338,14 @@ public final class SpellUpgrades {
         spell(
                 Spell.GUANYIN,
                 u("Heavier Palms", "+20% damage per palm.", POWER, .20),
-                u("Faster Prayer", "20% shorter cooldown.", COOLDOWN, -.20),
+                perk("Steady Prayer", "Channel upkeep falls from 5 to 4 mana per second."),
                 u("Wider Impact", "+25% palm impact radius.", AREA, .25),
-                u("Longer Vigil", "Channel up to 1 second longer.", DURATION, .25),
+                perk("Quickening Hands", "Reach full strike speed in 4.5 seconds after the first palm."),
                 u("Farther Reach", "Aim 25% farther.", REACH, .25),
-                perk("Centered Breath", "Each palm costs 8 mana."),
-                perk("Hundred Hands", "The guardian attacks 25% more often."),
+                perk("Centered Breath", "Each palm costs 0.75 mana."),
+                perk("Hundred Hands", "At full speed, the guardian strikes up to 20 times a second."),
                 perk("Weight of Heaven", "Palm hits inflict Slowness II for 3 seconds."),
-                perk("Luminous Mercy", "Each palm that hits restores half a heart."));
+                perk("Luminous Mercy", "Palm hits restore half a heart, up to twice per second."));
     }
 
     private static void eighthShelf() {

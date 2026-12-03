@@ -29,7 +29,7 @@ final class GuanyinFigure {
                     SpellKit.effectItem(level, mark, Items.GOLD_INGOT, "guanyin_palm")));
     }
 
-    void render(Vec3 mark, float yaw, int age, int attacking, Vec3 impact, int strikeAge, int strikeTicks) {
+    void render(Vec3 mark, float yaw, long age, Guanyin.Palm[] palms) {
         float heading = (float) Math.toRadians(-yaw);
         Vec3 forward = new Vec3(Math.sin(heading), 0, Math.cos(heading));
         Vec3 right = new Vec3(forward.z, 0, -forward.x);
@@ -55,16 +55,20 @@ final class GuanyinFigure {
             Vec3 wrist = elbow.add(outward.scale((1.56 + row * .085) * rise)).add(forward.scale(.54 * rise));
             float palmSize = rise * 1.35f;
             Quaternionf hand = new Quaternionf().rotationY(heading).rotateZ((float) (side * (-.86 + row * .21)));
-            if (i == attacking && strikeAge < strikeTicks + 4) {
+            Guanyin.Palm strike = palms[i];
+            if (strike != null) {
+                long strikeAge = age - strike.launch();
+                int strikeTicks = Guanyin.STRIKE_TICKS;
                 double extend = strikeAge <= strikeTicks
                         ? 1 - Math.pow(1 - strikeAge / (double) strikeTicks, 2)
-                        : 1 - (strikeAge - strikeTicks) / 4.0;
+                        : 1 - (strikeAge - strikeTicks) / (double) Guanyin.RECOVERY_TICKS;
+                Vec3 impact = strike.point();
                 Vec3 thrust = impact.subtract(wrist).normalize();
                 wrist = wrist.lerp(impact.subtract(thrust.scale(.68)), extend);
                 elbow = elbow.lerp(shoulder.lerp(wrist, .53).add(0, .8, 0), extend);
                 palmSize += (float) (extend * 1.1);
                 hand.slerp(turn(thrust), (float) extend);
-                if (strikeAge > 0 && strikeAge <= strikeTicks) SpellKit.line(level, elbow, wrist, Guanyin.GOLD, .7);
+                if (strikeAge == 1 || strikeAge == strikeTicks) SpellKit.line(level, elbow, wrist, Guanyin.GOLD, .7);
             }
             Arm arm = arms.get(i);
             segment(arm.upper(), shoulder, elbow, .69f * rise);

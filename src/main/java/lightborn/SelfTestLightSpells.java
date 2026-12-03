@@ -51,6 +51,10 @@ final class SelfTestLightSpells {
         var far = tough(8, 5);
         var stone = new ItemStack(Spellstone.ITEM);
         var tome = new ItemStack(ModItems.TOMES.get(Spell.GUANYIN));
+        var crit = caster.getAttribute(ModAttributes.SPELL_CRIT);
+        var noCrit = ModItems.id("selftest_guanyin_no_crit");
+        crit.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                noCrit, -1, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
         try {
             Spellstone.store(stone, java.util.List.of(ItemStack.EMPTY, tome));
             caster.setItemInHand(InteractionHand.OFF_HAND, stone);
@@ -63,16 +67,27 @@ final class SelfTestLightSpells {
                     "guanyin_prevents_motion_and_gravity",
                     started && caster.position().equals(mark) && caster.getGravity() == 0 && !caster.isNoGravity(),
                     caster.position());
-            for (int i = 0; i < 13; i++) {
-                Spellstone.cast(caster, 1, Spellstone.HOLD_GUANYIN);
-                Guanyin.tick();
-            }
+            holdGuanyin(59);
+            boolean windup = near.getHealth() == near.getMaxHealth() && Progression.mana(caster) == 76;
+            holdGuanyin(1);
+            check(
+                    "guanyin_first_launch_at_three_seconds",
+                    windup && Progression.mana(caster) == 74 && near.getHealth() == near.getMaxHealth(),
+                    Progression.mana(caster));
+            holdGuanyin(4);
             check(
                     "guanyin_palm_strikes_where_aimed_and_pays_mana",
-                    near.getHealth() < near.getMaxHealth()
-                            && far.getHealth() == far.getMaxHealth()
-                            && Progression.mana(caster) == 68,
+                    near.getHealth() == 493 && far.getHealth() == far.getMaxHealth() && Progression.mana(caster) == 73,
                     near.getHealth() + "/" + far.getHealth() + ", mana " + Progression.mana(caster));
+            Progression.setMana(caster, 100);
+            holdGuanyin(126);
+            float beforeFlurry = near.getHealth();
+            Progression.setMana(caster, 100);
+            holdGuanyin(10);
+            check(
+                    "guanyin_channels_past_old_limit_and_ramps_to_ten_palms_per_second",
+                    Guanyin.locked(caster) && beforeFlurry - near.getHealth() == 35,
+                    beforeFlurry - near.getHealth());
             Spellstone.cast(caster, 1, Spellstone.END_GUANYIN);
             check(
                     "guanyin_release_restores_gravity_and_retires_figure",
@@ -88,9 +103,27 @@ final class SelfTestLightSpells {
                                                     .getPath()
                                                     .startsWith("guanyin_")),
                     null);
+            Progression.setMana(caster, 100);
+            Spellstone.cast(caster, 1, Spellstone.BEGIN_GUANYIN);
+            check(
+                    "guanyin_can_recast_without_cooldown",
+                    Guanyin.locked(caster)
+                            && Progression.mana(caster) == 90
+                            && !caster.getCooldowns().isOnCooldown(tome),
+                    null);
+            Progression.setMana(caster, 0);
+            holdGuanyin(1);
+            check("guanyin_ends_when_mana_runs_out", !Guanyin.locked(caster) && caster.getGravity() > 0, null);
         } finally {
-            caster.getCooldowns().removeCooldown(caster.getCooldowns().getCooldownGroup(tome));
+            crit.removeModifier(noCrit);
             clean();
+        }
+    }
+
+    private static void holdGuanyin(int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            Spellstone.cast(caster, 1, Spellstone.HOLD_GUANYIN);
+            Guanyin.tick();
         }
     }
 

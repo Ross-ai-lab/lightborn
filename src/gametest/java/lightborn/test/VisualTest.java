@@ -1903,8 +1903,18 @@ public class VisualTest implements FabricClientGameTest {
                                 && spellDisplayCount(mc, "guanyin_palm") == 10),
                         "Guanyin's body and all ten palms must be visible to the client");
                 ctx.takeScreenshot("lightborn_guanyin_guardian");
-                ctx.waitTicks(9);
-                ctx.takeScreenshot("lightborn_guanyin_strike");
+                ctx.waitTicks(56);
+                ctx.takeScreenshot("lightborn_guanyin_first_strike");
+                ctx.waitTicks(124);
+                Soft.require(
+                        sp.getServer().computeOnServer(server -> {
+                            ServerPlayer p = player(server);
+                            return lightborn.Guanyin.locked(p)
+                                    && p.position().distanceToSqr(anchor) < 1e-4
+                                    && !p.getCooldowns().isOnCooldown(p.getOffhandItem());
+                        }),
+                        "Guanyin must stay active and suspended through the full barrage");
+                ctx.takeScreenshot("lightborn_guanyin_barrage");
                 ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
                 ctx.getInput().releaseKey(o -> o.keyUp);
                 ctx.getInput().releaseKey(o -> o.keyJump);

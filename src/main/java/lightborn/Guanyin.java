@@ -34,8 +34,9 @@ public final class Guanyin {
             ModData.id("guanyin_channel"),
             builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
     private static final Map<ServerPlayer, Channel> CHANNELS = new IdentityHashMap<>();
-    private static final int WINDUP = 8, STRIKE_TICKS = 4, KEY_TIMEOUT = 12;
-    static final int PALM_MANA = 10;
+    private static final int WINDUP = 60, KEY_TIMEOUT = 12;
+    static final int STRIKE_TICKS = 4, RECOVERY_TICKS = 4;
+    static final int UPKEEP_PER_SECOND = 5, PALM_MANA = 1;
     static final DustParticleOptions GOLD = new DustParticleOptions(0xFFCF56, 1.25f);
     static final DustParticleOptions WHITE_GOLD = new DustParticleOptions(0xFFF4B5, 1.45f);
 
@@ -89,19 +90,21 @@ public final class Guanyin {
         CHANNELS.clear();
     }
 
-    private record Palm(int arm, int launch, Vec3 point) {}
+    record Palm(long launch, Vec3 point) {}
 
     private static final class Channel {
         final ServerPlayer player;
         final ServerLevel level;
         final Vec3 mark;
         final double damage, reach, radius;
-        final int length, interval, mana;
+        final int rampTicks, shortestInterval;
+        final float upkeep, palmMana;
         final boolean slow, heal;
         final CastContext.Cast cast;
         final GuanyinFigure figure;
-        int age, slot, lastHeld, nextArm;
-        Palm palm;
+        final Palm[] palms = new Palm[GuanyinFigure.ARMS];
+        long age, lastHeld, nextStrike = WINDUP, nextHeal, nextImpactFx, nextSweepFx;
+        int slot, nextArm;
 
         Channel(ServerPlayer player, double damage) {
             this.player = player;
@@ -110,9 +113,10 @@ public final class Guanyin {
             this.damage = damage;
             reach = SpellUpgrades.scale(GUANYIN, REACH, 18);
             radius = SpellUpgrades.scale(GUANYIN, AREA, 2.8);
-            length = SpellUpgrades.scaleInt(GUANYIN, DURATION, 80);
-            interval = perk("Hundred Hands") ? 8 : 10;
-            mana = perk("Centered Breath") ? 8 : PALM_MANA;
+            rampTicks = perk("Quickening Hands") ? 90 : 120;
+            shortestInterval = perk("Hundred Hands") ? 1 : 2;
+            upkeep = (perk("Steady Prayer") ? 4 : UPKEEP_PER_SECOND) / 5f;
+            palmMana = perk("Centered Breath") ? .75f : PALM_MANA;
             slow = perk("Weight of Heaven");
             heal = perk("Luminous Mercy");
             cast = CastContext.current();
@@ -134,45 +138,55 @@ public final class Guanyin {
         }
 
         boolean tick() {
-            if (++age >= length
-                    || !player.isAlive()
+            if (!player.isAlive()
                     || player.isRemoved()
                     || player.isSpectator()
                     || player.isPassenger()
                     || player.level() != level
                     || player.position().distanceToSqr(mark) > 4
                     || !held()) return true;
+            age++;
+            boolean striking = age == nextStrike;
             if (player.position().distanceToSqr(mark) > 1e-4) {
                 player.connection.teleport(mark.x, mark.y, mark.z, player.getYRot(), player.getXRot());
             }
             player.setDeltaMovement(Vec3.ZERO);
             player.resetFallDistance();
-            if (palm != null && age == palm.launch() + STRIKE_TICKS) {
-                if (!WardCombat.inside(player)) impact(palm.point());
+            for (int i = 0; i < palms.length; i++) {
+                Palm palm = palms[i];
+                if (palm == null) continue;
+                long flight = age - palm.launch();
+                if (flight == STRIKE_TICKS && !WardCombat.inside(player)) impact(palm.point());
+                if (flight >= STRIKE_TICKS + RECOVERY_TICKS) palms[i] = null;
             }
-            if (age >= WINDUP && (age - WINDUP) % interval == 0 && age + STRIKE_TICKS < length) {
-                float available = Progression.mana(player);
-                if (available < mana) {
-                    player.sendOverlayMessage(
-                            Component.literal("Guanyin faded: not enough mana.").withStyle(ChatFormatting.GOLD));
-                    return true;
+            // Charge upkeep in fifths of a second. Each launch costs mana whether the palm hits or misses.
+            float cost = (age % 4 == 0 ? upkeep : 0) + (striking ? palmMana : 0);
+            float available = Progression.mana(player);
+            if (available <= 0 || available < cost) {
+                player.sendOverlayMessage(
+                        Component.literal("Guanyin faded: not enough mana.").withStyle(ChatFormatting.GOLD));
+                return true;
+            }
+            if (cost > 0) Progression.setMana(player, available - cost);
+            if (striking) {
+                palms[nextArm] = new Palm(age, aim());
+                nextArm = (nextArm + 1) % palms.length;
+                double ramp = Math.min(1, (age - WINDUP) / (double) rampTicks);
+                int interval = (int) Math.round(18 + (shortestInterval - 18) * ramp);
+                nextStrike = age + interval;
+                if (age >= nextSweepFx) {
+                    nextSweepFx = age + 2;
+                    SpellKit.sound(level, mark, SoundEvents.PLAYER_ATTACK_SWEEP, 1.1f, .76f + (float) ramp * .5f);
                 }
-                Progression.setMana(player, available - mana);
-                palm = new Palm(nextArm++ % GuanyinFigure.ARMS, age, aim());
-                SpellKit.sound(level, mark, SoundEvents.PLAYER_ATTACK_SWEEP, 1.25f, .76f);
             }
-            int strikeAge = palm == null ? 0 : age - palm.launch();
-            figure.render(
-                    mark,
-                    player.getYRot(),
-                    age,
-                    palm == null ? -1 : palm.arm(),
-                    palm == null ? null : palm.point(),
-                    strikeAge,
-                    STRIKE_TICKS);
+            figure.render(mark, player.getYRot(), age, palms);
             if (age % 8 == 1) {
                 StoryGlow.near(level, mark.add(0, 1, 0), 15, 10);
                 Bosses.ring(level, mark.add(0, -.14, 0), 1.65, GOLD, 22);
+            }
+            if (age < WINDUP && age % 20 == 0) {
+                Bosses.ring(level, mark.add(0, .65, 0), 2.2, WHITE_GOLD, 28);
+                SpellKit.sound(level, mark, SoundEvents.BEACON_POWER_SELECT, .9f, .75f + age / 140f);
             }
             return false;
         }
@@ -191,12 +205,16 @@ public final class Guanyin {
         }
 
         void impact(Vec3 at) {
-            Bosses.ring(level, at.add(0, -.35, 0), radius, WHITE_GOLD, 34);
-            SpellKit.sound(level, at, SoundEvents.WARDEN_ATTACK_IMPACT, 1.5f, 1.04f);
-            level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 24, .6, .32, .6, .14);
-            level.sendParticles(
-                    ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFE4A0), at.x, at.y, at.z, 1, 0, 0, 0, 0);
-            StoryGlow.near(level, at, 15, 13);
+            // Overlapping palms stay distinct through their arms and sparks. Limit heavy flashes at full speed.
+            level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 8, .6, .32, .6, .14);
+            if (age >= nextImpactFx) {
+                nextImpactFx = age + 5;
+                Bosses.ring(level, at.add(0, -.35, 0), radius, WHITE_GOLD, 34);
+                SpellKit.sound(level, at, SoundEvents.WARDEN_ATTACK_IMPACT, 1.5f, 1.04f);
+                level.sendParticles(
+                        ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFE4A0), at.x, at.y, at.z, 1, 0, 0, 0, 0);
+                StoryGlow.near(level, at, 15, 13);
+            }
             var eye = player.getEyePosition();
             boolean hit = false;
             for (var foe : level.getEntitiesOfClass(
@@ -212,7 +230,10 @@ public final class Guanyin {
                 if (slow && foe.isAlive()) foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
                 hit = true;
             }
-            if (heal && hit) player.heal(1);
+            if (heal && hit && age >= nextHeal) {
+                nextHeal = age + 10;
+                player.heal(1);
+            }
         }
 
         void close() {

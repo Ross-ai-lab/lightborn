@@ -496,7 +496,7 @@ final class SelfTestSpells {
             {18, 48}, // Frostbolt
             {28, 70}, // Ember Fusillade
             {100, 9600}, // Poor Man's Rose
-            {22, 600} // 100-Type Guanyin Bodhisattva
+            {10, 0} // 100-Type Guanyin Bodhisattva
         };
         boolean balance = Math.abs(Balance.MANA_REGEN_SHARE - .04) < 1e-9; // owner, 2026-11-30: 4% of Max Mana a second
         List<String> off = new ArrayList<>();

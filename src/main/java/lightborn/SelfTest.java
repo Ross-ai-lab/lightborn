@@ -411,9 +411,7 @@ final class SelfTest {
         own.put(Spell.FROSTBOLT, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
         own.put(Spell.EMBER_FUSILLADE, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT));
         own.put(Spell.POOR_MANS_ROSE, EnumSet.of(SpellUpgrades.Stat.AREA));
-        own.put(
-                Spell.GUANYIN,
-                EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.REACH));
+        own.put(Spell.GUANYIN, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
         for (Spell s : List.of(
                 Spell.MENDING_LIGHT,
                 Spell.FELLING,
