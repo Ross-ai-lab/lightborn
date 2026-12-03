@@ -61,33 +61,40 @@ final class SelfTestLightSpells {
             caster.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));
             Progression.setMana(caster, 100);
             Spellstone.cast(caster, 1, Spellstone.BEGIN_GUANYIN);
-            boolean started = Guanyin.locked(caster);
+            boolean started = Guanyin.locked(caster) && Progression.mana(caster) == 100;
             caster.move(MoverType.SELF, new Vec3(2, -2, 0));
             check(
                     "guanyin_prevents_motion_and_gravity",
                     started && caster.position().equals(mark) && caster.getGravity() == 0 && !caster.isNoGravity(),
                     caster.position());
             holdGuanyin(59);
-            boolean windup = near.getHealth() == near.getMaxHealth() && Progression.mana(caster) == 76;
+            boolean windup = near.getHealth() == near.getMaxHealth() && Progression.mana(caster) == 85.25;
             holdGuanyin(1);
             check(
                     "guanyin_first_launch_at_three_seconds",
-                    windup && Progression.mana(caster) == 74 && near.getHealth() == near.getMaxHealth(),
+                    windup && Progression.mana(caster) == 83 && near.getHealth() == near.getMaxHealth(),
                     Progression.mana(caster));
             holdGuanyin(4);
             check(
                     "guanyin_palm_strikes_where_aimed_and_pays_mana",
-                    near.getHealth() == 493 && far.getHealth() == far.getMaxHealth() && Progression.mana(caster) == 73,
+                    near.getHealth() == 496.5
+                            && far.getHealth() == far.getMaxHealth()
+                            && Progression.mana(caster) == 82,
                     near.getHealth() + "/" + far.getHealth() + ", mana " + Progression.mana(caster));
             Progression.setMana(caster, 100);
             holdGuanyin(126);
+            float beforeRamp = near.getHealth();
+            holdGuanyin(10);
+            float rampDamage = beforeRamp - near.getHealth();
+            Progression.setMana(caster, 100);
+            holdGuanyin(110);
             float beforeFlurry = near.getHealth();
             Progression.setMana(caster, 100);
             holdGuanyin(10);
             check(
                     "guanyin_channels_past_old_limit_and_ramps_to_ten_palms_per_second",
-                    Guanyin.locked(caster) && beforeFlurry - near.getHealth() == 35,
-                    beforeFlurry - near.getHealth());
+                    Guanyin.locked(caster) && rampDamage < 17.5 && beforeFlurry - near.getHealth() == 17.5,
+                    rampDamage + " ramp, " + (beforeFlurry - near.getHealth()) + " at full speed");
             Spellstone.cast(caster, 1, Spellstone.END_GUANYIN);
             check(
                     "guanyin_release_restores_gravity_and_retires_figure",
@@ -108,7 +115,7 @@ final class SelfTestLightSpells {
             check(
                     "guanyin_can_recast_without_cooldown",
                     Guanyin.locked(caster)
-                            && Progression.mana(caster) == 90
+                            && Progression.mana(caster) == 100
                             && !caster.getCooldowns().isOnCooldown(tome),
                     null);
             Progression.setMana(caster, 0);

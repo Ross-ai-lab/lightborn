@@ -1047,15 +1047,15 @@ public enum Spell {
             200,
             4,
             true,
-            "Cast to arm the Rose. Keep it equipped. If you take a fatal hit, survive with 3 hearts,"
+            "Cast to arm the Rose. Keep it equipped. If you take a fatal hit, survive with 6 hearts,"
                     + " blast nearby terrain, and strike monsters within 40 blocks.",
             Kind.DEFENCE),
     GUANYIN(
             "100-Type Guanyin Bodhisattva",
             "minecraft:totem_of_undying",
-            10,
             0,
-            14,
+            0,
+            7,
             5,
             true,
             "Hold to summon a golden guardian. The first palm launches after 3 seconds, then the barrage quickens."

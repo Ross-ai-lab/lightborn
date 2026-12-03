@@ -36,7 +36,7 @@ public final class Guanyin {
     private static final Map<ServerPlayer, Channel> CHANNELS = new IdentityHashMap<>();
     private static final int WINDUP = 60, KEY_TIMEOUT = 12;
     static final int STRIKE_TICKS = 4, RECOVERY_TICKS = 4;
-    static final int UPKEEP_PER_SECOND = 5, PALM_MANA = 1;
+    static final int UPKEEP_PER_SECOND = 5, PALM_MANA = 2;
     static final DustParticleOptions GOLD = new DustParticleOptions(0xFFCF56, 1.25f);
     static final DustParticleOptions WHITE_GOLD = new DustParticleOptions(0xFFF4B5, 1.45f);
 
@@ -47,7 +47,13 @@ public final class Guanyin {
 
     static boolean start(ServerPlayer player, double damage) {
         if (player.isPassenger() || FormSpells.spiritSight(player) || ChestTravel.flying(player)) return false;
-        Channel channel = new Channel(player, damage);
+        float upkeep = (SpellUpgrades.perk(player, GUANYIN, "Steady Prayer") ? 4 : UPKEEP_PER_SECOND) / 20f;
+        if (Progression.mana(player) < upkeep) {
+            player.sendOverlayMessage(
+                    Component.literal("Guanyin needs mana to channel.").withStyle(ChatFormatting.GOLD));
+            return false;
+        }
+        Channel channel = new Channel(player, damage, upkeep);
         CHANNELS.put(player, channel);
         player.setAttached(LOCK, true);
         player.stopFallFlying();
@@ -106,17 +112,17 @@ public final class Guanyin {
         long age, lastHeld, nextStrike = WINDUP, nextHeal, nextImpactFx, nextSweepFx;
         int slot, nextArm;
 
-        Channel(ServerPlayer player, double damage) {
+        Channel(ServerPlayer player, double damage, float upkeep) {
             this.player = player;
             level = player.level();
             mark = player.position();
             this.damage = damage;
             reach = SpellUpgrades.scale(GUANYIN, REACH, 18);
             radius = SpellUpgrades.scale(GUANYIN, AREA, 2.8);
-            rampTicks = perk("Quickening Hands") ? 90 : 120;
+            rampTicks = perk("Quickening Hands") ? 180 : 240;
             shortestInterval = perk("Hundred Hands") ? 1 : 2;
-            upkeep = (perk("Steady Prayer") ? 4 : UPKEEP_PER_SECOND) / 5f;
-            palmMana = perk("Centered Breath") ? .75f : PALM_MANA;
+            this.upkeep = upkeep;
+            palmMana = perk("Centered Breath") ? 1.5f : PALM_MANA;
             slow = perk("Weight of Heaven");
             heal = perk("Luminous Mercy");
             cast = CastContext.current();
@@ -159,20 +165,20 @@ public final class Guanyin {
                 if (flight == STRIKE_TICKS && !WardCombat.inside(player)) impact(palm.point());
                 if (flight >= STRIKE_TICKS + RECOVERY_TICKS) palms[i] = null;
             }
-            // Charge upkeep in fifths of a second. Each launch costs mana whether the palm hits or misses.
-            float cost = (age % 4 == 0 ? upkeep : 0) + (striking ? palmMana : 0);
+            // Upkeep starts on the first held tick. A launched palm also costs mana, even if it misses.
+            float cost = upkeep + (striking ? palmMana : 0);
             float available = Progression.mana(player);
-            if (available <= 0 || available < cost) {
+            if (available < cost) {
                 player.sendOverlayMessage(
                         Component.literal("Guanyin faded: not enough mana.").withStyle(ChatFormatting.GOLD));
                 return true;
             }
-            if (cost > 0) Progression.setMana(player, available - cost);
+            Progression.setMana(player, available - cost);
             if (striking) {
-                palms[nextArm] = new Palm(age, aim());
+                palms[GuanyinFigure.strikingArm(nextArm)] = new Palm(age, aim());
                 nextArm = (nextArm + 1) % palms.length;
                 double ramp = Math.min(1, (age - WINDUP) / (double) rampTicks);
-                int interval = (int) Math.round(18 + (shortestInterval - 18) * ramp);
+                int interval = (int) Math.ceil(18 + (shortestInterval - 18) * ramp);
                 nextStrike = age + interval;
                 if (age >= nextSweepFx) {
                     nextSweepFx = age + 2;

@@ -73,7 +73,7 @@ final class SelfTestFireSpells {
             boolean saved = !PoorMansRose.allowDeath(caster, source, 200);
             check(
                     "rose_lethal_hit_hook_saves_from_spellstone_without_mana_or_staff",
-                    armed && saved && caster.getHealth() == 6 && Progression.mana(caster) == 13,
+                    armed && saved && caster.getHealth() == 12 && Progression.mana(caster) == 13,
                     caster.getHealth() + " health, " + Progression.mana(caster) + " mana");
             check("rose_blast_breaks_terrain", level.getBlockState(dirt).isAir(), level.getBlockState(dirt));
             check(
@@ -98,12 +98,16 @@ final class SelfTestFireSpells {
                     caster.getAttachedOrElse(PoorMansRose.READY_AT, 0L) - now);
 
             caster.setAttached(PoorMansRose.READY_AT, now);
+            var upgraded = rose.copy();
+            SpellUpgrades.write(upgraded, new int[] {2, -1, -1});
+            caster.setItemInHand(InteractionHand.OFF_HAND, upgraded);
             check(
-                    "rose_rearms_and_saves_from_offhand",
-                    Spells.cast(caster, rose)
+                    "rose_second_breath_saves_with_eight_hearts",
+                    Spells.cast(caster, upgraded)
                             && !PoorMansRose.allowDeath(caster, source, 100)
+                            && caster.getHealth() == 16
                             && Progression.mana(caster) == 0,
-                    Progression.mana(caster));
+                    caster.getHealth() + " health, " + Progression.mana(caster) + " mana");
         } finally {
             level.setBlockAndUpdate(dirt, Blocks.AIR.defaultBlockState());
             caster.removeAttached(PoorMansRose.ARMED);

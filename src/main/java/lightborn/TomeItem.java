@@ -144,7 +144,7 @@ public class TomeItem extends Item {
                 / 20.0;
         String manaText = trim(Math.round(mana * 10) / 10.0) + " mana";
         String costLine = switch (spell) {
-            case GUANYIN -> manaText + " to start  ·  No cooldown";
+            case GUANYIN -> "No upfront mana cost  ·  No cooldown";
             case POOR_MANS_ROSE -> manaText + "  ·  8 min cooldown";
             default -> manaText + "  ·  " + trim(Math.round(cooldown * 100) / 100.0) + " s base cooldown";
         };

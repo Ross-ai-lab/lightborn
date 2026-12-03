@@ -1202,12 +1202,12 @@ The cast and impact frames used for this pass are in the skill previews for
 
 A Legendary Fire defence inspired by Netero's last stand in Hunter × Hunter. Cast with a staff to pay 100 mana and
 arm the Rose. Keep the tome in your off hand or in any slot of your off-hand Spellstone. Unequipping it disarms
-it. A lethal hit leaves you at 3 hearts without a second mana charge and starts an eight-minute cooldown that
+it. A lethal hit leaves you at 6 hearts without a second mana charge and starts an eight-minute cooldown that
 survives reconnects and respawns. You can switch away from your staff once the Rose is armed. A Fire Staff used
 to arm it boosts the blast by 25%. Undying totems and active Rewind resolve first. The Rose doesn't trigger on
 void damage or `/kill`.
 
-Second Breath raises the survival health from 3 hearts to 5.
+Second Breath raises the survival health from 6 hearts to 8.
 
 A flare, expanding shockwave and rose-shaped smoke plume mark the blast. It deals up to 100 damage at neutral Spell
 Power, falling to 50 at the edge of its 40-block radius, and throws surviving monsters back. An 18-power explosion
@@ -1221,14 +1221,16 @@ channel with no time limit or cooldown. The caster stays in place on the ground 
 Releasing the input, switching away from the staff or tome, or running out of mana ends the channel.
 
 A seated golden figure with ten articulated arms rises behind the caster. The first palm launches after 3 seconds.
-The gap between palms starts at 0.9 seconds and shrinks over 6 seconds to 0.1 seconds, with multiple palms in flight
-at full speed. Palms strike up to 18 blocks away for 7 damage at neutral Spell Power within 2.8 blocks of impact.
-They light the impact site and respect intervening blocks and wards. The Light Staff boosts damage by 25%.
+The gap between palms starts at 0.9 seconds and shrinks over 12 seconds to 0.1 seconds, with multiple palms in
+flight at full speed. The guardian alternates sides and changes arm height on every strike, cycling through all
+ten hands before repeating. High and low hands swing along different paths. Palms strike up to 18 blocks away for
+3.5 damage at neutral Spell Power within 2.8 blocks of impact. They light the impact site and respect intervening
+blocks and wards. The Light Staff boosts damage by 25%.
 
-Base cost is 10 mana to begin, 5 per second while channeling, and 1 per palm. The full-speed barrage spends
-15 mana per second before regeneration. Steady Prayer cuts upkeep to 4 per second, Quickening Hands shortens the
-ramp to 4.5 seconds, Centered Breath cuts the palm cost to 0.75, and Hundred Hands raises the peak to 20 palms a
-second. These upgrades occupy the existing branches so purchased choices carry over.
+Mana is spent on upkeep and palms. Upkeep starts on the first held tick at 5 mana per second, and each palm costs 2.
+The full-speed barrage spends 25 mana per second before regeneration. Steady Prayer cuts upkeep to 4 per second,
+Quickening Hands shortens the ramp to 9 seconds, Centered Breath cuts the palm cost to 1.5, and Hundred Hands
+raises the peak to 20 palms a second.
 
 ### Eye of Winter, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Spark, Frostbolt, and Ember Fusillade
 

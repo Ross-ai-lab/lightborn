@@ -1854,7 +1854,7 @@ public class VisualTest implements FabricClientGameTest {
                     boolean armed = Spells.cast(p, p.getOffhandItem());
                     p.damageCooldownTime = 0;
                     p.hurtServer(p.level(), p.level().damageSources().generic(), 200);
-                    boolean saved = p.getHealth() == 6 && p.getCooldowns().isOnCooldown(p.getOffhandItem());
+                    boolean saved = p.getHealth() == 12 && p.getCooldowns().isOnCooldown(p.getOffhandItem());
                     p.teleportTo(p.level(), center.x - 26, center.y + 14, center.z, Set.of(), -90f, 22f, false);
                     return armed && saved;
                 });
@@ -1905,7 +1905,9 @@ public class VisualTest implements FabricClientGameTest {
                 ctx.takeScreenshot("lightborn_guanyin_guardian");
                 ctx.waitTicks(56);
                 ctx.takeScreenshot("lightborn_guanyin_first_strike");
-                ctx.waitTicks(124);
+                ctx.waitTicks(18);
+                ctx.takeScreenshot("lightborn_guanyin_second_strike");
+                ctx.waitTicks(220);
                 Soft.require(
                         sp.getServer().computeOnServer(server -> {
                             ServerPlayer p = player(server);

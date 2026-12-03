@@ -9,15 +9,21 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
-/** The luminous statue, with ten articulated arms and a palm that follows the actual strike. */
+/** The luminous statue, with ten articulated arms and palms that follow their own paths to the strike. */
 final class GuanyinFigure {
-    static final int ARMS = 10;
+    // Alternate sides and change height on every successive strike, using the full fan once per rotation.
+    private static final int[] STRIKE_ORDER = {8, 1, 6, 3, 4, 9, 0, 7, 2, 5};
+    static final int ARMS = STRIKE_ORDER.length;
     private static final float HEIGHT = 7.8f;
     private final ServerLevel level;
     private final Display.ItemDisplay body;
     private final List<Arm> arms = new ArrayList<>();
 
     private record Arm(Display.ItemDisplay upper, Display.ItemDisplay lower, Display.ItemDisplay palm) {}
+
+    static int strikingArm(int index) {
+        return STRIKE_ORDER[index];
+    }
 
     GuanyinFigure(ServerLevel level, Vec3 mark) {
         this.level = level;
@@ -48,9 +54,10 @@ final class GuanyinFigure {
             int row = i / 2;
             double angle = Math.toRadians(-21 + row * 23);
             Vec3 outward = right.scale(side * Math.cos(angle)).add(0, Math.sin(angle), 0);
-            Vec3 shoulder = base.add(right.scale(side * 1.05 * rise))
-                    .add(0, .7 * rise, 0)
-                    .subtract(forward.scale(.17));
+            double tier = (row - 2) * .25;
+            Vec3 shoulder = base.add(right.scale(side * (1.05 + Math.abs(tier) * .24) * rise))
+                    .add(0, (.7 + tier) * rise, 0)
+                    .subtract(forward.scale((.17 + .1 * row) * rise));
             Vec3 elbow = shoulder.add(outward.scale(1.75 * rise)).subtract(forward.scale(.37));
             Vec3 wrist = elbow.add(outward.scale((1.56 + row * .085) * rise)).add(forward.scale(.54 * rise));
             float palmSize = rise * 1.35f;
@@ -64,8 +71,14 @@ final class GuanyinFigure {
                         : 1 - (strikeAge - strikeTicks) / (double) Guanyin.RECOVERY_TICKS;
                 Vec3 impact = strike.point();
                 Vec3 thrust = impact.subtract(wrist).normalize();
-                wrist = wrist.lerp(impact.subtract(thrust.scale(.68)), extend);
-                elbow = elbow.lerp(shoulder.lerp(wrist, .53).add(0, .8, 0), extend);
+                // Upper hands sweep down and lower hands rise. The arc vanishes at contact with the same aim point.
+                double arc = 4 * extend * (1 - extend);
+                Vec3 swing = right.scale(side * (1.05 + row * .18)).add(0, 1.65 * tier, 0);
+                wrist = wrist.lerp(impact.subtract(thrust.scale(.68)), extend).add(swing.scale(arc));
+                Vec3 bend = shoulder.lerp(wrist, .53)
+                        .add(right.scale(side * (.58 + row * .15)))
+                        .add(0, .45 + tier, 0);
+                elbow = elbow.lerp(bend, extend);
                 palmSize += (float) (extend * 1.1);
                 hand.slerp(turn(thrust), (float) extend);
                 if (strikeAge == 1 || strikeAge == strikeTicks) SpellKit.line(level, elbow, wrist, Guanyin.GOLD, .7);

@@ -178,7 +178,7 @@ final class PoorMansRose {
     }
 
     private static void save(ServerPlayer player) {
-        player.setHealth(Math.min(perk(player, "Second Breath") ? 10 : 6, player.getMaxHealth()));
+        player.setHealth(Math.min(perk(player, "Second Breath") ? 16 : 12, player.getMaxHealth()));
         player.clearFire();
         player.resetFallDistance();
         player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, perk(player, "Ember Shield") ? 80 : 40, 4));
