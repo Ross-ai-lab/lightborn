@@ -1324,6 +1324,17 @@ public final class SpellUpgrades {
                 perk("Seeking Volley", "Embers spread among visible monsters near your aim."),
                 perk("Cinders", "Hits ignite targets for 3 seconds."),
                 perk("Scorch Mark", "Hits inflict Weakness for 3 seconds."));
+        spell(
+                Spell.POOR_MANS_ROSE,
+                u("Hotter Bloom", "+20% blast damage.", POWER, .20),
+                u("Wider Shockwave", "+25% blast radius.", AREA, .25),
+                perk("Second Breath", "Survive with 4 hearts."),
+                perk("Afterburn", "Monsters hit burn for 5 seconds."),
+                perk("Concussive Force", "The shockwave throws monsters 50% harder."),
+                perk("Ember Shield", "Your resistance lasts 4 seconds."),
+                perk("Ashen Silence", "Monsters hit suffer Weakness II for 6 seconds."),
+                perk("White Heat", "The blast keeps full damage everywhere inside its radius."),
+                perk("Phoenix Heart", "Regenerate health for 8 seconds after the blast."));
     }
 
     private static void eighthShelf() {

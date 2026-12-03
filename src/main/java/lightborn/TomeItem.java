@@ -127,6 +127,7 @@ public class TomeItem extends Item {
                                         case EMBER_FUSILLADE -> " per ember";
                                         case FROST_BOMB -> " in the burst, 25% each pulse";
                                         case FLAME_WALL -> " each second inside the wall";
+                                        case POOR_MANS_ROSE -> " at the center of the blast";
                                         default -> "";
                                     })
                             .withStyle(ChatFormatting.RED);
@@ -140,15 +141,19 @@ public class TomeItem extends Item {
         double cooldown = spell.cooldownTicks
                 * Math.max(.1, 1 + SpellUpgrades.total(spell, chosen, SpellUpgrades.Stat.COOLDOWN))
                 / 20.0;
-        out.accept(Component.literal(trim(Math.round(mana * 10) / 10.0) + " mana  ·  "
-                        + trim(Math.round(cooldown * 100) / 100.0) + " s base cooldown")
+        String cooldownText = spell == Spell.POOR_MANS_ROSE
+                ? "8 min cooldown"
+                : trim(Math.round(cooldown * 100) / 100.0) + " s base cooldown";
+        out.accept(Component.literal(trim(Math.round(mana * 10) / 10.0) + " mana  ·  " + cooldownText)
                 .withStyle(ChatFormatting.BLUE));
         TomeAwakening.tooltip(stack, out);
         SpellUpgrades.tooltip(stack, out);
         out.accept(Component.literal(
-                        spell == Spell.BONESTORM
-                                ? "Off hand + staff: hold and release"
-                                : "Off hand + staff: right-click to cast")
+                        switch (spell) {
+                            case BONESTORM -> "Off hand + staff: hold and release";
+                            case POOR_MANS_ROSE -> "Cast with a staff and keep it equipped";
+                            default -> "Off hand + staff: right-click to cast";
+                        })
                 .withStyle(ChatFormatting.DARK_GRAY));
         Player viewer = viewerPlayer == null ? null : viewerPlayer.get();
         if (spell == Spell.SOULS && viewer != null)

@@ -76,6 +76,7 @@ public final class Spells {
                             0.6f);
             return false;
         }
+        if (spell == Spell.POOR_MANS_ROSE) return PoorMansRose.arm(player, tome);
         // Echo Step and Return Trip can bypass the cooldown once within their window.
         var mainHand = player.getMainHandItem();
         boolean echo = Perks.free(player, spell);

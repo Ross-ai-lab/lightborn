@@ -160,6 +160,7 @@ public class VisualTest implements FabricClientGameTest {
             "gravity_well",
             "five_new_tomes",
             "frostbolt_fusillade",
+            "poor_mans_rose",
             "frost_nova",
             "moon",
             "spirit_wolves",
@@ -1830,6 +1831,34 @@ public class VisualTest implements FabricClientGameTest {
                 ctx.takeScreenshot("lightborn_ember_fusillade_gather");
                 ctx.waitTicks(8);
                 ctx.takeScreenshot("lightborn_ember_fusillade_volley");
+            }
+
+            if (scene("poor_mans_rose")) {
+                fresh(ctx, sp, 18000, false);
+                boolean bloomed = sp.getServer().computeOnServer(server -> {
+                    ServerPlayer p = player(server);
+                    int x = p.getBlockX() + 32, z = p.getBlockZ();
+                    int y = p.level()
+                            .getHeight(
+                                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    var center = new Vec3(x + .5, y, z + .5);
+                    p.teleportTo(p.level(), center.x, center.y, center.z, Set.of(), -90f, 0f, false);
+                    p.removeEffect(MobEffects.RESISTANCE);
+                    p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TOMES.get(Spell.POOR_MANS_ROSE)));
+                    Progression.setMana(p, 100);
+                    boolean armed = Spells.cast(p, p.getOffhandItem());
+                    p.damageCooldownTime = 0;
+                    p.hurtServer(p.level(), p.level().damageSources().generic(), 200);
+                    boolean saved = p.getHealth() == 4 && p.getCooldowns().isOnCooldown(p.getOffhandItem());
+                    p.teleportTo(p.level(), center.x - 14, center.y + 3, center.z, Set.of(), -90f, 9f, false);
+                    return armed && saved;
+                });
+                Soft.require(bloomed, "The armed Rose saved a player from real damage and started its cooldown");
+                ctx.waitTicks(9);
+                ctx.takeScreenshot("lightborn_poor_mans_rose_shockwave");
+                ctx.waitTicks(13);
+                ctx.takeScreenshot("lightborn_poor_mans_rose_bloom");
+                fresh(ctx, sp, 18000, true);
             }
 
             if (scene("five_new_tomes")) {

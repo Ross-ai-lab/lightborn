@@ -1,7 +1,7 @@
 # Lightborn
 
 A Minecraft Java mod for **Minecraft 26.3 on Fabric** that turns survival into *Path of Exile 2, in Minecraft*:
-96 spells in twelve schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
+97 spells in twelve schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
 chasing; a Chest of Light that is both your home's ward and a collection book; and a chained Light Dragon with a story
 of his own.
 
@@ -622,7 +622,7 @@ ticking, clearing and the shared damage hooks fan out from `SpellSchools`:
 | School | Class | Spells |
 |---|---|---|
 | Arcane | `ArcaneSpells` | Arcane Bolt, Gravity Well, Trap, Mirror Ward, Rewind, Twincast, Mana Tempest, Time Stop |
-| Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall, Ember Fusillade |
+| Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall, Ember Fusillade, Poor Man's Rose |
 | Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash, Orb of Storms, Spark |
 | Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb, Frostbolt |
 | Earth | `EarthSpells` | Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal |
@@ -1197,6 +1197,20 @@ The cast and impact frames used for this pass are in the skill previews for
 [Bonestorm](https://poe2db.tw/us/Bonestorm), [Orb of Storms](https://poe2db.tw/us/Orb_of_Storms),
 [Eye of Winter](https://poe2db.tw/us/Eye_of_Winter), [Frost Bomb](https://poe2db.tw/us/Frost_Bomb), [Incinerate](https://poe2db.tw/us/Incinerate),
 [Spark](https://poe2db.tw/us/Spark), [Frostbolt](https://poe2db.tw/us/Frostbolt), and [Ember Fusillade](https://poe2db.tw/us/Ember_Fusillade).
+
+### Poor Man's Rose
+
+A Legendary Fire defence inspired by Netero's last stand in Hunter × Hunter. Cast with a staff to pay 100 mana and
+arm the Rose. Keep the tome in your off hand or in any slot of your off-hand Spellstone. Unequipping it disarms
+it. A lethal hit leaves you at 2 hearts without a second mana charge and starts an eight-minute cooldown that
+survives reconnects and respawns. You can switch away from your staff once the Rose is armed. A Fire Staff used
+to arm it boosts the blast by 25%. Undying totems and active Rewind resolve first. The Rose doesn't trigger on
+void damage or `/kill`.
+
+A flare, expanding shockwave and rose-shaped smoke plume mark the blast. It deals up to 24 damage at neutral Spell
+Power, falling to 12 at the edge of its 10-block radius, and throws surviving monsters back. A 4.5-power explosion
+breaks nearby terrain outside wards. Inside a ward, only the save and visuals apply. The save clears fire and grants
+2 seconds of Resistance V. The tome follows the normal Legendary crafting, shop and loot rules.
 
 ### Eye of Winter, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Spark, Frostbolt, and Ember Fusillade
 

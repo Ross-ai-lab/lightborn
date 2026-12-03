@@ -65,17 +65,20 @@ public final class FireSpells {
             case FLAME_WALL -> flameWall(level, p, dmg);
             case EMBER_FUSILLADE -> emberFusillade(p, dmg);
             case EMBERWALK -> emberwalk(level, p);
+            case POOR_MANS_ROSE -> false; // Arming pays up front; a fatal hit triggers the blast.
             default -> throw new IllegalArgumentException(spell + " is not a fire spell");
         };
     }
 
     static void tick(MinecraftServer server) {
+        PoorMansRose.tick(server);
         tickFlameWalls();
         tickFusillades();
         tickWalks();
     }
 
     static void clear() {
+        PoorMansRose.clear();
         FLAME_WALLS.clear();
         FUSILLADES.forEach(Fusillade::clear);
         FUSILLADES.clear();

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_block",
+    "minecraft:gold_ingot",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:wither_rose",
+    "minecraft:fire_charge",
+    "minecraft:blaze_powder",
+    "minecraft:ghast_tear"
+  ],
+  "result": {
+    "id": "lightborn:tome_poor_mans_rose",
+    "count": 1
+  }
+}

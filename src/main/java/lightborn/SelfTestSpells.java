@@ -309,6 +309,7 @@ final class SelfTestSpells {
                 Spell.EMBERWALK,
                 Spell.FLAME_WALL,
                 Spell.EMBER_FUSILLADE,
+                Spell.POOR_MANS_ROSE,
                 Spell.SUNBEAM,
                 Spell.LIGHTBRAND,
                 Spell.BLAZE_FORM);
@@ -493,7 +494,8 @@ final class SelfTestSpells {
             {30, 180}, // Flame Wall
             {18, 28}, // Spark
             {18, 48}, // Frostbolt
-            {28, 70} // Ember Fusillade
+            {28, 70}, // Ember Fusillade
+            {100, 9600} // Poor Man's Rose
         };
         boolean balance = Math.abs(Balance.MANA_REGEN_SHARE - .04) < 1e-9; // owner, 2026-11-30: 4% of Max Mana a second
         List<String> off = new ArrayList<>();

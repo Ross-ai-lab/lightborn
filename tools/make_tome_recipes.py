@@ -125,6 +125,7 @@ SPELLS = {
     "ember_fusillade": (3, ["fire_charge", "blaze_powder", "blaze_rod"]),
     "spark": (2, ["lightning_rod", "redstone", "copper_ingot"]),
     "flame_wall": (3, ["magma_cream", "blaze_powder", "fire_charge"]),
+    "poor_mans_rose": (4, ["wither_rose", "fire_charge", "blaze_powder", "ghast_tear"]),
 }
 
 

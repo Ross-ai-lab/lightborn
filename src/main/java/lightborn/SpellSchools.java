@@ -45,7 +45,7 @@ public final class SpellSchools {
         return switch (spell) {
             case ARCANE_BOLT, GRAVITY_WELL, RUNE_SNARE, MIRROR_WARD, REWIND, TWINCAST, WELLSPRING, TIME_STOP ->
                 School.ARCANE;
-            case FIREBALL, METEOR, EMBERWALK, FLAME_WALL, EMBER_FUSILLADE -> School.FIRE;
+            case FIREBALL, METEOR, EMBERWALK, FLAME_WALL, EMBER_FUSILLADE, POOR_MANS_ROSE -> School.FIRE;
             case CHAIN_LIGHTNING, BALL_LIGHTNING, TEMPEST, CYCLONE, WATER_SPLASH, ORB_OF_STORMS, SPARK -> School.STORM;
             case FROST_NOVA, BLIZZARD, SENTINEL, FROSTWALK, FROST_BOMB, EYE_OF_WINTER, FROSTBOLT -> School.FROST;
             case STONESKIN, STONE_WALL, EARTHSHATTER, BOULDER, CRYSTAL_SHELL -> School.EARTH;
@@ -118,6 +118,7 @@ public final class SpellSchools {
     static void init() {
         WorkSpells.init(); // Owl Sight's packet, Wayglow's Kindled Stride
         ServerLivingEntityEvents.ALLOW_DEATH.register(ArcaneSpells::allowDeath); // Rewind
+        PoorMansRose.init();
         ServerLivingEntityEvents.AFTER_DAMAGE.register(
                 (entity, source, base, taken, blocked) -> LightSpells.afterDamage(entity, source, taken)); // Lightbrand
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(EarthSpells::allowDamage); // Crystal Shell

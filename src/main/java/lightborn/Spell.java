@@ -1038,9 +1038,20 @@ public enum Spell {
             3,
             true,
             "Gather eight embers overhead over 3 seconds. They launch together where you are aiming, each bursting in a small area on impact.",
-            Kind.ATTACK);
+            Kind.ATTACK),
+    POOR_MANS_ROSE(
+            "Poor Man's Rose",
+            "minecraft:wither_rose",
+            100,
+            8 * 60 * 20,
+            48,
+            4,
+            true,
+            "Cast to arm the Rose. Keep it equipped. If you take a fatal hit, survive with 2 hearts,"
+                    + " blast nearby terrain, and strike monsters within 10 blocks.",
+            Kind.DEFENCE);
 
-    /** What a spell is for; only ATTACK spells deal damage. */
+    /** What a spell is primarily for. Some defensive spells retaliate with damage. */
     public enum Kind {
         ATTACK,
         DEFENCE,

@@ -6,9 +6,11 @@ import static lightborn.SelfTest.level;
 import static lightborn.SpellTestKit.*;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -25,9 +27,87 @@ final class SelfTestFireSpells {
             flameWall();
             fusillade();
             emberwalk();
+            poorMansRose();
         } finally {
             clean();
             faceFresh();
+        }
+    }
+
+    private static void poorMansRose() {
+        faceFresh();
+        caster.setPos(caster.position().add(0, 20, 0));
+        var rose = new ItemStack(ModItems.TOMES.get(Spell.POOR_MANS_ROSE));
+        var stone = new ItemStack(Spellstone.ITEM);
+        var slots = net.minecraft.core.NonNullList.withSize(Spellstone.SLOTS, ItemStack.EMPTY);
+        slots.set(4, rose);
+        Spellstone.store(stone, slots);
+        var friend = mob(EntityTypes.PIG, 3, 0);
+        var near = tough(2, 0);
+        var far = tough(11, 0);
+        var source = level.damageSources().generic();
+        var hand = caster.getMainHandItem();
+        var dirt = caster.blockPosition().east();
+        level.setBlockAndUpdate(dirt, Blocks.DIRT.defaultBlockState());
+        try {
+            caster.setItemInHand(InteractionHand.OFF_HAND, stone);
+            Progression.setMana(caster, 99);
+            check("rose_requires_full_mana_to_arm", !Spells.cast(caster, rose), Progression.mana(caster));
+
+            Progression.setMana(caster, 100);
+            check("held_rose_does_not_save_without_casting", PoorMansRose.allowDeath(caster, source, 100), null);
+            check(
+                    "rose_spends_100_to_arm",
+                    Spells.cast(caster, rose) && Progression.mana(caster) == 0,
+                    Progression.mana(caster));
+            caster.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            check("unequipped_rose_cannot_save", PoorMansRose.allowDeath(caster, source, 100), null);
+            caster.setItemInHand(InteractionHand.OFF_HAND, stone);
+            check("reequipped_rose_needs_new_cast", PoorMansRose.allowDeath(caster, source, 100), null);
+            Progression.setMana(caster, 100);
+            boolean armed = Spells.cast(caster, rose);
+            caster.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            Progression.setMana(caster, 13);
+            caster.setHealth(0);
+            boolean saved = !PoorMansRose.allowDeath(caster, source, 200);
+            check(
+                    "rose_lethal_hit_hook_saves_from_spellstone_without_mana_or_staff",
+                    armed && saved && caster.getHealth() == 4 && Progression.mana(caster) == 13,
+                    caster.getHealth() + " health, " + Progression.mana(caster) + " mana");
+            check("rose_blast_breaks_terrain", level.getBlockState(dirt).isAir(), level.getBlockState(dirt));
+            check(
+                    "rose_hits_only_nearby_monsters",
+                    near.getHealth() < near.getMaxHealth()
+                            && far.getHealth() == far.getMaxHealth()
+                            && friend.getHealth() == friend.getMaxHealth(),
+                    near.getHealth() + "/" + far.getHealth() + "/" + friend.getHealth());
+
+            Progression.setMana(caster, 100);
+            caster.setItemInHand(InteractionHand.MAIN_HAND, hand);
+            caster.setItemInHand(InteractionHand.OFF_HAND, rose.copy());
+            long now = level.getServer().overworld().getGameTime();
+            check(
+                    "rose_eight_minute_cooldown_survives_tome_swap",
+                    caster.getAttachedOrElse(PoorMansRose.READY_AT, 0L) - now == 9600
+                            && caster.getCooldowns().isOnCooldown(rose)
+                            && !Spells.cast(caster, rose)
+                            && Progression.mana(caster) == 100,
+                    caster.getAttachedOrElse(PoorMansRose.READY_AT, 0L) - now);
+
+            caster.setAttached(PoorMansRose.READY_AT, now);
+            check(
+                    "rose_rearms_and_saves_from_offhand",
+                    Spells.cast(caster, rose)
+                            && !PoorMansRose.allowDeath(caster, source, 100)
+                            && Progression.mana(caster) == 0,
+                    Progression.mana(caster));
+        } finally {
+            level.setBlockAndUpdate(dirt, Blocks.AIR.defaultBlockState());
+            caster.removeAttached(PoorMansRose.ARMED);
+            caster.removeAttached(PoorMansRose.READY_AT);
+            caster.getCooldowns().removeCooldown(caster.getCooldowns().getCooldownGroup(rose));
+            caster.setItemInHand(InteractionHand.MAIN_HAND, hand);
+            clean();
         }
     }
 
