@@ -1,10 +1,12 @@
 package lightborn.mixin;
 
 import lightborn.Guanyin;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,6 +35,26 @@ abstract class GuanyinMovementMixin {
 
         @Shadow
         private boolean clientIsFloating;
+
+        /** Read look normally while rooted. Ignore walking after vanilla validates and counts the position packet. */
+        @ModifyVariable(
+                method = "handleMovePlayer",
+                at =
+                        @At(
+                                value = "FIELD",
+                                target =
+                                        "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;receivedPositionThisTick:Z",
+                                opcode = Opcodes.PUTFIELD,
+                                shift = At.Shift.AFTER),
+                argsOnly = true)
+        private ServerboundMovePlayerPacket lightborn$acceptLookWhileRooted(ServerboundMovePlayerPacket packet) {
+            if (!Guanyin.locked(player)) return packet;
+            return new ServerboundMovePlayerPacket.Rot(
+                    packet.getYRot(player.getYRot()),
+                    packet.getXRot(player.getXRot()),
+                    packet.isOnGround(),
+                    packet.horizontalCollision());
+        }
 
         @Inject(method = "handleMovePlayer", at = @At("RETURN"))
         private void lightborn$allowChannelHover(CallbackInfo ci) {

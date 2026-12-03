@@ -1903,7 +1903,23 @@ public class VisualTest implements FabricClientGameTest {
                                 && spellDisplayCount(mc, "guanyin_palm") == 10),
                         "Guanyin's body and all ten palms must be visible to the client");
                 ctx.takeScreenshot("lightborn_guanyin_guardian");
-                ctx.waitTicks(56);
+                // Cross the yaw seam in both directions while movement is held, then return to the original aim.
+                boolean smoothLook = true;
+                for (float heading : new float[] {-150, -179, 179, 120, -90}) {
+                    ctx.getInput().lookAt(heading, 24f);
+                    ctx.waitTicks(3);
+                    smoothLook &= ctx.computeOnClient(
+                            mc -> Math.abs(net.minecraft.util.Mth.wrapDegrees(mc.player.getYRot() - heading)) < 1);
+                }
+                Soft.require(
+                        smoothLook
+                                && sp.getServer().computeOnServer(server -> {
+                                    ServerPlayer p = player(server);
+                                    return p.position().distanceToSqr(anchor) < 1e-4
+                                            && Math.abs(net.minecraft.util.Mth.wrapDegrees(p.getYRot() + 90)) < 1;
+                                }),
+                        "Turning through the yaw seam while rooted must follow the camera without moving the caster");
+                ctx.waitTicks(41);
                 ctx.takeScreenshot("lightborn_guanyin_first_strike");
                 ctx.waitTicks(18);
                 ctx.takeScreenshot("lightborn_guanyin_second_strike");

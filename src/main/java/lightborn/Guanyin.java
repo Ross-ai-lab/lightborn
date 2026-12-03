@@ -5,6 +5,7 @@ import static lightborn.SpellUpgrades.Stat.*;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -21,6 +22,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PositionMoveRotation;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -35,7 +38,7 @@ public final class Guanyin {
             builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
     private static final Map<ServerPlayer, Channel> CHANNELS = new IdentityHashMap<>();
     private static final int WINDUP = 60, KEY_TIMEOUT = 12;
-    static final int STRIKE_TICKS = 4, RECOVERY_TICKS = 4;
+    static final int STRIKE_TICKS = 4, RECOVERY_TICKS = 6;
     static final int UPKEEP_PER_SECOND = 5, PALM_MANA = 2;
     static final DustParticleOptions GOLD = new DustParticleOptions(0xFFCF56, 1.25f);
     static final DustParticleOptions WHITE_GOLD = new DustParticleOptions(0xFFF4B5, 1.45f);
@@ -154,7 +157,8 @@ public final class Guanyin {
             age++;
             boolean striking = age == nextStrike;
             if (player.position().distanceToSqr(mark) > 1e-4) {
-                player.connection.teleport(mark.x, mark.y, mark.z, player.getYRot(), player.getXRot());
+                player.connection.teleport(
+                        new PositionMoveRotation(mark, Vec3.ZERO, 0, 0), Set.of(Relative.Y_ROT, Relative.X_ROT));
             }
             player.setDeltaMovement(Vec3.ZERO);
             player.resetFallDistance();
