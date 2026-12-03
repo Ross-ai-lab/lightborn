@@ -143,6 +143,7 @@ final class SpellBalance {
         p(Spell.TEMPEST, Aim.AROUND, 8, 20, 1, 0, "bolts on the nearest each second");
         p(Spell.COLOSSUS, Aim.LOOK, 6, 16, 1, .15, "a 200-health golem that also takes hits");
         p(Spell.WARDEN_FORM, Aim.FORM, 3, 16, 1, .25, "sonic boom and 2x melee; +20 hearts, Resistance");
+        p(Spell.GUANYIN, Aim.LOOK, 8, 18, .8, 0, "aimed palm strikes; the caster is rooted until release");
     }
 
     /** The share of fights a spell is ready for: 1 when its cooldown is no longer than the gap between fights. */

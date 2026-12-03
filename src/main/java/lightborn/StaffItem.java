@@ -67,7 +67,8 @@ public class StaffItem extends Item {
         ItemStack off = player.getOffhandItem();
         boolean stone = Spellstone.is(off);
         ItemStack tome = Spellstone.rightClick(player);
-        if (TomeItem.spellOf(tome) == null) {
+        Spell spell = TomeItem.spellOf(tome);
+        if (spell == null) {
             // Off hand busy with something else (shield, torch): let that item act. Empty: say what is missing.
             if ((off.isEmpty() || stone) && player instanceof ServerPlayer sp) {
                 sp.sendSystemMessage(
@@ -80,7 +81,12 @@ public class StaffItem extends Item {
             }
             return stone ? InteractionResult.FAIL : InteractionResult.PASS;
         }
-        if (chargeTicks(TomeItem.spellOf(tome)) > 0) {
+        if (spell == Spell.GUANYIN) {
+            if (player instanceof ServerPlayer p && !Spells.cast(p, tome)) return InteractionResult.FAIL;
+            player.startUsingItem(hand);
+            return InteractionResult.CONSUME;
+        }
+        if (chargeTicks(spell) > 0) {
             if (player.getCooldowns().isOnCooldown(tome) && !skipsCooldown(player)) return InteractionResult.FAIL;
             player.startUsingItem(hand);
             return InteractionResult.CONSUME;
@@ -99,7 +105,8 @@ public class StaffItem extends Item {
 
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity entity) {
-        return chargeTicks(chargedSpell(entity)) > 0 ? USE_FOREVER : 0;
+        Spell spell = chargedSpell(entity);
+        return spell == Spell.GUANYIN || chargeTicks(spell) > 0 ? USE_FOREVER : 0;
     }
 
     @Override
@@ -111,6 +118,7 @@ public class StaffItem extends Item {
     @Override
     public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int left) {
         Spell spell = chargedSpell(entity);
+        if (spell == Spell.GUANYIN) return;
         int duration = chargeTicks(spell);
         if (duration == 0) {
             entity.stopUsingItem();
@@ -143,7 +151,9 @@ public class StaffItem extends Item {
 
     @Override
     public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int left) {
-        if (!(entity instanceof ServerPlayer p) || chargeTicks(chargedSpell(p)) == 0) return false;
+        if (!(entity instanceof ServerPlayer p)) return false;
+        Guanyin.release(p, 0);
+        if (chargeTicks(chargedSpell(p)) == 0) return false;
         var tome = Spellstone.rightClick(p);
         HexSpells.cancelBoneCharge(p, 0);
         boolean cast = Spells.cast(p, tome, USE_FOREVER - left);

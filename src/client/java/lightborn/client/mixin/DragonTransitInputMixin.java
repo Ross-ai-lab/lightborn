@@ -1,6 +1,7 @@
 package lightborn.client.mixin;
 
 import lightborn.ChestTravel;
+import lightborn.Guanyin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.KeyboardInput;
@@ -14,6 +15,7 @@ public abstract class DragonTransitInputMixin {
     @Inject(method = "tick", at = @At("RETURN"))
     private void lightborn$carriedInput(CallbackInfo ci) {
         var p = Minecraft.getInstance().player;
-        if (p != null && ChestTravel.flying(p)) ((ClientInput) (Object) this).keyPresses = Input.EMPTY;
+        if (p != null && (ChestTravel.flying(p) || Guanyin.locked(p)))
+            ((ClientInput) (Object) this).keyPresses = Input.EMPTY;
     }
 }

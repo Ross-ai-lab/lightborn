@@ -1,7 +1,7 @@
 # Lightborn
 
 A Minecraft Java mod for **Minecraft 26.3 on Fabric** that turns survival into *Path of Exile 2, in Minecraft*:
-97 spells in twelve schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
+98 spells in twelve schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
 chasing; a Chest of Light that is both your home's ward and a collection book; and a chained Light Dragon with a story
 of his own.
 
@@ -627,7 +627,7 @@ ticking, clearing and the shared damage hooks fan out from `SpellSchools`:
 | Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb, Frostbolt |
 | Earth | `EarthSpells` | Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal |
 | Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify |
-| Light | `LightSpells` | Light, Incinerate, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Fire Infusion, Blade Ring, Ward, Light Bridge, Light Steed |
+| Light | `LightSpells` | Light, Incinerate, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Fire Infusion, Blade Ring, Ward, Light Bridge, Light Steed, 100-Type Guanyin Bodhisattva |
 | Hex | `HexSpells` | Essence Drain, Contagion, Chain Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt, Bonestorm |
 | Travel | `TravelSpells` | Blink, Tether, Transpose, Moongate, Homeward, Jump, Comet Dash, Flight |
 | Form | `FormSpells` | Wolf, Bear, Spider, Blaze and Warden Form, Spirit Walk, Shrinking, Gills, Gigantify |
@@ -751,8 +751,8 @@ Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was 
 | 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Spirit Walk (19) |
 | 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Fire Infusion, Trap, Owl Sight, Moongate, Comet Dash, Cyclone, Spark, Frostbolt (23) |
 | 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Jump, Book of Souls, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Ember Fusillade (25) |
-| 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter (19) |
-| 5 | Mythic | Comet, Flight, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form (10) |
+| 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose (20) |
+| 5 | Mythic | Comet, Flight, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form, 100-Type Guanyin Bodhisattva (11) |
 
 The **shop band** column in the tables below is the tier's band (`Spell.shopTier`).
 
@@ -1202,15 +1202,25 @@ The cast and impact frames used for this pass are in the skill previews for
 
 A Legendary Fire defence inspired by Netero's last stand in Hunter × Hunter. Cast with a staff to pay 100 mana and
 arm the Rose. Keep the tome in your off hand or in any slot of your off-hand Spellstone. Unequipping it disarms
-it. A lethal hit leaves you at 2 hearts without a second mana charge and starts an eight-minute cooldown that
+it. A lethal hit leaves you at 3 hearts without a second mana charge and starts an eight-minute cooldown that
 survives reconnects and respawns. You can switch away from your staff once the Rose is armed. A Fire Staff used
 to arm it boosts the blast by 25%. Undying totems and active Rewind resolve first. The Rose doesn't trigger on
 void damage or `/kill`.
 
-A flare, expanding shockwave and rose-shaped smoke plume mark the blast. It deals up to 24 damage at neutral Spell
-Power, falling to 12 at the edge of its 10-block radius, and throws surviving monsters back. A 4.5-power explosion
+A flare, expanding shockwave and rose-shaped smoke plume mark the blast. It deals up to 100 damage at neutral Spell
+Power, falling to 50 at the edge of its 40-block radius, and throws surviving monsters back. An 18-power explosion
 breaks nearby terrain outside wards. Inside a ward, only the save and visuals apply. The save clears fire and grants
 2 seconds of Resistance V. The tome follows the normal Legendary crafting, shop and loot rules.
+
+### 100-Type Guanyin Bodhisattva
+
+A Mythic Light spell inspired by Netero's golden guardian. Hold staff right-click or the tome's Spellstone key to
+channel for up to 4 seconds. The caster stays in place on the ground or in midair and can turn to aim. Releasing
+the input, switching away from the staff or tome, or running out of mana ends the channel. Base cost is 22 mana to
+begin and 10 per palm. The 30-second base cooldown starts at the cast. A seated golden figure with ten articulated
+arms rises behind the caster. After a short windup, one palm at a time strikes the aim point, up to 18 blocks away,
+about twice a second. Each lands for 14 damage at neutral Spell Power within 2.8 blocks of impact. Palms light the
+impact site and respect intervening blocks and wards. The Light Staff boosts the strikes by 25%.
 
 ### Eye of Winter, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Spark, Frostbolt, and Ember Fusillade
 

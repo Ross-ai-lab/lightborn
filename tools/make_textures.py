@@ -492,6 +492,7 @@ TOMES = {
     "spark": ((35, 38, 85), (121, 154, 246), (220, 236, 255), [".#..#", "..#..", "#.o##", "...#.", ".#..#"]),
     "flame_wall": ((75, 32, 22), (255, 142, 61), (255, 223, 117), [".#.#.", "#####", "#o#o#", "#####", ".###."]),
     "poor_mans_rose": ((65, 22, 39), (238, 61, 84), (255, 192, 122), [".###.", "#o#o#", "#ooo#", ".###.", "..#.."]),
+    "guanyin": ((90, 56, 23), (247, 183, 54), (255, 244, 183), ["#.#.#", "#o#o#", "o###o", ".###.", "..o.."]),
     "lifebloom": ((40, 70, 30), (240, 130, 200), (255, 220, 240), [".#.#.", "#o#o#", ".#o#.", "..#..", ".###."]),
 }
 
@@ -598,6 +599,65 @@ def tome_models(name):
         "cases": [{"when": HAND_CONTEXTS, "model": {"type": "minecraft:model", "model": f"lightborn:item/{name}_open"}}],
         "fallback": {"type": "minecraft:model", "model": f"lightborn:item/{name}"}}
     write_json(f"items/{name}.json", {"model": intact})  # tomes never wear (owner, 2026-11-16)
+
+
+def guanyin_models():
+    """A seated figure with a stepped halo, articulated bracers and individually modeled fingers."""
+    materials = {
+        "gold": "minecraft:block/gold_block",
+        "light": "minecraft:block/yellow_concrete",
+        "ivory": "minecraft:block/quartz_block_side",
+        "amber": "minecraft:block/honeycomb_block",
+        "shade": "minecraft:block/brown_terracotta",
+    }
+    segments = {
+        "body": [
+            ((3, 0, 5), (13, 1, 12), "amber"), ((2, 1, 4), (14, 2, 12), "gold"),
+            ((3, 2, 5), (13, 3.4, 12), "amber"), ((4, 3.4, 5), (12, 5.2, 11), "gold"),
+            ((5, 5.2, 5.5), (11, 10.5, 10.7), "gold"), ((4.2, 8.1, 5.8), (11.8, 9.9, 10.1), "gold"),
+            ((5, 6, 10.7), (6.2, 9.2, 11.35), "amber"), ((9.8, 6, 10.7), (11, 9.2, 11.35), "amber"),
+            ((6.3, 9, 10.65), (9.7, 9.75, 11.05), "ivory"), ((7.35, 7.25, 10.7), (8.65, 9.1, 11.3), "light"),
+            ((6.9, 10.45, 7), (9.1, 11.2, 9.6), "amber"), ((6.35, 11, 6.8), (9.65, 13.65, 10.15), "gold"),
+            ((6.65, 11.15, 10.05), (9.35, 13.2, 10.55), "light"),
+            ((6.95, 12.24, 10.53), (7.65, 12.45, 10.64), "shade"),
+            ((8.35, 12.24, 10.53), (9.05, 12.45, 10.64), "shade"),
+            ((7.35, 11.45, 10.54), (8.65, 11.61, 10.61), "amber"),
+            ((5.95, 11.55, 7.5), (6.45, 12.85, 9.25), "amber"), ((9.55, 11.55, 7.5), (10.05, 12.85, 9.25), "amber"),
+            ((6.05, 13.2, 6.35), (9.95, 13.78, 10.25), "gold"),
+            ((7, 13.7, 7.2), (9, 14.65, 9.35), "ivory"), ((7.55, 14.55, 7.65), (8.45, 15.3, 8.85), "light"),
+            ((6.75, 12.9, 10.25), (7.05, 14, 10.6), "ivory"), ((8.95, 12.9, 10.25), (9.25, 14, 10.6), "ivory"),
+            ((6.5, 7.3, 11), (7.75, 9.5, 11.85), "gold"), ((8.25, 7.3, 11), (9.5, 9.5, 11.85), "gold"),
+            ((7.35, 9.25, 11.1), (8.65, 10.4, 11.8), "ivory"),
+        ],
+        "arm": [
+            ((1.5, 0, 2), (14.5, 16, 14), "gold"), ((.5, 1.7, 1), (15.5, 4.3, 15), "amber"),
+            ((.8, 11, 1.3), (15.2, 14, 14.7), "gold"), ((4.6, 5, 14), (11.4, 10.8, 15.05), "light"),
+        ],
+        "palm": [
+            ((2.4, 2, 5), (13.6, 4.5, 11.5), "amber"), ((2.8, 4, 5.35), (12.8, 11.3, 11), "gold"),
+            ((4.2, 5.6, 11), (11.4, 10.7, 11.6), "light"), ((5.9, 6.8, 11.6), (9.45, 9.8, 12), "ivory"),
+            ((.6, 6.1, 6.15), (3.6, 10, 10.4), "gold"),
+            ((3, 10.7, 5.85), (5, 14.4, 10.55), "gold"), ((5.55, 11, 5.85), (7.75, 16, 10.6), "gold"),
+            ((8.3, 11, 5.85), (10.45, 15.4, 10.6), "gold"), ((11, 10.7, 5.85), (13, 14, 10.55), "gold"),
+        ],
+    }
+    for low, high in (
+        ((5.2, 17, 7.0), (10.8, 17.7, 7.65)), ((3.25, 15.5, 7.0), (5.45, 17.02, 7.65)),
+        ((10.55, 15.5, 7.0), (12.75, 17.02, 7.65)), ((2.2, 11.45, 7.0), (3.25, 15.5, 7.65)),
+        ((12.75, 11.45, 7.0), (13.8, 15.5, 7.65)), ((3.25, 10.55, 7.0), (4.7, 11.45, 7.65)),
+        ((11.3, 10.55, 7.0), (12.75, 11.45, 7.65)),
+    ):
+        segments["body"].append((low, high, "light"))
+    for part, pieces in segments.items():
+        name = f"guanyin_{part}"
+        elements = [
+            {"from": low, "to": high, "faces": {
+                side: {"texture": f"#{material}"} for side in ("north", "east", "south", "west", "up", "down")
+            }}
+            for low, high, material in pieces
+        ]
+        write_json(f"models/item/{name}.json", {"textures": materials, "elements": elements})
+        write_json(f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"lightborn:item/{name}"}})
 
 
 def spell_effects():
@@ -1431,6 +1491,7 @@ def main():
         save(open_tome(cover, glow, core, emblem), f"textures/item/tome_{spell}_open.png")
         tome_models(f"tome_{spell}")
     spell_effects()
+    guanyin_models()
     frost_and_ember_projectiles()
     light_chest()
     tree_wood()

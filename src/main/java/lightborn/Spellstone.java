@@ -88,6 +88,7 @@ public final class Spellstone {
     private static final Map<UUID, int[]> PICKED = new ConcurrentHashMap<>();
 
     public static final int BEGIN_BONESTORM = -1, CANCEL_BONESTORM = -2;
+    public static final int BEGIN_GUANYIN = -3, HOLD_GUANYIN = -4, END_GUANYIN = -5;
 
     /** Client to server: cast slot {@code slot} (1 to 4) with {@code charge} ticks held for a charged spell. */
     public record Cast(int slot, int charge) implements CustomPacketPayload {
@@ -295,6 +296,10 @@ public final class Spellstone {
     /** A key cast of slots 1 to 4 (slot 0 is the staff's right-click, {@link StaffItem}). */
     static void cast(ServerPlayer p, int slot, int charge) {
         if (slot < 1 || slot >= SLOTS) return;
+        if (charge == END_GUANYIN) {
+            Guanyin.release(p, slot);
+            return;
+        }
         if (charge == CANCEL_BONESTORM) {
             HexSpells.cancelBoneCharge(p, slot);
             return;
@@ -303,6 +308,11 @@ public final class Spellstone {
         var tome = tomes(p.getOffhandItem()).get(slot);
         Spell spell = TomeItem.spellOf(tome);
         if (spell == null) return;
+        if (spell == Spell.GUANYIN) {
+            if (charge == BEGIN_GUANYIN && Spells.cast(p, tome)) Guanyin.bindKey(p, slot);
+            if (charge == HOLD_GUANYIN) Guanyin.keepKey(p, slot);
+            return;
+        }
         if (charge == BEGIN_BONESTORM) {
             if (spell == Spell.BONESTORM && (!p.getCooldowns().isOnCooldown(tome) || StaffItem.skipsCooldown(p)))
                 HexSpells.startBoneKey(p, slot, tome);

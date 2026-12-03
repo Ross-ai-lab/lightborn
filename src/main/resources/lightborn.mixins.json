@@ -53,6 +53,8 @@
     "SurfaceBlockLightMixin$Access",
     "SurfaceLightEditMixin",
     "WardMovementMixin",
+    "GuanyinMovementMixin",
+    "GuanyinMovementMixin$Floating",
     "WitchHealingMixin",
     "WardProjectileMixin",
     "WebMovementMixin",

@@ -613,6 +613,7 @@ public final class ArcaneSpells {
             Spell.SKIES,
             Spell.ECLIPSE,
             Spell.SUNBEAM,
+            Spell.GUANYIN,
             Spell.LIGHTBRAND,
             Spell.OWL_SIGHT,
             Spell.ORE_SIGHT,

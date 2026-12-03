@@ -1328,13 +1328,24 @@ public final class SpellUpgrades {
                 Spell.POOR_MANS_ROSE,
                 u("Hotter Bloom", "+20% blast damage.", POWER, .20),
                 u("Wider Shockwave", "+25% blast radius.", AREA, .25),
-                perk("Second Breath", "Survive with 4 hearts."),
+                perk("Second Breath", "Survive with 5 hearts."),
                 perk("Afterburn", "Monsters hit burn for 5 seconds."),
                 perk("Concussive Force", "The shockwave throws monsters 50% harder."),
                 perk("Ember Shield", "Your resistance lasts 4 seconds."),
                 perk("Ashen Silence", "Monsters hit suffer Weakness II for 6 seconds."),
                 perk("White Heat", "The blast keeps full damage everywhere inside its radius."),
                 perk("Phoenix Heart", "Regenerate health for 8 seconds after the blast."));
+        spell(
+                Spell.GUANYIN,
+                u("Heavier Palms", "+20% damage per palm.", POWER, .20),
+                u("Faster Prayer", "20% shorter cooldown.", COOLDOWN, -.20),
+                u("Wider Impact", "+25% palm impact radius.", AREA, .25),
+                u("Longer Vigil", "Channel up to 1 second longer.", DURATION, .25),
+                u("Farther Reach", "Aim 25% farther.", REACH, .25),
+                perk("Centered Breath", "Each palm costs 8 mana."),
+                perk("Hundred Hands", "The guardian attacks 25% more often."),
+                perk("Weight of Heaven", "Palm hits inflict Slowness II for 3 seconds."),
+                perk("Luminous Mercy", "Each palm that hits restores half a heart."));
     }
 
     private static void eighthShelf() {

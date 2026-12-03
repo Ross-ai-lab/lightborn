@@ -126,6 +126,7 @@ SPELLS = {
     "spark": (2, ["lightning_rod", "redstone", "copper_ingot"]),
     "flame_wall": (3, ["magma_cream", "blaze_powder", "fire_charge"]),
     "poor_mans_rose": (4, ["wither_rose", "fire_charge", "blaze_powder", "ghast_tear"]),
+    "guanyin": (5, ["totem_of_undying", "beacon", "gold_block", "sunflower"]),
 }
 
 

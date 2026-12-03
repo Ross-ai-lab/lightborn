@@ -128,6 +128,7 @@ public class TomeItem extends Item {
                                         case FROST_BOMB -> " in the burst, 25% each pulse";
                                         case FLAME_WALL -> " each second inside the wall";
                                         case POOR_MANS_ROSE -> " at the center of the blast";
+                                        case GUANYIN -> " per palm";
                                         default -> "";
                                     })
                             .withStyle(ChatFormatting.RED);
@@ -152,6 +153,7 @@ public class TomeItem extends Item {
                         switch (spell) {
                             case BONESTORM -> "Off hand + staff: hold and release";
                             case POOR_MANS_ROSE -> "Cast with a staff and keep it equipped";
+                            case GUANYIN -> "Hold cast to channel";
                             default -> "Off hand + staff: right-click to cast";
                         })
                 .withStyle(ChatFormatting.DARK_GRAY));

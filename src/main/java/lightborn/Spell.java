@@ -1044,12 +1044,23 @@ public enum Spell {
             "minecraft:wither_rose",
             100,
             8 * 60 * 20,
-            48,
+            200,
             4,
             true,
-            "Cast to arm the Rose. Keep it equipped. If you take a fatal hit, survive with 2 hearts,"
-                    + " blast nearby terrain, and strike monsters within 10 blocks.",
-            Kind.DEFENCE);
+            "Cast to arm the Rose. Keep it equipped. If you take a fatal hit, survive with 3 hearts,"
+                    + " blast nearby terrain, and strike monsters within 40 blocks.",
+            Kind.DEFENCE),
+    GUANYIN(
+            "100-Type Guanyin Bodhisattva",
+            "minecraft:totem_of_undying",
+            22,
+            30 * 20,
+            28,
+            5,
+            true,
+            "Hold to summon a golden guardian for up to 4 seconds. Its palms strike where you aim for 10 mana each."
+                    + " You remain still even in midair. Release to move.",
+            Kind.ATTACK);
 
     /** What a spell is primarily for. Some defensive spells retaliate with damage. */
     public enum Kind {

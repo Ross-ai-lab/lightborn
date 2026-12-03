@@ -70,6 +70,7 @@ public final class LightSpells {
                 yield true;
             }
             case SUNBEAM -> incinerate(level, p, dmg);
+            case GUANYIN -> Guanyin.start(p, dmg);
             case WISPS -> wisps(level, p, dmg);
             case HALO_DISC -> haloDisc(level, p, dmg);
             case STARFALL -> starfall(level, p, dmg);
@@ -85,6 +86,7 @@ public final class LightSpells {
     }
 
     static void tick(MinecraftServer server) {
+        Guanyin.tick();
         tickPours();
         tickWisps();
         tickDiscs();
@@ -98,6 +100,7 @@ public final class LightSpells {
     }
 
     static void clear() {
+        Guanyin.clear();
         WISPS.clear();
         DISCS.clear();
         STARS.clear();

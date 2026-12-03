@@ -40,7 +40,8 @@ import net.minecraft.world.phys.Vec3;
 final class PoorMansRose {
     private PoorMansRose() {}
 
-    private static final double RADIUS = 10;
+    private static final double RADIUS = 40;
+    private static final float TERRAIN_POWER = 18;
     private static final DustParticleOptions HOT = new DustParticleOptions(0xFFB16C, 1.65f);
     private static final DustParticleOptions SCARLET = new DustParticleOptions(0xE42B45, 1.8f);
     private static final DustParticleOptions ASH = new DustParticleOptions(0x641C38, 2f);
@@ -152,7 +153,7 @@ final class PoorMansRose {
                         center.x,
                         center.y + .3,
                         center.z,
-                        4.5f,
+                        TERRAIN_POWER,
                         false,
                         Level.ExplosionInteraction.TNT,
                         ParticleTypes.EXPLOSION,
@@ -177,7 +178,7 @@ final class PoorMansRose {
     }
 
     private static void save(ServerPlayer player) {
-        player.setHealth(Math.min(perk(player, "Second Breath") ? 8 : 4, player.getMaxHealth()));
+        player.setHealth(Math.min(perk(player, "Second Breath") ? 10 : 6, player.getMaxHealth()));
         player.clearFire();
         player.resetFallDistance();
         player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, perk(player, "Ember Shield") ? 80 : 40, 4));
@@ -229,10 +230,10 @@ final class PoorMansRose {
                 level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y + 1, center.z, 1, 0, 0, 0, 0);
                 level.sendParticles(ParticleTypes.FLAME, center.x, center.y + .7, center.z, 90, .8, .35, .8, .32);
             }
-            if (age < 16 && age % 2 == 0) {
-                double reach = radius * (age + 2) / 16;
-                Spells.ring(level, center.add(0, .35, 0), reach, age < 9 ? WHITE : HOT);
-                Spells.ring(level, center.add(0, .65, 0), reach * .84, SCARLET);
+            if (age < 24 && age % 3 == 0) {
+                double reach = radius * (age + 3) / 24;
+                Bosses.ring(level, center.add(0, .35, 0), reach, age < 12 ? WHITE : HOT, 88);
+                Bosses.ring(level, center.add(0, .65, 0), reach * .84, SCARLET, 72);
             }
             if (age % 3 == 0) plume();
             return ++age >= 42;
@@ -240,7 +241,7 @@ final class PoorMansRose {
 
         private void plume() {
             double growth = Math.min(1, (age + 3) / 18.0);
-            double rise = 4.2 * growth + age * .045;
+            double rise = 10 * growth + age * .07;
             for (int layer = 0; layer < 5; layer++) {
                 double stemY = rise * layer / 5;
                 level.sendParticles(
@@ -249,7 +250,7 @@ final class PoorMansRose {
             for (int i = 0; i < 42; i++) {
                 double angle = i * Math.TAU / 42 + age * .028;
                 double petal = .5 + .5 * Math.cos(angle * 5 - age * .10);
-                double reach = growth * (1.25 + 2.5 * petal);
+                double reach = growth * (2.75 + 5.5 * petal);
                 double x = center.x + Math.cos(angle) * reach;
                 double y = center.y + rise + petal * .9;
                 double z = center.z + Math.sin(angle) * reach;

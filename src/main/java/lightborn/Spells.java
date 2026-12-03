@@ -55,7 +55,7 @@ public final class Spells {
 
     static boolean cast(ServerPlayer player, ItemStack tome, int heldTicks) {
         Spell spell = TomeItem.spellOf(tome);
-        if (spell == null || !player.isAlive() || player.isSpectator()) return false;
+        if (spell == null || !player.isAlive() || player.isSpectator() || Guanyin.locked(player)) return false;
         if (!ModItems.isStaff(player.getMainHandItem()) || LightGear.broken(player.getMainHandItem())) {
             player.sendSystemMessage(
                     Component.literal(

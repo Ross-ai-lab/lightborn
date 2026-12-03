@@ -36,7 +36,7 @@ final class SelfTestFireSpells {
 
     private static void poorMansRose() {
         faceFresh();
-        caster.setPos(caster.position().add(0, 20, 0));
+        caster.setPos(caster.position().add(0, 60, 0));
         var rose = new ItemStack(ModItems.TOMES.get(Spell.POOR_MANS_ROSE));
         var stone = new ItemStack(Spellstone.ITEM);
         var slots = net.minecraft.core.NonNullList.withSize(Spellstone.SLOTS, ItemStack.EMPTY);
@@ -44,7 +44,8 @@ final class SelfTestFireSpells {
         Spellstone.store(stone, slots);
         var friend = mob(EntityTypes.PIG, 3, 0);
         var near = tough(2, 0);
-        var far = tough(11, 0);
+        var wide = tough(36, 0);
+        var far = tough(41, 0);
         var source = level.damageSources().generic();
         var hand = caster.getMainHandItem();
         var dirt = caster.blockPosition().east();
@@ -72,15 +73,17 @@ final class SelfTestFireSpells {
             boolean saved = !PoorMansRose.allowDeath(caster, source, 200);
             check(
                     "rose_lethal_hit_hook_saves_from_spellstone_without_mana_or_staff",
-                    armed && saved && caster.getHealth() == 4 && Progression.mana(caster) == 13,
+                    armed && saved && caster.getHealth() == 6 && Progression.mana(caster) == 13,
                     caster.getHealth() + " health, " + Progression.mana(caster) + " mana");
             check("rose_blast_breaks_terrain", level.getBlockState(dirt).isAir(), level.getBlockState(dirt));
             check(
                     "rose_hits_only_nearby_monsters",
                     near.getHealth() < near.getMaxHealth()
+                            && wide.getHealth() < wide.getMaxHealth()
                             && far.getHealth() == far.getMaxHealth()
                             && friend.getHealth() == friend.getMaxHealth(),
-                    near.getHealth() + "/" + far.getHealth() + "/" + friend.getHealth());
+                    near.getHealth() + "/" + wide.getHealth() + "/" + far.getHealth() + "/" + friend.getHealth());
+            check("rose_base_damage_is_100", Spell.POOR_MANS_ROSE.baseDamage * Balance.SPELL_DAMAGE == 100, null);
 
             Progression.setMana(caster, 100);
             caster.setItemInHand(InteractionHand.MAIN_HAND, hand);

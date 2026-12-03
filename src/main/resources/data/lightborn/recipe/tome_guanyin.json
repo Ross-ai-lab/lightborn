@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_block",
+    "minecraft:netherite_scrap",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:totem_of_undying",
+    "minecraft:beacon",
+    "minecraft:gold_block",
+    "minecraft:sunflower"
+  ],
+  "result": {
+    "id": "lightborn:tome_guanyin",
+    "count": 1
+  }
+}

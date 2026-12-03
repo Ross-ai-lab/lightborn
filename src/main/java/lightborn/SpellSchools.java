@@ -61,7 +61,8 @@ public final class SpellSchools {
                     BLADE_RING,
                     SANCTUARY,
                     LIGHT_BRIDGE,
-                    SPIRIT_STEED -> School.LIGHT;
+                    SPIRIT_STEED,
+                    GUANYIN -> School.LIGHT;
             case SIPHON, CONTAGION, SOUL_LINK, DOOM, ENFEEBLE, FRIGHT, ECLIPSE, CAGE, TAUNT, BONESTORM -> School.HEX;
             case BLINK, TETHER, TRANSPOSE, MOONGATE, HOMEWARD, UPDRAFT, COMET_DASH, FLIGHT -> School.TRAVEL;
             case WOLF_FORM, BEAR_FORM, SPIDER_FORM, BLAZE_FORM, WARDEN_FORM, SPIRIT_WALK, SHRINKING, GILLS, ASCENSION ->

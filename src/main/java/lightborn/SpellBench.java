@@ -116,6 +116,8 @@ final class SpellBench {
         /** Mana the caster spent on casts this fight. */
         double spent;
 
+        float previousMana;
+
         Lane(int index, BlockPos at, FakePlayer caster) {
             this.index = index;
             this.at = at;
@@ -225,6 +227,7 @@ final class SpellBench {
         c.setItemInHand(
                 InteractionHand.OFF_HAND,
                 job.spell() == null ? ItemStack.EMPTY : new ItemStack(ModItems.TOMES.get(job.spell())));
+        lane.previousMana = Progression.mana(c);
         double d = lane.profile.dist();
         boolean around = lane.profile.aim() == SpellBalance.Aim.AROUND;
         Vec3 centre = lane.stand.add(d, 0, 0);
@@ -307,6 +310,7 @@ final class SpellBench {
             m.setDeltaMovement(Vec3.ZERO);
             m.resetFallDistance();
         }
+        if (spell == Spell.GUANYIN) lane.spent += Math.max(0, lane.previousMana - Progression.mana(c));
         // Mana as Progression.tick gives it to a real player (a fake one is not in the player list).
         if (lane.tick % 5 == 0)
             Progression.setMana(c, (float) (Progression.mana(c) + Balance.manaRegenPerSecond(c) / 4.0));
@@ -322,6 +326,7 @@ final class SpellBench {
                     if (Spells.cast(c, tome, lane.heldTicks)) {
                         lane.casts++;
                         lane.spent += Math.max(0, before - Progression.mana(c));
+                        if (spell == Spell.GUANYIN) c.startUsingItem(InteractionHand.MAIN_HAND);
                     }
                     lane.heldTicks = 0;
                 }
@@ -329,6 +334,7 @@ final class SpellBench {
         }
         if (aimKind == SpellBalance.Aim.FORM && lane.tick > 0) FormSpells.power(c);
         if (once && lane.tick % SWING_TICKS == SWING_TICKS - 1) swing(lane);
+        lane.previousMana = Progression.mana(c);
         lane.tick++;
     }
 

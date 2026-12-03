@@ -36,6 +36,7 @@ public final class SpellstoneView {
     private static final int[] HELD = new int[Spellstone.SLOTS];
 
     private static final boolean[] CHARGING_BONES = new boolean[Spellstone.SLOTS];
+    private static final boolean[] CHANNELING_GUANYIN = new boolean[Spellstone.SLOTS];
 
     /** The slot picked by scrolling over a Spellstone, and the menu slot that stone sits in; -1 for none. */
     private static int pickedMenuSlot = -1, picked = -1;
@@ -77,6 +78,21 @@ public final class SpellstoneView {
             while (key.consumeClick()) clicked = true;
             boolean down = key.isDown();
             Spell spell = TomeItem.spellOf(slots.get(i));
+            if (CHANNELING_GUANYIN[i] && (spell != Spell.GUANYIN || !down)) {
+                send(i, Spellstone.END_GUANYIN);
+                CHANNELING_GUANYIN[i] = false;
+                HELD[i] = 0;
+            }
+            if (spell == Spell.GUANYIN) {
+                if (down) {
+                    if (!CHANNELING_GUANYIN[i]) {
+                        send(i, Spellstone.BEGIN_GUANYIN);
+                        CHANNELING_GUANYIN[i] = true;
+                    } else if (HELD[i] % REPEAT == 0) send(i, Spellstone.HOLD_GUANYIN);
+                    HELD[i]++;
+                }
+                continue;
+            }
             boolean bones = spell == Spell.BONESTORM;
             if (!bones && CHARGING_BONES[i]) {
                 send(i, Spellstone.CANCEL_BONESTORM);
@@ -114,9 +130,12 @@ public final class SpellstoneView {
 
     private static void resetCharge(boolean connected) {
         if (connected)
-            for (int slot = 1; slot < CHARGING_BONES.length; slot++)
+            for (int slot = 1; slot < CHARGING_BONES.length; slot++) {
                 if (CHARGING_BONES[slot]) send(slot, Spellstone.CANCEL_BONESTORM);
+                if (CHANNELING_GUANYIN[slot]) send(slot, Spellstone.END_GUANYIN);
+            }
         Arrays.fill(CHARGING_BONES, false);
+        Arrays.fill(CHANNELING_GUANYIN, false);
         Arrays.fill(HELD, 0);
     }
 

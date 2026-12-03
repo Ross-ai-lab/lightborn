@@ -5,13 +5,16 @@ import static lightborn.SelfTest.check;
 import static lightborn.SelfTest.level;
 import static lightborn.SpellTestKit.*;
 
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The light school's spells ({@link LightSpells}), each cast for real by the test player on the
@@ -23,6 +26,7 @@ final class SelfTestLightSpells {
     static void run() {
         try {
             sunbeam();
+            guanyin();
             wisps();
             haloDisc();
             starfall();
@@ -36,6 +40,57 @@ final class SelfTestLightSpells {
         } finally {
             clean();
             faceFresh();
+        }
+    }
+
+    private static void guanyin() {
+        faceFresh();
+        caster.setPos(caster.position().add(0, 4, 0));
+        var mark = caster.position();
+        var near = tough(8, 0);
+        var far = tough(8, 5);
+        var stone = new ItemStack(Spellstone.ITEM);
+        var tome = new ItemStack(ModItems.TOMES.get(Spell.GUANYIN));
+        try {
+            Spellstone.store(stone, java.util.List.of(ItemStack.EMPTY, tome));
+            caster.setItemInHand(InteractionHand.OFF_HAND, stone);
+            caster.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));
+            Progression.setMana(caster, 100);
+            Spellstone.cast(caster, 1, Spellstone.BEGIN_GUANYIN);
+            boolean started = Guanyin.locked(caster);
+            caster.move(MoverType.SELF, new Vec3(2, -2, 0));
+            check(
+                    "guanyin_prevents_motion_and_gravity",
+                    started && caster.position().equals(mark) && caster.getGravity() == 0 && !caster.isNoGravity(),
+                    caster.position());
+            for (int i = 0; i < 13; i++) {
+                Spellstone.cast(caster, 1, Spellstone.HOLD_GUANYIN);
+                Guanyin.tick();
+            }
+            check(
+                    "guanyin_palm_strikes_where_aimed_and_pays_mana",
+                    near.getHealth() < near.getMaxHealth()
+                            && far.getHealth() == far.getMaxHealth()
+                            && Progression.mana(caster) == 68,
+                    near.getHealth() + "/" + far.getHealth() + ", mana " + Progression.mana(caster));
+            Spellstone.cast(caster, 1, Spellstone.END_GUANYIN);
+            check(
+                    "guanyin_release_restores_gravity_and_retires_figure",
+                    !Guanyin.locked(caster)
+                            && caster.getGravity() > 0
+                            && SpellKit.DISPLAYS.stream()
+                                    .noneMatch(d -> d instanceof net.minecraft.world.entity.Display.ItemDisplay item
+                                            && item.getItemStack()
+                                                            .get(net.minecraft.core.component.DataComponents.ITEM_MODEL)
+                                                    != null
+                                            && item.getItemStack()
+                                                    .get(net.minecraft.core.component.DataComponents.ITEM_MODEL)
+                                                    .getPath()
+                                                    .startsWith("guanyin_")),
+                    null);
+        } finally {
+            caster.getCooldowns().removeCooldown(caster.getCooldowns().getCooldownGroup(tome));
+            clean();
         }
     }
 

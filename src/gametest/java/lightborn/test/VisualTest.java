@@ -161,6 +161,7 @@ public class VisualTest implements FabricClientGameTest {
             "five_new_tomes",
             "frostbolt_fusillade",
             "poor_mans_rose",
+            "guanyin",
             "frost_nova",
             "moon",
             "spirit_wolves",
@@ -1834,10 +1835,14 @@ public class VisualTest implements FabricClientGameTest {
             }
 
             if (scene("poor_mans_rose")) {
-                fresh(ctx, sp, 18000, false);
+                fresh(ctx, sp, 18000, true);
+                ctx.runOnClient(mc -> {
+                    mc.gui.hud.getChat().clearMessages(false);
+                    mc.gui.toastManager().clear();
+                });
                 boolean bloomed = sp.getServer().computeOnServer(server -> {
                     ServerPlayer p = player(server);
-                    int x = p.getBlockX() + 32, z = p.getBlockZ();
+                    int x = p.getBlockX() + 80, z = p.getBlockZ();
                     int y = p.level()
                             .getHeight(
                                     net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
@@ -1849,8 +1854,8 @@ public class VisualTest implements FabricClientGameTest {
                     boolean armed = Spells.cast(p, p.getOffhandItem());
                     p.damageCooldownTime = 0;
                     p.hurtServer(p.level(), p.level().damageSources().generic(), 200);
-                    boolean saved = p.getHealth() == 4 && p.getCooldowns().isOnCooldown(p.getOffhandItem());
-                    p.teleportTo(p.level(), center.x - 14, center.y + 3, center.z, Set.of(), -90f, 9f, false);
+                    boolean saved = p.getHealth() == 6 && p.getCooldowns().isOnCooldown(p.getOffhandItem());
+                    p.teleportTo(p.level(), center.x - 26, center.y + 14, center.z, Set.of(), -90f, 22f, false);
                     return armed && saved;
                 });
                 Soft.require(bloomed, "The armed Rose saved a player from real damage and started its cooldown");
@@ -1858,6 +1863,59 @@ public class VisualTest implements FabricClientGameTest {
                 ctx.takeScreenshot("lightborn_poor_mans_rose_shockwave");
                 ctx.waitTicks(13);
                 ctx.takeScreenshot("lightborn_poor_mans_rose_bloom");
+                fresh(ctx, sp, 18000, true);
+            }
+
+            if (scene("guanyin")) {
+                fresh(ctx, sp, 18000, true);
+                sp.getServer().runOnServer(server -> {
+                    ServerPlayer p = player(server);
+                    Vec3 mark = p.position().add(0, 7, 0);
+                    p.teleportTo(p.level(), mark.x, mark.y, mark.z, Set.of(), -90f, 24f, false);
+                    p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));
+                    p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TOMES.get(Spell.GUANYIN)));
+                    Progression.setMana(p, 100);
+                });
+                ctx.waitTicks(3);
+                ctx.getInput().lookAt(-90f, 24f);
+                ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+                ctx.waitTicks(5);
+                Vec3 anchor =
+                        sp.getServer().computeOnServer(server -> player(server).position());
+                ctx.getInput().holdKey(o -> o.keyUp);
+                ctx.getInput().holdKey(o -> o.keyJump);
+                ctx.runOnClient(mc -> {
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                    mc.gui.hud.getChat().clearMessages(false);
+                    mc.gui.toastManager().clear();
+                });
+                ctx.waitTicks(7);
+                Soft.require(
+                        sp.getServer().computeOnServer(server -> {
+                            ServerPlayer p = player(server);
+                            return lightborn.Guanyin.locked(p)
+                                    && !p.onGround()
+                                    && p.position().distanceToSqr(anchor) < 1e-4;
+                        }),
+                        "Guanyin must hold the player in midair even while jumping and walking");
+                Soft.require(
+                        ctx.computeOnClient(mc -> spellDisplayCount(mc, "guanyin_body") == 1
+                                && spellDisplayCount(mc, "guanyin_palm") == 10),
+                        "Guanyin's body and all ten palms must be visible to the client");
+                ctx.takeScreenshot("lightborn_guanyin_guardian");
+                ctx.waitTicks(9);
+                ctx.takeScreenshot("lightborn_guanyin_strike");
+                ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+                ctx.getInput().releaseKey(o -> o.keyUp);
+                ctx.getInput().releaseKey(o -> o.keyJump);
+                ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+                ctx.waitTicks(7);
+                Soft.require(
+                        sp.getServer().computeOnServer(server -> {
+                            ServerPlayer p = player(server);
+                            return !lightborn.Guanyin.locked(p) && p.getY() < anchor.y - .25;
+                        }),
+                        "Releasing Guanyin must restore normal falling");
                 fresh(ctx, sp, 18000, true);
             }
 
