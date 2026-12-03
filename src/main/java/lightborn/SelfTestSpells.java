@@ -136,39 +136,59 @@ final class SelfTestSpells {
         Spells.PROJECTILES.subList(first, Spells.PROJECTILES.size()).clear();
     }
 
-    private static void testStaffElements() {
+    private static void testStaffCapstones() {
         var playerStaff = caster.getMainHandItem();
         int initialProjectiles = Spells.PROJECTILES.size();
-        boolean cadence = true, frost = false, fire = false;
-        for (int branch = 0; branch < 2; branch++) {
-            var staff = new ItemStack(ModItems.STARTER_STAFF);
-            LightGearTree.write(staff, new int[] {0, 0, branch}, new int[] {1, 1, 1 << branch});
-            caster.setItemInHand(InteractionHand.MAIN_HAND, staff);
-            var tome = new ItemStack(ModItems.TOMES.get(Spell.ARCANE_BOLT));
-            for (int cast = 1; cast <= 4; cast++) {
-                caster.getCooldowns().removeCooldown(caster.getCooldowns().getCooldownGroup(tome));
-                Progression.setMana(caster, (float) Progression.maxMana(caster));
-                int before = Spells.PROJECTILES.size();
-                boolean success = Spells.cast(caster, tome);
-                cadence &= success
-                        && Spells.PROJECTILES.size() == before + 1
-                        && (Spells.PROJECTILES.getLast().cast != null) == (cast == 4);
-            }
-            if (Spells.PROJECTILES.size() > initialProjectiles) {
-                var zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
-                zombie.setPos(caster.position().add(5, 0, 0));
-                Spells.impact(level, Spells.PROJECTILES.getLast(), zombie.position(), zombie);
-                if (branch == 0) frost = Freeze.frozen(zombie);
-                else fire = zombie.getRemainingFireTicks() >= 39;
-                zombie.discard();
-            }
+        var staff = new ItemStack(ModItems.STARTER_STAFF);
+        var tome = new ItemStack(ModItems.TOMES.get(Spell.ARCANE_BOLT));
+        caster.setItemInHand(InteractionHand.MAIN_HAND, staff);
+        try {
+            LightGearTree.write(staff, new int[] {0, 0, 0}, new int[] {1, 1, 1});
+            var power = new ArrayList<Double>();
+            for (int i = 0; i < 5; i++) if (castStaffTestTome(tome)) power.add(Spells.PROJECTILES.getLast().damage);
+            check(
+                    "staff_surge_powers_every_fourth_projectile",
+                    power.size() == 5
+                            && Math.abs(power.get(3) - power.getFirst() * 1.25) < 1e-6
+                            && power.get(1).equals(power.getFirst())
+                            && power.get(2).equals(power.getFirst())
+                            && power.getLast().equals(power.getFirst()),
+                    power);
+
+            LightGearTree.write(staff, new int[] {0, 0, 1}, new int[] {1, 1, 3});
+            caster.removeEffect(net.minecraft.world.effect.MobEffects.RESISTANCE);
+            boolean ward =
+                    castStaffTestTome(tome) && caster.hasEffect(net.minecraft.world.effect.MobEffects.RESISTANCE);
+            caster.removeEffect(net.minecraft.world.effect.MobEffects.RESISTANCE);
+            check(
+                    "staff_spellward_does_not_proc_again_during_its_interval",
+                    ward
+                            && castStaffTestTome(tome)
+                            && !caster.hasEffect(net.minecraft.world.effect.MobEffects.RESISTANCE),
+                    ward);
+
+            LightGearTree.write(staff, new int[] {0, 0, 2}, new int[] {1, 1, 7});
+            check(
+                    "staff_mana_conduit_cuts_the_mana_paid",
+                    castStaffTestTome(tome)
+                            && Math.abs(Progression.maxMana(caster)
+                                            - Progression.mana(caster)
+                                            - Spell.ARCANE_BOLT.mana * .8)
+                                    < 1e-5,
+                    Progression.maxMana(caster) - Progression.mana(caster));
+        } finally {
             Spells.PROJECTILES
                     .subList(initialProjectiles, Spells.PROJECTILES.size())
                     .clear();
+            caster.setItemInHand(InteractionHand.MAIN_HAND, playerStaff);
+            Spells.forget(caster);
         }
-        caster.setItemInHand(InteractionHand.MAIN_HAND, playerStaff);
-        Spells.forget(caster);
-        check("fourth_staff_cast_charges_delayed_projectiles", cadence && frost && fire, List.of(cadence, frost, fire));
+    }
+
+    private static boolean castStaffTestTome(ItemStack tome) {
+        caster.getCooldowns().removeCooldown(caster.getCooldowns().getCooldownGroup(tome));
+        Progression.setMana(caster, (float) Progression.maxMana(caster));
+        return Spells.cast(caster, tome);
     }
 
     private static void testSpellstoneTotemsAndStaff() {
@@ -533,7 +553,7 @@ final class SelfTestSpells {
         testSpellstoneBag();
         testSpellstoneTotemsAndStaff();
         testArcaneEcho();
-        testStaffElements();
+        testStaffCapstones();
         testRound18();
 
         // Spell damage carries the global half-damage scale.

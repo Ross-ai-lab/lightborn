@@ -50,13 +50,14 @@ public final class Guanyin {
 
     static boolean start(ServerPlayer player, double damage) {
         if (player.isPassenger() || FormSpells.spiritSight(player) || ChestTravel.flying(player)) return false;
-        float upkeep = (SpellUpgrades.perk(player, GUANYIN, "Steady Prayer") ? 4 : UPKEEP_PER_SECOND) / 20f;
+        float discount = (float) LightGearPerks.staffManaMultiplier(player.getMainHandItem());
+        float upkeep = (SpellUpgrades.perk(player, GUANYIN, "Steady Prayer") ? 4 : UPKEEP_PER_SECOND) * discount / 20f;
         if (Progression.mana(player) < upkeep) {
             player.sendOverlayMessage(
                     Component.literal("Guanyin needs mana to channel.").withStyle(ChatFormatting.GOLD));
             return false;
         }
-        Channel channel = new Channel(player, damage, upkeep);
+        Channel channel = new Channel(player, damage, upkeep, discount);
         CHANNELS.put(player, channel);
         player.setAttached(LOCK, true);
         player.stopFallFlying();
@@ -115,7 +116,7 @@ public final class Guanyin {
         long age, lastHeld, nextStrike = WINDUP, nextHeal, nextImpactFx, nextSweepFx;
         int slot, nextArm;
 
-        Channel(ServerPlayer player, double damage, float upkeep) {
+        Channel(ServerPlayer player, double damage, float upkeep, float discount) {
             this.player = player;
             level = player.level();
             mark = player.position();
@@ -125,7 +126,7 @@ public final class Guanyin {
             rampTicks = perk("Quickening Hands") ? 180 : 240;
             shortestInterval = perk("Hundred Hands") ? 1 : 2;
             this.upkeep = upkeep;
-            palmMana = perk("Centered Breath") ? 1.5f : PALM_MANA;
+            palmMana = (perk("Centered Breath") ? 1.5f : PALM_MANA) * discount;
             slow = perk("Weight of Heaven");
             heal = perk("Luminous Mercy");
             cast = CastContext.current();

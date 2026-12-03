@@ -93,6 +93,7 @@ public class Lightborn implements ModInitializer {
         StoryBosses.init();
         StoryGlow.init();
         Hordes.init();
+        DayAmbush.init();
         RoamingBosses.init();
         Cleanse.init();
         Net.init();
@@ -230,6 +231,7 @@ public class Lightborn implements ModInitializer {
             SpellSchools.tick(server);
             Hordes.tick(server);
             DarkNests.tick(server);
+            LightFountains.tick(server);
             HollowDangers.tick(server);
             DarkPhantom.tick(server);
             NightSounds.tick(server);
@@ -294,6 +296,7 @@ public class Lightborn implements ModInitializer {
             Scheduler.clear();
             LootBeams.clear();
             Wilds.clear();
+            DayAmbush.clear();
         });
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {

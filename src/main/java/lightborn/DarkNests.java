@@ -80,7 +80,7 @@ public final class DarkNests {
      * Where a nest roots: at least this far past the ward's edge, at most this far from the chest, this far from any
      * other nest; and how close a player comes before its day guards wake.
      */
-    static final int PLANT_MIN = 100, PLANT_MAX = 300, SPACING = 150, GUARD_WAKE = 16, MAX_PER_HOME = 3;
+    static final int PLANT_MIN = 100, PLANT_MAX = 300, SPACING = 150, GUARD_WAKE = 16;
 
     static final float DAWN_CHANCE = .5f;
     /** Marks a nest's guard: the sun spares it ({@link MireZombie}) and nightfall crumbles it. */
@@ -249,7 +249,14 @@ public final class DarkNests {
     }
 
     static void tick(MinecraftServer server) {
-        if (server.getTickCount() % 100 != 0 || !Hordes.enabled(server.overworld())) return;
+        if (server.getTickCount() % 100 != 0) return;
+        if (!Hordes.enabled(server.overworld())) {
+            var level = server.overworld();
+            var nests = new ArrayList<>(nests(level));
+            if (capOverworld(level, nests)) save(level, nests);
+            cease(level);
+            return;
+        }
         for (var level : server.getAllLevels()) {
             var dim = level.dimension();
             if (dim == Level.OVERWORLD) tick(level, true);
@@ -280,6 +287,7 @@ public final class DarkNests {
             }
             crystal(level, nest.core, stage);
         }
+        if (overworld) changed |= capOverworld(level, nests);
         cease(level);
         darkenNear(level, nests);
         boolean night = overworld && LightDragons.night(level);
@@ -310,10 +318,22 @@ public final class DarkNests {
         if (changed) save(level, nests);
     }
 
+    private static boolean capOverworld(ServerLevel level, List<Nest> nests) {
+        if (nests.size() <= 1) return false;
+        var kept = nests.stream()
+                .min(java.util.Comparator.comparingDouble(nest -> level.players().stream()
+                        .mapToDouble(p -> p.distanceToSqr(Vec3.atCenterOf(nest.core)))
+                        .min()
+                        .orElse(0)))
+                .orElseThrow();
+        retire(level, nests.stream().filter(nest -> nest != kept).toList());
+        nests.removeIf(nest -> nest != kept);
+        return true;
+    }
+
     /**
-     * The end of each night (owner, 2026-11-17): every owned home in the Overworld rolls once, a 1 in 2 chance of a new
-     * nest while it has fewer than {@link #MAX_PER_HOME}. A home first seen today waits for the next dawn. True when a
-     * nest was planted.
+     * At dawn each home rolls once for a new nest while the Overworld has none.
+     * A home first seen today waits for the next dawn.
      */
     private static boolean dawn(ServerLevel level, List<Nest> nests) {
         long day = LightShop.day(level);
@@ -329,7 +349,7 @@ public final class DarkNests {
             rolled.put(key, day);
             dirty = true;
             if (last == null || level.getRandom().nextFloat() >= DAWN_CHANCE) continue;
-            if (nests.stream().filter(n -> n.home.equals(home)).count() >= MAX_PER_HOME) continue;
+            if (!nests.isEmpty()) continue;
             var nest = plant(level, owner.player(), home, nests);
             if (nest != null) {
                 nests.add(nest);
@@ -351,6 +371,7 @@ public final class DarkNests {
      * the far chunks they load never stall the server. Homes from before this rule are filled the same way once.
      */
     private static boolean seed(ServerLevel level, List<Nest> nests) {
+        if (!nests.isEmpty()) return false;
         var seeded = level.getAttachedOrElse(SEEDED, List.of());
         var owners = level.getAttachedOrElse(ModData.LIGHT_WARD_OWNERS, Map.of());
         for (var home : level.getAttachedOrElse(ModData.LIGHT_WARDS, List.of())) {
@@ -358,15 +379,14 @@ public final class DarkNests {
             var owner = owners.get(key);
             if (owner == null || seeded.contains(key)) continue;
             int tries = SEED_TRIES.merge(key, 1, Integer::sum);
-            if (nests.stream().filter(n -> n.home.equals(home)).count() >= MAX_PER_HOME || tries > MAX_PER_HOME * 3) {
+            var nest = plant(level, owner.player(), home, nests);
+            if (nest != null || tries >= 9) {
                 var done = new ArrayList<>(seeded);
                 done.add(key);
                 level.setAttached(SEEDED, List.copyOf(done));
                 SEED_TRIES.remove(key);
-                continue;
             }
-            var nest = plant(level, owner.player(), home, nests);
-            if (nest == null) return false;
+            if (nest == null) continue;
             nests.add(nest);
             return true;
         }
@@ -671,17 +691,22 @@ public final class DarkNests {
     static void unroot(ServerLevel level) {
         var nests = nests(level);
         if (!nests.isEmpty()) {
-            var ceased = new ArrayList<>(level.getAttachedOrElse(CEASED, List.of()));
-            for (var nest : nests) {
-                ceased.add(nest.core.asLong());
-                for (var mob : level.getEntities(
-                        net.minecraft.world.level.entity.EntityTypeTest.forClass(Mob.class),
-                        m -> m.entityTags().contains(guardOf(nest.core)))) mob.discard();
-            }
+            retire(level, nests);
             save(level, List.of());
-            level.setAttached(CEASED, List.copyOf(ceased));
         }
         cease(level);
+    }
+
+    private static void retire(ServerLevel level, List<Nest> nests) {
+        var ceased = new ArrayList<>(level.getAttachedOrElse(CEASED, List.of()));
+        for (var nest : nests) {
+            ceased.add(nest.core.asLong());
+            String tag = guardOf(nest.core);
+            for (var mob : level.getEntities(
+                    net.minecraft.world.level.entity.EntityTypeTest.forClass(Mob.class),
+                    m -> m.entityTags().contains(tag))) mob.discard();
+        }
+        level.setAttached(CEASED, List.copyOf(ceased));
     }
 
     static void cease(ServerLevel level) {
@@ -696,6 +721,10 @@ public final class DarkNests {
                 left.add(packed);
                 continue;
             }
+            String guard = guardOf(core);
+            for (var mob : level.getEntities(
+                    net.minecraft.world.level.entity.EntityTypeTest.forClass(Mob.class),
+                    m -> m.entityTags().contains(guard))) mob.discard();
             uncrystal(level, core);
             if (level.getBlockState(core).is(NEST)) {
                 level.setBlockAndUpdate(core, Blocks.AIR.defaultBlockState());

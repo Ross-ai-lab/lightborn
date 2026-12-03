@@ -82,6 +82,7 @@ final class Hordes {
         ServerLevel level = server.overworld();
         MoonNight night = MoonNight.read(level);
         Cleanse.tick(level, night);
+        DayAmbush.tick(level, night);
         if (!enabled(level)) return;
         for (ServerPlayer p : level.players()) {
             if (huntable(p) && night.darkHours() && !Cleanse.active(p)) scoutTick(level, p, night);

@@ -20,9 +20,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The membrane holds outbound players on ordinary ground for about five seconds, with a faster sprint-through.
  * Stairs and climbable blocks let players pass freely. Coming home, the ward pulls you in after the exit grace period.
- * Leaving
- * at night, you hear a slow heartbeat (sound only) and dark rain runs down the screen (owner, 2026-11-17: dark raindrops, not small
- * dots; 2026-11-23: half as many, and no darkened screen). Coming home at night ends in a soft chime.
+ * Beyond the ward at night, you hear a slow heartbeat. Coming home at night ends in a soft chime.
  *
  * <p>All of it runs on the client: the local player's movement is the client's to shape, and the ward itself (the
  * synced {@link WardAura}) is already there. Other dimensions, spectators, creative flight and riding are left alone.
@@ -44,8 +42,6 @@ final class WardThreshold {
 
     /** 0..1: how far into the membrane's grip you are. */
     private static float pressure, lastPressure;
-    /** 0..1: how unprotected the screen feels (eases in outside at night, out at home). */
-    private static float danger, lastDanger;
     /** Counts down the white-gold flash when the membrane tears. */
     private static int flash;
     /** Which side of the membrane you were last clear of: 1 inside, -1 outside, 0 not yet known. */
@@ -56,27 +52,13 @@ final class WardThreshold {
     private static int heartbeat, sinceFree = 1000;
     private static boolean wasOutside;
 
-    /** A drop of the dark's goo on the screen: where (gui pixels), how big, how old, how long it lasts, how fast. */
-    private static final class Drop {
-        float x, y, size, speed;
-        int age, life;
-    }
-
-    private static final java.util.List<Drop> DROPS = new java.util.ArrayList<>();
-    private static final java.util.Random RANDOM = new java.util.Random();
-    /** Dark rain: a new drop about every two thirds of a second, never more than seven on the screen (owner, 2026-11-23: half). */
-    private static final int DROP_EVERY = 14, DROP_MAX = 7;
-
     private static void ease() {
         pressure = Math.max(0, pressure - .1f);
-        danger = Math.max(0, danger - .05f);
     }
 
     static void tick(Minecraft mc) {
         lastPressure = pressure;
-        lastDanger = danger;
         if (flash > 0) flash--;
-        DROPS.removeIf(d -> ++d.age >= d.life);
         var p = mc.player;
         if (p == null
                 || mc.level == null
@@ -162,7 +144,7 @@ final class WardThreshold {
         } else pressure = Math.max(0, pressure - .1f);
 
         boolean outside = ward == null || d > r + .3;
-        // A Ward spell's dome shelters from the night as a home ward does: no dark drops, no vignette, no heartbeat
+        // A Ward spell's dome shelters from the night as a home ward does: the heartbeat falls silent
         // (owner, 2026-11-23). Its membrane does not grip, so only the inside counts.
         boolean sheltered = !mc.level
                 .getEntitiesOfClass(
@@ -172,7 +154,6 @@ final class WardThreshold {
                 .isEmpty();
         boolean exposed = night && outside && side <= 0 && !sheltered;
         if (exposed) {
-            danger = Math.min(1, danger + 1 / 30f);
             sinceFree++;
             // A heart pounding at first, slowing and fading as you settle into the dark.
             if (--heartbeat <= 0) {
@@ -180,22 +161,11 @@ final class WardThreshold {
                 play(mc, SoundEvents.WARDEN_HEARTBEAT, .7f, .8f * fade);
                 heartbeat = sinceFree < 120 ? 22 : 36;
             }
-            if (DROPS.size() < DROP_MAX && RANDOM.nextInt(DROP_EVERY) == 0) {
-                var drop = new Drop();
-                var window = mc.getWindow();
-                drop.x = RANDOM.nextFloat() * window.getGuiScaledWidth();
-                drop.y = RANDOM.nextFloat() * window.getGuiScaledHeight() * .8f;
-                drop.size = 2 + RANDOM.nextInt(3);
-                drop.speed = .35f + RANDOM.nextFloat() * .55f;
-                drop.life = 45 + RANDOM.nextInt(50);
-                DROPS.add(drop);
-            }
         } else {
             if (wasOutside && inside && night) {
                 play(mc, SoundEvents.AMETHYST_BLOCK_CHIME, 1.3f, 1f);
                 play(mc, SoundEvents.BEACON_POWER_SELECT, 1.6f, .35f);
             }
-            danger = Math.max(0, danger - 1 / 15f);
             heartbeat = 0;
         }
         wasOutside = exposed;
@@ -235,7 +205,7 @@ final class WardThreshold {
         mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
     }
 
-    /** Drawn under the hotbar: the gold grip, the tear's flash and the dark rain. */
+    /** Drawn under the hotbar: the gold grip and the tear's flash. */
     static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
         float t = delta.getGameTimeDeltaPartialTick(false);
         float press = Mth.lerp(t, lastPressure, pressure);
@@ -252,33 +222,6 @@ final class WardThreshold {
             float f = (flash - t) / 8f;
             g.fill(0, 0, w, h, ((int) (Math.max(0, f) * 170) << 24) | 0xFFF0C8);
         }
-        for (Drop drop : DROPS) goo(g, drop, t);
-    }
-
-    /**
-     * One dark raindrop on the lens: a round near-black bead (wider in the middle rows, so it reads as a drop, not a
-     * square), a dim grey glint at its upper left, and a streak of thinner dark water left above it as it runs down.
-     * It fades in on landing and out at the end of its life.
-     */
-    private static void goo(GuiGraphicsExtractor g, Drop d, float partial) {
-        float age = d.age + partial;
-        float fade = Mth.clamp(Math.min(age / 4f, (d.life - age) / 18f), 0, 1);
-        int r = Math.round(d.size);
-        int x = Math.round(d.x), y = Math.round(d.y + age * d.speed);
-        int trail = Math.min(18 + r * 4, Math.round(age * d.speed));
-        for (int i = 1; i <= trail; i++) {
-            float k = 1 - i / (float) (trail + 1);
-            int a = Math.round(fade * 120 * k);
-            int half = k > .55f && r > 2 ? 1 : 0;
-            g.fill(x - half, y - r - i, x + 1 + half, y - r - i + 1, a << 24 | 0x0A0A10);
-        }
-        int body = Math.round(fade * 215) << 24;
-        for (int row = -r; row <= r; row++) {
-            int half = (int) Math.round(Math.sqrt(Math.max(0, r * r - row * row)));
-            if (row < 0) half = Math.max(0, half - 1); // a slight point on top: a drop, not a ball
-            g.fill(x - half, y + row, x + half + 1, y + row + 1, body | 0x07070B);
-        }
-        g.fill(x - r / 2, y - r / 2, x - r / 2 + 1, y - r / 2 + 1, Math.round(fade * 150) << 24 | 0x50505C);
     }
 
     /** One overlay texture stretched over the screen, scaled about its centre (above 1 pushes it off the edges). */

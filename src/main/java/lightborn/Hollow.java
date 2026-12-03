@@ -89,12 +89,16 @@ public final class Hollow {
                 "spark_ore", p -> new BlockItem(SPARK_ORE, p), new Item.Properties().useBlockDescriptionPrefix());
     }
 
-    /** Spark Ore in every Hollow biome. */
+    /** The Hollow has richer Spark Ore deposits. The Overworld gets smaller veins in fresh terrain. */
     static void initWorld() {
         BiomeModifications.addFeature(
                 BiomeSelectors.foundInTheEnd(),
                 GenerationStep.Decoration.UNDERGROUND_ORES,
                 ResourceKey.create(Registries.PLACED_FEATURE, ModItems.id("ore_spark")));
+        BiomeModifications.addFeature(
+                BiomeSelectors.foundInOverworld(),
+                GenerationStep.Decoration.UNDERGROUND_ORES,
+                ResourceKey.create(Registries.PLACED_FEATURE, ModItems.id("ore_spark_overworld")));
     }
 
     public static boolean in(Level level) {

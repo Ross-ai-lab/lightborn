@@ -8,6 +8,7 @@ import colorsys
 import io
 import json
 import math
+import runpy
 import sys
 import zipfile
 from pathlib import Path
@@ -1216,6 +1217,151 @@ def fire_staff():
     return sprite
 
 
+def school_staff_head(name):
+    """School silhouettes at 32 px, built around the diagonal shared by held staffs."""
+    sprite = Image.new("RGBA", (32, 32))
+    d = ImageDraw.Draw(sprite)
+    shaft, metal, gem, _, _ = STAFF_PAL[name]
+
+    def shape(points, color, edge=None):
+        d.polygon(points, fill=color + (255,), outline=None if edge is None else edge + (255,))
+
+    def line(points, color, width=1):
+        d.line(points, fill=color + (255,), width=width)
+
+    shape([(1, 29), (2, 26), (15, 13), (19, 12), (21, 15), (5, 31), (2, 31)], shaft[0], (28, 22, 33))
+    shape([(3, 29), (17, 14), (19, 14), (19, 16), (5, 30)], shaft[1])
+    line([(3, 28), (17, 14)], shaft[2])
+    for x, y in [(5, 26), (10, 21), (15, 16)]:
+        line([(x - 1, y - 1), (x + 1, y + 1)], metal[1], 2)
+        d.point((x - 1, y - 1), fill=metal[2] + (255,))
+
+    if name == "ice_staff":
+        # Three distinct, faceted crystals with an unmistakable frozen crown.
+        for points in (
+            [(15, 17), (12, 14), (8, 7), (14, 9), (17, 13)],
+            [(16, 16), (16, 9), (22, 1), (23, 8), (20, 14), (18, 18)],
+            [(18, 18), (22, 11), (30, 7), (28, 13), (23, 17)],
+        ):
+            shape(points, gem[1], gem[0])
+        shape([(18, 13), (22, 2), (22, 8), (19, 15)], gem[2])
+        shape([(22, 13), (29, 8), (26, 13), (21, 16)], gem[2])
+        line([(10, 8), (14, 11), (16, 15)], gem[2])
+        line([(22, 3), (20, 10), (18, 14)], gem[3])
+    elif name == "earth_staff":
+        # A cracked geode held by forked roots and broken bands of stone.
+        shape([(12, 12), (13, 7), (18, 5), (22, 1), (29, 3), (31, 8), (27, 14),
+               (23, 14), (20, 18), (16, 18)], metal[1], (39, 31, 29))
+        shape([(13, 8), (19, 6), (23, 3), (28, 4), (29, 7), (25, 8), (21, 11), (15, 11)], metal[2])
+        shape([(15, 13), (20, 10), (25, 8), (28, 9), (24, 14), (20, 15)], metal[0])
+        line([(13, 12), (18, 12), (20, 9), (25, 8), (28, 5)], (218, 140, 60), 2)
+        line([(17, 16), (19, 14), (23, 14), (27, 11)], (227, 199, 96))
+        shape([(15, 17), (11, 13), (10, 10), (13, 13), (16, 13), (18, 16)], shaft[2], shaft[1])
+    elif name == "diamond_storm_staff":
+        # Unequal twin copper electrodes frame a bright, angular lightning bolt.
+        shape([(16, 17), (13, 12), (13, 8), (16, 7), (16, 11), (20, 15)], metal[1], metal[0])
+        shape([(19, 17), (25, 14), (27, 9), (30, 8), (30, 13), (25, 17), (22, 18)], metal[1], metal[0])
+        line([(14, 10), (15, 13), (17, 15)], metal[2])
+        line([(28, 10), (27, 13), (24, 16)], metal[2])
+        shape([(22, 1), (29, 1), (24, 6), (28, 6), (18, 17), (21, 10), (17, 10)], gem[1], gem[0])
+        shape([(23, 2), (27, 2), (22, 8), (25, 8), (20, 14), (22, 9), (19, 9)], gem[2])
+        line([(23, 3), (21, 7), (23, 7), (21, 10)], gem[3])
+    elif name == "arcane_staff":
+        # An astrolabe with separate gold registration marks and a floating violet focus.
+        d.ellipse((13, 2, 30, 18), outline=metal[0] + (255,), width=3)
+        d.ellipse((14, 3, 29, 17), outline=metal[2] + (255,), width=1)
+        d.arc((12, 1, 31, 18), 28, 133, fill=gem[2] + (255,), width=2)
+        d.arc((12, 1, 31, 18), 209, 320, fill=gem[1] + (255,), width=2)
+        shape([(21, 5), (25, 9), (23, 13), (19, 13), (17, 9)], gem[1], gem[0])
+        shape([(21, 6), (24, 9), (21, 12), (19, 9)], gem[2])
+        d.point((21, 8), fill=gem[3] + (255,))
+        for x, y in [(15, 5), (26, 4), (29, 11), (17, 15)]:
+            d.rectangle((x, y, x + 1, y + 1), fill=(253, 206, 121, 255))
+    elif name == "hex_staff":
+        # Black prongs clutch a crimson curse eye and a trail of hanging runes.
+        shape([(14, 17), (12, 12), (13, 7), (17, 3), (21, 1), (18, 7), (16, 10),
+               (16, 14), (19, 15), (22, 13), (24, 6), (27, 4), (31, 5), (27, 8),
+               (27, 13), (24, 17), (19, 19)], metal[0], (26, 15, 28))
+        line([(15, 11), (15, 8), (19, 4)], metal[2])
+        line([(21, 16), (24, 13), (25, 8), (28, 6)], metal[1], 2)
+        shape([(17, 10), (20, 7), (23, 7), (25, 9), (23, 12), (20, 13)], gem[1], gem[0])
+        line([(18, 10), (21, 8), (24, 9)], gem[2])
+        line([(22, 8), (21, 11)], gem[3])
+        line([(24, 16), (24, 19), (22, 21)], gem[1])
+    else:  # Travel
+        # A mint portal with an open center, directional needle and swept wings.
+        d.ellipse((14, 2, 30, 16), outline=metal[0] + (255,), width=3)
+        d.arc((14, 2, 30, 16), 37, 183, fill=gem[2] + (255,), width=2)
+        d.arc((14, 2, 30, 16), 212, 350, fill=gem[1] + (255,), width=2)
+        shape([(19, 13), (22, 6), (27, 5), (25, 10)], gem[2], gem[0])
+        line([(20, 12), (24, 8), (26, 6)], gem[3])
+        shape([(17, 14), (13, 11), (8, 10), (11, 15), (16, 17), (19, 17)], metal[1], metal[0])
+        shape([(23, 14), (26, 12), (31, 11), (29, 15), (25, 17)], metal[1], metal[0])
+        line([(10, 12), (13, 13), (17, 16)], gem[2])
+        line([(25, 15), (29, 13)], gem[2])
+    return sprite
+
+
+def school_staff_effects():
+    """Animate the actual item atlas sprites so the effects work in-hand and in menus."""
+    revised = {"arcane_staff", "earth_staff", "hex_staff", "travel_staff", "diamond_storm_staff", "ice_staff"}
+    bases = {name: school_staff_head(name) if name in revised else staff(name) for name in STAFF_ART}
+    bases["ashbringer"] = fire_staff()
+    bases["simple_staff"] = simple_staff()
+    bases["light_staff"] = runpy.run_path(str(Path(__file__).with_name("make_light_gear.py")))["staff"]()
+    for name, base in bases.items():
+        color = STAFF_PAL[name][3] if name in STAFF_PAL else (255, 183, 82)
+        base = base.resize((32, 32), Image.Resampling.NEAREST)
+        strip = Image.new("RGBA", (32, 32 * 24))
+        for frame in range(24):
+            phase = frame / 24
+            sprite = base.copy()
+            fx = Image.new("RGBA", sprite.size)
+            d = ImageDraw.Draw(fx)
+            for i in range(2 if name == "simple_staff" else 4):
+                k = (phase + i / 4) % 1
+                angle = k * math.tau
+                x = round(22 + 9 * math.cos(angle))
+                y = round(8 + 5 * math.sin(angle))
+                alpha = round(90 + 145 * math.sin(math.pi * k))
+                light = color + (alpha,)
+                if name == "ashbringer":
+                    d.line((x, round(16 - 15 * k), x + 1, round(13 - 12 * k)), fill=light, width=1)
+                elif name == "ice_staff":
+                    d.line((x - 1, y, x + 1, y), fill=light)
+                    d.line((x, y - 1, x, y + 1), fill=light)
+                    d.point((x, y), fill=(234, 255, 255, alpha))
+                elif name == "diamond_storm_staff":
+                    if (frame + 5 * i) % 9 < 4:
+                        d.line(((x, y), (x - 2, y + 2), (x, y + 2), (x - 2, y + 5)), fill=light)
+                elif name == "earth_staff":
+                    d.polygon([(x - 1, y), (x, y - 1), (x + 2, y), (x + 1, y + 2)], fill=light)
+                    d.point((x, y), fill=(236, 191, 101, alpha))
+                elif name in ("arcane_staff", "work_staff"):
+                    d.point((x, y), fill=light)
+                    d.line((x - 2, y + 1, x, y + 1), fill=light)
+                    d.point((x + 1, y - 1), fill=(255, 238, 218, alpha))
+                elif name == "travel_staff":
+                    d.arc((x - 4, y - 2, x + 2, y + 3), 10, 160, fill=light)
+                    d.point((x - 3, y + 2), fill=(235, 255, 250, alpha))
+                elif name in ("hex_staff", "summon_staff"):
+                    y = round(4 + k * 14)
+                    d.line((x, y - 1, x, y + 1), fill=light)
+                    d.point((x - 1, y), fill=(252, 216, 242, alpha))
+                elif name in ("nature_staff", "form_staff"):
+                    d.polygon([(x, y - 1), (x + 2, y), (x, y + 1), (x - 1, y)], fill=light)
+                else:
+                    d.point((x, y), fill=light)
+                    if name != "simple_staff" and i % 2 == 0:
+                        d.line((x - 1, y, x + 1, y), fill=light)
+                        d.line((x, y - 1, x, y + 1), fill=light)
+                        d.point((x, y), fill=(255, 245, 220, alpha))
+            sprite.alpha_composite(fx)
+            strip.paste(sprite, (0, frame * 32))
+        save(strip, f"textures/item/{name}.png")
+        write_json(f"textures/item/{name}.png.mcmeta", {"animation": {"frametime": 2, "interpolate": True}})
+
+
 def eclipse_tome():
     eclipse = ((40, 26, 71), (160, 111, 217), (239, 217, 255), [".##..", "#o...", "#o...", "#o...", ".##.."])
     save(tome(*eclipse), "textures/item/tome_eclipse.png")
@@ -1486,6 +1632,7 @@ def main():
     for name in STAFF_ART:
         save(staff(name), f"textures/item/{name}.png")
         item_model(name, "minecraft:item/handheld")
+    school_staff_effects()
     for spell, (cover, glow, core, emblem) in TOMES.items():
         save(tome(cover, glow, core, emblem), f"textures/item/tome_{spell}.png")
         save(open_tome(cover, glow, core, emblem), f"textures/item/tome_{spell}_open.png")

@@ -236,9 +236,9 @@ public final class LightGearTree {
                     mult("Faster Mana", "Mana comes back 20% faster.", ModAttributes.MANA_REGEN, .20),
                     add("Shorter Cooldowns", "Spells ready 5% sooner.", ModAttributes.COOLDOWN_SPEED, .05),
                     add("Harder Crits", "Crits hit 10% harder.", ModAttributes.CRIT_DAMAGE, .30),
-                    perk("Spellfrost", "Every fourth spell freezes the enemies it hits for 2 seconds."),
-                    perk("Spellfire", "Every fourth spell sets the enemies it hits alight for 2 seconds."),
-                    perk("Echoing Staff", "One spell in eight leaves its tome ready again at once.")),
+                    perk("Spell Surge", "Every fourth damaging cast has 25% more spell power."),
+                    perk("Spellward", "Casting grants Resistance I for 3 seconds, once every 10 seconds."),
+                    perk("Mana Conduit", "Spells and channels use 20% less mana. Fixed-price casts keep their cost.")),
             tree(
                     add("More Armour", "+1 armour.", Attributes.ARMOR, 1),
                     add("More Toughness", "+1 armour toughness.", Attributes.ARMOR_TOUGHNESS, 1),

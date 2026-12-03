@@ -1,6 +1,7 @@
 package lightborn;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
@@ -13,6 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -36,19 +38,28 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Rare surface shrines, seeded per region and eligible to appear in existing worlds. */
+/** One daily Light Fountain per Overworld, including existing saves. */
 final class LightFountains {
     private LightFountains() {}
 
-    private static final int REGION = 48;
-    private static final long REGION_SALT = 0x6cf12a9bc85e99a3L;
     private static final AttachmentType<Boolean> SURVEYED =
             AttachmentRegistry.create(ModData.id("light_fountain_surveyed"), builder -> builder.persistent(Codec.BOOL));
+    private static final AttachmentType<Daily> DAILY =
+            AttachmentRegistry.create(ModData.id("daily_light_fountain"), builder -> builder.persistent(Daily.CODEC));
+
+    private record Daily(long day, BlockPos core) {
+        static final Codec<Daily> CODEC = RecordCodecBuilder.create(i -> i.group(
+                        Codec.LONG.fieldOf("day").forGetter(Daily::day),
+                        BlockPos.CODEC.fieldOf("core").forGetter(Daily::core))
+                .apply(i, Daily::new));
+    }
+
     static final BooleanProperty SPENT = BooleanProperty.create("spent");
     static Block CORE;
 
@@ -64,38 +75,92 @@ final class LightFountains {
                         .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)
                         .lightLevel(state -> state.getValue(SPENT) ? 10 : 15)));
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
-            if (level.dimension() != Level.OVERWORLD || chunk.hasAttached(SURVEYED)) return;
-            var pos = chunk.getPos();
-            int x = pos.getMinBlockX(), z = pos.getMinBlockZ();
-            if (!candidate(level.getSeed(), x >> 4, z >> 4)) return;
-            // Neighbouring blocks and ward records are ready once the chunk enters the normal level tick.
+            if (level.dimension() != Level.OVERWORLD || !chunk.hasAttached(SURVEYED)) return;
             Scheduler.later(5, () -> {
-                if (!level.hasChunkAt(new BlockPos(x, level.getMinY(), z)) || chunk.hasAttached(SURVEYED)) return;
-                survey(level, x, z);
-                chunk.setAttached(SURVEYED, true);
+                if (level.hasChunk(chunk.getPos().x(), chunk.getPos().z())) reconcile(level, chunk);
             });
         });
     }
 
-    static boolean candidate(long seed, int x, int z) {
-        int rx = Math.floorDiv(x, REGION), rz = Math.floorDiv(z, REGION);
-        var random = RandomSource.create(seed ^ REGION_SALT ^ (341873128712L * rx) ^ (132897987541L * rz));
-        return random.nextInt(3) != 0
-                && Math.floorMod(x, REGION) == random.nextInt(REGION)
-                && Math.floorMod(z, REGION) == random.nextInt(REGION);
+    private static void reconcile(ServerLevel level, LevelChunk chunk) {
+        var sections = chunk.getSections();
+        for (int i = 0; i < sections.length; i++) {
+            var section = sections[i];
+            if (!section.maybeHas(s -> s.is(CORE) && !s.getValue(SPENT))) continue;
+            int base = (chunk.getMinSectionY() + i) << 4;
+            for (int x = 0; x < 16; x++)
+                for (int z = 0; z < 16; z++)
+                    for (int y = 0; y < 16; y++) {
+                        var state = section.getBlockState(x, y, z);
+                        if (!state.is(CORE) || state.getValue(SPENT)) continue;
+                        var core = new BlockPos(
+                                chunk.getPos().getMinBlockX() + x,
+                                base + y,
+                                chunk.getPos().getMinBlockZ() + z);
+                        Daily active = level.getAttached(DAILY);
+                        // The first old shrine on an upgraded save can count as today's fountain.
+                        if (active == null) level.setAttached(DAILY, new Daily(LightShop.day(level), core));
+                        else if (!active.core().equals(core)) retire(level, core);
+                    }
+        }
     }
 
-    private static void survey(ServerLevel level, int x, int z) {
-        var dark = DarkNests.nests(level);
-        for (int dx = 4; dx <= 11; dx++) {
-            for (int dz = 4; dz <= 11; dz++) {
-                var pos = level.getHeightmapPos(
-                        Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x + dx, 0, z + dz));
-                if (LightWards.covers(level, pos)
-                        || dark.stream().anyMatch(nest -> nest.core().distSqr(pos) < 64 * 64)) continue;
-                if (place(level, pos)) return;
+    static void tick(MinecraftServer server) {
+        if (server.getTickCount() % 100 != 0) return;
+        var level = server.overworld();
+        long day = LightShop.day(level);
+        Daily active = level.getAttached(DAILY);
+        if (active != null && active.day() >= day) return;
+        for (var player : level.players()) {
+            if (!player.isAlive() || player.isSpectator()) continue;
+            BlockPos core = findSite(level, player.blockPosition(), active);
+            if (core == null) continue;
+            level.getChunkAt(core).setAttached(SURVEYED, true);
+            level.setAttached(DAILY, new Daily(day, core));
+            if (active != null) retire(level, active.core());
+            player.sendOverlayMessage(
+                    Component.literal("A Light Fountain has risen nearby.").withStyle(ChatFormatting.GOLD));
+            return;
+        }
+    }
+
+    private static BlockPos findSite(ServerLevel level, BlockPos center, Daily previous) {
+        BlockPos fallback = null;
+        double start = level.getRandom().nextDouble() * Math.TAU;
+        for (int radius : new int[] {48, 72, 96, 120, 144, 32}) {
+            for (int step = 0; step < 20; step++) {
+                double angle = start + step * Math.TAU / 20;
+                int x = center.getX() + (int) Math.round(Math.cos(angle) * radius);
+                int z = center.getZ() + (int) Math.round(Math.sin(angle) * radius);
+                if (!level.hasChunk(x >> 4, z >> 4)) continue;
+                var pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+                if (!level.getWorldBorder().isWithinBounds(pos)
+                        || pos.getY() >= level.getMaxY() - 2
+                        || LightWards.covers(level, pos)
+                        || previous != null && previous.core().distSqr(pos) < 12 * 12
+                        || DarkNests.nests(level).stream()
+                                .anyMatch(n -> n.core().distSqr(pos) < 24 * 24)) continue;
+                if (naturalGround(level, pos)
+                        && level.hasChunkAt(pos.offset(-2, 0, -2))
+                        && level.hasChunkAt(pos.offset(2, 0, 2))
+                        && place(level, pos)) return pos.above();
+                if (fallback == null
+                        && level.getBlockState(pos).isAir()
+                        && level.getBlockState(pos.above()).isAir()
+                        && (naturalGround(level, pos)
+                                || !level.getFluidState(pos.below()).isEmpty())) fallback = pos;
             }
         }
+        if (fallback == null) return null;
+        // Uneven land and open water still get a compact shrine. Only the two clear cells are touched.
+        level.setBlockAndUpdate(fallback, Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
+        return level.setBlockAndUpdate(fallback.above(), CORE.defaultBlockState()) ? fallback.above() : null;
+    }
+
+    private static void retire(ServerLevel level, BlockPos pos) {
+        if (!level.hasChunkAt(pos)) return;
+        BlockState state = level.getBlockState(pos);
+        if (state.is(CORE) && !state.getValue(SPENT)) level.setBlockAndUpdate(pos, state.setValue(SPENT, true));
     }
 
     static boolean place(ServerLevel level, BlockPos pos) {
@@ -132,6 +197,11 @@ final class LightFountains {
         var level = player.level();
         var state = level.getBlockState(pos);
         if (!state.is(CORE) || state.getValue(SPENT)) return false;
+        Daily active = level.getAttached(DAILY);
+        if (active != null && !active.core().equals(pos)) {
+            retire(level, pos);
+            return false;
+        }
         level.setBlockAndUpdate(pos, state.setValue(SPENT, true));
         int surprise = level.getRandom().nextInt(3);
         int sparks = 8 + level.getRandom().nextInt(9);

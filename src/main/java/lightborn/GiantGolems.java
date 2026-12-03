@@ -36,13 +36,14 @@ final class GiantGolems {
     private static final int SLAM_PERIOD = 80;
     private static final DustParticleOptions GLOW = new DustParticleOptions(0xFFE7A8, 1.6f);
 
-    record Bond(UUID owner, double damage, double radius, boolean guardian, boolean ironWill) {
+    record Bond(UUID owner, double damage, double radius, boolean guardian, boolean ironWill, boolean retuned) {
         static final Codec<Bond> CODEC = RecordCodecBuilder.create(i -> i.group(
                         UUIDUtil.CODEC.fieldOf("owner").forGetter(Bond::owner),
                         Codec.DOUBLE.fieldOf("damage").forGetter(Bond::damage),
                         Codec.DOUBLE.fieldOf("radius").forGetter(Bond::radius),
                         Codec.BOOL.fieldOf("guardian").forGetter(Bond::guardian),
-                        Codec.BOOL.fieldOf("iron_will").forGetter(Bond::ironWill))
+                        Codec.BOOL.fieldOf("iron_will").forGetter(Bond::ironWill),
+                        Codec.BOOL.optionalFieldOf("retuned", false).forGetter(Bond::retuned))
                 .apply(i, Bond::new));
     }
 
@@ -69,6 +70,11 @@ final class GiantGolems {
     static boolean onLoad(IronGolem golem, ServerLevel level) {
         var bond = golem.getAttached(ModData.GOLEM_BOND);
         if (bond == null) return false;
+        if (!bond.retuned()) {
+            bond = new Bond(bond.owner(), bond.damage() * .5, bond.radius(), bond.guardian(), bond.ironWill(), true);
+            golem.setAttached(ModData.GOLEM_BOND, bond);
+            golem.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(bond.damage());
+        }
         var owner = level.getServer().getPlayerList().getPlayer(bond.owner());
         if (owner != null && !valid(owner, golem)) {
             golem.discard();
@@ -119,7 +125,8 @@ final class GiantGolems {
                 damage,
                 SpellUpgrades.perk(p, Spell.COLOSSUS, "Earthshaker") ? 8 : 4,
                 SpellUpgrades.perk(p, Spell.COLOSSUS, "Guardian"),
-                SpellUpgrades.perk(p, Spell.COLOSSUS, "Iron Will"));
+                SpellUpgrades.perk(p, Spell.COLOSSUS, "Iron Will"),
+                true);
         golem.setAttached(ModData.GOLEM_BOND, bond);
         SummonSpells.mark(golem);
         p.setAttached(ModData.BOUND_GOLEM, golem.getUUID());

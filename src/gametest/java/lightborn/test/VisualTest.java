@@ -1303,6 +1303,7 @@ public class VisualTest implements FabricClientGameTest {
                             : "not riding: " + p.getVehicle();
                 });
                 Soft.require(ride.isEmpty(), "Flight: " + ride);
+                ctx.takeScreenshot("lightborn_flight_clear_first_person");
                 ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
                 ctx.getInput().lookAt(-90f, 25f);
                 ctx.waitTicks(4);
@@ -2161,15 +2162,15 @@ public class VisualTest implements FabricClientGameTest {
             if (scene("school_staffs")) {
                 fresh(ctx, sp, 6000, false);
                 var ids = List.of(
-                        "arcane_staff",
+                        "ice_staff",
                         "earth_staff",
-                        "nature_staff",
-                        "radiant_staff",
+                        "diamond_storm_staff",
+                        "arcane_staff",
                         "hex_staff",
                         "travel_staff",
-                        "form_staff",
-                        "summon_staff",
-                        "work_staff");
+                        "ashbringer",
+                        "radiant_staff",
+                        "summon_staff");
                 var previous = sp.getServer().computeOnServer(server -> {
                     var p = player(server);
                     var stacks = new ArrayList<ItemStack>();
@@ -2189,6 +2190,8 @@ public class VisualTest implements FabricClientGameTest {
                     mc.gui.toastManager().clear();
                 });
                 ctx.takeScreenshot("lightborn_school_staffs");
+                ctx.waitTicks(14);
+                ctx.takeScreenshot("lightborn_school_staffs_animated");
                 ctx.setScreen(() -> null);
                 sp.getServer().runOnServer(server -> {
                     var p = player(server);

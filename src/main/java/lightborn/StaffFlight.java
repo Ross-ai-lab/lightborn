@@ -85,7 +85,8 @@ public final class StaffFlight {
         mount.snapTo(p.getX(), p.getY() + .3, p.getZ(), p.getYRot(), 0);
         mount.setStaff(p.getMainHandItem().copyWithCount(1));
         mount.setSpeed((float) SpellUpgrades.scale(Spell.FLIGHT, SpellUpgrades.Stat.REACH, BASE_SPEED));
-        mount.cost = (float) SpellUpgrades.scale(Spell.FLIGHT, SpellUpgrades.Stat.COST, MANA_PER_SECOND);
+        mount.cost = (float) (SpellUpgrades.scale(Spell.FLIGHT, SpellUpgrades.Stat.COST, MANA_PER_SECOND)
+                * LightGearPerks.staffManaMultiplier(p.getMainHandItem()));
         mount.freeHover = SpellUpgrades.special(Spell.FLIGHT);
         if (!level.addFreshEntity(mount)) return false;
         if (!p.startRiding(mount, true, true)) {

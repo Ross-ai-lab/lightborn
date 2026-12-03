@@ -219,8 +219,7 @@ protects it. Owner and radius save with the world, including when the owner is o
 Moving a home carries its ward and owner with it.
 
 **No night drag** (owner, 2026-11-23): the old deep-water night (slower walking, lower jumps, slow falls, and the
-camera zoom the slowdown caused) is gone for good; never bring it back. The Ward spell's dome counts as a ward for
-the threshold's dark rain: inside it at night no drops run down the screen (`WardThreshold`).
+camera zoom the slowdown caused) is gone for good; never bring it back. Nighttime screen droplets were removed.
 
 **Monsters hear players in the wilderness at night.** From dusk to dawn in the Overworld, monsters within 48
 blocks can hear a survival player through walls and follow farther. Players inside a home ward never trigger that
@@ -276,11 +275,7 @@ apparent width at any range, and by day it burns 1.6 times brighter so it reads 
   (owner, 2026-11-23: from a mine shaft below, its wall held you
   off the stairs): touching the membrane from outside flashes gold and draws you toward its centre. The inward pull
   pauses for **15 seconds** after you leave. Stairs and climbable blocks cross freely, going uphill or downhill. At night,
-  outside, a slow heartbeat sounds (no darkened screen and no red pulse: owner, 2026-11-23), and
-  dark rain runs down the screen (owner, 2026-11-17: dark raindrops, not small dots): near-black beads that streak
-  downward, a new one about every two thirds of a second, at most seven (owner, 2026-11-23: half). Coming home at
-  night plays a
-  soft chime. Client-side (`WardThreshold`); other dimensions, spectators, creative flight and riding are left alone.
+  outside, a slow heartbeat sounds. Coming home at night plays a soft chime. Client-side (`WardThreshold`).
 - **A sanctuary, not a firing position** (outside a Cleanse). Players inside cannot harm hostile creatures with melee, arrows, spells,
   reflected hits or attacks by their pets and summons. Projectiles keep their inside-ward launch origin, so stepping
   out after firing does not bypass it. Damaging spells refuse without spending mana. Step outside to
@@ -792,7 +787,7 @@ when they have nothing useful to do. Light and Trees keep the item ids `tome_men
 | Taunt | defence | - | 30 | 15 s | 10 | a totem of light that every monster within 12 blocks attacks for 10 s |
 
 - **Treasure Thread:** A line of light runs from the book to the nearest unopened loot container within 60 blocks (any chest or barrel still holding its generated loot), straight through stone, over a second and a half; then the chest shows through stone for a minute, outlined in gold like ore under Ore Sight, and gives off a small fountain of light; only the caster sees it; nothing within reach fizzles and costs nothing (owner, 2026-11-17: 60 blocks, 100 mana, 2 minutes, the x-ray glow).
-- **Flight:** You ride your staff through the air like a broom (owner, 2026-11-18): the cast seats you astride your own staff, drawn big under you; forward flies where you look (climbing and diving with your gaze), back slows, the side keys drift, Space rises, Shift gets off, and with no key held it hangs in the air, bobbing. Top speed 16 blocks a second. The first second is paid on the cast and **every second aloft costs 15 mana**; when the mana runs dry, or you get off, you drift down under Slow Falling (6 s). Casting it again while riding lands you, free. The staff is a vehicle your own client steers, so it answers the keys at once (`StaffFlight`); it is never saved with the world, and leaving the game mid-flight gives you Slow Falling for when you come back.
+- **Flight:** You ride your staff through the air like a broom (owner, 2026-11-18): the cast seats you astride your own staff. The broom is visible in third person and clears the first-person view. Forward flies where you look (climbing and diving with your gaze), back slows, the side keys drift, Space rises, Shift gets off, and with no key held it hangs in the air, bobbing. Top speed 16 blocks a second. The first second is paid on the cast and **every second aloft costs 15 mana**; when the mana runs dry, or you get off, you drift down under Slow Falling (6 s). Casting it again while riding lands you, free. The staff is a vehicle your own client steers, so it answers the keys at once (`StaffFlight`); it is never saved with the world, and leaving the game mid-flight gives you Slow Falling for when you come back.
 - **Cage:** The monster or animal you look at within 16 blocks (owner, 2026-11-18: animals, water creatures and bats
   too; never villagers or golems; the first one the gaze meets before a wall) is shut in a cage of iron bars for **20 seconds** (owner, 2026-11-18): four barred walls and a barred lid round its own size, full-bright, light motes rising inside. It cannot move, turn, strike or be hurt (owner, 2026-11-18: its mind stilled, held where it stood, every blow turned away; Long Shadow replaced the Sapping Bars perk). Bosses, the Wither, the dragon, the warden, the elder guardian and your own spirits cannot be caged; no monster in sight costs nothing. A monster saved mid-cage walks free when it loads (`Cage`, tag `lightborn_caged`).
 - **Taunt:** A chiming **totem of light** rises about 3 blocks ahead for **10 seconds** (owner, 2026-11-18): every monster within 12 blocks turns to attack it, goal- and brain-driven alike. It has the caster's own maximum health and armour, falls when they are spent, is never saved, and no player or player's spell can hurt it. It is a real 3D **Totem of Light**, about 2.2 blocks tall (owner, 2026-11-18): an ivory pillar on a gold plinth, banded in gold, four gold rays leaning out like a sunburst and a floating crystal of white-gold light, full-bright and turning slowly (`tools/make_totem.py`, `TotemRenderer`). Cooldown 15 s (owner, 2026-11-18). **Strike a taunted monster and the taunt on it breaks:** it comes for you as usual and that totem never takes it back. No effect on bosses, the Wither, the dragon, the warden, your own spirits or caged monsters (`Taunt`, entity `light_totem`).
@@ -1008,7 +1003,7 @@ as it lands is kept.
 | Chain Link (was Soul Link; owner, 2026-11-29) | defence | - | 30 | 30 s | 10 | Rare (owner, 2026-11-29: was Legendary). Iron chains bind the monster you look at (24) to the 4 monsters nearest it within 8, for 8 s: each chain is real chain links (item displays, full-bright) laid from the centre's chest to the chained one's, every other link a quarter turn. The chains drag the chained in toward the centre (0.12 a tick, until 1.6 away; bosses and giants will not budge) and keep all of them, centre too, at Slowness II. No damage (it was 4 and shared 60% of your harm to one with the rest). A monster in an older chain of yours moves to the new one. Its tome keeps the id `tome_soul_link` |
 | Time Stop | defence | - | 100 | 3 min | 20 | Mythic. For 10 s (owner) every monster within 24 and every shot in the air (not players' own) hangs where it is: no AI, no gravity, pinned in place; shots fly on as they were when it ends. Bosses get Slowness IV instead |
 | Tempest | attack | 5.4 a bolt | 50 | 1 min | 20 | Mythic (owner, 2026-11-29: 50 mana, 1 min, 15 s of storm, 2.7 a bolt in play; was 100, 2 min, 12 s, 4.5). For 15 s a dark cloud turns over you and each second lightning (a visual-only bolt; the harm is the spell's own) strikes the 3 monsters nearest you within 20, setting them alight 3 s |
-| Giant Golem | attack | 14 a blow | 100 | 4 min | 20 | Mythic (owner, 2026-11-29: 7 a blow in play, was 6). One double-sized iron golem with 200 health follows you while the tome is equipped and persists with the world. Every 4 s it slams the ground, striking monsters within 4 for half and throwing them back. Needs space to stand |
+| Giant Golem | attack | 7 base, 3.5 a blow in play | 100 | 4 min | 20 | Mythic. One double-sized iron golem with 200 health follows you while the tome is equipped and persists with the world. Every 4 s it slams the ground, dealing 1.75 base damage within 4 blocks and throwing monsters back. Existing golem bonds receive the reduced damage when loaded. Needs space to stand |
 | Gigantify | utility | - | 100 | 4 min | 20 | Mythic. For 30 s you stand three times as tall (above; owner, 2026-11-23, was five), deal double melee damage, have Resistance I, and each melee blow strikes the monsters within 3 of your target for half of it |
 | Golden Apple | defence | - | 100 | 10 min | 20 | Mythic. Regeneration II 5 s and Absorption I 2 min, as a golden apple gives |
 | Transmute | mining | - | 100 | 3 min | 20 | Mythic. Every solid full block within 10 of you (owner, 2026-11-23: "any block, not just stone ... always 10") becomes coal ore, or an ore its upgrades add (the deepslate kind in deepslate, tuff and below y 0). Left alone: air, liquids, blocks that are not full cubes, ores already there, blocks that hold things (chests, furnaces), unbreakable blocks and anything inside a ward of light, so a home is never turned to ore. Respects claimed land; refuses when nothing round you can change |
@@ -1571,6 +1566,9 @@ material was eligible. The current rules use the single tier-based gear roll.
   **Every staff must look epic** (owner, 2026-12-02). Draw a distinct silhouette for each with a strong focal point.
   Check the head and key details in first person and at hotbar size. Give the Light Staff luminous ivory and gold,
   and make the Fire Staff read as flame through its shape as well as its colours.
+  Ice has a crown of faceted crystals, Earth a cracked geode in roots, Storm a lightning bolt between copper forks,
+  Arcane an astrolabe, Hex a curse eye held by hooked prongs, and Travel an open portal with a directional needle.
+  Each staff's item texture animates with its school's particles in the hand and in item slots.
 - Rarity applies to every rolled item, staffs included. **Material does not affect the strength of an affix.** Armour suffix values are halved across every rarity.
 - **A staff's rarity adds Max Mana** outside the affix count (owner, 2026-11-16): Basic +0, Uncommon +5, Rare +10,
   Legendary +17.5, Mythic +27.5 (`Balance.STAFF_RARITY_MANA`). It joins the staff's one Max Mana line (each stat shows once), on top
@@ -1676,7 +1674,7 @@ of replacing each other:
 | Chestplate | Bulwark (Resistance I below half health) · Thornlight (attackers in reach take 3 and burn) · Second Dawn (once every 10 minutes a killing blow leaves you with 2 hearts) |
 | Greaves | Swift by Night (Speed I at night) · Mender's Gait (sprinting restores half a heart every 3 s) · Steadfast (no knockback) |
 | Boots | Featherfall (60% less fall damage) · Unhindered (immune to Slowness) · Spring Step (Jump Boost I) |
-| Staff | Spellfrost (every fourth cast freezes enemies it hits for 2 s) · Spellfire (every fourth cast ignites enemies it hits for 2 s) · Echoing Staff (one spell in eight skips its cooldown) |
+| Staff | Spell Surge (every fourth damaging cast has 25% more spell power) · Spellward (casting grants Resistance I for 3 seconds, once every 10 seconds) · Mana Conduit (20% lower mana costs for ordinary casts and channels) |
 | Wings | Tireless Wings (mend while gliding) · Star Glide (the wind keeps pushing you on) · Soft Landing (no fall or wall damage) |
 | Bow, crossbow | Twin Shot (each arrow flies with a twin that cannot be picked up) · Frost Arrow (Slowness II for 3 s and 34 frostbite, a bite in three arrows) · Quiver of Light (one arrow in three is not used up) |
 | Tool | Vein Miner (an ore breaks up to 8 more of it touching it) · Smelting Touch (drops come out smelted) · Miner's Fervour (each block broken gives Haste II for 3 s) |
@@ -1694,11 +1692,9 @@ walls. The boots' tier II **Web Walker** (cobwebs never slow you) is a perk in t
 tier III one.
 
 **Branches are named for what they do, and no tree raises the same stat in tier I and in tier II** (owner,
-2026-11-23: one aspect per tree, as with spells; `gear_trees_raise_each_stat_once`). **The staff's tree is all
-attack** (owner, 2026-11-23): spell power, mana and its return, spell crits and their force, shorter cooldowns, never
-health, armour, toughness or knockback. Spellfrost occupies the old Mana Font branch, so earlier purchases transfer.
-Spellfire and Spellfrost count successful casts on each staff, including utility spells. A charged cast affects
-each enemy it hits once. Every hit has a 5% base crit
+2026-11-23: one aspect per tree, as with spells; `gear_trees_raise_each_stat_once`). Earlier staff purchases carry
+over to the same tier III slots. Spell Surge counts successful damaging casts on each staff. Mana Conduit respects
+explicit fixed-price abilities, including Poor Man's Rose and Blink's Echo Step. Every hit has a 5% base crit
 chance, which the weapon tree's More Crits takes to 10%.
 
 | Piece | Tier I | Tier II |
@@ -1776,6 +1772,12 @@ More Health gear upgrade grants one extra heart.
 
 ## 8. Monsters
 
+- **Daylight ambush packs.** Occasionally, two or three night monsters gather behind cover near an exposed Overworld
+  player during the day. They avoid direct attacks and sunlight damage. They move along the flanks, camouflage in
+  cover, and lay tripwires across traveled ground. A snap off the path can draw attention away from a snare or smoke
+  trap. The packs retreat after their ambushes and stay outside wards.
+- **Giant forms.** Twelve variants exist: Zombie, Skeleton, Stray, Bogged, Parched, Husk, Drowned, Spider, Cave Spider,
+  Creeper, Enderman, and Witch. A Fireball blast measures distance to the target's hitbox so it reaches a giant's head.
 - **Monsters have no levels** (owner, 2026-11-16): each kind keeps its own natural health and damage, so a zombie is
   always a weak zombie and a mutant always a mutant, wherever and whenever it appears. A boss is the one exception: x14 health
   and x0.9 damage on its body's own stats ([Bosses](#10-bosses)).
@@ -1944,11 +1946,10 @@ inventory and starts it: after dusk only, in the Overworld, at a chest that hold
 Places to farm for loot (Blight Nests, then Dark Nests, then **Dark Fountains**: owner, 2026-11-18, for the player only;
 the code still says nest and the block ids stay `lightborn:dark_nest`, `dark_growth` and `dark_goo`, so old worlds keep
 theirs). Owner, 2026-11-17: fountains have **no hold on the Cleanse**, and nothing is said in chat when one
-roots; the smoke is how a player finds them. **A home gets all its fountains from the first day** (owner,
-2026-11-17), planted one every five seconds so the far chunks they load never stall the server (`nest_seeded`).
-After that, **at the end of every night each owned home has
-a 1 in 2 chance to grow a new fountain**, up to **three per home** at once (owner, 2026-11-23: was eight; the
-Dark's roaming fountains already stop at three within 300 blocks of a player). A fountain roots on dry
+roots; the smoke is how a player finds them. **The Overworld can have one Dark Fountain at a time.** The first one
+can root on day one. Once it falls, homes roll for a replacement at dawn with a 1 in 2 chance per home until one roots.
+Existing saves with several keep the one closest to players, and the surplus cores and guards crumble as they load.
+A fountain roots on dry
 ground between **100 blocks past the ward's edge and 300 blocks from the chest** (owner, 2026-11-18), at least
 **150 blocks** from any other fountain (owner, 2026-11-18: was 100)
 (loaded ground first, then a few far chunks are loaded). It grows one stage per Dark Moon (to four), spreading
@@ -2036,9 +2037,11 @@ of it, at the same apparent size (`NestSmokeView`, texture `tools/make_nest_smok
 
 ### Light Fountains
 
-Light Fountains are rare Overworld discoveries. The terrain is surveyed in at most one chunk per 48 × 48 chunk region,
-including existing worlds as their chunks load. They appear on open natural ground, including grass, away from wards
-and nearby Dark Fountains. A raised, glowing core sits on a quartz pedestal within a prismarine rim. Right-click it
+One Light Fountain can appear each Overworld day. The daily search near a player has a guaranteed placement attempt
+and retries until it finds loaded space outside wards and away from Dark Fountains. A new daily fountain retires
+the previous one. Earlier saves keep one active shrine, and other old cores become spent as they load. A raised,
+glowing core sits on a quartz pedestal within a prismarine rim, with a compact shrine for uneven ground or water.
+Right-click it
 to discover a cache of gold and amethyst, meet a traveling Pilgrim of the Light, or release a friendly wisp and
 receive a healing blessing. Every outcome grants Sparks. A claimed fountain stays lit and has given its reward.
 
@@ -2478,7 +2481,8 @@ entities are loaded (`DarkNests.unroot`). Its kinds guard nothing.
 **Spark Ore** (owner's pick: "Spark Ore, rare"). The Hollow's bone stone with gold glints, glowing faintly, about two
 to a chunk of island (54 in 25 main-island chunks when measured). An iron pickaxe or better mines it for one Spark
 (Fortune adds more, Silk Touch takes the ore). That is about a diamond's rarity and about one Darkman kill's pay, so the
-trip pays without outpaying fighting.
+trip pays without outpaying fighting. The same Spark Ore forms smaller, rarer veins in newly generated Overworld
+stone and deepslate between Y -48 and 32.
 
 **Darkman Ambushes.** An engaged Darkman can fade and reappear at a pale-eyed afterimage on safe ground behind
 you. The afterimage warns for 1.2 seconds and stays where it first appeared. If a second Darkman is close,

@@ -19,7 +19,6 @@ public final class CastContext {
             double power,
             int[] upgrades,
             boolean replay,
-            LightGearPerks.SpellElement element,
             double staffDamageMultiplier,
             int heldTicks) {}
 
@@ -31,7 +30,7 @@ public final class CastContext {
 
     static boolean perform(
             ServerPlayer player, Spell spell, ItemStack tome, double power, boolean replay, BooleanSupplier work) {
-        return perform(player, spell, tome, power, replay, null, work);
+        return perform(player, spell, tome, power, replay, StaffItem.chargeTicks(spell), work);
     }
 
     static boolean perform(
@@ -40,30 +39,10 @@ public final class CastContext {
             ItemStack tome,
             double power,
             boolean replay,
-            LightGearPerks.SpellElement element,
-            BooleanSupplier work) {
-        return perform(player, spell, tome, power, replay, element, StaffItem.chargeTicks(spell), work);
-    }
-
-    static boolean perform(
-            ServerPlayer player,
-            Spell spell,
-            ItemStack tome,
-            double power,
-            boolean replay,
-            LightGearPerks.SpellElement element,
             int heldTicks,
             BooleanSupplier work) {
         return perform(
-                player,
-                spell,
-                tome,
-                power,
-                replay,
-                element,
-                heldTicks,
-                Spells.staffDamageMultiplier(player, spell),
-                work);
+                player, spell, tome, power, replay, heldTicks, Spells.staffDamageMultiplier(player, spell), work);
     }
 
     static boolean perform(
@@ -72,7 +51,6 @@ public final class CastContext {
             ItemStack tome,
             double power,
             boolean replay,
-            LightGearPerks.SpellElement element,
             int heldTicks,
             double staffMultiplier,
             BooleanSupplier work) {
@@ -85,7 +63,6 @@ public final class CastContext {
                 power,
                 chosen,
                 replay,
-                element,
                 staffMultiplier,
                 Math.clamp(heldTicks, 0, StaffItem.chargeTicks(spell))));
         SpellUpgrades.armed(player, spell, chosen);
@@ -117,7 +94,7 @@ public final class CastContext {
 
     static Cast elemental() {
         var cast = current();
-        return cast != null && (cast.element() != null || cast.staffDamageMultiplier() > 1) ? cast : null;
+        return cast != null && cast.staffDamageMultiplier() > 1 ? cast : null;
     }
 
     static double staffDamage(Cast cast, Spell spell) {

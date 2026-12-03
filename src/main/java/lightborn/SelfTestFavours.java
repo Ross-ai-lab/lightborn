@@ -231,7 +231,6 @@ final class SelfTestFavours {
         boolean darkened = level.getBlockState(pond).is(DarkNests.GOO)
                 && level.getBlockState(rock).is(Blocks.BLACKSTONE)
                 && DarkLand.darkRadius(2) == 34
-                && DarkNests.MAX_PER_HOME == 3
                 && DarkNests.PLANT_MAX == 300;
         int growth = 0;
         for (var pos : BlockPos.betweenClosed(core.offset(-5, 0, -5), core.offset(5, 0, 5)))

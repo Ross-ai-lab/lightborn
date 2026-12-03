@@ -3,6 +3,7 @@ package lightborn.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import lightborn.StaffFlight;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -24,6 +25,7 @@ public final class StaffMountRenderer extends EntityRenderer<StaffFlight.Mount, 
     public static final class State extends EntityRenderState {
         final ItemStackRenderState staff = new ItemStackRenderState();
         float yaw, bob;
+        boolean hiddenFromRider;
     }
 
     public StaffMountRenderer(EntityRendererProvider.Context c) {
@@ -43,11 +45,14 @@ public final class StaffMountRenderer extends EntityRenderer<StaffFlight.Mount, 
         items.updateForNonLiving(s.staff, e.staff(), ItemDisplayContext.FIXED, e);
         s.yaw = Mth.rotLerp(partial, e.yRotO, e.getYRot());
         s.bob = Mth.sin((e.tickCount + partial) * .12f) * .03f;
+        var mc = Minecraft.getInstance();
+        var view = mc.getCameraEntity();
+        s.hiddenFromRider = mc.options.getCameraType().isFirstPerson() && view != null && view.getVehicle() == e;
     }
 
     @Override
     public void submit(State s, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-        if (!s.staff.isEmpty()) {
+        if (!s.hiddenFromRider && !s.staff.isEmpty()) {
             pose.pushPose();
             pose.translate(0, .42 + s.bob, 0);
             pose.rotateDegrees(Axis.YP, -s.yaw);

@@ -332,7 +332,7 @@ def worn(img):
 
 def main():
     icons = {"light_helm": helm(), "light_chestplate": chestplate(), "light_greaves": greaves(),
-             "light_boots": boots(), "light_staff": staff(),  # the sword: make_light_arms.py
+             "light_boots": boots(),  # the staff: make_textures.py; the sword: make_light_arms.py
              "light_wings": wings(), "light_wings_broken": wings(broken=True)}
     for name, img in icons.items():
         img.save(A / f"item/{name}.png")

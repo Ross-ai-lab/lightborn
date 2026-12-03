@@ -93,7 +93,8 @@ public final class Spells {
                         ? 0
                         : spell.mana
                                 * Math.max(.1, 1 + SpellUpgrades.total(spell, chosen, SpellUpgrades.Stat.COST))
-                                * workStaffManaMultiplier(player, spell);
+                                * workStaffManaMultiplier(player, spell)
+                                * LightGearPerks.staffManaMultiplier(mainHand);
         if (mana < cost) {
             player.sendSystemMessage(
                     Component.literal(
@@ -112,31 +113,25 @@ public final class Spells {
                             0.6f);
             return false;
         }
-        double basePower =
-                damage(player, spell) * Math.max(.1, 1 + SpellUpgrades.total(spell, chosen, SpellUpgrades.Stat.POWER));
         var staff = player.getMainHandItem();
-        var charge = LightGearPerks.spellCharge(staff);
-        if (!CastContext.perform(
-                player,
-                spell,
-                tome,
-                basePower,
-                false,
-                charge == null ? null : charge.element(),
-                heldTicks,
-                () -> perform(player, spell))) return false;
+        var charge = LightGearPerks.spellCharge(staff, spell);
+        double basePower = damage(player, spell)
+                * Math.max(.1, 1 + SpellUpgrades.total(spell, chosen, SpellUpgrades.Stat.POWER))
+                * (charge == null ? 1 : charge.power());
+        if (!CastContext.perform(player, spell, tome, basePower, false, heldTicks, () -> perform(player, spell)))
+            return false;
         if (charge != null) charge.commit(staff);
         // From the mana left after the cast, so mana a spell gave back as it landed (Mana Leech) is kept.
         Progression.setMana(player, (float) Math.max(0, Progression.mana(player) - cost));
         ArcaneSpells.afterCast(player, spell, tome, basePower, heldTicks); // Twincast
         StormSpells.feedStormOrb(player, spell);
+        LightGearPerks.afterCast(player);
         if (echo) {
             Perks.spendFree(player, spell);
             return true;
         }
         if (spell == Spell.BLINK && SpellUpgrades.perk(player, spell, "Echo Step"))
             Perks.grantFree(player, spell, Perks.ECHO_TICKS);
-        if (LightGearPerks.afterCast(player)) return true; // Echoing Staff: no cooldown this time
         int cooldown = ArcaneSpells.cooldown(player, spell, cooldownTicks(player, spell, tome)); // Rushing Waters
         if (cooldown > 0) player.getCooldowns().addCooldown(tome, cooldown);
         return true;
@@ -145,8 +140,7 @@ public final class Spells {
     /** Twincast's echo: the spell again, from a copy of the tome, at the given power, with no mana or cooldown. */
     static void recast(
             ServerPlayer player, Spell spell, ItemStack tome, double power, int heldTicks, double staffMultiplier) {
-        CastContext.perform(
-                player, spell, tome, power, true, null, heldTicks, staffMultiplier, () -> perform(player, spell));
+        CastContext.perform(player, spell, tome, power, true, heldTicks, staffMultiplier, () -> perform(player, spell));
     }
 
     /** The tome's cooldown: the spell's own, shortened by its cooldown upgrades and the player's Cooldown Speed. */
@@ -256,18 +250,15 @@ public final class Spells {
         target.damageCooldownTime = 0;
         critHit = crit;
         boolean alive = target.isAlive();
-        boolean landed;
         try {
-            landed = part == null
-                    ? target.hurtServer(level, source, (float) amount)
-                    : part.hurtServer(level, source, (float) amount);
+            if (part == null) target.hurtServer(level, source, (float) amount);
+            else part.hurtServer(level, source, (float) amount);
         } finally {
             critHit = false;
         }
         boolean killed = alive && target.isDeadOrDying();
         if (killed) TomeAwakening.killed(caster, target, CONTEXT.get());
         Perks.afterHit(caster, target, CONTEXT.get(), amount, killed);
-        if (landed && !killed) LightGearPerks.spellHit(caster, target);
         if (crit)
             level.sendParticles(
                     ParticleTypes.ENCHANTED_HIT,
@@ -301,12 +292,24 @@ public final class Spells {
             double amount,
             Consumer<LivingEntity> extra,
             Predicate<LivingEntity> eligible) {
+        areaHit(caster, center, radius, amount, extra, eligible, false);
+    }
+
+    private static void areaHit(
+            ServerPlayer caster,
+            Vec3 center,
+            double radius,
+            double amount,
+            Consumer<LivingEntity> extra,
+            Predicate<LivingEntity> eligible,
+            boolean byHitbox) {
         ServerLevel level = caster.level();
         for (LivingEntity e : level.getEntitiesOfClass(
                 LivingEntity.class,
                 new AABB(center, center).inflate(radius),
                 e -> eligible.test(e) && canHitArea(caster, e))) {
-            if (e.distanceToSqr(center) > radius * radius) continue;
+            double distance = byHitbox ? e.getBoundingBox().distanceToSqr(center) : e.distanceToSqr(center);
+            if (distance > radius * radius) continue;
             hit(caster, e, amount);
             if (extra != null) extra.accept(e);
         }
@@ -618,7 +621,8 @@ public final class Spells {
                     pr.radius,
                     damage,
                     e -> e.igniteForSeconds(burn),
-                    e -> pr.spell != Spell.FIREBALL || !(e instanceof EnderDragon));
+                    e -> pr.spell != Spell.FIREBALL || !(e instanceof EnderDragon),
+                    pr.spell == Spell.FIREBALL);
             if (pr.spell == Spell.FIREBALL) fireballDragonBlast(pr.owner, at, pr.radius, damage, dragonPart);
             if (pr.spell == Spell.FIREBALL && SpellUpgrades.perk(pr.owner, Spell.FIREBALL, "Lingering Flames"))
                 Perks.firePatch(pr.owner, Spell.FIREBALL, at, pr.radius, 80, pr.damage * .2);

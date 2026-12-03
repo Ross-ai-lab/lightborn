@@ -24,6 +24,7 @@ final class SelfTestFireSpells {
     static void run() {
         try {
             fireballDragon();
+            fireballGiantEnderman();
             flameWall();
             fusillade();
             emberwalk();
@@ -32,6 +33,20 @@ final class SelfTestFireSpells {
             clean();
             faceFresh();
         }
+    }
+
+    private static void fireballGiantEnderman() {
+        faceFresh();
+        var giant = mob(Giants.ENDERMAN, 7, 0);
+        var head = new net.minecraft.world.phys.Vec3(giant.getX(), giant.getBoundingBox().maxY - .1, giant.getZ());
+        var blast = new Spells.Projectile(caster, Spell.FIREBALL, head, net.minecraft.world.phys.Vec3.ZERO, 8, 2, 1);
+        float before = giant.getHealth();
+        Spells.impact(level, blast, head, giant);
+        check(
+                "fireball_blast_at_giant_enderman_head_deals_damage",
+                head.distanceToSqr(giant.position()) > 4 && giant.getHealth() < before,
+                before + " -> " + giant.getHealth());
+        clean();
     }
 
     private static void poorMansRose() {
