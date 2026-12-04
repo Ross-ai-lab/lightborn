@@ -2162,15 +2162,15 @@ public class VisualTest implements FabricClientGameTest {
             if (scene("school_staffs")) {
                 fresh(ctx, sp, 6000, false);
                 var ids = List.of(
-                        "ice_staff",
-                        "earth_staff",
                         "diamond_storm_staff",
+                        "earth_staff",
+                        "nature_staff",
+                        "form_staff",
+                        "ice_staff",
                         "arcane_staff",
                         "hex_staff",
                         "travel_staff",
-                        "ashbringer",
-                        "radiant_staff",
-                        "summon_staff");
+                        "ashbringer");
                 var previous = sp.getServer().computeOnServer(server -> {
                     var p = player(server);
                     var stacks = new ArrayList<ItemStack>();

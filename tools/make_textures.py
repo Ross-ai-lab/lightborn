@@ -1249,14 +1249,61 @@ def school_staff_head(name):
         line([(10, 8), (14, 11), (16, 15)], gem[2])
         line([(22, 3), (20, 10), (18, 14)], gem[3])
     elif name == "earth_staff":
-        # A cracked geode held by forked roots and broken bands of stone.
-        shape([(12, 12), (13, 7), (18, 5), (22, 1), (29, 3), (31, 8), (27, 14),
-               (23, 14), (20, 18), (16, 18)], metal[1], (39, 31, 29))
-        shape([(13, 8), (19, 6), (23, 3), (28, 4), (29, 7), (25, 8), (21, 11), (15, 11)], metal[2])
-        shape([(15, 13), (20, 10), (25, 8), (28, 9), (24, 14), (20, 15)], metal[0])
-        line([(13, 12), (18, 12), (20, 9), (25, 8), (28, 5)], (218, 140, 60), 2)
-        line([(17, 16), (19, 14), (23, 14), (27, 11)], (227, 199, 96))
-        shape([(15, 17), (11, 13), (10, 10), (13, 13), (16, 13), (18, 16)], shaft[2], shaft[1])
+        # Massive basalt strata suspended across a deep fault, with a warm seam far inside.
+        edge, deep, basalt, slate = (29, 25, 32), (56, 49, 59), (106, 97, 102), (151, 140, 131)
+        shape([(10, 13), (10, 7), (13, 4), (18, 4), (20, 2), (26, 2), (30, 5), (31, 10),
+               (27, 14), (23, 14), (21, 17), (14, 17)], deep, edge)
+        shape([(11, 8), (14, 5), (18, 5), (21, 3), (26, 3), (29, 5), (27, 7), (22, 7),
+               (19, 9), (15, 9), (13, 11)], slate)
+        shape([(12, 12), (16, 11), (20, 11), (23, 9), (28, 9), (29, 8), (30, 9),
+               (26, 13), (22, 13), (20, 16), (14, 16)], basalt, edge)
+        line([(12, 11), (15, 10), (19, 10), (23, 8), (28, 8)], (226, 152, 72))
+        line([(17, 10), (20, 10), (22, 9)], (255, 213, 131))
+        line([(13, 13), (17, 13), (20, 12)], (79, 73, 80))
+        line([(19, 5), (23, 4), (27, 4)], (198, 177, 151))
+        shape([(14, 17), (18, 15), (21, 16), (18, 20), (15, 21), (13, 19)], (125, 91, 60), edge)
+        shape([(8, 4), (9, 2), (12, 2), (13, 4), (11, 6), (9, 6)], basalt, edge)
+    elif name == "nature_staff":
+        # A living fork of dark wood, broad serrated leaves, and an open five-petal blossom.
+        bark, moss, fern, lime = (58, 34, 25), (31, 86, 42), (62, 155, 69), (157, 217, 100)
+        shape([(7, 25), (8, 21), (13, 17), (16, 16), (18, 11), (21, 9), (20, 14), (19, 18),
+               (14, 20), (12, 23)], bark, (45, 31, 28))
+        line([(9, 23), (12, 19), (16, 18), (18, 14), (21, 10)], (144, 94, 54), 2)
+        shape([(17, 15), (12, 14), (10, 12), (9, 8), (7, 7), (11, 6), (13, 8),
+               (15, 8), (18, 12)], fern, moss)
+        shape([(20, 16), (23, 12), (27, 11), (30, 12), (31, 11), (30, 15), (27, 17), (22, 17)], fern, moss)
+        shape([(20, 10), (16, 8), (15, 5), (15, 2), (18, 3), (21, 6), (22, 10)], fern, moss)
+        line([(10, 8), (14, 11), (17, 13)], lime)
+        line([(22, 16), (25, 14), (28, 13)], lime)
+        line([(17, 4), (19, 7), (21, 9)], lime)
+        petal, pale, blush = (255, 226, 197), (255, 247, 216), (208, 114, 101)
+        for points in (
+            [(21, 9), (19, 6), (20, 4), (22, 4), (23, 7)],
+            [(22, 8), (22, 4), (24, 2), (26, 3), (27, 5), (25, 8)],
+            [(23, 8), (28, 6), (31, 7), (31, 9), (28, 11), (24, 10)],
+            [(23, 9), (27, 10), (28, 13), (26, 14), (23, 13), (21, 11)],
+            [(22, 9), (21, 13), (18, 13), (16, 11), (17, 9), (20, 8)],
+        ):
+            shape(points, petal, blush)
+        shape([(21, 8), (24, 7), (26, 9), (24, 11), (21, 10)], pale)
+        d.point((23, 9), fill=(229, 161, 65, 255))
+    elif name == "form_staff":
+        # Two animal profiles joined along a bright seam: a wolf snout and a falcon beak.
+        ink, bone, shade = (39, 26, 40), (247, 222, 168), (189, 146, 103)
+        bronze, jade, crest = (171, 85, 55), (34, 108, 113), (103, 211, 188)
+        shape([(11, 15), (12, 9), (14, 2), (17, 5), (20, 5), (23, 2), (25, 1), (24, 5),
+               (28, 5), (30, 7), (31, 11), (28, 10), (27, 13), (24, 14), (20, 18), (16, 19),
+               (12, 19), (10, 17)], ink)
+        shape([(11, 15), (14, 10), (14, 4), (17, 7), (20, 6), (22, 9), (20, 13),
+               (17, 15), (15, 17), (12, 17)], shade, ink)
+        shape([(14, 13), (16, 9), (15, 6), (17, 8), (20, 7), (19, 11), (17, 13), (12, 16)], bone)
+        line([(13, 17), (16, 17), (18, 14), (19, 12)], bronze, 2)
+        d.point((17, 10), fill=(250, 148, 65, 255))
+        shape([(20, 15), (20, 10), (22, 6), (24, 4), (24, 7), (28, 6), (30, 9),
+               (27, 9), (26, 12), (23, 13), (21, 16)], jade)
+        line([(20, 14), (22, 9), (25, 7), (28, 7)], crest, 2)
+        d.point((25, 9), fill=(226, 255, 196, 255))
+        shape([(14, 19), (16, 17), (17, 20), (15, 22)], bronze, ink)
     elif name == "diamond_storm_staff":
         # Unequal twin copper electrodes frame a bright, angular lightning bolt.
         shape([(16, 17), (13, 12), (13, 8), (16, 7), (16, 11), (20, 15)], metal[1], metal[0])
@@ -1304,62 +1351,73 @@ def school_staff_head(name):
 
 def school_staff_effects():
     """Animate the actual item atlas sprites so the effects work in-hand and in menus."""
-    revised = {"arcane_staff", "earth_staff", "hex_staff", "travel_staff", "diamond_storm_staff", "ice_staff"}
+    revised = {"arcane_staff", "earth_staff", "nature_staff", "form_staff", "hex_staff", "travel_staff",
+               "diamond_storm_staff", "ice_staff"}
     bases = {name: school_staff_head(name) if name in revised else staff(name) for name in STAFF_ART}
     bases["ashbringer"] = fire_staff()
     bases["simple_staff"] = simple_staff()
     bases["light_staff"] = runpy.run_path(str(Path(__file__).with_name("make_light_gear.py")))["staff"]()
+    frames, supersample = 64, 8
     for name, base in bases.items():
         color = STAFF_PAL[name][3] if name in STAFF_PAL else (255, 183, 82)
         base = base.resize((32, 32), Image.Resampling.NEAREST)
-        strip = Image.new("RGBA", (32, 32 * 24))
-        for frame in range(24):
-            phase = frame / 24
+        strip = Image.new("RGBA", (32, 32 * frames))
+        for frame in range(frames):
             sprite = base.copy()
-            fx = Image.new("RGBA", sprite.size)
+            fx = Image.new("RGBA", (32 * supersample, 32 * supersample))
             d = ImageDraw.Draw(fx)
-            for i in range(2 if name == "simple_staff" else 4):
-                k = (phase + i / 4) % 1
-                angle = k * math.tau
-                x = round(22 + 9 * math.cos(angle))
-                y = round(8 + 5 * math.sin(angle))
-                alpha = round(90 + 145 * math.sin(math.pi * k))
-                light = color + (alpha,)
+            count = 2 if name == "simple_staff" else 4
+            for i in range(count):
+                # Every mote completes a closed orbit at constant opacity. Supersampling keeps its
+                # coverage continuous as it crosses the edges of a texture pixel.
+                angle = (frame / frames + i / count) * math.tau
+                x = 20.5 + 8.25 * math.cos(angle)
+                y = 8.5 + 4.6 * math.sin(angle) + 1.9 * math.cos(angle)
+
+                def points(offsets):
+                    return [(round((x + dx) * supersample), round((y + dy) * supersample)) for dx, dy in offsets]
+
+                def stroke(offsets, ink=color, width=.7):
+                    d.line(points(offsets), fill=ink + (190,), width=round(width * supersample))
+
+                def dot(offset=(0, 0), ink=color, radius=.6):
+                    dx, dy = offset
+                    d.ellipse(points([(dx - radius, dy - radius), (dx + radius, dy + radius)]), fill=ink + (190,))
+
                 if name == "ashbringer":
-                    d.line((x, round(16 - 15 * k), x + 1, round(13 - 12 * k)), fill=light, width=1)
+                    stroke([(-.5, 1), (0, 0), (.55, -.9)], (255, 152, 52))
+                    dot((.05, -.25), (255, 219, 130), .47)
                 elif name == "ice_staff":
-                    d.line((x - 1, y, x + 1, y), fill=light)
-                    d.line((x, y - 1, x, y + 1), fill=light)
-                    d.point((x, y), fill=(234, 255, 255, alpha))
+                    stroke([(-1, 0), (1, 0)])
+                    stroke([(0, -1), (0, 1)])
+                    dot(ink=(234, 255, 255), radius=.4)
                 elif name == "diamond_storm_staff":
-                    if (frame + 5 * i) % 9 < 4:
-                        d.line(((x, y), (x - 2, y + 2), (x, y + 2), (x - 2, y + 5)), fill=light)
+                    stroke([(.75, -1.1), (-.65, 0), (.45, 0), (-.55, 1.2)], (192, 225, 255))
                 elif name == "earth_staff":
-                    d.polygon([(x - 1, y), (x, y - 1), (x + 2, y), (x + 1, y + 2)], fill=light)
-                    d.point((x, y), fill=(236, 191, 101, alpha))
+                    d.polygon(points([(-1, -.15), (-.2, -1), (1.15, -.3), (.55, .95)]), fill=(204, 144, 88, 190))
+                    dot(ink=(245, 192, 121), radius=.35)
                 elif name in ("arcane_staff", "work_staff"):
-                    d.point((x, y), fill=light)
-                    d.line((x - 2, y + 1, x, y + 1), fill=light)
-                    d.point((x + 1, y - 1), fill=(255, 238, 218, alpha))
+                    stroke([(-1, .5), (-.2, -.6), (.8, .3)])
+                    dot((.8, -.5), (255, 238, 218), .42)
                 elif name == "travel_staff":
-                    d.arc((x - 4, y - 2, x + 2, y + 3), 10, 160, fill=light)
-                    d.point((x - 3, y + 2), fill=(235, 255, 250, alpha))
+                    stroke([(-1.45, .4), (-.65, -.25), (.45, -.4), (1.25, -.05)])
+                    dot((.6, -.33), (235, 255, 250), .38)
                 elif name in ("hex_staff", "summon_staff"):
-                    y = round(4 + k * 14)
-                    d.line((x, y - 1, x, y + 1), fill=light)
-                    d.point((x - 1, y), fill=(252, 216, 242, alpha))
+                    stroke([(0, -1.0), (0, .9)])
+                    dot((-.38, .03), (252, 216, 242), .47)
                 elif name in ("nature_staff", "form_staff"):
-                    d.polygon([(x, y - 1), (x + 2, y), (x, y + 1), (x - 1, y)], fill=light)
+                    hue = (153, 222, 114) if name == "nature_staff" else ((237, 154, 95) if i % 2 == 0 else (113, 217, 191))
+                    d.polygon(points([(-1.05, .62), (-.45, -.57), (1.05, -.65), (.5, .53)]), fill=hue + (190,))
                 else:
-                    d.point((x, y), fill=light)
-                    if name != "simple_staff" and i % 2 == 0:
-                        d.line((x - 1, y, x + 1, y), fill=light)
-                        d.line((x, y - 1, x, y + 1), fill=light)
-                        d.point((x, y), fill=(255, 245, 220, alpha))
-            sprite.alpha_composite(fx)
+                    dot(radius=.52)
+                    if name != "simple_staff":
+                        stroke([(-.85, 0), (.85, 0)], width=.46)
+                        stroke([(0, -.85), (0, .85)], width=.46)
+                        dot(ink=(255, 242, 207), radius=.45)
+            sprite.alpha_composite(fx.resize((32, 32), Image.Resampling.LANCZOS))
             strip.paste(sprite, (0, frame * 32))
         save(strip, f"textures/item/{name}.png")
-        write_json(f"textures/item/{name}.png.mcmeta", {"animation": {"frametime": 2, "interpolate": True}})
+        write_json(f"textures/item/{name}.png.mcmeta", {"animation": {"frametime": 1, "interpolate": True}})
 
 
 def eclipse_tome():

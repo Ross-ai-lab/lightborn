@@ -57,6 +57,25 @@ final class SelfTest {
 
     static void start(MinecraftServer server) {
         level = server.overworld();
+        if ("true".equals(System.getenv("LIGHTBORN_GIANT_FOLLOW_ONLY"))) {
+            var at = level.getRespawnData().pos().atY(250);
+            SelfTestSpells.withTestArena(
+                    at.offset(-16, 0, -16),
+                    at.offset(27, 0, 16),
+                    "giant_follow_arena_ready",
+                    release -> {
+                        try {
+                            SelfTestPhaseSix.replayGiant(level, at);
+                        } catch (RuntimeException e) {
+                            Lightborn.LOG.error("Giant follow replay crashed", e);
+                            check("giant_follow_no_crash", false, e.toString());
+                        } finally {
+                            release.run();
+                        }
+                    },
+                    () -> finish(server));
+            return;
+        }
         try {
             SelfTestWorld.testHut(); // first: the world must still be untouched, before the arena goes up over spawn
             testLoot();

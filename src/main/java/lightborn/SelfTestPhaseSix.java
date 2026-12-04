@@ -463,6 +463,26 @@ final class SelfTestPhaseSix {
     }
 
     private void repairedSouls() {
+        repairedSouls(
+                Map.of(
+                        SoulCompanions.WITHER, EntityTypes.WITHER_SKELETON,
+                        SoulCompanions.DRAGON, ModEntities.LIGHT_DRAGON,
+                        SoulCompanions.GIANT, ModEntities.GIANT_ZOMBIE,
+                        SoulCompanions.SCRIBE, ModEntities.LAST_SCRIBE),
+                null);
+    }
+
+    static void replayGiant(ServerLevel level, BlockPos at) {
+        var replay = new SelfTestPhaseSix(level, at);
+        try {
+            for (int seed = 1; seed <= 64; seed++)
+                replay.repairedSouls(Map.of(SoulCompanions.GIANT, ModEntities.GIANT_ZOMBIE), seed);
+        } finally {
+            replay.clean();
+        }
+    }
+
+    private void repairedSouls(Map<String, EntityType<? extends Mob>> targets, Integer seed) {
         var old = Souls.spirits(p);
         p.setPos(Vec3.atBottomCenterOf(at));
         p.setYRot(-90);
@@ -471,22 +491,19 @@ final class SelfTestPhaseSix {
         // The previous Command exercise releases hostile fixtures back into this same field.
         made.forEach(Mob::discard);
         made.clear();
-        var targets = Map.of(
-                SoulCompanions.WITHER, EntityTypes.WITHER_SKELETON,
-                SoulCompanions.DRAGON, ModEntities.LIGHT_DRAGON,
-                SoulCompanions.GIANT, ModEntities.GIANT_ZOMBIE,
-                SoulCompanions.SCRIBE, ModEntities.LAST_SCRIBE);
         for (var entry : targets.entrySet()) {
             var kind = entry.getKey();
+            String key = "soul_companion_" + kind + (seed == null ? "" : "_seed_" + seed);
             Souls.set(p, new Souls.Spirits(Map.of(kind, 3), List.of(kind), 5));
             boolean raised = Souls.cast(p);
             var bound = p.getAttachedOrElse(ModData.BOUND_THRALLS, List.<UUID>of());
             Mob spirit = bound.isEmpty() ? null : (Mob) level.getEntity(bound.getFirst());
             if (spirit == null) {
-                check("soul_companion_" + kind, false, "failed to raise");
+                check(key, false, "failed to raise");
                 continue;
             }
             made.add(spirit);
+            if (seed != null) spirit.getRandom().setSeed(seed);
             var foe = mob(EntityTypes.HUSK, 5, 0);
             float health = foe.getHealth();
             if (kind.equals(SoulCompanions.GIANT)) spirit.doHurtTarget(level, foe);
@@ -511,7 +528,7 @@ final class SelfTestPhaseSix {
                 }
             }
             check(
-                    "soul_companion_" + kind,
+                    key,
                     raised
                             && spirit.getType() == entry.getValue()
                             && kind.equals(spirit.getAttached(ModData.SOUL_KIND))
@@ -520,8 +537,15 @@ final class SelfTestPhaseSix {
                             && fights
                             && route
                             && spirit.distanceTo(p) < distance,
-                    "fought=" + fights + ", route=" + route + ", remaining follow distance=" + spirit.distanceTo(p));
+                    "fought=" + fights + ", route=" + route + ", remaining follow distance=" + spirit.distanceTo(p)
+                            + ", goals="
+                            + spirit.getGoalSelector().getAvailableGoals().stream()
+                                    .filter(net.minecraft.world.entity.ai.goal.WrappedGoal::isRunning)
+                                    .map(goal -> goal.getGoal().getClass().getSimpleName())
+                                    .toList());
             clearBonds();
+            // A released spirit should not remain as a hostile fixture for the next companion's trial.
+            spirit.discard();
         }
         Souls.set(p, old);
     }

@@ -9,6 +9,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
@@ -56,6 +57,22 @@ public final class Giants {
     }
 
     public static final float SIZE = 2f, CAVE_SIZE = 3f, ENDER_SIZE = 2f;
+    private static final int DAYLIGHT_SPAWN_ODDS = 64;
+
+    /** Keep each species' placement and biome, with a rare exception to its daylight restriction. */
+    static <T extends Monster> SpawnPlacements.SpawnPredicate<T> daylight(SpawnPlacements.SpawnPredicate<T> normal) {
+        return (type, access, reason, at, random) -> {
+            var level = access.getLevel();
+            if (reason == EntitySpawnReason.NATURAL
+                    && level.dimension() == Level.OVERWORLD
+                    && !LightDragons.night(level)
+                    && access.canSeeSkyFromBelowWater(at)) {
+                return random.nextInt(DAYLIGHT_SPAWN_ODDS) == 0
+                        && Monster.checkAnyLightMonsterSpawnRules(type, access, reason, at, random);
+            }
+            return normal.test(type, access, reason, at, random);
+        };
+    }
 
     public static EntityType<GiantSkeleton> SKELETON;
     public static EntityType<GiantStray> STRAY;
@@ -231,7 +248,8 @@ public final class Giants {
                 FabricEntityType.Builder.<T>createMob(
                                 factory,
                                 MobCategory.MONSTER,
-                                b -> b.spawnPlacement(placement, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, rule)
+                                b -> b.spawnPlacement(
+                                                placement, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, daylight(rule))
                                         .defaultAttributes(attributes))
                         .sized(dims.width() * size, dims.height() * size)
                         .eyeHeight(dims.eyeHeight() * size)

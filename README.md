@@ -624,7 +624,7 @@ ticking, clearing and the shared damage hooks fan out from `SpellSchools`:
 | Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify |
 | Light | `LightSpells` | Light, Incinerate, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Fire Infusion, Blade Ring, Ward, Light Bridge, Light Steed, 100-Type Guanyin Bodhisattva |
 | Hex | `HexSpells` | Essence Drain, Contagion, Chain Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt, Bonestorm |
-| Travel | `TravelSpells` | Blink, Tether, Transpose, Moongate, Homeward, Jump, Comet Dash, Flight |
+| Travel | `TravelSpells` | Blink, Tether, Transpose, Moongate, Homeward, Jump, Comet Dash, Flying |
 | Form | `FormSpells` | Wolf, Bear, Spider, Blaze and Warden Form, Spirit Walk, Shrinking, Gills, Gigantify |
 | Summon | `SummonSpells` | Spirit Wolves, Giant Golem, Book of Souls (and the thralls) |
 | Work | `WorkSpells` | Trees, Reap, Felling, Herd Call, Quickening, Excavate, Ore Sight, Forge Fire, Transmute, Light Bore, Wayglow, Gathering, Ender Pocket, Workbench, Skies, Owl Sight, Radiant Pulse, Treasure Thread |
@@ -632,7 +632,7 @@ ticking, clearing and the shared damage hooks fan out from `SpellSchools`:
 Five spells took Path of Exile 2's names (owner, 2026-11-23): Ice Nova (was Frost Nova), Arc (Chain Lightning),
 Comet (Meteor), Mana Tempest (Freedom) and Essence Drain (Siphon). Their ids stay FROST_NOVA, CHAIN_LIGHTNING,
 METEOR, WELLSPRING and SIPHON, so tomes in saved worlds still load. Helpers several schools share live in `SpellKit`. Spells that are whole systems keep their own class and are
-dispatched from their school: Radiant Pulse, Treasure Thread, Flight (`StaffFlight`), Cage, Taunt, Workbench, the
+dispatched from their school: Radiant Pulse, Treasure Thread, Flying (`StaffFlight`), Cage, Taunt, Workbench, the
 Book of Souls (`Souls`) and Eclipse (`BossTrophies`). The casting engine (mana, cooldowns, hits, projectiles) stays in
 `Spells`.
 
@@ -715,7 +715,7 @@ lines and long descriptions ran off the screen at a large GUI scale.
 
 ### Spell tiers
 
-Every spell has a **power tier, 1 to 5** (owner, 2026-11-18): how strong it is in play, not only its damage. Flight is
+Every spell has a **power tier, 1 to 5** (owner, 2026-11-18): how strong it is in play, not only its damage. Flying is
 tier 5 because it does what the End's wings do in an ordinary game. **Players never see the number: a tier is shown as
 its rarity** on [the one ladder](#the-rarity-ladder) (Basic, Uncommon, Rare, Legendary, Mythic), in the tome's name
 colour and its first tooltip line ("Legendary spell"). The tier decides how a tome is found:
@@ -747,7 +747,7 @@ Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was 
 | 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Fire Infusion, Trap, Owl Sight, Moongate, Comet Dash, Cyclone, Spark, Frostbolt (23) |
 | 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Jump, Book of Souls, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Ember Fusillade (25) |
 | 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose (20) |
-| 5 | Mythic | Comet, Flight, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form, 100-Type Guanyin Bodhisattva (11) |
+| 5 | Mythic | Comet, Flying, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form, 100-Type Guanyin Bodhisattva (11) |
 
 The **shop band** column in the tables below is the tier's band (`Spell.shopTier`).
 
@@ -782,12 +782,12 @@ when they have nothing useful to do. Light and Trees keep the item ids `tome_men
 | Skies | utility | - | 40 | 60 s | 5 | rain clears for 10 minutes, or a clear sky brings 5 minutes of rain; overworld only |
 | Radiant Pulse | utility | none | 30 | 30 s | 1 | a 24-block spherical light ripple, leaving real illumination for 30 s. No damage. |
 | Treasure Thread | utility | none | 100 | 2 min | 10 | a line of light to the nearest unopened chest within 60 blocks, which then shows through stone |
-| Flight | utility | - | 15 a second | 3 s | 20 | ride your staff through the air; 15 mana a second |
+| Flying | utility | - | 15 a second | 3 s | 20 | ride your staff through the air; 15 mana a second |
 | Cage | defence | - | 20 | 20 s | 10 | shuts the monster or animal you look at in iron bars for 20 s; it can't move, strike or be hurt |
 | Taunt | defence | - | 30 | 15 s | 10 | a totem of light that every monster within 12 blocks attacks for 10 s |
 
 - **Treasure Thread:** A line of light runs from the book to the nearest unopened loot container within 60 blocks (any chest or barrel still holding its generated loot), straight through stone, over a second and a half; then the chest shows through stone for a minute, outlined in gold like ore under Ore Sight, and gives off a small fountain of light; only the caster sees it; nothing within reach fizzles and costs nothing (owner, 2026-11-17: 60 blocks, 100 mana, 2 minutes, the x-ray glow).
-- **Flight:** You ride your staff through the air like a broom (owner, 2026-11-18): the cast seats you astride your own staff. The broom is visible in third person and clears the first-person view. Forward flies where you look (climbing and diving with your gaze), back slows, the side keys drift, Space rises, Shift gets off, and with no key held it hangs in the air, bobbing. Top speed 16 blocks a second. The first second is paid on the cast and **every second aloft costs 15 mana**; when the mana runs dry, or you get off, you drift down under Slow Falling (6 s). Casting it again while riding lands you, free. The staff is a vehicle your own client steers, so it answers the keys at once (`StaffFlight`); it is never saved with the world, and leaving the game mid-flight gives you Slow Falling for when you come back.
+- **Flying:** You ride your staff through the air like a broom (owner, 2026-11-18): the cast seats you astride your own staff. The broom is visible in third person and clears the first-person view. Forward flies where you look (climbing and diving with your gaze), back slows, the side keys drift, Space rises, Shift gets off, and with no key held it hangs in the air, bobbing. Top speed 16 blocks a second. The first second is paid on the cast and **every second aloft costs 15 mana**; when the mana runs dry, or you get off, you drift down under Slow Falling (6 s). Casting it again while riding lands you, free. The staff is a vehicle your own client steers, so it answers the keys at once (`StaffFlight`); it is never saved with the world, and leaving the game mid-flight gives you Slow Falling for when you come back.
 - **Cage:** The monster or animal you look at within 16 blocks (owner, 2026-11-18: animals, water creatures and bats
   too; never villagers or golems; the first one the gaze meets before a wall) is shut in a cage of iron bars for **20 seconds** (owner, 2026-11-18): four barred walls and a barred lid round its own size, full-bright, light motes rising inside. It cannot move, turn, strike or be hurt (owner, 2026-11-18: its mind stilled, held where it stood, every blow turned away; Long Shadow replaced the Sapping Bars perk). Bosses, the Wither, the dragon, the warden, the elder guardian and your own spirits cannot be caged; no monster in sight costs nothing. A monster saved mid-cage walks free when it loads (`Cage`, tag `lightborn_caged`).
 - **Taunt:** A chiming **totem of light** rises about 3 blocks ahead for **10 seconds** (owner, 2026-11-18): every monster within 12 blocks turns to attack it, goal- and brain-driven alike. It has the caster's own maximum health and armour, falls when they are spent, is never saved, and no player or player's spell can hurt it. It is a real 3D **Totem of Light**, about 2.2 blocks tall (owner, 2026-11-18): an ivory pillar on a gold plinth, banded in gold, four gold rays leaning out like a sunburst and a floating crystal of white-gold light, full-bright and turning slowly (`tools/make_totem.py`, `TotemRenderer`). Cooldown 15 s (owner, 2026-11-18). **Strike a taunted monster and the taunt on it breaks:** it comes for you as usual and that totem never takes it back. No effect on bosses, the Wither, the dragon, the warden, your own spirits or caged monsters (`Taunt`, entity `light_totem`).
@@ -881,7 +881,7 @@ from the set because Excavate's Vein Follower perk already does it. Wayglow's mo
 (`lightborn:glow_mote`, light 15, no item, no drops, a touch breaks them) and stay for good, like torches. The Blade
 Ring's swords are item displays that are never saved with the world. Twincast's echo is the same spell again from a copy
 of the tome, at the cast's power, with no mana or cooldown; it skips spells whose second cast would be wasted (a steed, a
-sight, a brand, a ward, Homeward, Flight, Jump, Skies, the Book of Souls, Spirit Wolves, Eclipse, Incinerate's pulse,
+sight, a brand, a ward, Homeward, Flying, Jump, Skies, the Book of Souls, Spirit Wolves, Eclipse, Incinerate's pulse,
 Rewind, Twincast).
 
 | Spell | Kind | Base | Mana | Cooldown | Shop band (week) | Effect |
@@ -1473,7 +1473,7 @@ carry theirs in their II column). Read from `SpellUpgrades.java`:
 | Book of Souls | Grave Speed (speed I for 20 seconds) · Soul Mend (calling them heals you two hearts) · Swift Dead (your spirits move 30% faster) |
 | Radiant Pulse | Radiant Ward (resistance I for 10 seconds) · Pulse Burst (monsters within 4 blocks are thrown back) · Holy Glow (monsters within 16 blocks glow for 10 seconds) |
 | Treasure Thread | Treasure Stride (speed I for 20 seconds) · costs 50% less mana · Lucky Find (luck for 2 minutes) |
-| Flight | Sky Ward (resistance I for 10 seconds as you take off) · Lift Off (you spring up as you take off) · hanging still in the air costs no mana |
+| Flying | Sky Ward (resistance I for 10 seconds as you take off) · Lift Off (you spring up as you take off) · hanging still in the air costs no mana |
 | Cage | Jailer's Haste (speed I for 5 seconds) · 35% shorter cooldown · also cages the nearest other monster within 6 blocks of the first |
 | Taunt | the totem has half as much health again as you · 35% shorter cooldown · Safe Distance (speed I for 10 seconds, to get clear of the totem) |
 
@@ -1566,9 +1566,10 @@ material was eligible. The current rules use the single tier-based gear roll.
   **Every staff must look epic** (owner, 2026-12-02). Draw a distinct silhouette for each with a strong focal point.
   Check the head and key details in first person and at hotbar size. Give the Light Staff luminous ivory and gold,
   and make the Fire Staff read as flame through its shape as well as its colours.
-  Ice has a crown of faceted crystals, Earth a cracked geode in roots, Storm a lightning bolt between copper forks,
-  Arcane an astrolabe, Hex a curse eye held by hooked prongs, and Travel an open portal with a directional needle.
-  Each staff's item texture animates with its school's particles in the hand and in item slots.
+  Ice has a crown of faceted crystals, Earth a fault through layered basalt, Storm a lightning bolt between copper
+  forks, Arcane an astrolabe, Hex a hooked curse eye, and Travel a portal with a directional needle. Nature has a
+  living branch and open blossom. Form joins a wolf's snout and a falcon's beak along one mask. Each school's
+  particles orbit continuously at steady brightness in the hand and in item slots.
 - Rarity applies to every rolled item, staffs included. **Material does not affect the strength of an affix.** Armour suffix values are halved across every rarity.
 - **A staff's rarity adds Max Mana** outside the affix count (owner, 2026-11-16): Basic +0, Uncommon +5, Rare +10,
   Legendary +17.5, Mythic +27.5 (`Balance.STAFF_RARITY_MANA`). It joins the staff's one Max Mana line (each stat shows once), on top
@@ -1772,12 +1773,16 @@ More Health gear upgrade grants one extra heart.
 
 ## 8. Monsters
 
-- **Daylight ambush packs.** Occasionally, two or three night monsters gather behind cover near an exposed Overworld
-  player during the day. They avoid direct attacks and sunlight damage. They move along the flanks, camouflage in
-  cover, and lay tripwires across traveled ground. A snap off the path can draw attention away from a snare or smoke
-  trap. The packs retreat after their ambushes and stay outside wards.
+- **Daylight ambush packs.** Occasionally, two or three night monsters gather out of sight near an Overworld player
+  in Survival or Creative. Trees, leaves, hills and walls can break the player's line of sight to a hiding spot.
+  The mobs stay camouflaged while out of sight or beside foliage, except at close range. Leaves can shed particles
+  near a hidden mob. They move toward cover along the flanks and lay snares or smoke traps on a player's likely
+  path. A snap off the path acts as a decoy. The packs avoid direct attacks and sunlight damage, retreat after
+  their ambushes, and stay outside wards.
 - **Giant forms.** Twelve variants exist: Zombie, Skeleton, Stray, Bogged, Parched, Husk, Drowned, Spider, Cave Spider,
-  Creeper, Enderman, and Witch. A Fireball blast measures distance to the target's hitbox so it reaches a giant's head.
+  Creeper, Enderman, and Witch. Their usual Overworld spawn pools allow rare daylight appearances, with a one-in-64
+  roll on otherwise eligible open-sky daylight attempts. Giants ignore sunburn. A Fireball blast measures
+  distance to the target's hitbox so it reaches a giant's head.
 - **Monsters have no levels** (owner, 2026-11-16): each kind keeps its own natural health and damage, so a zombie is
   always a weak zombie and a mutant always a mutant, wherever and whenever it appears. A boss is the one exception: x14 health
   and x0.9 damage on its body's own stats ([Bosses](#10-bosses)).
@@ -2666,6 +2671,8 @@ Written after a batch where client tests took two hours, failing one stale line 
   scenes; `tools\build.ps1 -Shots 'cage,flight'` runs only those, and a world no chosen scene needs is never made. Every
   field scene starts from the same spot, loadout, time and light, so it looks the same alone as in the tour. A change
   to one visual reruns its own scene, never the whole tour. An unknown name fails the run and lists every scene.
+- **Giant companion replay.** `tools\build.ps1 -GiantFollow` runs the existing Book of Souls Giant combat and
+  follow-distance fixture against a fixed set of random seeds.
 - **`-Lean` for Lightborn's own visuals:** it leaves the companion mods out, so a single-scene run takes about 75 s
   instead of 4 to 6 minutes. A scene that needs a companion mod skips itself, and Lightborn's rules packs for From The
   Fog and Dungeons and Taverns load only beside those mods. Shots of how companions look still run without `-Lean`.

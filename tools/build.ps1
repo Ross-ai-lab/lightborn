@@ -7,10 +7,11 @@
 #   about 2.5 minutes to well under one, for shots of Lightborn's own things (a companion-only scene skips itself).
 # -Bench builds, skips the self-test, and runs the spell bench (SpellBench): every damaging spell fought for real,
 #   weighed by SpellBalance, written to run-spellbench\spell-bench.md and printed. Report only: it never fails on balance.
+# -GiantFollow runs only the seeded Book of Souls Giant follow replay on the server.
 # Every run is watched (README.md, Testing rules): one heavy run at a time on this PC, game processes at below-normal
 # priority, a hard time limit per run, and a client heartbeat; a run that stalls or overruns gets a thread dump in
 # build\test-hang.txt, is killed with every child process, and the script fails saying where it stuck.
-param([switch]$Visual, [string]$Only, [string]$Shots, [switch]$Lean, [switch]$Bench)
+param([switch]$Visual, [string]$Only, [string]$Shots, [switch]$Lean, [switch]$Bench, [switch]$GiantFollow)
 if ($Shots -and -not $Only) { $Only = 'VisualTest' }
 if ($Only) { $Visual = $true }
 $ErrorActionPreference = 'Stop'
@@ -143,7 +144,7 @@ try {
         return
     }
 
-    if (-not $Only) {
+    if ($GiantFollow -or -not $Only) {
         New-Item -ItemType Directory -Force run-selftest | Out-Null
         Set-Content run-selftest\eula.txt 'eula=true'
         # FakePlayer checks are not online players. The dedicated test world must not auto-pause mid-suite.
@@ -154,7 +155,9 @@ try {
         # Fresh world every run: the spawn-hut checks need a brand-new world, and old test state must not leak in.
         Remove-TestDirectory 'run-selftest\world'
         $log = Join-Path $root 'run-selftest\selftest.log'
-        $code = Invoke-Watched 'self-test' @('runSelftest', '--no-daemon', '-q') $log $SelfTestLimit $null
+        if ($GiantFollow) { $env:LIGHTBORN_GIANT_FOLLOW_ONLY = 'true' }
+        try { $code = Invoke-Watched 'self-test' @('runSelftest', '--no-daemon', '-q') $log $SelfTestLimit $null }
+        finally { if ($GiantFollow) { Remove-Item Env:LIGHTBORN_GIANT_FOLLOW_ONLY -ErrorAction SilentlyContinue } }
         $line = Select-String -Path $log -Pattern 'LIGHTBORN SELFTEST (PASS|FAIL).*' | Select-Object -Last 1
         if (-not $line) {
             Get-Content -LiteralPath "$log.err" -ErrorAction SilentlyContinue |

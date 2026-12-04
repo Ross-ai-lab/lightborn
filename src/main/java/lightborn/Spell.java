@@ -310,7 +310,7 @@ public enum Spell {
             Kind.UTILITY),
     // Owner, 2026-11-18: ride your staff like a broom, 15 mana a second.
     FLIGHT(
-            "Flight",
+            "Flying",
             "minecraft:breeze_rod",
             15,
             60,

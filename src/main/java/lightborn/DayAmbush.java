@@ -86,7 +86,8 @@ public final class DayAmbush {
 
     private static boolean eligible(ServerPlayer player, ServerLevel level) {
         return player.level() == level
-                && Hordes.huntable(player)
+                && player.isAlive()
+                && !player.isSpectator()
                 && !player.isRemoved()
                 && !player.isPassenger()
                 && !WardCombat.inside(player)

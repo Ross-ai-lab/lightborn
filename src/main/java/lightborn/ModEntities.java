@@ -334,7 +334,9 @@ public final class ModEntities {
                                 b -> b.spawnPlacement(
                                                 SpawnPlacementTypes.ON_GROUND,
                                                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                                                Monster::checkMonsterSpawnRules)
+                                                name.equals("giant_zombie")
+                                                        ? Giants.daylight(Monster::checkMonsterSpawnRules)
+                                                        : Monster::checkMonsterSpawnRules)
                                         .defaultAttributes(attributes))
                         .sized(0.6f * size, 1.95f * size)
                         .eyeHeight(1.74f * size)
