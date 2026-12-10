@@ -334,8 +334,8 @@ final class SelfTestLightSpells {
                         && glows
                         && lost >= brand + .5
                         && burning
-                        // 1.15 extra a blow in play (owner, 2026-12-10; it was 2).
-                        && Math.abs(Spell.LIGHTBRAND.baseDamage * Balance.SPELL_DAMAGE - 1.15) < 1e-9
+                        // 0.85 extra a blow in play (owner, 2026-12-10; it was 2, then 1.15).
+                        && Math.abs(Spell.LIGHTBRAND.baseDamage * Balance.SPELL_DAMAGE - 0.85) < 1e-9
                         && LightSpells.BRAND_TICKS == 3600,
                 "lost " + lost + " (brand " + brand + ") burning=" + burning + " glow flag=" + glows);
         boolean ranged = true;

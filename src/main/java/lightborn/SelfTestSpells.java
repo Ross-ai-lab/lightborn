@@ -467,7 +467,7 @@ final class SelfTestSpells {
             // The fifth and last shelf (2026-11-22): Cyclone, Trap, Dawnbreak, Emberwalk, Crystal Shell, Transpose,
             // Moongate, Quickening, Light Bore (Beastfriend deleted 2026-11-22).
             {30, 240},
-            {30, 80}, // Trap (owner, 2026-12-10: 30 mana, 4 s)
+            {40, 80}, // Trap (owner, 2026-12-10: 40 mana, 4 s)
             {100, 1300}, // Dawnbreak (owner, 2026-12-10: 100 mana, 65 s)
             {30, 3600}, // Emberwalk (owner, 2026-11-22)
             {50, 1600}, // Ice Crystal

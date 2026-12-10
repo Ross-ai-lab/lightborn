@@ -813,7 +813,7 @@ world turns into a Water Splash tome, wear and all, the moment it is in an inven
 | Gravity Well | attack | 5.1 | 50 | 13 s | 15 | owner, 2026-12-10: 2.55 in play (was 3.75; it read 1.47x strong); aim up to 40 blocks away. Pulls creatures within 8.75 for 3 s, bites for 30% damage each half second, and implodes in a 5-block radius |
 | Water Splash | attack | 7.5 | 35 | 4 s | 5 | owner, 2026-12-10: 35 mana (was 20; it read 1.54x strong); owner, 2026-11-29: 4 s and 3.75 a hit in play (was 3 s, 4); a wave across a 70-degree arc, 8 blocks: strikes, puts out fire, throws back |
 | Earthshatter | attack | 12 | 30 | 6 s | 15 | owner, 2026-12-10: 30 mana (was 25; it read 1.18x strong); the ground splits along your gaze, a block a tick, 14 long: stone spikes (pointed dripstone stacked base, frustum, tip, about 2.4 tall, leaning) burst up, stand 3 s and sink; every creature within 1.6 of the line is struck once and thrown up. Climbs a step, stops at a wall or cliff; needs solid ground under you |
-| Essence Drain | attack | 2.66 a pulse | 40 | 8 s | 15 | blood-red threads on up to 3 creatures in sight within 12 (the one you look at first, then monsters nearest): a pulse each half second for 4 s, half of what it takes heals you; a thread snaps past 18 or out of sight |
+| Essence Drain | attack | 2.4 a pulse (owner, 2026-12-10: was 2.66; it read 1.13x strong in the fight chains) | 40 | 8 s | 15 | blood-red threads on up to 3 creatures in sight within 12 (the one you look at first, then monsters nearest): a pulse each half second for 4 s, half of what it takes heals you; a thread snaps past 18 or out of sight |
 | Contagion | attack | 1.45 a second | 40 | 8 s | 10 | owner, 2026-12-10: 40 mana, 0.73 a time in play (was 20, 1; it read 2.4x strong); owner, 2026-11-29: 8 s (was 6 s), which changed nothing since the 8 s plague ran on anyway; a green plague on the looked-at creature (24) and monsters within 2.5 of it, 8 s; when a sick creature dies, it leaps to every monster within 5 with a fresh 8 s. Only ever spreads to monsters |
 | Spirit Wolves | attack | 4.2 a bite | 100 | 45 s | 15 | owner, 2026-12-10: 100 mana, 2.1 a bite in play (was 40 mana and 3; it read 2.9x strong, and 1.7x once counted as out every fight); 2 glowing spirit wolves bound to the equipped tome |
 | Mirror Ward | defence | 5 | 30 | 20 s | 15 | 8 s: hits from creatures (blows, arrows, blasts) do half, and the striker takes 150% of the full hit plus the power back as spell damage; falls and fire are not halved |
@@ -889,7 +889,7 @@ Rewind, Twincast).
 | Wayglow | mining | - | 4 | 0.5 s | 1 | a mote of light flies up to 32 blocks and stays where it lands, or where its flight ends, lighting the place like a torch for good; a Bright Mote is the same block at twice the size (`large=true`) |
 | Tether | utility | - | 15 | 3 s | 5 | a line of light (24) pulls you to the block you aim at, past any creature in the way; pulling a creature to you is the Lasso perk and a soft landing the Soft Landing upgrade (owner, 2026-11-22) |
 | Thornfield | attack | 0.44 a second | 30 | 20 s | 5 | owner, 2026-12-10: 0.22 a second in play (was 0.9; it read 4.1x strong). Owner, 2026-11-29: lasts the whole fight, 20 s on a 20 s cooldown (was 8 s, 10 s). Roots grow for 20 s in an oval where you aim. The thicket gives off temporary light, slows monsters by 22.5%, and cuts them once a second. |
-| Fire Infusion | attack | 2.3 base, 1.15 extra damage in play (owner, 2026-12-10: was 2; it read 1.74x strong) | 100 | 3 min | 5 | Lasts 3 min. Held weapons in either hand shed golden light and embers. Equipping one gives a flash, chime and action-bar cue. Weapon hits add 1.15 damage at neutral Spell Power and ignite the target for 3 s. Swords, axes, spears, maces, staves, bows, crossbows, crossbow rockets, tridents and modded weapons use the same rules. Arrows and thrown weapons carry the infusion active at launch. Existing tomes keep the item ID `tome_lightbrand`. |
+| Fire Infusion | attack | 1.7 base, 0.85 extra damage in play (owner, 2026-12-10: was 2, then 1.15; it read 1.74x, then 1.40x strong in the fight chains) | 100 | 3 min | 5 | Lasts 3 min. Held weapons in either hand shed golden light and embers. Equipping one gives a flash, chime and action-bar cue. Weapon hits add 1.15 damage at neutral Spell Power and ignite the target for 3 s. Swords, axes, spears, maces, staves, bows, crossbows, crossbow rockets, tridents and modded weapons use the same rules. Arrows and thrown weapons carry the infusion active at launch. Existing tomes keep the item ID `tome_lightbrand`. |
 | Ball Lightning | attack | 2.55 a zap | 30 | 6 s | 10 | owner, 2026-12-10: 1.275 a zap in play (was 1.5; it read 1.18x strong); a luminous orb passes through blocks for 8 s at 0.104 blocks per tick, zapping the three monsters nearest it within 5 every 12–13 ticks, 20% fewer zaps |
 | Blade Ring | attack | 1.75 a cut | 60 | 30 s | 10 | owner, 2026-12-10: 60 mana, 0.875 a cut in play (was 30, 2; it read 4.0x strong); owner, 2026-11-29: 30 s, once a fight (was 15 s), then an 8 s spin (was 10 s); three glowing swords circle you 2.5 out for 8 s; a monster within the ring is cut every 10 ticks (more blades, more often) |
 | Rewind | defence | - | 30 | 60 s | 10 | marks where you stand; 10 s later (owner, 2026-11-22), counting down on the action bar as Homeward does, you are pulled back there, facing as you did, with the health you had then if it was more; a blow that would kill you meanwhile pulls you back at once instead; a lilac column marks the spot |
@@ -933,7 +933,7 @@ Emberwalk, Ice Crystal, Quickening or Light Bore (a second would undo, refresh o
 | Spell | Kind | Base | Mana | Cooldown | Shop band (week) | Effect |
 |---|---|---|---|---|---|---|
 | Quickening | farming | - | 100 | 60 s (owner, 2026-11-22) | 1 | every baby animal and villager within 12 grows up (not age-locked ones, not monsters); refuses with no young near |
-| Trap (was Rune Snare; owner, 2026-11-22) | attack | 8 a burst | 30 | 4 s | 5 | owner, 2026-12-10: 30 mana (was 15; it read 1.74x strong); a rune trap on the ground you aim at (24), armed after 4 seconds (owner, 2026-11-29: was half a second, and a 3 s cooldown); a monster on it bursts it: monsters within 3 struck, thrown up, blinded and dazed 5 s (`SpellKit.daze`: Blindness, Nausea, Slowness II, no target, stumbling about at random; a boss only blinded). Up to 3 traps, and they wait with no time limit until set off; a fourth replaces the oldest. Its tome keeps the id `tome_rune_snare` |
+| Trap (was Rune Snare; owner, 2026-11-22) | attack | 8 a burst | 40 | 4 s | 5 | owner, 2026-12-10: 40 mana (was 15, then 30; it read 1.74x, then 1.25x strong in the fight chains); a rune trap on the ground you aim at (24), armed after 4 seconds (owner, 2026-11-29: was half a second, and a 3 s cooldown); a monster on it bursts it: monsters within 3 struck, thrown up, blinded and dazed 5 s (`SpellKit.daze`: Blindness, Nausea, Slowness II, no target, stumbling about at random; a boss only blinded). Up to 3 traps, and they wait with no time limit until set off; a fourth replaces the oldest. Its tome keeps the id `tome_rune_snare` |
 | Transpose | utility | - | 0 | 3 s | 5 | you and the creature you look at (40) trade places; you turn round to face it. It does nothing to bosses ("Transpose does nothing to bosses"), riders or mounts |
 | Light Bore | mining | - | 100 | 10 s | 10 | a tunnel 1 wide and 2 high, 8 long (owner, 2026-11-22: half, 100 mana and 10 s, it was "a bit too op"), straight ahead on your facing, level with your feet, dug as Excavate's iron pickaxe digs (no fluids, block entities or very hard blocks); the haul lands at your feet |
 | Cyclone | attack | 1.0 a cut | 30 | 12 s | 5 | owner, 2026-12-10: 0.5 a cut in play (was 1.5; it read 2.7x strong, then 1.13x at 0.55); Uncommon (owner, 2026-11-29: was Rare; it measured 0.49 there); a whirlwind (radius 1.8) travels along the ground in your aim for 5 s at 0.11 a tick (owner, 2026-11-29: half as fast and 5 s, was 4, so it holds monsters longer; 6 s read 1.36), climbing a block at most and stopping at walls; monsters in it are spun, lifted about two blocks and cut every half second, then flung out twice as hard when it ends (owner, 2026-11-22; bosses are cut, never lifted) |
@@ -1115,34 +1115,79 @@ Twincast never twins Comet Dash, Doom or Lifebloom: a second would only replace 
 **One formula weighs every damaging spell** (owner, 2026-11-29: "one formula to balance all spell damage", with
 automatic tests that find each spell's strength). It lives in `SpellBalance`; the **spell bench** (`SpellBench`,
 `tools\build.ps1 -Bench`) measures its damage parts in a real headless game. Every Kind.ATTACK spell is weighed;
-heals, shields and utility are not damage and are left out, and Mirror Ward's reflected hits need a monster that
-strikes, which a dummy cannot do.
+heals, shields and utility are not damage and are left out, and Mirror Ward's reflected hits are not counted.
 
 ```
-Strength = sqrt(D1 x Dpack) / F  x  ready  x  reliability  x  range  x  (1 + side)  x  (M / 100)^-0.8
+Strength = sqrt(D1 x Dpack) / F  x  (1 + side)  x  (M / 100)^-0.8
+D        = damage a cast brings (bench chain)  x  share of fights it is cast in (a long session)
 Target   = Arcane Bolt's strength x 1.35^(tier - 1)  Balance = Strength / Target
 ```
 
-- **D1 and Dpack are measured**, never typed in: the health a caster strips in one **20-second fight** (F) from one
-  dummy and from a pack of five, starting with full mana and casting whenever the tome's cooldown and mana allow,
-  regenerating mana as a player does. So mana cost, cooldown, cast delays, damage over time, burns, shatter combos,
-  summons and Arcane Echo all count, exactly as the code plays them. The dummies are vindicators (monsters, not
-  undead) with 1,000 health that hold their marks, so nothing dies and every point counts (never above 1,024:
-  Minecraft caps health there and `Monsters.overflow` then shrinks every hit to match). **Cyclone's dummies are let go** (owner,
-  2026-11-29): a no-AI dummy never moves itself, so the bench moves it by its own motion with a monster's gravity
-  and drag, and walks it back to its mark once it comes to rest, so the funnel carries it as it carries a monster
-  (`SpellBench.CARRIED`). Spell and
-  weapon crits are off. **Every fight is fought three times and averaged, a random spell's 64 times** (owner, 2026-12-10: it was eight, which still swung Starfall from 1.64 to 2.13 on the same numbers, wider than the balance band; owner,
-  2026-11-29: Starfall's stars land at random and the Giant Golem picks its own targets, and three runs of three fights read it at 0.73, 1.19 and 1.55;
-  `SpellBench.RANDOM`); spells without chance repeat exactly. **Rounds are 6 s
-  apart and the lanes cleared twice**, since a Comet cast late in a fight landed on the next fight's dummies in that
-  lane and inflated whatever followed it. The pack stands in a plus 1.5 blocks across in front, or in a ring round the caster
-  for spells centred on you.
+- **D1 and Dpack are measured**, never typed in: the health a caster strips in a **20-second fight** (F) from one
+  monster and from a pack of five, averaged over a **fight chain**. So mana cost, cooldown, cast delays, damage over
+  time, burns, shatter combos, summons and Arcane Echo all count, exactly as the code plays them. Spell and weapon
+  crits are off.
+- **Real fights** (owner, 2026-12-10: "untight them", then "real simulation"; `SpellBench`, `SpellBalance`). The
+  monsters are vindicators (monsters, not undead) moved by the bench, since a no-AI mob never moves itself:
+  - **They walk in from 16 blocks** (`START_DISTANCE`) at 2.4 blocks a second, slowed as their Movement Speed is
+    slowed, and are knocked, flung and pulled by their own motion with a monster's gravity and drag. Every spell starts
+    from the same distance; before, each stood still at its own best distance (Water Splash 4, Blade Ring 1.8).
+  - **The pack walks in 3 blocks apart** (`PACK_SPACING`): three close to melee and **two archers hold back at 10
+    blocks** (`PACK_ARCHERS`, `ARCHER_RANGE`), as zombies and skeletons do. Before, it stood still in a plus 1.5 blocks
+    across, which let an area spell catch all five far more easily than a real horde.
+  - **Pack monsters have real health**, 24 on average (a vindicator's own), spread from 16 to 32 in turn
+    (`PACK_HEALTH`): with every monster at 24, a 6.85 sword blow killed in as many blows as a 6 one and Fire Infusion
+    added nothing to the pack. They die, so overkill is wasted and on-death effects (Contagion's leap) count; another
+    walks in from 16 blocks. **The lone monster stands for a boss**:
+    1,000 health, never dies (never above 1,024: Minecraft caps health there and `Monsters.overflow` then shrinks every
+    hit to match). Dead monsters drop nothing and wake no tome (they carry the spawner flag).
+  - **They hit back**: a melee monster within 2 blocks strikes the caster once a second. **The caster steps back**
+    (owner's pick, "step back, costs time") at a player's walk, 4.3 blocks a second, when one comes within 2.5 blocks,
+    until the nearest is 4.5 away, letting go of a held spell (Guanyin, Incinerate, Bonestorm), so its windup or charge
+    starts over. Holding one, he first steps back far enough to finish its windup or charge before a monster can
+    reach him (Guanyin's 3 s, Bonestorm's 5 s, Incinerate's 6 s climb from 1% to full power), and once a held stream
+    pours he keeps it on while the monster is up to 4 blocks past its reach: every pulse, even at 1%, throws the
+    monster back, and letting go at the edge held Incinerate at 1% power (0.06). Pinned at the floor's end he stands
+    and casts. The caster is made whole after every hit: what a hit costs is the time spent stepping back.
+  - **Forms and Fire Infusion stand and fight, and give chase**: past 2.2 blocks the caster walks after the nearest
+    monster at a player's walk, since a blow knocks it back out of reach (the bench's first melee caster stood still
+    and lost a third of its blows). **Bear's roar is kept for a crowd** of two or more within its 5 blocks: on a lone
+    monster it only throws the bear's own prey 10 blocks away. Every other form power is used when ready.
+  - **A spell is cast only with a monster in its reach** (`Profile.reach`; for Fire Infusion at once), aimed at the
+    nearest: its chest, the ground under it, or flat toward it. **Trap and Comet are aimed ahead**, where the
+    monster will stand when they start hurting (4 s, 3 s; `LEAD_SECONDS`): the bench runs its own rules forward for the
+    caster and every monster, as a practised player reads the fight, and picks the monster that will have moved
+    least (an archer before a chaser). Comet locks on to any monster within about 1.5 blocks of the gaze and lands
+    where it stood, so against a monster chasing the caster it lands behind it.
+  - **The arena is quiet**: mob spawning, raids, patrols, phantoms and traders are off, and whatever the world had
+    in the arena (a village at the far end) is cleared before the first fight. Lanes are 160 blocks apart with a
+    floor from 70 blocks west of the caster's mark (room to step back) to 85 east (room to chase); the floors go
+    down one lane a tick, setting only blocks that change, since every set wakes the mod's surface-light watch.
+  - **Trace mode** (for finding a fault, not for balance): a file `run-spellbench\bench-only.txt` naming spells (enum
+    names, one a line) benches only those and the sword baseline, and logs a `LIGHTBORN BENCH TRACE` line for every
+    lane every half second of a counted fight: the caster's step, each monster's distance, height, motion and health.
+    Delete the file for a real bench.
+  - These replaced two hand-typed guesses: **reliability** (0.7 to 1, how much lands on monsters that move) and
+    **range** ((reach / 12)^0.25, standing farther off is safer). Both are measured now.
+- **The fight chain** (owner, 2026-12-10: "fix this thing for good"; `SpellBalance.CHAIN_GAPS`, `CHAIN_PASSES`): four
+  fights with rests of **10, 30, 60 and 120 s** between them (his pick: bursts and calm, about a fight a minute),
+  played three times over; the first pass is a warm-up that is not counted, so no spell gets a free cast for
+  starting ready, and the next two give **8 counted fights**. Cooldowns, the mana bar and lasting effects (forms, Fire
+  Infusion, placed spells) carry from fight to fight; the dummies come for each fight and leave after it, and a held
+  spell is let go between fights. It replaced "a fight every 60 s, each starting on a full bar", under which every
+  cooldown from 20 to 60 s read the same (a 55 s Dawnbreak was as good as a 20 s one) and a mana-hungry spell
+  never felt its empty bar. **Companions that stay out** (Spirit Wolves, the Giant Golem; `SpellBalance.COMPANIONS`)
+  are sent off and made ready at the start of every fight, so they are recast and pay their full mana each fight, as
+  if they fell every fight (owner, 2026-12-10: the bench's monsters strike only the caster, so they would never fall).
+  **A random spell plays eight chains, 64 counted fights** (`SpellBench.RANDOM`: Starfall's stars land at random and
+  the Giant Golem picks its own targets; at 8 fights Starfall read 1.64 and 2.13 on the same numbers, wider than the
+  balance band); every other spell plays one chain, since it repeats exactly. **Rounds are 6 s apart and the lanes
+  cleared twice**, since a Comet cast late in a fight landed on the next round's dummies. Sixteen lanes fight at once;
+  a bench takes about a quarter of an hour.
 - **The geometric mean** values area damage with diminishing returns: hitting all five equally is worth sqrt(5) =
   2.24 of a single-target spell, not 5, because a pack is not always there.
-- **Ready** = min(1, 60 s / cooldown): a fight starts about once a minute. **Companions that stay out** (Spirit Wolves, the Giant Golem; `SpellBalance.COMPANIONS`) count 1 whatever their cooldown, and still pay their full mana each fight, as if they fell every fight (owner, 2026-12-10; they were priced as a fresh cast, so a longer cooldown seemed to tame them while in play it did almost nothing). Fire Infusion can carry into later fights while it is on cooldown, so its duration is used instead. A 4-minute cooldown on an ordinary cast is there for a
-  quarter of them.
-- **Mana charge** = (M / 100)^-0.8, M the mana the spell spends in the fight (owner, 2026-11-30; `SpellBalance.MANA_WEIGHT`).
+- **How often a spell is cast comes from a long session, not the chain** (owner, 2026-12-10; `SpellBalance.castShare`, the bench's Cast in column): 100,000 fights with rests drawn at random from 10, 30, 60 and 120 s, the spell cast the first moment it is ready in a fight. D1 and Dpack are the damage a cast brings in the chain (spill into later fights included) times that share. Eight counted fights are too few to tell long cooldowns apart: in them a 180 s and a 300 s Warden Form were each cast in one fight of four, so a cooldown change did nothing until it crossed a step. The share is smooth: 1 up to 30 s, 0.77 at 60 s, 0.49 at 2 min, 0.35 at 3 min, 0.22 at 5 min. Companions count 1.
+- **Mana charge** = (M / 100)^-0.8, M the mana the spell spends in a counted fight it is cast in (owner, 2026-11-30; `SpellBalance.MANA_WEIGHT`). **A spell cast in only some fights pays its full price in those fights** (owner, 2026-12-10): Warden Form, cast in one fight of four, pays 100 there, not 25 in each, since a bar that holds 100 cannot save up in the quiet fights (averaged, the forms read 1.8 to 3.8 times too strong). The bench's Mana column is this M.
   Mana is one bar shared by every spell on the Spellstone, so a point one spell spends is a point the others lose:
   doubling a cost always multiplies strength by 0.57. Before it, mana counted only when a spell ran dry in its own
   test fight, so Eye of Winter scored the same at 30 and 60 mana and cheap one-cast spells bought about six times the
@@ -1150,12 +1195,8 @@ Target   = Arcane Bolt's strength x 1.35^(tier - 1)  Balance = Strength / Target
   10% costs a whole loadout of 3 to 5 spells (utility spells drinking their share too) about 0.85 to 1.0 times as
   much damage, log for log. The owner took 0.8 rather than 0.9 so a slow spell earns about 40% more damage per mana
   than a fast one for its wait (20% at 0.9, none at 1). Spend under 10 counts as 10.
-- **Reliability** (0.7 to 1): how much of the damage lands on monsters that move. 1 for instant, homing or
-  looked-at hits; 0.9 for a fast projectile; 0.7 for Comet, which lands 3 s late.
-- **Range** = (reach / 12)^0.25, held to 0.75 to 1.35: standing farther off is safer. 12 blocks counts 1, 40 blocks a
-  third more, Boulder's 6 a sixth less.
 - **Side** (0 to 0.25): what the spell does beside damage, as a share of it: freezes, pulls, slows, healing, a body
-  that takes hits, or damage the dummies cannot show (Contagion leaping on a death).
+  that takes hits. Contagion's leap on a death is measured now that pack monsters die, so its 0.1 went to 0.
 - **The tier step is +35% per rarity** (owner, 2026-11-30; it was +25%): Basic 1.00, Uncommon 1.35, Rare 1.82,
   Legendary 2.46, Mythic 3.32 Arcane Bolts.
 - **The golden yardstick is Arcane Bolt** (owner, 2026-11-30; `SpellBalance.GOLDEN`). The starting spell is the one
@@ -1177,10 +1218,13 @@ Target   = Arcane Bolt's strength x 1.35^(tier - 1)  Balance = Strength / Target
   was within 1.2 either way). **Report only** (owner, 2026-11-29): the bench never fails a build, since a retune can be
   deliberate.
 
-Reach, reliability and side are judgement, set per spell in `SpellBalance.PROFILES` with a one-line reason each;
+Reach (when the bench casts) and side are set per spell in `SpellBalance.PROFILES` with a one-line reason each;
 everything else is measured. A new attack spell needs a profile there, or the bench lists it under Problems unweighed.
 Forms and Fire Infusion fight with a sword blow every 13 ticks as hard as the caster's Attack Damage (an iron sword's 6,
-raised by a form's strength), and the same blows with no spell are subtracted, so only what the spell adds counts.
+raised by a form's strength). Only what the spell adds counts: its damage less **its own landed blows** at the
+sword-alone run's worth a blow (`SpellBench.SWINGS`, `BASELINE_SWINGS`; 2026-12-10). Subtracting the sword run's whole
+damage stopped working once caster and monster both move: how many blows land swings from fight to fight by as much as
+Fire Infusion adds, and it and Warden Form read 0.
 
 **No spell deals more to the undead** (owner, 2026-11-29: "remove undead bonus, remove it from every spell"; Incinerate
 dealt double, Dawnbreak 1.5 times and set them alight). Radiant Pulse's Searing Light perk now sets every monster in
@@ -1246,7 +1290,7 @@ Spell Power, before crits and upgrades. The radius, reach and durations here are
 | Orb of Storms | Rare | 25 | 8 s | Place one stationary orb up to 20 blocks away. Its visible blue aura marks the six-block radius. For 6 s it strikes every monster within its six-block radius each second for 0.73 health each (owner, 2026-12-10: was 1.5; it read 2.05x strong). A different Storm cast within reach can trigger a half-power strike across the same area once a second. |
 | Bonestorm | Rare | 30 | 6 s | A tap fires one spike. Hold for up to 5 s while 35 3D bone spikes gather in layers. On release or full charge they launch from those positions. Each spike deals 0.31 health (owner, 2026-12-10: was 0.7; it read 2.2x strong). Works with the staff and all five Spellstone controls. |
 | Frost Bomb | Rare | 25 | 6 s | An ice crystal rises from the aimed ground up to 20 blocks away. Three expanding waves deal a quarter of the burst damage and slow monsters within 3.5 blocks. The waves arrive at 1, 2 and 3 s. The bomb bursts for 2.9 health after 4 s (owner, 2026-12-10: was 4.5; it read 1.55x strong). |
-| Flame Wall | Rare | 55 (owner, 2026-12-10: was 30; it read 1.7x strong) | 9 s | A seven-block wall rises across the aimed ground up to 18 blocks away. It lasts 5 s and deals 2.5 health per second to monsters within 1.65 blocks of the flame line. Your arrows and spell shots passing through it catch fire. |
+| Flame Wall | Rare | 55 (owner, 2026-12-10: was 30; it read 1.7x strong) | 9 s | A seven-block wall rises across the aimed ground up to 18 blocks away. It lasts 5 s and deals 2.15 (owner, 2026-12-10: was 2.5; it read 1.19x strong in the fight chains) health per second to monsters within 1.65 blocks of the flame line. Your arrows and spell shots passing through it catch fire. |
 | Spark | Uncommon | 15 (owner, 2026-12-10: was 18; it read 0.90x weak) | 1.4 s | Seven white-blue sparks launch from chest height and zigzag where you aim, lighting nearby blocks and ricocheting on contact. Each lasts up to 5 s and passes through monsters, dealing 0.85 health once per monster per spark. |
 | Frostbolt | Uncommon | 18 | 2.4 s (owner, 2026-12-10: 2.7 a hit in play, was 3; it read 1.14x) | A luminous orb moves at 0.31 blocks per tick for up to 17 blocks. It pierces creatures once each for 2.7 health and Slowness II for 2 s. On touching terrain it shatters within 2.25 blocks for 75% damage and the same chill. |
 | Ember Fusillade | Rare | 25 (owner, 2026-12-10: was 28; it read 0.94x) | 3.5 s | Eight glowing embers gather in an arc overhead for 3 s. They fire together at the creature or direction aimed at as the gathering ends. Each impact deals 1.3 health within 1.25 blocks. |

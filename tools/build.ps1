@@ -20,7 +20,7 @@ $root = Split-Path -Parent $PSScriptRoot
 # Limits, in seconds. Measured 2026-11-17/18: self-test about 90 s after the build; client boot about 150 s with the
 # companion mods; a fresh test world about 13 s; the whole client suite about 18 minutes.
 $SelfTestLimit = 420
-$BenchLimit = 900
+$BenchLimit = 2700  # fight chains (2026-12-10): about 18,000 ticks a round, seven rounds
 $ClientLimit = if ($Only) { 900 } else { 2400 }
 $BootLimit = 420     # launch to the first heartbeat
 $StallLimit = 180    # longest silence between heartbeats once the tests run

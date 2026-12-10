@@ -37,7 +37,10 @@ public final class Guanyin {
             ModData.id("guanyin_channel"),
             builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
     private static final Map<ServerPlayer, Channel> CHANNELS = new IdentityHashMap<>();
-    private static final int WINDUP = 60, KEY_TIMEOUT = 12;
+    /** Ticks before the first palm; the spell bench steps back far enough to finish it. */
+    static final int WINDUP = 60;
+
+    private static final int KEY_TIMEOUT = 12;
     static final int STRIKE_TICKS = 4, RECOVERY_TICKS = 6;
     static final int UPKEEP_PER_SECOND = 5, PALM_MANA = 2;
     static final DustParticleOptions GOLD = new DustParticleOptions(0xFFCF56, 1.25f);

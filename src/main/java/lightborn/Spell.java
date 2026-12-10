@@ -221,7 +221,7 @@ public enum Spell {
             "minecraft:ghast_tear",
             40,
             160,
-            2.66,
+            2.4, // owner, 2026-12-10: 1.2 a pulse in play (was 1.33)
             4,
             true,
             "Threads drain up to 3 creatures in sight for 4 s; half of what they lose heals you.",
@@ -485,10 +485,10 @@ public enum Spell {
             "minecraft:golden_sword",
             100,
             3600,
-            2.3, // owner, 2026-12-10: 1.15 extra damage per blow at neutral Spell Power (was 2)
+            1.7, // owner, 2026-12-10: 0.85 extra damage per blow at neutral Spell Power (was 2, then 1.15)
             2,
             true,
-            "For 3 minutes the weapons you hold shed golden light. Your weapon hits deal 2 extra damage"
+            "For 3 minutes the weapons you hold shed golden light. Your weapon hits deal 0.85 extra damage"
                     + " at neutral Spell Power and set targets alight.",
             Kind.ATTACK),
     BALL_LIGHTNING(
@@ -549,7 +549,7 @@ public enum Spell {
     RUNE_SNARE(
             "Trap",
             "minecraft:tripwire_hook",
-            30, // owner, 2026-12-10: 30 mana (was 15)
+            40, // owner, 2026-12-10: 40 mana (was 15, then 30)
             80, // owner, 2026-11-29: 4 s (was 3 s); it now arms after 4 s too
             8,
             2,
@@ -1004,7 +1004,7 @@ public enum Spell {
             "minecraft:magma_cream",
             55, // owner, 2026-12-10: 55 mana (was 30)
             180,
-            5,
+            4.3, // owner, 2026-12-10: 2.15 a second in play (was 2.5)
             3,
             true,
             "Raise a seven-block wall of flame for 5 seconds. It burns monsters in its path and kindles your arrows and spell projectiles passing through.",
