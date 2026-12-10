@@ -77,7 +77,8 @@ final class SelfTestLightSpells {
             holdGuanyin(4);
             check(
                     "guanyin_palm_strikes_where_aimed_and_pays_mana",
-                    near.getHealth() == 496.5
+                    // A palm is 1.3 at neutral Spell Power (owner, 2026-12-10; it was 3.5).
+                    Math.abs(near.getHealth() - (near.getMaxHealth() - 1.3)) < .01
                             && far.getHealth() == far.getMaxHealth()
                             && Progression.mana(caster) == 82,
                     near.getHealth() + "/" + far.getHealth() + ", mana " + Progression.mana(caster));
@@ -93,7 +94,9 @@ final class SelfTestLightSpells {
             holdGuanyin(10);
             check(
                     "guanyin_channels_past_old_limit_and_ramps_to_ten_palms_per_second",
-                    Guanyin.locked(caster) && rampDamage < 17.5 && beforeFlurry - near.getHealth() == 17.5,
+                    Guanyin.locked(caster)
+                            && rampDamage < 6.49
+                            && Math.abs(beforeFlurry - near.getHealth() - 6.5) < .01,
                     rampDamage + " ramp, " + (beforeFlurry - near.getHealth()) + " at full speed");
             Spellstone.cast(caster, 1, Spellstone.END_GUANYIN);
             check(
@@ -331,7 +334,8 @@ final class SelfTestLightSpells {
                         && glows
                         && lost >= brand + .5
                         && burning
-                        && Spell.LIGHTBRAND.baseDamage * Balance.SPELL_DAMAGE == 2
+                        // 1.15 extra a blow in play (owner, 2026-12-10; it was 2).
+                        && Math.abs(Spell.LIGHTBRAND.baseDamage * Balance.SPELL_DAMAGE - 1.15) < 1e-9
                         && LightSpells.BRAND_TICKS == 3600,
                 "lost " + lost + " (brand " + brand + ") burning=" + burning + " glow flag=" + glows);
         boolean ranged = true;

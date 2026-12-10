@@ -34,6 +34,7 @@
     "JournalReadMixin",
     "LecternReadMixin",
     "MobTargetMixin",
+    "GiantGolemBlowMixin",
     "NestGuardSunMixin",
     "MobConversionMixin",
     "NaturalSpawnerMixin",

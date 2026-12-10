@@ -19,9 +19,9 @@ public enum Spell {
     FIREBALL(
             "Fireball",
             "minecraft:fire_charge",
-            16,
+            25, // owner, 2026-12-10: 25 mana, 1.6 a hit in play and a 2 s burn (was 16, 3, 4 s; then 30 mana read weak)
             80,
-            6,
+            3.2,
             2,
             true,
             "Explodes on impact and sets its targets alight. No block damage.",
@@ -44,18 +44,18 @@ public enum Spell {
             "minecraft:lightning_rod",
             15,
             60,
-            6.4,
+            4.5, // owner, 2026-12-10: 2.25 a hit in play (was 3.2)
             3,
             true,
             "Strikes the enemy you look at, then jumps to 4 more.",
             Kind.ATTACK),
-    // Owner, 2026-11-29: a lighter impact, 11.25 in play (base 22.5; it was 37.5).
+    // owner, 2026-12-10: 10 in play and 35 mana (base 20; it was 11.25 and 25). 2026-11-29: it was 18.75.
     METEOR(
             "Comet",
             "minecraft:magma_block",
-            25,
+            35,
             120,
-            22.5,
+            20,
             5,
             true,
             "Calls a meteor straight down from the sky where you look. It lands after 3 seconds.",
@@ -191,7 +191,7 @@ public enum Spell {
             "minecraft:crying_obsidian",
             50,
             260,
-            7.5,
+            5.1, // owner, 2026-12-10: 2.55 in play (was 3.75)
             4,
             true,
             "Aim up to 40 blocks away. The star pulls creatures within 8.75 blocks for 3 s, then implodes and throws them up.",
@@ -199,7 +199,7 @@ public enum Spell {
     WATER_SPLASH(
             "Water Splash",
             "minecraft:water_bucket",
-            20,
+            35, // owner, 2026-12-10: 35 mana (was 20)
             80, // owner, 2026-11-29: 4 s and 3.75 a hit in play (was 3 s, 4)
             7.5,
             2,
@@ -209,7 +209,7 @@ public enum Spell {
     EARTHSHATTER(
             "Earthshatter",
             "minecraft:pointed_dripstone",
-            25,
+            30, // owner, 2026-12-10: 30 mana (was 25)
             120,
             12,
             4,
@@ -229,9 +229,9 @@ public enum Spell {
     CONTAGION(
             "Contagion",
             "minecraft:fermented_spider_eye",
-            20,
-            160, // owner, 2026-11-29: 8 s (was 6 s), then a weaker plague, 1 a time in play (was 1.25)
-            2,
+            40, // owner, 2026-12-10: 40 mana, 0.73 a time in play (was 20, 1)
+            160, // owner, 2026-11-29: 8 s (was 6 s)
+            1.45,
             3,
             true,
             "A plague on the creature you look at and its pack. When a sick monster dies, it leaps to every monster near.",
@@ -239,9 +239,9 @@ public enum Spell {
     SPIRIT_WOLVES(
             "Spirit Wolves",
             "minecraft:bone",
-            40,
+            100, // owner, 2026-12-10: 100 mana, 45 s, 2.1 a bite in play (was 40, 45 s, 3; they stay out every fight)
             900,
-            6,
+            4.2,
             4,
             true,
             "Two glowing spirit wolves join you and stay until they fall. Cast again to call them back, healed, or to raise a fallen one.",
@@ -351,9 +351,9 @@ public enum Spell {
     SUNBEAM(
             "Incinerate",
             "minecraft:blaze_powder",
-            4,
+            3, // owner, 2026-12-10: 3 mana a pulse (was 4)
             0,
-            2.4,
+            1.5, // owner, 2026-12-10: 0.75 a hit in play (was 1.2); at 3 mana and 1.2 it read 1.67x
             3,
             true,
             "Hold to pour a growing stream of fire. It strikes every creature in its path up to the first wall. The longer"
@@ -363,9 +363,9 @@ public enum Spell {
     WISPS(
             "Wisps",
             "minecraft:glow_berries",
-            30, // owner, 2026-11-23: wisps that keep attacking cost a bit more and come back every 16 s
+            60, // owner, 2026-12-10: 60 mana, 0.5 a strike in play (was 30, 0.72); back every 16 s
             320,
-            1.44, // owner, 2026-11-29: stronger strikes, 0.72 in play (was 0.5)
+            1.0,
             2,
             true,
             "Five motes of light leave the book for 10 seconds. Each hunts the nearest monster within 16 blocks and"
@@ -388,7 +388,7 @@ public enum Spell {
             "minecraft:nether_star",
             40,
             360,
-            15.5,
+            9.4, // owner, 2026-12-10: 4.7 a star in play (was 7.75; 5.25 read 1.12x over 64 fights)
             4,
             true,
             "For 6 seconds small stars fall over the place you aim at (up to 32 blocks away), each bursting where it"
@@ -474,7 +474,7 @@ public enum Spell {
             "minecraft:sweet_berries",
             30,
             400, // owner, 2026-11-29: 20 s, as long as it grows (was 10 s, growing 8)
-            1.8, // 0.9 a second in play (was 0.5)
+            0.44, // owner, 2026-12-10: 0.22 a second in play (was 0.9)
             2,
             true,
             "Roots tear up out of the ground where you aim, in a patch 4 blocks round and half as long again away from"
@@ -485,7 +485,7 @@ public enum Spell {
             "minecraft:golden_sword",
             100,
             3600,
-            4, // 2 extra damage per blow at neutral Spell Power
+            2.3, // owner, 2026-12-10: 1.15 extra damage per blow at neutral Spell Power (was 2)
             2,
             true,
             "For 3 minutes the weapons you hold shed golden light. Your weapon hits deal 2 extra damage"
@@ -496,7 +496,7 @@ public enum Spell {
             "minecraft:copper_bulb",
             30,
             120,
-            3,
+            2.55, // owner, 2026-12-10: 1.275 a zap in play (was 1.5)
             3,
             true,
             "A shining orb drifts through walls for 8 seconds, zapping the three monsters nearest it (within"
@@ -505,9 +505,9 @@ public enum Spell {
     BLADE_RING(
             "Blade Ring",
             "minecraft:iron_sword",
-            30,
+            60, // owner, 2026-12-10: 60 mana, 0.875 a cut in play (was 30, 2)
             600, // owner, 2026-11-29: 30 s, once a fight (was 15 s)
-            4,
+            1.75,
             3,
             true,
             "Three blades of light circle you for 8 seconds, cutting every monster that comes within 2.5 blocks.",
@@ -540,7 +540,7 @@ public enum Spell {
             "minecraft:wind_charge",
             30,
             240,
-            3,
+            1.0, // owner, 2026-12-10: 0.5 a hit in play (was 1.5, then 0.55)
             2, // owner, 2026-11-29: Uncommon, as it measured weak (0.49) at Rare
             true,
             "A whirlwind spins away along the ground where you look for 5 seconds, catching monsters, lifting and"
@@ -549,7 +549,7 @@ public enum Spell {
     RUNE_SNARE(
             "Trap",
             "minecraft:tripwire_hook",
-            15,
+            30, // owner, 2026-12-10: 30 mana (was 15)
             80, // owner, 2026-11-29: 4 s (was 3 s); it now arms after 4 s too
             8,
             2,
@@ -562,9 +562,9 @@ public enum Spell {
     DAWNBREAK(
             "Dawnbreak",
             "minecraft:sunflower",
-            80,
-            700,
-            50,
+            100, // owner, 2026-12-10: 100 mana, 65 s, 20 a monster in play (was 80, 35 s, 25)
+            1300,
+            40,
             5,
             true,
             "You gather the light for a moment, then a sun bursts from you: every monster within 16 blocks is struck"
@@ -638,8 +638,8 @@ public enum Spell {
     SENTINEL(
             "Sentinel",
             "minecraft:blue_ice",
-            50,
-            1200,
+            80, // owner, 2026-12-10: 80 mana and 100 s, shards unchanged (was 50, 60 s)
+            2000,
             5,
             4,
             true,
@@ -650,8 +650,8 @@ public enum Spell {
     BLIZZARD(
             "Blizzard",
             "minecraft:powder_snow_bucket",
-            50,
-            500,
+            80, // owner, 2026-12-10: 80 mana and 90 s, bites unchanged (was 50, 25 s)
+            1800,
             2,
             4,
             true,
@@ -671,9 +671,9 @@ public enum Spell {
     BANISH(
             "Smite",
             "minecraft:end_rod",
-            80,
+            100, // owner, 2026-12-10: 100 mana, 43 in play (was 80, 60)
             1400, // owner, 2026-11-23: 70 s, and a fifth harder
-            120, // owner, 2026-11-29: one huge blow, 60 in play (was 24), his choice over his old no-insta-kill rule
+            86, // owner, 2026-11-29: one huge blow (was 24 in play), his choice over his old no-insta-kill rule
             4,
             true,
             "A pillar of light strikes the monster you look at, up to 32 blocks away, for a huge blow. Only that one"
@@ -706,8 +706,8 @@ public enum Spell {
     TEMPEST(
             "Tempest",
             "minecraft:lightning_rod",
-            50, // owner, 2026-11-29: 50 mana, 1 min, 15 s of storm (was 100, 2 min, 12 s)
-            1200,
+            80, // owner, 2026-12-10: 80 mana and 95 s, bolts unchanged (was 50, 1 min); 2026-11-29: 15 s of storm
+            1900,
             5.4, // owner, 2026-11-29: 2.7 a bolt in play (was 4.5), so the longer, cheaper storm stays on target
             5,
             true,
@@ -719,7 +719,7 @@ public enum Spell {
             "minecraft:iron_block",
             100,
             4800,
-            7,
+            2.4, // owner, 2026-12-10: 1.2 a blow in play, each blow exactly that (GiantGolemBlowMixin; was 3.5)
             5,
             true,
             "One giant golem fights beside you while this tome is equipped. It slams nearby monsters and uses no"
@@ -764,7 +764,7 @@ public enum Spell {
             "Wolf Form",
             "minecraft:bone",
             100, // every transformation costs 100 (owner, 2026-11-23)
-            2400,
+            3100, // owner, 2026-12-10: 155 s (was 2 min)
             6,
             4,
             true,
@@ -775,7 +775,7 @@ public enum Spell {
             "Bear Form",
             "minecraft:leather",
             100,
-            3600,
+            3200, // owner, 2026-12-10: 160 s (was 3 min)
             6,
             4,
             true,
@@ -799,7 +799,7 @@ public enum Spell {
             "minecraft:blaze_rod",
             100,
             3600,
-            5,
+            3.8, // owner, 2026-12-10: 1.9 a fireball in play (was 2.5)
             4,
             true,
             "For 30 seconds you become a blaze: fire cannot hurt you, you drift down slowly and hold jump to rise, and"
@@ -882,9 +882,9 @@ public enum Spell {
     BOULDER(
             "Boulder",
             "minecraft:cobblestone",
-            15,
+            30, // owner, 2026-12-10: 30 mana, 3.5 in play (was 15, 5.3)
             120, // owner, 2026-11-23: 6 s
-            10.6, // owner, 2026-11-29: a bigger smash, 5.3 in play within 3.5 (was 4.5 within 2)
+            7, // owner, 2026-11-29: a smash within 3.5 (was 4.5 within 2)
             1,
             true,
             "You hurl a heavy boulder that falls in a steep arc and smashes every monster within 3.5 blocks of where it lands,"
@@ -917,7 +917,7 @@ public enum Spell {
             "minecraft:echo_shard",
             100,
             6000,
-            20,
+            16, // owner, 2026-12-10: an 8 boom in play (was 10)
             5,
             true,
             "For 30 seconds you become a warden: 20 more hearts, Resistance, no knockback, blows twice as hard, and"
@@ -930,7 +930,7 @@ public enum Spell {
             "minecraft:firework_rocket",
             40,
             300,
-            17.4, // owner, 2026-11-29: 8.7 a hit in play (was 5)
+            8.9, // owner, 2026-12-10: 4.45 a hit in play (was 8.7)
             2, // Uncommon since 2026-11-29 (owner; was Legendary), in Uncommon's one free place
             true,
             "You streak 14 blocks along your gaze as a comet, striking every monster you pass and throwing it aside."
@@ -964,7 +964,7 @@ public enum Spell {
             "minecraft:blue_ice",
             60,
             160,
-            5.5,
+            2.6, // owner, 2026-12-10: 1.3 a shard in play (was 2.75)
             4,
             true,
             "A slow frost vortex flies straight for 6 seconds, shedding a spiral of ice shards. The shards slow their targets. Each monster hit has a 35% chance per cast to freeze for 2 seconds.",
@@ -974,7 +974,7 @@ public enum Spell {
             "minecraft:lightning_rod",
             25,
             160,
-            3,
+            1.45, // owner, 2026-12-10: 0.73 a strike in play (was 1.5)
             3,
             true,
             "Place a storm orb where you aim. It strikes every monster within 6 blocks each second for 6 seconds. Casting other storm spells nearby calls extra strikes.",
@@ -984,7 +984,7 @@ public enum Spell {
             "minecraft:bone_block",
             30,
             120,
-            1.4,
+            0.63, // owner, 2026-12-10: 0.31 a spike in play (was 0.7)
             3,
             true,
             "Hold the cast to gather up to 35 bone spikes over 5 seconds. Release to hurl them in a tight fan, or throw automatically when full.",
@@ -994,7 +994,7 @@ public enum Spell {
             "minecraft:packed_ice",
             25,
             120,
-            9,
+            5.8, // owner, 2026-12-10: a 2.9 burst in play (was 4.5)
             3,
             true,
             "Raise an ice crystal from the ground where you aim. Three pulses slow and hurt nearby monsters, then the crystal bursts after 4 seconds.",
@@ -1002,7 +1002,7 @@ public enum Spell {
     FLAME_WALL(
             "Flame Wall",
             "minecraft:magma_cream",
-            30,
+            55, // owner, 2026-12-10: 55 mana (was 30)
             180,
             5,
             3,
@@ -1012,7 +1012,7 @@ public enum Spell {
     SPARK(
             "Spark",
             "minecraft:lightning_rod",
-            18,
+            15, // owner, 2026-12-10: 15 mana (was 18)
             28,
             1.7,
             2,
@@ -1024,7 +1024,7 @@ public enum Spell {
             "minecraft:packed_ice",
             18,
             48,
-            6,
+            5.4, // owner, 2026-12-10: 2.7 a hit in play (was 3)
             2,
             true,
             "Send a slow orb of frost through creatures in its path. It chills for 2 seconds and shatters into an icy burst on striking terrain.",
@@ -1032,7 +1032,7 @@ public enum Spell {
     EMBER_FUSILLADE(
             "Ember Fusillade",
             "minecraft:fire_charge",
-            28,
+            25, // owner, 2026-12-10: 25 mana (was 28)
             70,
             2.6,
             3,
@@ -1055,7 +1055,7 @@ public enum Spell {
             "minecraft:totem_of_undying",
             0,
             0,
-            7,
+            2.6, // owner, 2026-12-10: 1.3 a palm in play (was 3.5)
             5,
             true,
             "Hold to summon a golden guardian. The first palm launches after 3 seconds, then the barrage quickens."

@@ -411,10 +411,10 @@ final class SelfTestSpells {
         // The owner's per-spell numbers (mana / cooldown), and regen a third of the first version's then +40%.
         int[][] want = {
             {10, 20}, // Arcane Bolt (owner, 2026-11-30: 10 mana, 1 s)
-            {16, 80}, // Fireball (owner, 2026-11-29: 16 mana, 4 s)
+            {25, 80}, // Fireball (owner, 2026-12-10: 25 mana, 4 s)
             {20, 140}, // Frost Nova: 20 mana, 7 s (owner, 2026-11-18)
             {15, 60}, // Arc (owner, 2026-11-29: 3 s)
-            {25, 120},
+            {35, 120}, // Comet (owner, 2026-12-10: 35 mana, 6 s)
             {40, 400},
             {25, 400},
             {30, 240},
@@ -429,11 +429,11 @@ final class SelfTestSpells {
             {100, 3600},
             {40, 1200},
             {50, 260}, // Gravity Well
-            {20, 80}, // Water Splash (owner, 2026-11-29: 4 s)
-            {25, 120},
+            {35, 80}, // Water Splash (owner, 2026-12-10: 35 mana, 4 s)
+            {30, 120}, // Earthshatter (owner, 2026-12-10: 30 mana, 6 s)
             {40, 160},
-            {20, 160}, // Contagion (owner, 2026-11-29: 8 s)
-            {40, 900},
+            {40, 160}, // Contagion (owner, 2026-12-10: 40 mana, 8 s)
+            {100, 900}, // Spirit Wolves (owner, 2026-12-10: 100 mana, 45 s)
             {30, 400},
             {10, 100}, // Updraft: 5 s (owner, 2026-11-18)
             {50, 2400}, // Eclipse (owner, 2026-11-22: two minutes)
@@ -445,8 +445,8 @@ final class SelfTestSpells {
             {30, 300}, // Taunt: 30 mana, a 15-second cooldown (owner, 2026-11-18)
             // The third shelf (2026-11-21): Sunbeam, Wisps, Halo Disc, Starfall, Stone Wall, Sanctuary, Light Bridge,
             // Owl Sight, Light Steed (Sow deleted 2026-11-22).
-            {4, 0}, // Incinerate (owner, 2026-11-29: no cooldown, a charge instead)
-            {30, 320}, // Wisps (owner, 2026-11-23: they keep attacking; 16 s)
+            {3, 0}, // Incinerate (owner, 2026-12-10: 3 mana a pulse; 2026-11-29: no cooldown, a charge instead)
+            {60, 320}, // Wisps (owner, 2026-12-10: 60 mana; 16 s)
             {24, 60}, // Halo Disc (owner, 2026-11-29)
             {40, 360}, // Starfall (owner, 2026-11-29: 18 s)
             {10, 200}, // Stone Wall (owner, 2026-11-22)
@@ -461,14 +461,14 @@ final class SelfTestSpells {
             {30, 400}, // Thornfield (owner, 2026-11-29: 20 s)
             {100, 3600}, // Lightbrand
             {30, 120}, // Ball Lightning
-            {30, 600}, // Blade Ring (owner, 2026-11-29: 30 s)
+            {60, 600}, // Blade Ring (owner, 2026-12-10: 60 mana, 30 s)
             {30, 1200}, // Rewind (owner, 2026-11-22)
             {30, 0}, // Twincast (owner, 2026-11-22)
             // The fifth and last shelf (2026-11-22): Cyclone, Trap, Dawnbreak, Emberwalk, Crystal Shell, Transpose,
             // Moongate, Quickening, Light Bore (Beastfriend deleted 2026-11-22).
             {30, 240},
-            {15, 80}, // Trap (owner, 2026-11-29: 4 s)
-            {80, 700}, // Dawnbreak (owner, 2026-11-29: 80 mana, 35 s)
+            {30, 80}, // Trap (owner, 2026-12-10: 30 mana, 4 s)
+            {100, 1300}, // Dawnbreak (owner, 2026-12-10: 100 mana, 65 s)
             {30, 3600}, // Emberwalk (owner, 2026-11-22)
             {50, 1600}, // Ice Crystal
             {0, 60}, // Transpose
@@ -476,21 +476,21 @@ final class SelfTestSpells {
             {100, 1200}, // Quickening (owner, 2026-11-22)
             {100, 200}, // Light Bore (owner, 2026-11-22)
             // The sixth shelf (owner, 2026-11-22): first-pass numbers of my own, then the owner's rework the same day.
-            {50, 1200}, // Sentinel (owner: 50 mana, 60 s)
-            {50, 500}, // Blizzard
+            {80, 2000}, // Sentinel (owner, 2026-12-10: 80 mana, 100 s)
+            {80, 1800}, // Blizzard (owner, 2026-12-10: 80 mana, 90 s)
             {0, 3600}, // Mana Tempest
-            {80, 1400}, // Smite (owner, 2026-11-23: 70 s)
+            {100, 1400}, // Smite (owner, 2026-12-10: 100 mana, 70 s)
             {30, 600}, // Chain Link
             {100, 3600}, // Time Stop (100 is all the mana a player starts with)
-            {50, 1200}, // Tempest (owner, 2026-11-29: 50 mana, 1 min)
+            {80, 1900}, // Tempest (owner, 2026-12-10: 80 mana, 95 s)
             {100, 4800}, // Giant Golem (owner: 4 min)
             {100, 4800}, // Gigantify
             {100, 12000}, // Golden Apple (owner: 100 mana, 10 min)
             {100, 3600}, // Transmute (owner: 3 min)
             // The seventh shelf (owner, 2026-11-22): first-pass numbers of my own; on 2026-11-23 every transformation
             // costs 100 (owner).
-            {100, 2400}, // Wolf Form
-            {100, 3600}, // Bear Form
+            {100, 3100}, // Wolf Form (owner, 2026-12-10: 155 s)
+            {100, 3200}, // Bear Form (owner, 2026-12-10: 160 s)
             {100, 2400}, // Spider Form
             {100, 3600}, // Blaze Form
             {100, 1200}, // Spirit Walk
@@ -500,7 +500,7 @@ final class SelfTestSpells {
             {100, 0}, // Ender Pocket (owner, 2026-11-23: 100 mana, no cooldown)
             {100, 40}, // Workbench (owner, 2026-11-23)
             {15, 500}, // Weaken (owner, 2026-11-23: 25 s)
-            {15, 120}, // Boulder (owner, 2026-11-23: 6 s)
+            {30, 120}, // Boulder (owner, 2026-12-10: 30 mana, 6 s)
             {100, 1200}, // Frostwalk (owner, 2026-11-23)
             {40, 800}, // Fright (owner, 2026-11-23: 40 mana, 40 s)
             {100, 6000}, // Warden Form, in The Dragon's place (2026-11-23)
@@ -511,10 +511,10 @@ final class SelfTestSpells {
             {25, 160}, // Orb of Storms
             {30, 120}, // Bonestorm
             {25, 120}, // Frost Bomb
-            {30, 180}, // Flame Wall
-            {18, 28}, // Spark
+            {55, 180}, // Flame Wall (owner, 2026-12-10: 55 mana)
+            {15, 28}, // Spark (owner, 2026-12-10: 15 mana)
             {18, 48}, // Frostbolt
-            {28, 70}, // Ember Fusillade
+            {25, 70}, // Ember Fusillade (owner, 2026-12-10: 25 mana)
             {100, 9600}, // Poor Man's Rose
             {0, 0} // 100-Type Guanyin Bodhisattva
         };

@@ -390,7 +390,9 @@ public final class FireSpells {
                     dmg,
                     inferno ? radius * 1.5 : radius,
                     30);
-            ball.burnSeconds = SpellUpgrades.scaleInt(spell, DURATION, inferno ? 8 : 4);
+            // A 2 s burn (owner, 2026-12-10; it was 4 s): half of Fireball's damage was its burn, which power does not
+            // scale.
+            ball.burnSeconds = SpellUpgrades.scaleInt(spell, DURATION, inferno ? 4 : 2);
             Spells.PROJECTILES.add(ball);
         }
         return true;

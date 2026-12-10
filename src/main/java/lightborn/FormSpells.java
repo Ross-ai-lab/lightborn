@@ -596,7 +596,8 @@ public final class FormSpells {
             case BEAR -> {
                 modify(p, Attributes.MAX_HEALTH, HEALTH_ID, 20, AttributeModifier.Operation.ADD_VALUE);
                 modify(p, Attributes.KNOCKBACK_RESISTANCE, STEADY_ID, 1, AttributeModifier.Operation.ADD_VALUE);
-                modify(p, Attributes.ATTACK_DAMAGE, STRENGTH_ID, 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                // 1.5x melee (owner, 2026-12-10; it was 2x)
+                modify(p, Attributes.ATTACK_DAMAGE, STRENGTH_ID, .5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
                 p.heal(20);
                 effect(p, MobEffects.RESISTANCE, t, sh.has("Thick Hide") ? 1 : 0);
                 sound(level, p.position(), SoundEvents.POLAR_BEAR_WARNING, 1.4f, .8f);
@@ -615,7 +616,8 @@ public final class FormSpells {
             case WARDEN -> {
                 modify(p, Attributes.MAX_HEALTH, HEALTH_ID, 40, AttributeModifier.Operation.ADD_VALUE);
                 modify(p, Attributes.KNOCKBACK_RESISTANCE, STEADY_ID, 1, AttributeModifier.Operation.ADD_VALUE);
-                modify(p, Attributes.ATTACK_DAMAGE, STRENGTH_ID, 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                // 1.5x melee (owner, 2026-12-10; it was 2x)
+                modify(p, Attributes.ATTACK_DAMAGE, STRENGTH_ID, .5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
                 p.heal(40);
                 effect(p, MobEffects.RESISTANCE, t, sh.has("Ancient Hide") ? 1 : 0);
                 sound(level, p.position(), SoundEvents.WARDEN_EMERGE, 1.2f, 1f);

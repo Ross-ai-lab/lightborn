@@ -29,7 +29,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.Vec3;
 
 /** An equipped Giant Golem tome has one companion slot of its own. */
-final class GiantGolems {
+public final class GiantGolems {
     private GiantGolems() {}
 
     static final double SCALE = 2;
@@ -51,7 +51,7 @@ final class GiantGolems {
 
     private static final Map<UUID, Active> LOADED = new HashMap<>();
 
-    static boolean isBound(Entity entity) {
+    public static boolean isBound(Entity entity) {
         return entity != null && entity.getAttached(ModData.GOLEM_BOND) != null;
     }
 

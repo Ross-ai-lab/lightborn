@@ -51,8 +51,11 @@ final class SpellBalance {
     static final double MANA_REFERENCE = 100;
     /** Spend below this counts as this, so a spell that costs next to nothing is not counted as near infinitely strong. */
     static final double MANA_FLOOR = 10;
-    /** Balance inside this band either way is on target (green), inside the second band worth a look (yellow). */
-    static final double GREEN = 1.2, YELLOW = 1.5;
+    /**
+     * The balance rule (owner, 2026-12-10): a spell from 0.95 to 1.10 is on target (green; first 0.94 to 1.15); above is nerfed, below is
+     * buffed. Within {@link #YELLOW} either way it is worth a look (yellow), beyond it red.
+     */
+    static final double GREEN_LOW = .95, GREEN_HIGH = 1.10, YELLOW = 1.5;
 
     /** How the bench aims a spell. */
     enum Aim {
@@ -127,27 +130,34 @@ final class SpellBalance {
         p(Spell.GRAVITY_WELL, Aim.GROUND, 8, 40, .95, .15, "pulls the pack together and holds it 3 s");
         p(Spell.EARTHSHATTER, Aim.LOOK, 6, 14, .95, .05, "line along the gaze; throws up");
         p(Spell.SIPHON, Aim.LOOK, 8, 12, 1, .1, "instant threads; half of it heals you");
-        p(Spell.SPIRIT_WOLVES, Aim.LOOK, 6, 16, 1, .1, "two wolves that also take hits");
+        p(Spell.SPIRIT_WOLVES, Aim.LOOK, 6, 16, 1, .1, "two wolves that stay out and also take hits");
         p(Spell.STARFALL, Aim.GROUND, 8, 32, .85, 0, "stars over an area");
         p(Spell.SENTINEL, Aim.GROUND, 6, 16, 1, .15, "turret; chilled take 30% more from everything else");
         p(Spell.EYE_OF_WINTER, Aim.LOOK, 7, 18, .80, .15, "slow, straight vortex with freezing shards");
         p(Spell.BLIZZARD, Aim.GROUND, 8, 32, .9, .15, "storm; Slowness III and freezing");
         p(Spell.BANISH, Aim.LOOK, 8, 32, 1, 0, "one huge instant blow");
         p(Spell.WOLF_FORM, Aim.FORM, 3, 12, 1, .1, "pounce and 1.5x melee; speed and jump");
-        p(Spell.BEAR_FORM, Aim.FORM, 3, 5, 1, .2, "roar and 2x melee; +10 hearts, Resistance");
+        p(Spell.BEAR_FORM, Aim.FORM, 3, 5, 1, .2, "roar and 1.5x melee; +10 hearts, Resistance");
         p(Spell.BLAZE_FORM, Aim.FORM, 3, 24, .9, .1, "bursting fireball volleys; fire and fall immunity");
         p(Spell.COMET_DASH, Aim.LOOK, 4, 14, .95, .1, "dash through the pack; also moves you");
         // Mythic
         p(Spell.METEOR, Aim.GROUND, 8, 32, .7, 0, "lands 3 s after the cast");
         p(Spell.DAWNBREAK, Aim.AROUND, 6, 16, 1, .05, "burst round you after 1.5 s; throws out; its burn is measured");
         p(Spell.TEMPEST, Aim.AROUND, 8, 20, 1, 0, "bolts on the nearest each second");
-        p(Spell.COLOSSUS, Aim.LOOK, 6, 16, 1, .15, "a 200-health golem that also takes hits");
-        p(Spell.WARDEN_FORM, Aim.FORM, 3, 16, 1, .25, "sonic boom and 2x melee; +20 hearts, Resistance");
+        p(Spell.COLOSSUS, Aim.LOOK, 6, 16, 1, .15, "a 200-health golem that stays out and also takes hits");
+        p(Spell.WARDEN_FORM, Aim.FORM, 3, 16, 1, .25, "sonic boom and 1.5x melee; +20 hearts, Resistance");
         p(Spell.GUANYIN, Aim.LOOK, 8, 18, .8, 0, "aimed palms accelerate after a 3 s windup; the caster stays rooted");
     }
 
+    /**
+     * Companions that stay out between fights until they fall (owner, 2026-12-10): ready for every fight, whatever their
+     * cooldown, and still charged their full mana each fight, as if they fell every fight.
+     */
+    static final java.util.Set<Spell> COMPANIONS = java.util.EnumSet.of(Spell.SPIRIT_WOLVES, Spell.COLOSSUS);
+
     /** The share of fights a spell is ready for: 1 when its cooldown is no longer than the gap between fights. */
     static double availability(Spell spell, int cooldownTicks) {
+        if (COMPANIONS.contains(spell)) return 1;
         // Lightbrand can carry into subsequent fights before its next cast.
         double window = spell == Spell.LIGHTBRAND ? LightSpells.BRAND_TICKS : FIGHT_EVERY_SECONDS * 20;
         return Math.min(1, window / Math.max(1, cooldownTicks));
@@ -178,11 +188,11 @@ final class SpellBalance {
         return basic * Math.pow(TIER_STEP, tier - 1);
     }
 
-    /** Green within {@link #GREEN} either way, yellow within {@link #YELLOW}, red beyond. */
+    /** Green from {@link #GREEN_LOW} to {@link #GREEN_HIGH}, yellow within {@link #YELLOW} either way, red beyond. */
     static String verdict(double balance) {
         double off = balance >= 1 ? balance : 1 / Math.max(1e-9, balance);
         String way = balance >= 1 ? "strong" : "weak";
-        if (off <= GREEN) return "green";
+        if (balance >= GREEN_LOW && balance <= GREEN_HIGH) return "green";
         return (off <= YELLOW ? "yellow " : "red ") + way;
     }
 }

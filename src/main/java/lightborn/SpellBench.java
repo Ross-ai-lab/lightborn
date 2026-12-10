@@ -56,8 +56,10 @@ final class SpellBench {
      * Each fight is fought this many times and averaged. Spells without chance give the same number every time; a
      * spell that lands at random ({@link #RANDOM}) is fought {@link #RANDOM_TRIALS} times (owner, 2026-11-29: Starfall
      * read 0.73, 1.19 and 1.55 over three runs of three fights; one fight once swung its pack damage from 28 to 189).
+     * 64, not 8 (owner, 2026-12-10): at 8 Starfall still read 1.64 and 2.13 on the same numbers, wider than the 0.95 to 1.10
+     * band; 64 cuts the swing to about a third, for about two more minutes a bench.
      */
-    private static final int TRIALS = 3, RANDOM_TRIALS = 8;
+    private static final int TRIALS = 3, RANDOM_TRIALS = 64;
 
     private static final Set<Spell> RANDOM =
             EnumSet.of(Spell.STARFALL, Spell.COLOSSUS); // the golem picks its own targets
