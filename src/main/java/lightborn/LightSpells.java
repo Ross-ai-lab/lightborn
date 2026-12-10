@@ -314,7 +314,11 @@ public final class LightSpells {
         struck.sort((a, b) -> Double.compare(a.distanceToSqr(from), b.distanceToSqr(from)));
         boolean healed = false;
         for (var e : struck) {
+            // A stream of fire burns; it does not shove (owner, 2026-12-10). Every pulse, even at 1% power, carried a
+            // blow's full knockback, so the beam held a charging monster at its far end and barely hurt it.
+            Vec3 motion = e.getDeltaMovement();
             Spells.hit(p, e, dmg, Spell.SUNBEAM); // no undead bonus since 2026-11-29 (owner)
+            e.setDeltaMovement(motion);
             if (SpellUpgrades.perk(p, Spell.SUNBEAM, "Kindling Light")) e.igniteForSeconds(3);
             if (SpellUpgrades.perk(p, Spell.SUNBEAM, "Blinding Beam") && e instanceof Mob m && m.getTarget() == p)
                 m.setTarget(null);

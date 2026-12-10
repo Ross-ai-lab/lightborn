@@ -9,7 +9,6 @@ import static lightborn.Spells.CONTEXT;
 import static lightborn.Spells.areaHit;
 import static lightborn.Spells.canHitArea;
 import static lightborn.Spells.impact;
-import static lightborn.Spells.lookTarget;
 import static lightborn.Spells.sound;
 import static lightborn.Spells.withSpell;
 import static lightborn.WorkSpells.GLOWS;
@@ -257,6 +256,9 @@ public final class FireSpells {
         final double damage, halfWidth;
         final AABB bounds;
         final boolean slow, wake, cross;
+        /** When each creature was last burned, by the wall's age: once a second while it stays in. */
+        final Map<LivingEntity, Integer> burned = new IdentityHashMap<>();
+
         int age;
 
         FlameWall(ServerPlayer owner, Vec3 at, Vec3 normal, double damage) {
@@ -331,10 +333,16 @@ public final class FireSpells {
                 showWall(wall, wall.along);
                 if (wall.cross) showWall(wall, wall.normal);
             }
-            if (wall.age % 20 != 0) continue;
+            // A real wall of fire (owner, 2026-12-10): whatever touches it, or steps across it between two ticks, burns
+            // at once, then once a second while it stays in. Burning only on every twentieth tick let a monster walk
+            // through between two burns, and one standing on the spot where the wall rose walked out before the first.
             for (var enemy : Perks.nearestMonsters(wall.owner, null, wall.at, wall.halfWidth + 3, 64)) {
                 Vec3 base = enemy.position(), top = base.add(0, enemy.getBbHeight(), 0);
-                if (!wall.touches(base, top)) continue;
+                Vec3 was = new Vec3(enemy.xo, enemy.yo + .5, enemy.zo);
+                if (!wall.touches(base, top) && !wall.touches(was, base.add(0, .5, 0))) continue;
+                Integer last = wall.burned.get(enemy);
+                if (last != null && wall.age - last < 20) continue;
+                wall.burned.put(enemy, wall.age);
                 Spells.hit(wall.owner, enemy, wall.damage, Spell.FLAME_WALL, wall.cast);
                 if (wall.wake) enemy.igniteForSeconds(2);
                 if (wall.slow) enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0), wall.owner);
@@ -405,12 +413,16 @@ public final class FireSpells {
         Vec3 end = eye.add(p.getLookAngle().scale(48));
         BlockHitResult hitResult =
                 level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        LivingEntity aimed = lookTarget(p, 48);
+        // Aimed by hand (owner, 2026-12-10: "no lock, aim it yourself"): it falls exactly where the crosshair meets the
+        // ground, or straight under where it meets a creature's body. It locked on to any monster within about 1.5
+        // blocks of the gaze and fell where that monster stood, so it landed behind anything walking.
         Vec3 target;
-        if (aimed != null
-                && (hitResult.getType() == HitResult.Type.MISS
-                        || aimed.distanceToSqr(eye) < hitResult.getLocation().distanceToSqr(eye))) {
-            target = aimed.position();
+        Vec3 onBody =
+                crosshairOnBody(p, eye, hitResult.getType() == HitResult.Type.MISS ? end : hitResult.getLocation());
+        if (onBody != null) {
+            BlockHitResult under = level.clip(new ClipContext(
+                    onBody, onBody.add(0, -16, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+            target = under.getType() == HitResult.Type.MISS ? onBody : under.getLocation();
         } else if (hitResult.getType() != HitResult.Type.MISS) {
             target = hitResult.getLocation();
         } else {
@@ -460,6 +472,24 @@ public final class FireSpells {
                     });
         }
         return true;
+    }
+
+    /** Where the crosshair line from eye to end first meets a creature's body, or null if it meets none. */
+    private static Vec3 crosshairOnBody(ServerPlayer p, Vec3 eye, Vec3 end) {
+        Vec3 best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (LivingEntity e : p.level()
+                .getEntitiesOfClass(
+                        LivingEntity.class, new AABB(eye, end).inflate(1), e -> Spells.canHitDirect(p, e))) {
+            var hit = e.getBoundingBox().clip(eye, end);
+            if (hit.isEmpty()) continue;
+            double d = hit.get().distanceToSqr(eye);
+            if (d < bestDist) {
+                bestDist = d;
+                best = hit.get();
+            }
+        }
+        return best;
     }
 
     /** Where the {@code n}-th extra meteor lands: a blast-width and a bit away from {@code t}, on the ground there. */

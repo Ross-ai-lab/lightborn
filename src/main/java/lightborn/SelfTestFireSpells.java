@@ -189,6 +189,14 @@ final class SelfTestFireSpells {
                         && foe.getRemainingFireTicks() > 0
                         && foe.getHealth() < foe.getMaxHealth(),
                 heat + "/" + clear);
+        // A real wall of fire (owner, 2026-12-10): a monster that stepped across it between two ticks burns at once.
+        var walker = tough(9, 1.5);
+        walker.xo = walker.getX() - 6;
+        walker.yo = walker.getY();
+        walker.zo = walker.getZ();
+        float w0 = walker.getHealth();
+        FireSpells.tickFlameWalls();
+        check("flame_wall_burns_what_steps_across_it", walker.getHealth() < w0, w0 + " -> " + walker.getHealth());
         Spells.PROJECTILES.remove(bolt);
         clean();
     }

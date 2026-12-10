@@ -152,7 +152,13 @@ final class SelfTestLightSpells {
         var zombie = tough(5, 0);
         var cow = mob(EntityTypes.COW, 8, 0);
         float z0 = zombie.getHealth(), c0 = cow.getHealth();
+        var motion = zombie.getDeltaMovement();
         boolean beamed = cast(Spell.SUNBEAM);
+        // A stream of fire burns; it does not shove (owner, 2026-12-10).
+        check(
+                "spell_incinerate_does_not_knock_back",
+                beamed && zombie.getDeltaMovement().equals(motion),
+                motion + " -> " + zombie.getDeltaMovement());
         double low = dmg * LightSpells.BEAM_POWER_LOW;
         double zLost = z0 - zombie.getHealth(), cLost = c0 - cow.getHealth();
         boolean soon = cast(Spell.SUNBEAM); // the same tick: refused, free
