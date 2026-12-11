@@ -846,7 +846,7 @@ public final class NatureSpells {
             ServerLevel level, ServerPlayer p, Vec3 at, double r, double dmg, CastContext.Cast cast) {
         Spell s = Spell.WORLDROOT;
         boolean strangle = SpellUpgrades.perk(p, s, "Rootbind"),
-                splinter = SpellUpgrades.perk(p, s, "Splinterwood"),
+                thorns = SpellUpgrades.perk(p, s, "Thornspray"),
                 deep = SpellUpgrades.perk(p, s, "Taproot");
         List<LivingEntity> lifted = Perks.nearestMonsters(p, null, at, r, 16);
         for (LivingEntity e : lifted) {
@@ -874,7 +874,7 @@ public final class NatureSpells {
             }
             for (LivingEntity e : Perks.nearestMonsters(p, null, at, r, 16))
                 if (!lifted.contains(e)) Spells.hit(p, e, dmg * .5, s, cast);
-            if (splinter)
+            if (thorns)
                 for (LivingEntity e : Perks.nearestMonsters(p, null, at, 8, 16)) Spells.hit(p, e, dmg * .25, s, cast);
             if (deep && p.isAlive()) p.heal(slammed);
             level.sendParticles(dirt, at.x, at.y + .3, at.z, 90, r * .6, .3, r * .6, .25);

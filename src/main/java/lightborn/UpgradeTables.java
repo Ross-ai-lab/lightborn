@@ -498,7 +498,7 @@ final class UpgradeTables {
                 u("Farther Sight", "Reaches creatures 30% farther away.", REACH, 0.3),
                 u("More Shards", "Bursts inside two more creatures.", COUNT, 2),
                 perk("Cold Snap", "Creatures that were not chilled are chilled for 3 seconds, ready for the next."),
-                perk("Splinters", "A chilled creature's burst also strikes monsters within 2.5 blocks for half."),
+                perk("Ice Shards", "A chilled creature's burst also strikes monsters within 2.5 blocks for half."),
                 perk("Refreeze", "A frozen creature it shatters freezes again for 1.5 seconds."),
                 perk("Frail Ice", "Struck creatures are weakened for 4 seconds."));
     }
@@ -635,7 +635,7 @@ final class UpgradeTables {
                 u("Wider Burst", "Lifts monsters 30% farther from the root.", AREA, 0.3),
                 u("Farther Reach", "Reaches 30% farther.", REACH, 0.3),
                 perk("Rootbind", "The slammed are held for 3 seconds."),
-                perk("Splinterwood", "The slam throws splinters at monsters within 8 blocks for a quarter."),
+                perk("Thornspray", "The slam throws thorns at monsters within 8 blocks for a quarter."),
                 perk("Taproot", "The slam heals you 1 for each monster slammed."),
                 perk("Twin Roots", "A second root bursts under the next monster a second later at half power."));
     }

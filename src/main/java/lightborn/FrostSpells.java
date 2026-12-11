@@ -1103,7 +1103,7 @@ public final class FrostSpells {
         picks.sort(Comparator.comparingDouble(
                 e -> (chilled(e) ? 0 : 1000) + (e instanceof Enemy ? 0 : 500) + e.distanceToSqr(p)));
         boolean snap = SpellUpgrades.perk(p, s, "Cold Snap"),
-                splinters = SpellUpgrades.perk(p, s, "Splinters"),
+                shards = SpellUpgrades.perk(p, s, "Ice Shards"),
                 refreeze = SpellUpgrades.perk(p, s, "Refreeze"),
                 brittle = SpellUpgrades.perk(p, s, "Frail Ice");
         var ice = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BLUE_ICE.defaultBlockState());
@@ -1116,7 +1116,7 @@ public final class FrostSpells {
             level.sendParticles(ice, c.x, c.y, c.z, 24, .3, .4, .3, .15);
             level.sendParticles(ParticleTypes.SNOWFLAKE, c.x, c.y, c.z, 10, .3, .4, .3, .08);
             SpellKit.sound(level, c, SoundEvents.GLASS_BREAK, 1f, .8f + .15f * n++);
-            if (cold && splinters)
+            if (cold && shards)
                 for (LivingEntity near : Perks.nearestMonsters(p, e, e.position(), 2.5, 6))
                     Spells.hit(p, near, hitFor / 2, s);
             if (!e.isAlive()) continue;

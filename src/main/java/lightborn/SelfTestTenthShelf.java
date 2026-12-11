@@ -215,6 +215,47 @@ final class SelfTestTenthShelf {
                 cast && again && whole > 0 && Math.abs(half - 2.5 * whole) < .05,
                 whole + " whole, " + half + " at half");
         clean();
+
+        // Unmake's Unthread (tier III, third): the nearest other monster within 4 is unmade too, at half.
+        faceFresh();
+        var first = tough(8, 0);
+        var near = tough(9, 2);
+        cast = cast(Spell.UNMAKE, new int[] {-1, -1, 2});
+        check(
+                "unmake_unthread_takes_a_neighbour_at_half",
+                cast && lost(first) > 0 && Math.abs(lost(near) - lost(first) / 2) < .02,
+                lost(first) + " target, " + lost(near) + " neighbour");
+        clean();
+
+        // Unmake's Exposed (tier II, third): a creature it does not kill glows.
+        faceFresh();
+        var survivor = tough(8, 0);
+        cast = cast(Spell.UNMAKE, new int[] {-1, 2, -1});
+        check("unmake_exposed_marks_a_survivor", cast && survivor.hasEffect(MobEffects.GLOWING), survivor.isAlive());
+        clean();
+
+        // Shatter's Ice Shards (tier III, first): a chilled creature's burst strikes a monster beside it for half.
+        // The neighbour stands beyond Shatter's 16-block reach, so only the burst can touch it.
+        faceFresh();
+        var chilled = tough(15, 0);
+        var beside = tough(17, 0);
+        Perks.chill(chilled, caster, 100, 25);
+        cast = cast(Spell.SHATTER, new int[] {-1, -1, 0});
+        check(
+                "shatter_ice_shards_bursts_on_a_neighbour",
+                cast && lost(chilled) > 0 && Math.abs(lost(beside) - lost(chilled) / 2) < .02,
+                lost(chilled) + " chilled, " + lost(beside) + " beside");
+        clean();
+
+        // Overflow's Arcane Wake (tier III, second): struck monsters are slowed.
+        faceFresh();
+        var woken = tough(4, 0);
+        cast = cast(Spell.OVERFLOW, new int[] {-1, -1, 1});
+        check(
+                "overflow_arcane_wake_slows",
+                cast && lost(woken) > 0 && woken.hasEffect(MobEffects.SLOWNESS),
+                lost(woken));
+        clean();
     }
 
     private static void overflow() {

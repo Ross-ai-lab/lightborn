@@ -1371,13 +1371,13 @@ Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20%
 | Winter's Breath | 30% farther · 30% wider · Bitter Breath chills longer and deeper | Frozen Breath may freeze · Hoarfrost weakens · Ice Lungs gives 1 mana a creature |
 | Thunderpeal | 35% wider · dazes 50% longer · Thunder Ward gives Resistance | Static Charge shocks again for half · Rolling Thunder peals a second time · Shock Step gives Speed II |
 | Unmake | 30% farther · Reclaimed Thread refunds half on a kill · Exposed makes survivors glow | Final Word grows to four times · Chain of Endings recasts free after a kill · Unthread unravels a neighbour |
-| Shatter | 30% farther · two more creatures · Cold Snap chills the unchilled | Splinters bursts on neighbours · Refreeze freezes the frozen again · Frail Ice weakens |
+| Shatter | 30% farther · two more creatures · Cold Snap chills the unchilled | Ice Shards bursts on neighbours · Refreeze freezes the frozen again · Frail Ice weakens |
 | Stormcloud | 50% longer · 30% farther · Soaking Rain slows | Wandering Storm moves on every time · Forked Bolts strike a neighbour · Downpour strikes faster |
 | Sinkhole | 30% wider · holds 50% longer · Grasping Earth holds survivors | Hungry Earth swallows late arrivals · Second Collapse closes again · Mudslide slows |
 | Cinderseed | 30% wider bursts · seeds one more · Short Fuse bursts in 2 s | Spreading Blaze goes five links deep · Lingering Embers burn 6 s · Kindling Soul gives 2 mana a burst |
 | Tidal Wave | 30% farther · 30% wider · Riptide slows the swept | Crashing Surf crashes where it ends · Tidecaller sends a second wave · Lost at Sea makes monsters forget you |
 | Overflow | 30% wider · 30% farther · Reservoir leaves 20 mana | Echoing Blast blasts again for half · Arcane Wake slows · Siphoning Blast gives 3 mana a monster |
-| Worldroot | 30% wider · 30% farther · Rootbind holds the slammed | Splinterwood strikes monsters within 8 · Taproot heals 1 a monster · Twin Roots bursts under a second monster |
+| Worldroot | 30% wider · 30% farther · Rootbind holds the slammed | Thornspray strikes monsters within 8 · Taproot heals 1 a monster · Twin Roots bursts under a second monster |
 
 Their perk names are their own: Thunderpeal was first drafted as Thunderclap, which three Storm spells already use as a perk name, and eight drafted perk names that other spells already had were renamed the same way. Older perks that shared a name but did different things were split the same day: Tempest's Thunderclap is now Battering Winds, Orb of Storms' Final Discharge, Mending Light's Second Wind Restoring Light, Wellspring's Soothing Waters, and Gills' Undertow Heavy Water. A name two spells share now means the same effect on both (Smelting Bore, Wide Bore, Soft Landing, Trample, Searing Light, Static Shock); Doom's Rooted is its curse's name.
 

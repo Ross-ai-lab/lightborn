@@ -99,6 +99,19 @@ final class SelfTestChaosShelf {
                 "killed " + !frail.isAlive() + ", health " + caster.getHealth());
         caster.setHealth(caster.getMaxHealth());
         clean();
+
+        // Blood Price's Crimson Pierce (tier III, second): the lance runs on through the creature behind.
+        faceFresh();
+        var front = tough(6, 0);
+        var behind = tough(10, 0);
+        caster.setHealth(caster.getMaxHealth());
+        cast = cast(Spell.BLOOD_PRICE, new int[] {-1, -1, 1});
+        check(
+                "blood_price_crimson_pierce_runs_through",
+                cast && lost(front) > 0 && Math.abs(lost(behind) - lost(front)) < .02,
+                lost(front) + " front, " + lost(behind) + " behind");
+        caster.setHealth(caster.getMaxHealth());
+        clean();
     }
 
     private static void agonyMark() {
