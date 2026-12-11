@@ -1435,11 +1435,12 @@ keyed to vanilla's synced frozen ticks, so powder snow frosts a mob the same way
 
 Doom's Frostbite curse frostbites for the whole doom.
 
-### Deleted spells: never bring back
+### Deleted spells
 
-The owner deleted these; **never re-add them, under their name or another, and never reuse their names** (owner,
-2026-11-22: "add to spec md to not bring it back", for every spell he deletes). Any spell he deletes from now on goes
-in this list the same day. Their tomes vanish from worlds that held them (an unknown item id).
+What the owner deleted, and why. A record, not a ban: the rule against bringing them back or reusing their names was
+removed (owner, 2026-12-11), so judge a returning idea or name on its merits, with the reason it went as the first
+test. Any spell he deletes still goes in this list the same day. Their tomes vanish from worlds that held them (an
+unknown item id).
 
 | Spell | Deleted | What it did |
 |---|---|---|
