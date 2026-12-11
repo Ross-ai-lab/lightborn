@@ -1400,7 +1400,7 @@ Blood Price's first tier offers 20% more damage, **25% less health** or a 20% sh
 | Tome | Tier II | Tier III |
 |---|---|---|
 | Blood Price | 30% farther · Bloodletting makes the struck bleed · Blood Frenzy gives Strength | Sanguine Return refunds the health on a kill · Crimson Pierce runs through everything behind · Heart Rend strikes a neighbour for half |
-| Torment | 50% longer · 30% farther · Wracked Nerves weakens | Panic makes the cursed bolt away, tearing itself (Fright's fear for the curse's length, the mighty excepted; 2026-12-11: it first ordered one run that the monster's own chase cancelled the next tick) · Twin Torment curses a second monster · Torment Feeds gives half a mana a step |
+| Torment | 50% longer · 30% farther · Wracked Nerves weakens | Panic makes the cursed bolt away, tearing itself (Fright's fear for the curse's length, the mighty excepted; 2026-12-11: it first gave one path order with nothing to hold it, and a self-test zombie never set off) · Twin Torment curses a second monster · Torment Feeds gives half a mana a step |
 | Agony Mark | 50% longer · 30% wider echo · Painful Bond slows the echoed | Twin Marks marks a second monster · Agony Feast heals a quarter point an echo · Final Agony strikes the pack for a tenth of the marked one's full health as it dies |
 ### Night Vision is scarce
 

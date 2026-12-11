@@ -1216,9 +1216,8 @@ public final class ChaosSpells {
             TORMENTED.put(e, new Torment(p, e, dmg));
             if (SpellUpgrades.perk(p, s, "Wracked Nerves"))
                 e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 0), p);
-            // Fright's fear, held every tick for the curse's length (a one-off path away lost to the monster's own
-            // chase
-            // on the next tick); the mighty stand, as from Fright.
+            // Fright's fear, held every tick for the curse's length (a one-off path order never held).
+            // The mighty stand, as from Fright.
             if (SpellUpgrades.perk(p, s, "Panic"))
                 frighten(p, e, SpellUpgrades.scaleInt(s, DURATION, TORMENT_TICKS), false, false);
             level.sendParticles(ParticleTypes.SOUL, chest(e).x, chest(e).y, chest(e).z, 16, .3, .5, .3, .03);
