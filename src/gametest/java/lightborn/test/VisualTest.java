@@ -1796,7 +1796,14 @@ public class VisualTest implements FabricClientGameTest {
                         new Shot(Spell.ASTRAL_SIGIL, "astral_sigil_gather", 8f, 14, 3, 10),
                         new Shot(Spell.ASTRAL_SIGIL, "astral_sigil_pillar", 0f, 27, 3, 12),
                         new Shot(Spell.BANISH, "banish_blade", -6f, 5, 1, 9),
-                        new Shot(Spell.CONTAGION, "contagion_swarm", 4f, 30, 3, 6))) {
+                        new Shot(Spell.CONTAGION, "contagion_swarm", 4f, 30, 3, 6),
+                        new Shot(Spell.STARFALL, "starfall", 2f, 22, 3, 14),
+                        new Shot(Spell.THORNFIELD, "thornfield", 14f, 14, 3, 7),
+                        new Shot(Spell.BLIZZARD, "blizzard", 12f, 20, 3, 8),
+                        new Shot(Spell.HALO_DISC, "halo_disc", 4f, 6, 3, 8),
+                        new Shot(Spell.DAWNBREAK, "dawnbreak_gather", 40f, 20, 3, 4),
+                        new Shot(Spell.DAWNBREAK, "dawnbreak", 10f, 33, 3, 4),
+                        new Shot(Spell.SIPHON, "siphon", 4f, 14, 3, 6))) {
                     fresh(ctx, sp, 18000, true);
                     // No natural night spawns: one became a wild boss (the Weaver) mid-scene and webbed later frames.
                     sp.getServer().runOnServer(server -> {

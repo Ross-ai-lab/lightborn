@@ -103,6 +103,9 @@ public final class LightSpells {
         Guanyin.clear();
         WISPS.clear();
         DISCS.clear();
+        HALOS.values().forEach(SpellKit::drop);
+        HALOS.clear();
+        STARS.forEach(Star::drop);
         STARS.clear();
         DOMES.forEach(d -> {
             if (d.aura != null) d.aura.discard();
@@ -115,6 +118,8 @@ public final class LightSpells {
         BRANDS.clear();
         RINGS.values().forEach(LightSpells::sheathe);
         RINGS.clear();
+        DAWN_SIGILS.values().forEach(SpellKit::drop);
+        DAWN_SIGILS.clear();
         DAWNS.clear();
         SUNS.clear();
         POURS.clear();
@@ -567,7 +572,37 @@ public final class LightSpells {
         return true;
     }
 
+    /** Each disc's blade (2026-12-11, visuals first: it was sparkles): a flat golden saw-ring spinning as it flies. */
+    private static final Map<Disc, Display.ItemDisplay> HALOS = new IdentityHashMap<>();
+
+    private static void showHalo(Disc d) {
+        var halo = HALOS.computeIfAbsent(d, k -> SpellKit.effectItem(d.level, d.pos, Items.GOLD_NUGGET, "halo_blade"));
+        if (halo == null) return;
+        halo.setPos(d.pos.x, d.pos.y, d.pos.z);
+        float size = (float) Math.max(1.6, d.width * 2.2);
+        // Hidden near the caster's eyes (it starts and ends at the hand), as particles keep 2.5 away.
+        if (d.pos.distanceTo(d.owner.getEyePosition()) < 3) size = 0;
+        // Tilted 50 degrees toward the caster, so it is never seen edge-on as a line, spinning about its own face.
+        Vec3 toCaster = d.owner.position().subtract(d.pos);
+        float yaw = (float) Math.atan2(toCaster.x, toCaster.z);
+        SpellKit.poseItem(
+                halo,
+                new Quaternionf()
+                        .rotationY(yaw)
+                        .rotateX((float) (-Math.PI / 2 + .9))
+                        .rotateZ(d.level.getGameTime() * .9f),
+                size,
+                size,
+                .02f);
+    }
+
     static void tickDiscs() {
+        for (var it = HALOS.entrySet().iterator(); it.hasNext(); ) {
+            var en = it.next();
+            if (DISCS.contains(en.getKey())) continue;
+            SpellKit.drop(en.getValue());
+            it.remove();
+        }
         for (Iterator<Disc> it = DISCS.iterator(); it.hasNext(); ) {
             var d = it.next();
             if (d.owner.isRemoved() || d.owner.level() != d.level || --d.life < 0) {
@@ -644,6 +679,7 @@ public final class LightSpells {
                         0);
             }
             d.level.sendParticles(ParticleTypes.END_ROD, d.pos.x, d.pos.y, d.pos.z, 1, 0, 0, 0, 0);
+            showHalo(d);
             if (d.life % 5 == 0) sound(d.level, d.pos, SoundEvents.TRIDENT_RIPTIDE_1.value(), .25f, 2f);
         }
     }
@@ -683,6 +719,13 @@ public final class LightSpells {
         final Vec3 from, to;
         int t;
         final double dmg, radius;
+        /** Its body and its comet tail (2026-12-11, visuals first: it was a dust line). */
+        Display.ItemDisplay body, tail;
+
+        void drop() {
+            SpellKit.drop(body);
+            SpellKit.drop(tail);
+        }
 
         Star(ServerPlayer owner, Vec3 from, Vec3 to, double dmg, double radius) {
             this.owner = owner;
@@ -739,6 +782,36 @@ public final class LightSpells {
         STARS.add(new Star(p, from, to, dmg, radius));
     }
 
+    /** The star itself: a six-spiked star of pale light tumbling down, a tapering comet tail streaming behind it. */
+    private static void fly(Star s, Vec3 at) {
+        if (s.body == null) {
+            s.body = SpellKit.effectItem(s.level, at, Items.NETHER_STAR, "starfall_star");
+            s.tail = SpellKit.effectItem(s.level, at, Items.NETHER_STAR, "starfall_tail");
+        }
+        if (s.body != null) {
+            s.body.setPos(at.x, at.y, at.z);
+            SpellKit.poseItem(s.body, new Quaternionf().rotationXYZ(s.t * .35f, s.t * .5f, 0), 2.3f, 2.3f, 2.3f);
+        }
+        Vec3 back = s.from.subtract(s.to).normalize();
+        SpellKit.span(s.tail, at, at.add(back.scale(8)), 3.2f, s.t * .4f);
+    }
+
+    /** Where a star lands, a ring of eight points flashes out across the ground. */
+    private static void starRing(ServerLevel level, Vec3 at, double radius) {
+        var ring = SpellKit.effectItem(level, at.add(0, .09, 0), Items.NETHER_STAR, "starfall_ring");
+        if (ring == null) return;
+        float spin = (float) (level.getRandom().nextDouble() * Math.PI);
+        for (int i = 0; i <= 6; i++) {
+            float size = (float) (radius * 2.4 * (.25 + .75 * (1 - (1 - i / 6f) * (1 - i / 6f))));
+            Scheduler.later(i, () -> {
+                if (!ring.isRemoved())
+                    SpellKit.poseItem(
+                            ring, new Quaternionf().rotationY(spin).rotateX((float) (-Math.PI / 2)), size, size, .02f);
+            });
+        }
+        SpellKit.dropLater(ring, 8);
+    }
+
     static void tickStars() {
         for (Iterator<Star> it = STARS.iterator(); it.hasNext(); ) {
             var s = it.next();
@@ -749,10 +822,13 @@ public final class LightSpells {
             s.t++;
             Vec3 a = s.from.lerp(s.to, (s.t - 1) / (double) STAR_FALL), b = s.from.lerp(s.to, s.t / (double) STAR_FALL);
             StoryGlow.projectile(s.level, b, s.t);
+            fly(s, b);
             SpellKit.line(s.level, a, b, new DustParticleOptions(0xBFD8FF, 1.4f), .5);
             s.level.sendParticles(ParticleTypes.END_ROD, b.x, b.y, b.z, 2, .05, .05, .05, .01);
             if (s.t < STAR_FALL) continue;
             it.remove();
+            s.drop();
+            starRing(s.level, s.to, s.radius);
             s.level.sendParticles(ParticleTypes.FIREWORK, s.to.x, s.to.y + .3, s.to.z, 18, .2, .2, .2, .18);
             s.level.sendParticles(
                     ParticleTypes.END_ROD, s.to.x, s.to.y + .3, s.to.z, 10, s.radius / 3, .2, s.radius / 3, .05);
@@ -1503,6 +1579,7 @@ public final class LightSpells {
                 continue;
             }
             if (--d.ticks > 0) {
+                dawnSigil(d);
                 // Light streams in toward the caster's feet from all round, never at the eyes.
                 var random = d.level.getRandom();
                 Vec3 heart = p.position().add(0, .2, 0);
@@ -1527,6 +1604,8 @@ public final class LightSpells {
                 continue;
             }
             it.remove();
+            SpellKit.drop(DAWN_SIGILS.remove(d));
+            dawnRays(d.level, d.owner.position(), SpellUpgrades.scale(Spell.DAWNBREAK, AREA, DAWN_RADIUS));
             breakDawn(d);
         }
         for (Iterator<Sun> it = SUNS.iterator(); it.hasNext(); ) {
@@ -1557,6 +1636,39 @@ public final class LightSpells {
                 e.igniteForSeconds(3);
             }
             sound(s.level, s.pos, SoundEvents.FIRECHARGE_USE, .5f, 1.6f);
+        }
+    }
+
+    /**
+     * Dawnbreak's own shapes (2026-12-11, visuals first: it was sparkles): while you gather the light, a golden sunburst
+     * (`dawn_sigil`) unfolds and turns on the ground beneath you; when the dawn breaks, twelve shafts of sunlight
+     * (`dawn_ray`) burst up round its edge and fade.
+     */
+    private static final Map<Dawn, Display.ItemDisplay> DAWN_SIGILS = new IdentityHashMap<>();
+
+    private static void dawnSigil(Dawn d) {
+        var p = d.owner;
+        var sigil = DAWN_SIGILS.computeIfAbsent(
+                d, k -> SpellKit.effectItem(d.level, p.position().add(0, .06, 0), Items.SUNFLOWER, "dawn_sigil"));
+        if (sigil == null) return;
+        sigil.setPos(p.getX(), p.getY() + .06, p.getZ());
+        double radius = SpellUpgrades.scale(Spell.DAWNBREAK, AREA, DAWN_RADIUS);
+        float grow = 1 - d.ticks / (float) DAWN_GATHER, size = (float) (radius * 2.2) * grow;
+        SpellKit.poseItem(
+                sigil, new Quaternionf().rotationY(d.ticks * .08f).rotateX((float) (-Math.PI / 2)), size, size, .02f);
+    }
+
+    private static void dawnRays(ServerLevel level, Vec3 at, double radius) {
+        for (int i = 0; i < 12; i++) {
+            double a = i * Math.PI / 6;
+            Vec3 foot = at.add(Math.cos(a) * radius * .85, 0, Math.sin(a) * radius * .85);
+            var ray = SpellKit.effectItem(level, foot, Items.SUNFLOWER, "dawn_ray");
+            if (ray == null) continue;
+            float tall = 6 + (i % 3) * 1.5f;
+            SpellKit.poseFromBase(ray, new Quaternionf(), .3f, .5f, 1);
+            Scheduler.later(1, () -> SpellKit.poseFromBase(ray, new Quaternionf(), 2.2f, tall, 3));
+            Scheduler.later(14, () -> SpellKit.poseFromBase(ray, new Quaternionf(), .05f, tall * 1.3f, 6));
+            SpellKit.dropLater(ray, 21);
         }
     }
 

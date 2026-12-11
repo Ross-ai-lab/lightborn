@@ -1,0 +1,75 @@
+{
+  "textures": {
+    "sheath": "lightborn:item/dawn_shaft",
+    "core": "lightborn:item/bolt_white",
+    "particle": "#sheath"
+  },
+  "elements": [
+    {
+      "from": [
+        6.3,
+        0,
+        6.3
+      ],
+      "to": [
+        9.7,
+        16,
+        9.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#core"
+        },
+        "east": {
+          "texture": "#core"
+        },
+        "south": {
+          "texture": "#core"
+        },
+        "west": {
+          "texture": "#core"
+        },
+        "up": {
+          "texture": "#core"
+        },
+        "down": {
+          "texture": "#core"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        4.5,
+        0,
+        4.5
+      ],
+      "to": [
+        11.5,
+        16,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sheath"
+        },
+        "east": {
+          "texture": "#sheath"
+        },
+        "south": {
+          "texture": "#sheath"
+        },
+        "west": {
+          "texture": "#sheath"
+        },
+        "up": {
+          "texture": "#sheath"
+        },
+        "down": {
+          "texture": "#sheath"
+        }
+      },
+      "shade": false
+    }
+  ]
+}

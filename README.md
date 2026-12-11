@@ -641,7 +641,25 @@ palms. Every spell is built and judged by these rules:
   - **Contagion**: a swarm of plague locusts (`plague_locust`, six a host, black banded lime) buzzes round every sick
     monster for as long as the plague lasts, half of them circling the other way; the first swarm flies in from your
     hand, and when the plague leaps on a death, each new host's swarm flies over from the dead one. It was green dust.
-  The VisualTest scene `spell_audit` photographs every attack spell mid-cast, one frame each, to find the rest.
+  - **Starfall**: each star is a tumbling six-spiked star of pale light (`starfall_star`, 2.3 blocks) trailing an
+    8-block comet tail (`starfall_tail`), and an eight-pointed ring (`starfall_ring`) flashes out where it lands. It was
+    a dust line.
+  - **Blizzard**: a frozen vortex. Sixteen jagged ice shards (`blizzard_shard`) whirl round the storm's edge at their
+    own heights and speeds, tilted into the wind, over a frost spiral (`blizzard_swirl`) turning on the ground; the
+    storm swells in over half a second and its shards fly outward as it ends. It was snow dust.
+  - **Halo Disc**: a golden saw-ring (`halo_blade`) spins as it flies out and back, tilted 50 degrees toward the
+    caster so it is never seen edge-on. It was sparkles.
+  - **Dawnbreak**: while you gather the light, a golden sunburst (`dawn_sigil`) unfolds and turns on the ground
+    under you to the blast's full width; when the dawn breaks, twelve shafts of sunlight (`dawn_ray`) burst up round
+    its edge and thin away. It was sparkles. The shafts read pale against a night sky.
+  Shapes that pass within 3 blocks of the caster's eyes (Blizzard's shards, Halo Disc's ring at the hand) hide there,
+  as particles keep 2.5 blocks away.
+  The VisualTest scene `spell_audit` photographs every attack spell mid-cast, one frame each, looking 4 degrees down
+  at three monsters 8 blocks ahead. A spell aimed at the ground lands about 23 blocks out at that angle, out of frame,
+  so a ground or sky spell is judged in its own `new_spells` shot (Starfall's looks up, Thornfield's down). The audit
+  of 2026-12-11 left these for later: Lightbrand (white sparkles), Siphon (red streams, modest), and
+  the small quick bolts (Arcane Bolt, Chain Lightning, Spark). Forms, held spells and dashes cannot be judged from one
+  first-person frame.
   The helpers are `SpellKit.poseFromBase` (a model growing up out of a point), `SpellKit.span` (a model stretched
   from one point to another, for bolts) and `SpellKit.effectBlock` (a real block as a display). A pose sent with
   interpolation duration 0 never reaches the client, so the helpers use at least 1. Item-model element angles take

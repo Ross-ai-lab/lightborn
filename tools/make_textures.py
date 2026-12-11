@@ -1820,6 +1820,97 @@ def refill_models():
         ([6.2, 4.5, 7], [6.8, 6, 7.6], "body"), ([9.2, 4.5, 7], [9.8, 6, 7.6], "body"),  # legs
     ])
 
+    # Starfall: a six-spiked star of pale blue light, its comet tail, and the eight-pointed ring where it lands.
+    pale = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            k = 8 * math.sin(x * 1.1 + y * .7)
+            pale.putpixel((x, y), (int(200 + k), int(225 + k), 255, 255))
+    save(pale, "textures/item/star_pale.png")
+    trail = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            trail.putpixel((x, y), (215, 232, 255, int(120 + 135 * (y / 15))))
+    save(trail, "textures/item/star_trail.png")
+    model("starfall_star", {"core": "lightborn:item/bolt_white", "sheath": "lightborn:item/star_pale"}, [
+        ([6, 6, 6], [10, 10, 10], "core"),
+        ([7.2, 0, 7.2], [8.8, 16, 8.8], "sheath"), ([0, 7.2, 7.2], [16, 8.8, 8.8], "sheath"),
+        ([7.2, 7.2, 0], [8.8, 8.8, 16], "sheath"),
+        ([7.4, 2, 7.4], [8.6, 14, 8.6], "sheath", {"origin": [8, 8, 8], "axis": "z", "angle": 45}),
+        ([7.4, 2, 7.4], [8.6, 14, 8.6], "sheath", {"origin": [8, 8, 8], "axis": "z", "angle": -45}),
+    ])
+    model("starfall_tail", {"sheath": "lightborn:item/star_trail"}, [
+        ([5, 0, 5], [11, 4, 11], "sheath"), ([6, 4, 6], [10, 9, 10], "sheath"), ([7, 9, 7], [9, 16, 9], "sheath")])
+    star = Image.new("RGBA", (128, 128))
+    for y in range(128):
+        for x in range(128):
+            dx, dy = (x - 63.5) / 62, (y - 63.5) / 62
+            r, a = math.hypot(dx, dy), math.atan2(dy, dx)
+            edge = .62 + .36 * abs(math.cos(a * 4)) ** 6
+            g = max(0, 1 - abs(r - edge) * 28) + .5 * max(0, 1 - abs(r - .45) * 40)
+            if g > .05:
+                star.putpixel((x, y), (205, 228, 255, min(255, int(255 * g))))
+    save(star, "textures/item/starfall_ring.png")
+    item_model("starfall_ring", "minecraft:item/generated")
+
+    # Blizzard: a jagged ice shard (block textures only) and the frost spiral turning beneath the storm.
+    model("blizzard_shard", {"ice": "minecraft:block/packed_ice", "deep": "minecraft:block/blue_ice",
+                              "snow": "minecraft:block/snow"}, [
+        ([6.5, 1, 6.5], [9.5, 12, 9.5], "ice"), ([7.2, 12, 7.2], [8.8, 15.5, 8.8], "deep"),
+        ([7, 0, 7], [9, 1, 9], "deep"),
+        ([8.5, 4, 7], [11.5, 9, 9], "deep", {"origin": [9.5, 6, 8], "axis": "z", "angle": -22.5}),
+        ([4.5, 6, 7.3], [7, 10, 8.7], "snow", {"origin": [6.5, 8, 8], "axis": "z", "angle": 22.5}),
+    ])
+    swirl = Image.new("RGBA", (128, 128))
+    for y in range(128):
+        for x in range(128):
+            dx, dy = (x - 63.5) / 62, (y - 63.5) / 62
+            r, a = math.hypot(dx, dy), math.atan2(dy, dx)
+            if r > 1 or r < .08:
+                continue
+            arm = max(0, math.cos(3 * a - r * 9)) ** 8
+            g = arm * (1 - r * .55) + max(0, 1 - abs(r - .97) * 35) * .8
+            if g > .06:
+                swirl.putpixel((x, y), (225, 242, 255, min(235, int(255 * g))))
+    save(swirl, "textures/item/blizzard_swirl.png")
+    item_model("blizzard_swirl", "minecraft:item/generated")
+
+    # Halo Disc: a golden saw-ring, a bright band with sixteen teeth round its rim and an open middle.
+    halo = Image.new("RGBA", (128, 128))
+    for y in range(128):
+        for x in range(128):
+            dx, dy = (x - 63.5) / 62, (y - 63.5) / 62
+            r, a = math.hypot(dx, dy), math.atan2(dy, dx)
+            tooth = .86 + .12 * ((a / (2 * math.pi) * 16) % 1)
+            if r > tooth or r < .5:
+                continue
+            band = 1 - abs(r - .7) * 3
+            halo.putpixel((x, y), (255, int(200 + 50 * band), int(90 + 120 * band), 255 if r > .55 else 160))
+    save(halo, "textures/item/halo_blade.png")
+    item_model("halo_blade", "minecraft:item/generated")
+
+    # Dawnbreak: a golden sunburst with long rays, and a shaft of sunlight (translucent gold over a white core).
+    sun = Image.new("RGBA", (128, 128))
+    for y in range(128):
+        for x in range(128):
+            dx, dy = (x - 63.5) / 62, (y - 63.5) / 62
+            r, a = math.hypot(dx, dy), math.atan2(dy, dx)
+            if r > 1:
+                continue
+            rays = max(0, math.cos(a * 12)) ** 12 * (1 - r) * 1.4 + max(0, math.cos(a * 12 + math.pi)) ** 30 * (1 - r)
+            g = (1 if r < .22 else 0) + max(0, 1 - abs(r - .3) * 25) + rays + .5 * max(0, 1 - abs(r - .96) * 40)
+            if g > .05:
+                sun.putpixel((x, y), (255, int(205 + 40 * min(1, g)), int(90 + 100 * min(1, g)), min(255, int(255 * g))))
+    save(sun, "textures/item/dawn_sigil.png")
+    item_model("dawn_sigil", "minecraft:item/generated")
+    shaft = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            shaft.putpixel((x, y), (255, 236, 160, int(185 + 70 * (y / 15))))
+    save(shaft, "textures/item/dawn_shaft.png")
+    model("dawn_ray", {"sheath": "lightborn:item/dawn_shaft", "core": "lightborn:item/bolt_white"}, [
+        ([6.3, 0, 6.3], [9.7, 16, 9.7], "core"), ([4.5, 0, 4.5], [11.5, 16, 11.5], "sheath")])
+
     beam = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16):

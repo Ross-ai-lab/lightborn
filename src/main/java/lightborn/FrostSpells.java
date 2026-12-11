@@ -87,6 +87,7 @@ public final class FrostSpells {
         FROST_BOMBS.clear();
         SENTRIES.forEach(s -> s.parts.forEach(SpellKit::drop));
         SENTRIES.clear();
+        BLIZZARDS.forEach(Blizzard::drop);
         BLIZZARDS.clear();
         CHILLED.clear();
         FROST.clear();
@@ -988,6 +989,16 @@ public final class FrostSpells {
         final double dmg, radius;
         final boolean hail, whiteout, eye;
         int ticks, age;
+        /** The vortex (2026-12-11, visuals first: it was snow dust): ice shards whirling round, a frost spiral below. */
+        final List<Display.ItemDisplay> shards = new ArrayList<>();
+
+        Display.ItemDisplay swirl;
+
+        void drop() {
+            shards.forEach(SpellKit::drop);
+            shards.clear();
+            SpellKit.drop(swirl);
+        }
 
         Blizzard(
                 ServerPlayer owner,
@@ -1043,15 +1054,51 @@ public final class FrostSpells {
         return true;
     }
 
+    static final int VORTEX_SHARDS = 16;
+
+    /**
+     * Sixteen jagged ice shards whirl round the storm's edge at their own heights and speeds, each tilted into the
+     * wind like a hurricane wall, and a frost spiral turns on the ground beneath; the storm swells in over 10 ticks
+     * and the shards fly outward in its last 10.
+     */
+    private static void vortex(Blizzard b) {
+        if (b.swirl == null) {
+            b.swirl = effectItem(b.level, b.pos.add(0, .1, 0), Items.PACKED_ICE, "blizzard_swirl");
+            for (int i = 0; i < VORTEX_SHARDS; i++)
+                b.shards.add(effectItem(b.level, b.pos, Items.PACKED_ICE, "blizzard_shard"));
+        }
+        float grow = Math.min(1, b.age / 10f), fade = Math.min(1, b.ticks / 10f);
+        if (b.swirl != null) {
+            b.swirl.setPos(b.pos.x, b.pos.y + .1, b.pos.z);
+            float w = (float) (b.radius * 2.1) * grow;
+            poseItem(b.swirl, new Quaternionf().rotationY(-b.age * .12f).rotateX((float) (-Math.PI / 2)), w, w, .02f);
+        }
+        for (int i = 0; i < b.shards.size(); i++) {
+            var s = b.shards.get(i);
+            if (s == null) continue;
+            double speed = .16 + (i % 4) * .03, a = i * Math.PI * 2 / VORTEX_SHARDS + b.age * speed;
+            double r = b.radius * (.55 + .4 * ((i * 7) % 5) / 4.0) * grow * (1 + (1 - fade) * .8);
+            double y = .6 + ((i * 3) % 8) * .5 + Math.sin(b.age * .2 + i) * .3;
+            s.setPos(b.pos.x + Math.cos(a) * r, b.pos.y + y, b.pos.z + Math.sin(a) * r);
+            // Long axis along the wind (the orbit's tangent), tipped down into it, tumbling about that axis.
+            float yaw = (float) -a, size = (1.1f + (i % 3) * .35f) * grow * fade;
+            // A shard passing within 3 blocks of the caster's eyes hides, as particles keep 2.5 away.
+            if (s.position().distanceTo(b.owner.getEyePosition()) < 3) size = 0;
+            poseItem(s, new Quaternionf().rotationY(yaw).rotateZ(1.25f).rotateY(b.age * .3f + i), size, size, size);
+        }
+    }
+
     static void tickBlizzards() {
         for (Iterator<Blizzard> it = BLIZZARDS.iterator(); it.hasNext(); ) {
             var b = it.next();
             if (b.owner.isRemoved() || b.owner.level() != b.level || --b.ticks < 0) {
+                b.drop();
                 it.remove();
                 continue;
             }
             b.age++;
             if (b.eye) b.pos = b.owner.position();
+            vortex(b);
             var random = b.level.getRandom();
             // Snow driven sideways through the whole storm, a pale cloud roof over it, and gusts at the edge.
             for (int k = 0; k < 26; k++) {
