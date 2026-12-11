@@ -1239,6 +1239,8 @@ Target   = Arcane Bolt's strength x 1.35^(tier - 1)  Balance = Strength / Target
   Torment read 4.85 strong because each step's hit knocked the monster back and the knock counted as walking, which
   fed the curse; its hits now keep the monster's motion (as Incinerate's do), and it costs 30 mana with a 15 s
   cooldown so each curse is a choice. All three then read 1.01 to 1.06.
+- **A full bench on the finished roster** (2026-12-11, measured against Arcane Bolt at 0.781 a second): all 54 damaging
+  spells read inside 0.95 to 1.10.
 - **Spell hits leave no hurt cooldown** (2026-12-11; `Spells.hit`, `mixin/HurtMemoryAccessor`, self-test
   `spell_hits_leave_no_hurt_cooldown`). A hit inside a creature's half-second hurt cooldown deals only what it exceeds
   the last hit by; spell hits always skipped that, but each left its own cooldown behind, so the next fire tick or
@@ -1378,6 +1380,11 @@ Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20%
 | Worldroot | 30% wider · 30% farther · Rootbind holds the slammed | Splinterwood strikes monsters within 8 · Taproot heals 1 a monster · Twin Roots bursts under a second monster |
 
 Their perk names are their own: Thunderpeal was first drafted as Thunderclap, which three Storm spells already use as a perk name, and eight drafted perk names that other spells already had were renamed the same way.
+
+**Particles start at least 1.5 blocks from the caster's eye** (2026-12-11, from the VisualTest scene `new_spells`, which
+photographs all thirteen new spells mid-cast): nearer than that, one dust or cloud particle fills the screen as a big
+square, as Blood Price's lance and Winter's Breath's clouds did on their first shots. Tidal Wave's wall is a dense sheet of spray
+for the same reason: sparse splashes read as scattered drops.
 ### Blood Price, Torment, and Agony Mark
 
 Three chaos damage spells (owner, 2026-12-11: "make some chaos spells too"), so a chaos mage has a damage kit beside the curses: Chaos had only Essence Drain, Contagion and Bonestorm. Each pays or hurts in a way no other spell does. The table gives damage in play at neutral Spell Power, before crits and upgrades.

@@ -1189,7 +1189,8 @@ public final class ArcaneSpells {
                     .02);
         }
         level.sendParticles(ParticleTypes.ENCHANT, c.x, c.y, c.z, 30, .4, .6, .4, .6);
-        SpellKit.line(level, p.getEyePosition().add(0, -.3, 0), c, ParticleTypes.WITCH, .5);
+        SpellKit.line(
+                level, p.getEyePosition().add(p.getLookAngle().scale(1.5)).add(0, -.3, 0), c, ParticleTypes.WITCH, .5);
         SpellKit.sound(level, c, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, .6f);
     }
 
@@ -1203,6 +1204,11 @@ public final class ArcaneSpells {
         Vec3 aim = SpellKit.aimPoint(p, reach);
         Vec3 at = aim != null ? aim : p.getEyePosition().add(p.getLookAngle().scale(reach * .5));
         double spent = Progression.mana(p);
+        // An echo (Twincast) or a cast at no cost can arrive with the bar already poured out: nothing to blast with.
+        if (spent < 1) {
+            SpellKit.say(p, "No mana left to pour out");
+            return false;
+        }
         Progression.setMana(p, 0);
         double r = SpellUpgrades.scale(s, SpellUpgrades.Stat.AREA, 5);
         double power = dmg * spent / OVERFLOW_PER;

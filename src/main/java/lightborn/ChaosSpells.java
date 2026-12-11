@@ -1119,6 +1119,12 @@ public final class ChaosSpells {
     static final double BLOOD_COST = 4;
 
     private static final DustParticleOptions BLOOD = new DustParticleOptions(0x8A0A12, 1.4f);
+    /** The lance and the cast lines are finer, and start ahead of the eye, or they fill the caster's screen. */
+    private static final DustParticleOptions BLOOD_LINE = new DustParticleOptions(0xB0101C, .8f);
+
+    private static Vec3 ahead(ServerPlayer p) {
+        return p.getEyePosition().add(p.getLookAngle().scale(1.5)).add(0, -.3, 0);
+    }
 
     /** Paid in the caster's own health, not mana: a crimson lance at the creature looked at. */
     static boolean bloodPrice(ServerLevel level, ServerPlayer p, double dmg) {
@@ -1135,7 +1141,7 @@ public final class ChaosSpells {
             return false;
         }
         if (!p.isCreative()) p.setHealth(p.getHealth() - price);
-        Vec3 from = p.getEyePosition().add(0, -.25, 0);
+        Vec3 from = ahead(p);
         List<LivingEntity> struck = new ArrayList<>(List.of(t));
         if (SpellUpgrades.perk(p, s, "Crimson Pierce")) {
             Vec3 dir = chest(t).subtract(from).normalize();
@@ -1164,8 +1170,7 @@ public final class ChaosSpells {
                 line(level, chest(t), chest(n), BLOOD, .3);
             }
         Vec3 end = struck.size() > 1 ? chest(struck.get(struck.size() - 1)) : chest(t);
-        line(level, from, end, BLOOD, .25);
-        level.sendParticles(BLOOD, from.x, from.y, from.z, 12, .2, .2, .2, 0);
+        line(level, from, end, BLOOD_LINE, .25);
         sound(level, chest(t), SoundEvents.TRIDENT_THUNDER.value(), .5f, 1.6f);
         sound(level, p.position(), SoundEvents.PLAYER_HURT, .6f, .6f);
         if (!t.isAlive() && SpellUpgrades.perk(p, s, "Sanguine Return")) p.heal(price);
@@ -1220,7 +1225,7 @@ public final class ChaosSpells {
             }
             level.sendParticles(ParticleTypes.SOUL, chest(e).x, chest(e).y, chest(e).z, 16, .3, .5, .3, .03);
         }
-        line(level, p.getEyePosition().add(0, -.3, 0), chest(t), ParticleTypes.SMOKE, .4);
+        line(level, ahead(p), chest(t), ParticleTypes.SMOKE, .4);
         sound(level, chest(t), SoundEvents.EVOKER_CAST_SPELL, .8f, .5f);
         return true;
     }
@@ -1295,7 +1300,7 @@ public final class ChaosSpells {
         if (SpellUpgrades.perk(p, s, "Twin Marks"))
             for (LivingEntity n : Perks.nearestMonsters(p, t, t.position(), 8, 1)) MARKED.put(n, new Agony(p, dmg));
         level.sendParticles(ParticleTypes.WITCH, chest(t).x, chest(t).y + .8, chest(t).z, 30, .3, .3, .3, .1);
-        line(level, p.getEyePosition().add(0, -.3, 0), chest(t), ParticleTypes.WITCH, .4);
+        line(level, ahead(p), chest(t), ParticleTypes.WITCH, .4);
         sound(level, chest(t), SoundEvents.SCULK_CATALYST_BLOOM, 1f, .7f);
         return true;
     }

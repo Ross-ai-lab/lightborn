@@ -1205,7 +1205,7 @@ public final class StormSpells {
             return false;
         }
         dir = dir.normalize();
-        Vec3 start = p.position().add(dir.scale(1.5));
+        Vec3 start = p.position().add(dir.scale(2.5));
         var cast = CastContext.current();
         TIDES.add(new Tide(p, start, dir, dmg, cast));
         if (SpellUpgrades.perk(p, Spell.TIDAL_WAVE, "Tidecaller")) {
@@ -1252,12 +1252,13 @@ public final class StormSpells {
                     t.carried.add(e);
                 }
             }
-            for (double w = -t.halfWidth; w <= t.halfWidth; w += .7) {
+            // A standing sheet of spray with a crest thrown high, so it reads as a wall of water, not scattered drops.
+            for (double w = -t.halfWidth; w <= t.halfWidth; w += .5) {
                 Vec3 q = t.pos.add(t.along.scale(w));
-                t.level.sendParticles(ParticleTypes.SPLASH, q.x, q.y + .3, q.z, 4, .2, .6, .2, .1);
-                t.level.sendParticles(ParticleTypes.FALLING_WATER, q.x, q.y + 2.1, q.z, 2, .2, .2, .2, 0);
-                if (t.age % 2 == 0)
-                    t.level.sendParticles(ParticleTypes.BUBBLE_POP, q.x, q.y + 1.2, q.z, 2, .2, .6, .2, .02);
+                for (double h = .1; h <= 2.1; h += .4)
+                    t.level.sendParticles(ParticleTypes.SPLASH, q.x, q.y + h, q.z, 3, .12, .15, .12, .05);
+                t.level.sendParticles(ParticleTypes.FALLING_WATER, q.x, q.y + 2.2, q.z, 2, .15, .1, .15, 0);
+                t.level.sendParticles(ParticleTypes.SPLASH, q.x, q.y + 2.4, q.z, 4, .15, .05, .15, .15);
             }
             if (t.age % 5 == 1) SpellKit.sound(t.level, t.pos, SoundEvents.GENERIC_SPLASH, .7f, .7f);
         }

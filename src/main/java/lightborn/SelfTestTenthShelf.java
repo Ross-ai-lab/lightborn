@@ -188,6 +188,11 @@ final class SelfTestTenthShelf {
                 "overflow_pours_out_all_mana",
                 cast && Progression.mana(caster) < 1 && Math.abs(lost(target) - expected) < .05,
                 lost(target) + " (expected " + expected + "), mana left " + Progression.mana(caster));
+        // A Twincast echo arrives with the bar already empty: no blast, no harm.
+        Progression.setMana(caster, 0);
+        float before = lost(target);
+        boolean refused = !ArcaneSpells.overflow(SelfTest.level, caster, 10);
+        check("overflow_refuses_an_empty_bar", refused && lost(target) == before, refused);
         clean();
     }
 }

@@ -159,6 +159,7 @@ public class VisualTest implements FabricClientGameTest {
             "earthshatter",
             "gravity_well",
             "five_new_tomes",
+            "new_spells",
             "frostbolt_fusillade",
             "poor_mans_rose",
             "guanyin",
@@ -1775,6 +1776,41 @@ public class VisualTest implements FabricClientGameTest {
                 ctx.waitTicks(30);
                 ctx.takeScreenshot("lightborn_gravity_well");
                 ctx.waitTicks(40);
+            }
+
+            // The tenth shelf and the chaos damage spells (owner, 2026-12-11): each new spell's effect, mid-cast.
+            if (scene("new_spells")) {
+                record Shot(Spell spell, String file, float pitch, int ticks, int mobs, double ahead) {}
+                for (var s : List.of(
+                        new Shot(Spell.WINTERS_BREATH, "winters_breath", 0f, 3, 3, 5),
+                        new Shot(Spell.SHATTER, "shatter", 0f, 2, 3, 7),
+                        new Shot(Spell.THUNDERPEAL, "thunderpeal", 12f, 2, 3, 3),
+                        new Shot(Spell.STORMCLOUD, "stormcloud", 0f, 21, 1, 8),
+                        new Shot(Spell.TIDAL_WAVE, "tidal_wave", 8f, 9, 3, 9),
+                        new Shot(Spell.SINKHOLE, "sinkhole", 28f, 20, 3, 7),
+                        new Shot(Spell.WORLDROOT, "worldroot", -5f, 7, 3, 9),
+                        new Shot(Spell.CINDERSEED, "cinderseed", 0f, 61, 3, 8),
+                        new Shot(Spell.UNMAKE, "unmake", 0f, 2, 1, 8),
+                        new Shot(Spell.OVERFLOW, "overflow", 0f, 2, 3, 8),
+                        new Shot(Spell.BLOOD_PRICE, "blood_price", 0f, 2, 1, 8),
+                        new Shot(Spell.TORMENT, "torment", 0f, 2, 1, 8),
+                        new Shot(Spell.AGONY_MARK, "agony_mark", 0f, 20, 3, 8))) {
+                    fresh(ctx, sp, 18000, true);
+                    sp.getServer().runOnServer(server -> lightborn.SpellSchools.clear());
+                    lineUp(
+                            sp,
+                            java.util.Collections.<EntityType<? extends Mob>>nCopies(s.mobs(), EntityTypes.HUSK),
+                            (i, pl) -> pl.position().add(s.ahead() + (i % 2) * 1.5, 0, (i - (s.mobs() - 1) / 2.0) * 2));
+                    ctx.getInput().lookAt(-90f, s.pitch());
+                    ctx.waitTicks(4);
+                    castGreater(sp, s.spell());
+                    ctx.waitTicks(s.ticks());
+                    ctx.runOnClient(mc -> {
+                        mc.gui.hud.getChat().clearMessages(false);
+                        mc.gui.toastManager().clear();
+                    });
+                    ctx.takeScreenshot("lightborn_new_" + s.file());
+                }
             }
 
             if (scene("frostbolt_fusillade")) {

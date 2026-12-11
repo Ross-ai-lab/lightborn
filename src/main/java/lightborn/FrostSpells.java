@@ -1049,9 +1049,19 @@ public final class FrostSpells {
             Vec3 dir = look.add(right.scale(Math.cos(a) * r))
                     .add(up.scale(Math.sin(a) * r))
                     .normalize();
-            Vec3 q = eye.add(dir.scale(1 + rng.nextDouble() * (reach - 1)));
+            // Out of the caster's face: a particle within a block or two of the eye fills the screen.
+            double d = 1.8 + rng.nextDouble() * (reach - 1.8);
+            Vec3 q = eye.add(dir.scale(d));
             level.sendParticles(
-                    i % 3 == 0 ? ParticleTypes.CLOUD : ParticleTypes.SNOWFLAKE, q.x, q.y, q.z, 1, 0, 0, 0, .01);
+                    i % 3 == 0 && d > 3 ? ParticleTypes.CLOUD : ParticleTypes.SNOWFLAKE,
+                    q.x,
+                    q.y,
+                    q.z,
+                    1,
+                    0,
+                    0,
+                    0,
+                    .01);
         }
         SpellKit.sound(level, eye, SoundEvents.POWDER_SNOW_STEP, 1.2f, .6f);
         SpellKit.sound(level, eye, SoundEvents.POWDER_SNOW_HIT, 1f, .5f);
