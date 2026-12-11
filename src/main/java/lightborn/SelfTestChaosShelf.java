@@ -138,5 +138,20 @@ final class SelfTestChaosShelf {
                 cast && Math.abs(lost(pack) - 5) < .05 && lost(far) == 0 && lost(marked) >= 10,
                 lost(marked) + " marked, " + lost(pack) + " pack, " + lost(far) + " far");
         clean();
+
+        // The killing blow echoes once: the death hook and the after-damage hook must not both pass it on.
+        faceFresh();
+        var doomed = tough(8, 0);
+        var mourner = tough(9, 2);
+        cast = cast(Spell.AGONY_MARK);
+        doomed.setHealth(4);
+        float before = lost(mourner);
+        Spells.hit(caster, doomed, 10);
+        check(
+                "agony_mark_killing_blow_echoes_once",
+                cast && !doomed.isAlive() && Math.abs(lost(mourner) - before - 5) < .05,
+                "killed " + !doomed.isAlive() + ", echo " + (lost(mourner) - before));
+        ChaosSpells.MARKED.clear();
+        clean();
     }
 }
