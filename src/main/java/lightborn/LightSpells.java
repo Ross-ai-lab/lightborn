@@ -1343,6 +1343,7 @@ public final class LightSpells {
         if (brand == null || !Spells.canHitDirect(p, hurt) && hurt.isAlive()) return;
         branding = true;
         try {
+            brandSlash((ServerLevel) hurt.level(), p, hurt);
             if (hurt.isAlive()) {
                 Spells.hit(p, hurt, brand.dmg, Spell.LIGHTBRAND, brand.cast);
                 hurt.igniteForSeconds(3);
@@ -1369,6 +1370,32 @@ public final class LightSpells {
         } finally {
             branding = false;
         }
+    }
+
+    /**
+     * Lightbrand's own mark (2026-12-12, visuals first: it was six sparkles): every branded blow carves a golden crescent
+     * of light (`brand_slash`) across the target at a random swing angle. It flashes wide, then thins to a line and
+     * goes. It sits just behind the target, and never nearer than 3 blocks to the caster's eyes.
+     */
+    private static void brandSlash(ServerLevel level, ServerPlayer p, LivingEntity hurt) {
+        Vec3 eye = p.getEyePosition();
+        Vec3 chest = hurt.position().add(0, hurt.getBbHeight() * .6, 0);
+        Vec3 dir = chest.subtract(eye);
+        if (dir.lengthSqr() < 1e-4) return;
+        dir = dir.normalize();
+        Vec3 at = chest.add(dir.scale(hurt.getBbWidth() * .5 + .3));
+        if (at.distanceTo(eye) < 3) at = eye.add(dir.scale(3));
+        var slash = SpellKit.effectItem(level, at, Items.GLOWSTONE_DUST, "brand_slash");
+        if (slash == null) return;
+        slash.setBrightnessOverride(new net.minecraft.util.Brightness(15, 15));
+        float yaw = (float) Math.atan2(-dir.x, -dir.z), pitch = (float) Math.asin(dir.y);
+        float roll = (float) ((level.getRandom().nextDouble() - .5) * Math.PI * 1.4);
+        var turn = new Quaternionf().rotationYXZ(yaw, pitch, roll);
+        float size = Math.max(3f, hurt.getBbHeight() * 2f);
+        SpellKit.poseItem(slash, turn, size * .4f, size * .4f, .02f);
+        Scheduler.later(1, () -> SpellKit.poseItem(slash, turn, size, size, .02f));
+        Scheduler.later(5, () -> SpellKit.poseItem(slash, turn, size * 1.2f, size * .15f, .02f));
+        SpellKit.dropLater(slash, 9);
     }
 
     // ---------------------------------------------------------------- Blade Ring

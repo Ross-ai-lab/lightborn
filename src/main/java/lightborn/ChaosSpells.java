@@ -250,6 +250,7 @@ public final class ChaosSpells {
     static void clear() {
         BONE_CHARGES.values().forEach(BoneCharge::clear);
         BONE_CHARGES.clear();
+        TETHERS.forEach(Tether::drop);
         TETHERS.clear();
         INFECTED.clear();
         SWARMS.values().forEach(s -> s.forEach(l -> SpellKit.drop(l.d())));
@@ -268,7 +269,12 @@ public final class ChaosSpells {
         return switch (what) {
             case "tethers" -> TETHERS.size();
             case "infected" -> INFECTED.size();
-            case "locusts" -> SWARMS.values().stream().mapToInt(List::size).sum();
+            // Chaos's standing shapes: Contagion's locusts and Siphon's ropes and orbs.
+            case "locusts" ->
+                SWARMS.values().stream().mapToInt(List::size).sum()
+                        + TETHERS.stream()
+                                .mapToInt(x -> x.rope == null ? 0 : 1 + x.orbs.size())
+                                .sum();
             case "links" -> LINKS.size();
             case "enfeebled" -> ENFEEBLED.size();
             case "afraid" -> AFRAID.size();
@@ -326,6 +332,16 @@ public final class ChaosSpells {
         final LivingEntity target;
         final double dmg;
         int age;
+        /** The drain made visible (2026-12-11; it was red dust): a spiralling rope of blood and orbs flowing on it. */
+        Display.ItemDisplay rope;
+
+        final List<Display.ItemDisplay> orbs = new ArrayList<>();
+
+        void drop() {
+            SpellKit.drop(rope);
+            orbs.forEach(SpellKit::drop);
+            orbs.clear();
+        }
 
         Tether(ServerPlayer owner, ServerLevel level, LivingEntity target, double dmg) {
             this.owner = owner;
@@ -369,6 +385,32 @@ public final class ChaosSpells {
         return true;
     }
 
+    /** The rope runs from the victim toward the caster and stops 2.5 blocks short of the eyes; three orbs flow on it. */
+    private static void showDrain(Tether t, Vec3 from, Vec3 eye) {
+        Vec3 dir = eye.subtract(from);
+        double reach = dir.length() - 2.5;
+        if (t.rope == null) {
+            t.rope = SpellKit.effectItem(t.level, from, Items.REDSTONE, "siphon_rope");
+            for (int i = 0; i < 3; i++) t.orbs.add(SpellKit.effectItem(t.level, from, Items.REDSTONE, "siphon_orb"));
+        }
+        if (reach < .5) {
+            SpellKit.poseItem(t.rope, new Quaternionf(), 0, 0, 0);
+            t.orbs.forEach(o -> SpellKit.poseItem(o, new Quaternionf(), 0, 0, 0));
+            return;
+        }
+        Vec3 end = from.add(dir.normalize().scale(reach));
+        SpellKit.span(t.rope, from, end, .9f, t.age * .35f);
+        for (int i = 0; i < t.orbs.size(); i++) {
+            var orb = t.orbs.get(i);
+            if (orb == null) continue;
+            double k = (t.age * .05 + i / 3.0) % 1;
+            Vec3 at = from.lerp(end, k);
+            orb.setPos(at.x, at.y, at.z);
+            float size = (float) (.35 + .25 * Math.sin(k * Math.PI));
+            SpellKit.poseItem(orb, new Quaternionf().rotationXYZ(t.age * .3f, t.age * .2f, 0), size, size, size);
+        }
+    }
+
     static void tickTethers() {
         for (Iterator<Tether> it = TETHERS.iterator(); it.hasNext(); ) {
             Tether t = it.next();
@@ -383,11 +425,13 @@ public final class ChaosSpells {
                     || e.distanceTo(p) > SIPHON_BREAK
                     || !p.hasLineOfSight(e)
                     || t.age > SIPHON_TICKS) {
+                t.drop();
                 it.remove();
                 continue;
             }
             ServerLevel level = t.level;
             Vec3 from = chest(e), to = chest(p);
+            showDrain(t, from, p.getEyePosition());
             if (t.age % 2 == 0) {
                 // Beads run from the victim toward the caster: the thread visibly flows to you.
                 double len = from.distanceTo(to);

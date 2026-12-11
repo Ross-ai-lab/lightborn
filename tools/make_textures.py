@@ -1911,6 +1911,37 @@ def refill_models():
     model("dawn_ray", {"sheath": "lightborn:item/dawn_shaft", "core": "lightborn:item/bolt_white"}, [
         ([6.3, 0, 6.3], [9.7, 16, 9.7], "core"), ([4.5, 0, 4.5], [11.5, 16, 11.5], "sheath")])
 
+    # Siphon: a spiralling rope of blood (two helices, crimson and dark) and the orbs that flow along it.
+    rope = []
+    for i in range(16):
+        for phase, tex in ((0, "blood"), (math.pi, "dark")):
+            a = i * .8 + phase
+            cx, cz = 8 + math.cos(a) * 1.6, 8 + math.sin(a) * 1.6
+            rope.append(([cx - .8, i, cz - .8], [cx + .8, i + 1.4, cz + .8], tex))
+    model("siphon_rope", {"blood": "minecraft:block/redstone_block", "dark": "minecraft:block/nether_wart_block"}, rope)
+    model("siphon_orb", {"blood": "minecraft:block/redstone_block", "dark": "minecraft:block/crimson_nylium"}, [
+        ([5, 5, 5], [11, 11, 11], "blood"), ([4, 6, 6], [12, 10, 10], "blood"), ([6, 4, 6], [10, 12, 10], "dark"),
+        ([6, 6, 4], [10, 10, 12], "blood")])
+
+    # Lightbrand: a crescent slash of light, white-hot along its edge, gold behind, tapering to points.
+    slash = Image.new("RGBA", (96, 96))
+    for y in range(96):
+        for x in range(96):
+            dx, dy = (x - 47.5) / 46, (47.5 - y) / 46 + .35
+            r, a = math.hypot(dx, dy), math.degrees(math.atan2(dx, dy))
+            if abs(a) > 75:
+                continue
+            taper = 1 - (abs(a) / 75) ** 2
+            inner = .72 + .2 * (1 - taper)
+            if not inner < r < .98:
+                continue
+            k = (r - inner) / (.98 - inner)
+            alpha = int(255 * min(1, taper * 2.2) * (.8 + .2 * k))
+            hot = k > .7
+            slash.putpixel((x, y), (255, 255 if hot else int(200 + 50 * k), 235 if hot else int(90 + 100 * k), alpha))
+    save(slash, "textures/item/brand_slash.png")
+    item_model("brand_slash", "minecraft:item/generated")
+
     beam = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16):

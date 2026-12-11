@@ -1803,8 +1803,9 @@ public class VisualTest implements FabricClientGameTest {
                         new Shot(Spell.HALO_DISC, "halo_disc", 4f, 6, 3, 8),
                         new Shot(Spell.DAWNBREAK, "dawnbreak_gather", 40f, 20, 3, 4),
                         new Shot(Spell.DAWNBREAK, "dawnbreak", 10f, 33, 3, 4),
-                        new Shot(Spell.SIPHON, "siphon", 4f, 14, 3, 6),
-                        new Shot(Spell.CHAIN_LIGHTNING, "chain_lightning", 4f, 3, 3, 7))) {
+                        new Shot(Spell.SIPHON, "siphon", 4f, 14, 3, 8),
+                        new Shot(Spell.CHAIN_LIGHTNING, "chain_lightning", 4f, 3, 3, 7),
+                        new Shot(Spell.LIGHTBRAND, "lightbrand", 4f, 4, 1, 2.8))) {
                     fresh(ctx, sp, 18000, true);
                     // No natural night spawns: one became a wild boss (the Weaver) mid-scene and webbed later frames.
                     sp.getServer().runOnServer(server -> {
@@ -1824,6 +1825,20 @@ public class VisualTest implements FabricClientGameTest {
                     ctx.getInput().lookAt(-90f, s.pitch());
                     ctx.waitTicks(4);
                     castGreater(sp, s.spell());
+                    if (s.spell() == Spell.LIGHTBRAND)
+                        // A branded blow: Lightbrand shows only when a weapon strikes.
+                        sp.getServer().runOnServer(server -> {
+                            var player = server.getPlayerList().getPlayers().getFirst();
+                            player.setItemInHand(
+                                    net.minecraft.world.InteractionHand.MAIN_HAND,
+                                    new net.minecraft.world.item.ItemStack(
+                                            net.minecraft.world.item.Items.DIAMOND_SWORD));
+                            var near = player.level()
+                                    .getEntitiesOfClass(
+                                            Mob.class, player.getBoundingBox().inflate(8));
+                            near.sort(java.util.Comparator.comparingDouble(player::distanceToSqr));
+                            if (!near.isEmpty()) player.attack(near.getFirst());
+                        });
                     ctx.waitTicks(s.ticks());
                     ctx.runOnClient(mc -> {
                         mc.gui.hud.getChat().clearMessages(false);
