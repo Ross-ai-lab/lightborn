@@ -1476,10 +1476,28 @@ final class SelfTestSpells {
                     ok[2] && before[2] > 0 && Math.abs(lostOf(late[2]) - 1.5 * before[2]) < .05 * before[2],
                     "first " + before[2] + ", after the second " + lostOf(late[2]));
             sweep.run();
+        });
+        // Worldroot's Thornspray (first): the slam throws thorns at monsters within 8 of the root for a quarter, so
+        // one 6 blocks off, beyond the root's reach of 4, is struck only by them. The rooted one takes them too:
+        // 0.35 lifted + 1 slammed + 0.25 thorns.
+        Object[] thorn = new Object[2];
+        at(478, () -> {
+            ready.run();
+            thorn[0] = dummy(EntityTypes.HUSK, 8, 0, false);
+            thorn[1] = dummy(EntityTypes.HUSK, 8, 6, false);
+            ok[0] = SpellTestKit.cast(Spell.WORLDROOT, new int[] {-1, -1, 0});
+        });
+        at(500, () -> {
+            double rooted = lostOf(thorn[0]), far = lostOf(thorn[1]);
+            check(
+                    "worldroot_thornspray_reaches_past_the_root",
+                    ok[0] && rooted > 0 && Math.abs(far - rooted * .25 / 1.6) < .02 * rooted,
+                    "rooted " + rooted + ", 6 blocks off " + far);
+            sweep.run();
             SpellSchools.clear();
             ready.run();
         });
-        Scheduler.later(478, () -> {
+        Scheduler.later(504, () -> {
             crit.removeModifier(fixedRoll);
             done.run();
         });

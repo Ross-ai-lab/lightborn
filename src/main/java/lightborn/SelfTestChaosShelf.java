@@ -112,6 +112,18 @@ final class SelfTestChaosShelf {
                 lost(front) + " front, " + lost(behind) + " behind");
         caster.setHealth(caster.getMaxHealth());
         clean();
+
+        // Torment's Twin Torment (tier III, second): the nearest other monster within 8 is cursed too.
+        faceFresh();
+        tough(8, 0);
+        tough(9, 3);
+        cast = cast(Spell.TORMENT, new int[] {-1, -1, 1});
+        check(
+                "torment_twin_torment_curses_two",
+                cast && ChaosSpells.TORMENTED.size() == 2,
+                ChaosSpells.TORMENTED.size());
+        ChaosSpells.TORMENTED.clear();
+        clean();
     }
 
     private static void agonyMark() {
