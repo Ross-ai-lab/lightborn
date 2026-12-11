@@ -1078,17 +1078,6 @@ public enum Spell {
             "A clap of thunder round you: every monster within 4.5 blocks is struck, thrown back and dazed for 2 "
                     + "seconds.",
             Kind.ATTACK),
-    SHATTER(
-            "Shatter",
-            "minecraft:blue_ice",
-            25,
-            80,
-            5.0, // owner, 2026-12-11: the tenth shelf, set by the real-fight bench (first draft 4.0)
-            2,
-            true,
-            "Ice bursts inside up to five creatures you can see within 16 blocks. Chilled ones take double and "
-                    + "frozen ones triple, and they are picked first.",
-            Kind.ATTACK),
     STORMCLOUD(
             "Stormcloud",
             "minecraft:lightning_rod",
@@ -1099,17 +1088,6 @@ public enum Spell {
             true,
             "A storm cloud gathers over the creature you look at and follows it for 8 seconds, striking it with "
                     + "lightning every second. If it dies, the cloud moves on to the nearest monster once.",
-            Kind.ATTACK),
-    UNMAKE(
-            "Unmake",
-            "minecraft:echo_shard",
-            22,
-            80,
-            6.5, // owner, 2026-12-11: the tenth shelf, set by the real-fight bench (first draft 4.5)
-            1,
-            true,
-            "Unravel the creature you look at: the less health it has left, the harder it strikes, up to three "
-                    + "times as hard on one almost dead.",
             Kind.ATTACK),
     SINKHOLE(
             "Sinkhole",
@@ -1165,39 +1143,6 @@ public enum Spell {
             true,
             "A giant root bursts up under the monster you look at, throwing it and every monster within 4 blocks "
                     + "high into the air, then slams them back down.",
-            Kind.ATTACK),
-    BLOOD_PRICE(
-            "Blood Price",
-            "minecraft:redstone",
-            0,
-            40,
-            5.5, // owner, 2026-12-11: a chaos spell, set by the real-fight bench (first draft 7.0; it read 1.29x)
-            1,
-            true,
-            "Paid in your own blood, not mana: lose 2 hearts to drive a crimson lance into the creature you look "
-                    + "at, up to 24 blocks away. It will not take your last heart and a half.",
-            Kind.ATTACK),
-    TORMENT(
-            "Torment",
-            "minecraft:wither_rose",
-            30, // owner, 2026-12-11: bench (first draft 18 mana and 5 s, when its own knock fed it)
-            300,
-            0.85, // owner, 2026-12-11: a chaos spell, set by the real-fight bench (first draft 1.0)
-            1,
-            true,
-            "Curse the creature you look at for 6 seconds: every block it walks tears at it. A monster charging "
-                    + "at you hurts itself all the way.",
-            Kind.ATTACK),
-    AGONY_MARK(
-            "Agony Mark",
-            "minecraft:crying_obsidian",
-            40,
-            240,
-            3.85, // owner, 2026-12-11: a chaos spell, set by the real-fight bench (first draft 2.0; it read 0.57x)
-            4,
-            true,
-            "Mark the creature you look at for 6 seconds: it is wracked every second, and half of all harm it "
-                    + "takes, from anything, echoes onto every monster within 5 blocks of it.",
             Kind.ATTACK),
     GUANYIN(
             "100-Type Guanyin Bodhisattva",

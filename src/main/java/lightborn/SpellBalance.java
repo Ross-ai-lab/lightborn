@@ -195,18 +195,13 @@ final class SpellBalance {
         // The tenth shelf (owner, 2026-12-11)
         p(Spell.WINTERS_BREATH, Aim.LOOK, 8, .05, "cone of freezing breath; chills");
         p(Spell.THUNDERPEAL, Aim.AROUND, 4.5, .15, "clap round you; throws back and dazes 2 s");
-        p(Spell.SHATTER, Aim.LOOK, 16, 0, "bursts in five in sight; double on the chilled (none in the bench)");
         p(Spell.STORMCLOUD, Aim.LOOK, 24, 0, "a cloud follows one monster, striking each second");
-        p(Spell.UNMAKE, Aim.LOOK, 24, 0, "grows with the target's missing health");
         p(Spell.SINKHOLE, Aim.GROUND, 20, .15, "holds a patch 3 s, then crushes it");
         p(Spell.CINDERSEED, Aim.LOOK, 24, 0, "delayed burst that seeds its neighbours, three times over");
         p(Spell.TIDAL_WAVE, Aim.LOOK, 16, .1, "a wave that sweeps monsters away");
         p(Spell.OVERFLOW, Aim.LOOK, 24, 0, "pours out all the mana: its damage once for every 50");
         p(Spell.WORLDROOT, Aim.LOOK, 24, .1, "lifts and slams; the fall counts");
         // Chaos (owner, 2026-12-11)
-        p(Spell.BLOOD_PRICE, Aim.LOOK, 24, 0, "paid in health, priced at MANA_PER_HEALTH");
-        p(Spell.TORMENT, Aim.LOOK, 24, 0, "harm for every block the cursed walks");
-        p(Spell.AGONY_MARK, Aim.LOOK, 24, 0, "pulses each second; half of all harm on the marked echoes to its pack");
     }
 
     /**

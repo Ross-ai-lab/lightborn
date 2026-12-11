@@ -33,14 +33,12 @@ final class SelfTestTenthShelf {
         crit.addOrReplacePermanentModifier(new AttributeModifier(noCrit, -1, AttributeModifier.Operation.ADD_VALUE));
         try {
             wintersBreath();
-            shatter();
             thunderpeal();
             stormcloud();
             tidalWave();
             sinkhole();
             worldroot();
             cinderseed();
-            unmake();
             overflow();
             perks();
         } finally {
@@ -63,19 +61,6 @@ final class SelfTestTenthShelf {
                 "winters_breath_chills_the_cone_only",
                 cast && lost(inCone) > 0 && Frostbite.chill(inCone) > 0 && lost(outside) == 0,
                 lost(inCone) + " in, " + lost(outside) + " out");
-        clean();
-    }
-
-    private static void shatter() {
-        faceFresh();
-        var plain = tough(6, -2);
-        var cold = tough(6, 2);
-        Perks.chill(cold, caster, 100, 25);
-        boolean cast = cast(Spell.SHATTER);
-        check(
-                "shatter_doubles_on_the_chilled",
-                cast && lost(plain) > 0 && Math.abs(lost(cold) - 2 * lost(plain)) < .01,
-                lost(plain) + " plain, " + lost(cold) + " chilled");
         clean();
     }
 
@@ -163,22 +148,6 @@ final class SelfTestTenthShelf {
         clean();
     }
 
-    private static void unmake() {
-        faceFresh();
-        var target = tough(8, 0);
-        boolean first = cast(Spell.UNMAKE);
-        float full = lost(target);
-        target.setHealth(target.getMaxHealth() / 2);
-        boolean second = cast(Spell.UNMAKE);
-        float half = target.getMaxHealth() / 2 - target.getHealth();
-        // At half health it strikes 1 + 2 x 0.5 = twice as hard as on a whole one.
-        check(
-                "unmake_grows_with_missing_health",
-                first && second && full > 0 && Math.abs(half - 2 * full) < .05,
-                full + " on a whole one, " + half + " at half health");
-        clean();
-    }
-
     /** Tier II and III perks with an outcome a test can hold (owner, 2026-12-11). */
     private static void perks() {
         // Cinderseed's Short Fuse (tier II, third): the seed bursts after 2 seconds, not 3.
@@ -200,51 +169,6 @@ final class SelfTestTenthShelf {
                 "stormcloud_downpour_strikes_faster",
                 cast && Math.abs(lost(soaked) - 2 * strike) < .05,
                 lost(soaked) + " (a strike " + strike + ")");
-        clean();
-
-        // Unmake's Final Word (tier III, first): 1 + 3 x the share lost, so two and a half times at half health.
-        faceFresh();
-        var doomed = tough(8, 0);
-        cast = castPerk(Spell.UNMAKE, "Final Word");
-        float whole = lost(doomed);
-        doomed.setHealth(doomed.getMaxHealth() / 2);
-        boolean again = castPerk(Spell.UNMAKE, "Final Word");
-        float half = doomed.getMaxHealth() / 2 - doomed.getHealth();
-        check(
-                "unmake_final_word_grows_faster",
-                cast && again && whole > 0 && Math.abs(half - 2.5 * whole) < .05,
-                whole + " whole, " + half + " at half");
-        clean();
-
-        // Unmake's Unthread (tier III, third): the nearest other monster within 4 is unmade too, at half.
-        faceFresh();
-        var first = tough(8, 0);
-        var near = tough(9, 2);
-        cast = castPerk(Spell.UNMAKE, "Unthread");
-        check(
-                "unmake_unthread_takes_a_neighbour_at_half",
-                cast && lost(first) > 0 && Math.abs(lost(near) - lost(first) / 2) < .02,
-                lost(first) + " target, " + lost(near) + " neighbour");
-        clean();
-
-        // Unmake's Exposed (tier II, third): a creature it does not kill glows.
-        faceFresh();
-        var survivor = tough(8, 0);
-        cast = castPerk(Spell.UNMAKE, "Exposed");
-        check("unmake_exposed_marks_a_survivor", cast && survivor.hasEffect(MobEffects.GLOWING), survivor.isAlive());
-        clean();
-
-        // Shatter's Ice Shards (tier III, first): a chilled creature's burst strikes a monster beside it for half.
-        // The neighbour stands beyond Shatter's 16-block reach, so only the burst can touch it.
-        faceFresh();
-        var chilled = tough(15, 0);
-        var beside = tough(17, 0);
-        Perks.chill(chilled, caster, 100, 25);
-        cast = castPerk(Spell.SHATTER, "Ice Shards");
-        check(
-                "shatter_ice_shards_bursts_on_a_neighbour",
-                cast && lost(chilled) > 0 && Math.abs(lost(beside) - lost(chilled) / 2) < .02,
-                lost(chilled) + " chilled, " + lost(beside) + " beside");
         clean();
 
         // Overflow's Arcane Wake (tier III, second): struck monsters are slowed.

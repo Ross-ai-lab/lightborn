@@ -164,17 +164,6 @@ final class UpgradeTables {
                 perk("Shattered Hour", "When time runs on, every held monster is struck for 10."),
                 perk("Frozen Bosses", "Bosses are held too, for half as long."));
         spell(
-                Spell.UNMAKE,
-                u("More Power", "+20% to the unravelling.", POWER, .20),
-                u("Less Mana", "Costs 25% less mana.", COST, -.25),
-                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
-                u("Farther Reach", "Reaches creatures 30% farther away.", REACH, 0.3),
-                perk("Reclaimed Thread", "A kill gives back half its mana."),
-                perk("Exposed", "A creature it does not kill glows for 5 seconds."),
-                perk("Final Word", "Up to four times as hard on one almost dead, instead of three."),
-                perk("Chain of Endings", "A kill lets you cast it again for free within 4 seconds."),
-                perk("Unthread", "Also unravels one other monster within 4 blocks at half."));
-        spell(
                 Spell.OVERFLOW,
                 u("More Power", "+20% to the blast.", POWER, .20),
                 u("Less Mana", "Costs 25% less mana.", COST, -.25),
@@ -490,17 +479,6 @@ final class UpgradeTables {
                 perk("Frozen Breath", "Each creature struck has a 25% chance to freeze for 1.5 seconds."),
                 perk("Hoarfrost", "Struck creatures are weakened for 3 seconds."),
                 perk("Ice Lungs", "Each creature struck gives you 1 mana back."));
-        spell(
-                Spell.SHATTER,
-                u("More Power", "+20% to every burst.", POWER, .20),
-                u("Less Mana", "Costs 25% less mana.", COST, -.25),
-                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
-                u("Farther Sight", "Reaches creatures 30% farther away.", REACH, 0.3),
-                u("More Shards", "Bursts inside two more creatures.", COUNT, 2),
-                perk("Cold Snap", "Creatures that were not chilled are chilled for 3 seconds, ready for the next."),
-                perk("Ice Shards", "A chilled creature's burst also strikes monsters within 2.5 blocks for half."),
-                perk("Refreeze", "A frozen creature it shatters freezes again for 1.5 seconds."),
-                perk("Frail Ice", "Struck creatures are weakened for 4 seconds."));
     }
 
     // ---------------------------------------------------------------- Nature
@@ -918,41 +896,6 @@ final class UpgradeTables {
                 perk("Marrow Lance", "Each spike can pierce one creature."),
                 perk("Bone Shrapnel", "A hit throws fragments at up to two other nearby monsters for 25% damage."),
                 perk("Marrow Leech", "Each direct hit restores half a heart."));
-        spell(
-                Spell.BLOOD_PRICE,
-                u("More Power", "+20% to the lance.", POWER, .20),
-                u("Cheaper Blood", "Costs 25% less health.", COST, -.25),
-                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
-                u("Farther Reach", "Reaches creatures 30% farther away.", REACH, .30),
-                perk("Bloodletting", "The struck bleed for 15% of the hit each second for 3 seconds."),
-                perk("Blood Frenzy", "You gain Strength for 5 seconds."),
-                perk("Sanguine Return", "A kill gives back the health you paid."),
-                perk("Crimson Pierce", "The lance runs on through every creature behind its target."),
-                perk("Heart Rend", "The lance also strikes the struck creature's nearest neighbour for half."));
-        spell(
-                Spell.TORMENT,
-                u("More Power", "+20% to every step's harm.", POWER, .20),
-                u("Less Mana", "Costs 25% less mana.", COST, -.25),
-                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
-                u("Longer Curse", "The curse lasts 50% longer.", DURATION, .50),
-                u("Farther Reach", "Reaches creatures 30% farther away.", REACH, .30),
-                perk("Wracked Nerves", "The cursed are weakened while it lasts."),
-                perk("Panic", "The cursed bolts away from you, tearing itself as it runs. No effect on the mighty."),
-                perk("Twin Torment", "The nearest other monster within 8 blocks is cursed too."),
-                perk("Torment Feeds", "Each step's harm gives you half a mana."));
-        spell(
-                Spell.AGONY_MARK,
-                u("More Power", "+20% to the mark's pulses.", POWER, .20),
-                u("Less Mana", "Costs 25% less mana.", COST, -.25),
-                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
-                u("Longer Mark", "The mark lasts 50% longer.", DURATION, .50),
-                u("Wider Echo", "The echo reaches 30% farther.", AREA, .30),
-                perk("Painful Bond", "Monsters the echo strikes are slowed for a second."),
-                perk("Twin Marks", "The nearest other monster within 8 blocks is marked too."),
-                perk("Agony Feast", "Each echo heals you a quarter of a health point."),
-                perk(
-                        "Final Agony",
-                        "When the marked dies, every monster in its reach takes a tenth of its full health."));
     }
 
     // ---------------------------------------------------------------- Travel

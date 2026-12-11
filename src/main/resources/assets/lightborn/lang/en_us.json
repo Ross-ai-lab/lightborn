@@ -278,16 +278,11 @@
   "block.lightborn.asterion_head": "Mounted Head of the Fallen Orrery",
   "block.lightborn.osskara_head": "Mounted Head of the Walking Mausoleum",
   "item.lightborn.tome_winters_breath": "Tome of Winter's Breath",
-  "item.lightborn.tome_shatter": "Tome of Shatter",
   "item.lightborn.tome_thunderpeal": "Tome of Thunderpeal",
   "item.lightborn.tome_stormcloud": "Tome of Stormcloud",
   "item.lightborn.tome_tidal_wave": "Tome of Tidal Wave",
   "item.lightborn.tome_sinkhole": "Tome of Sinkhole",
   "item.lightborn.tome_worldroot": "Tome of Worldroot",
   "item.lightborn.tome_cinderseed": "Tome of Cinderseed",
-  "item.lightborn.tome_unmake": "Tome of Unmake",
-  "item.lightborn.tome_overflow": "Tome of Overflow",
-  "item.lightborn.tome_blood_price": "Tome of Blood Price",
-  "item.lightborn.tome_torment": "Tome of Torment",
-  "item.lightborn.tome_agony_mark": "Tome of Agony Mark"
+  "item.lightborn.tome_overflow": "Tome of Overflow"
 }

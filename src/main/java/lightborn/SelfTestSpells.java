@@ -326,7 +326,6 @@ final class SelfTestSpells {
                 Spell.EYE_OF_WINTER,
                 Spell.FROSTBOLT,
                 Spell.WINTERS_BREATH,
-                Spell.SHATTER,
                 Spell.CRYSTAL_SHELL);
         testElementalStaffDamage(
                 ModItems.FIRE_STAFF,
@@ -983,7 +982,6 @@ final class SelfTestSpells {
         SelfTestStormSpells.run();
         SelfTestFrostSpells.run();
         SelfTestTenthShelf.run();
-        SelfTestChaosShelf.run();
         SelfTestStoneSpells.run();
         SelfTestNatureSpells.run();
         SelfTestLightSpells.run();

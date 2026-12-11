@@ -431,18 +431,13 @@ final class SelfTest {
         own.put(Spell.SPARK, EnumSet.of(SpellUpgrades.Stat.COUNT, SpellUpgrades.Stat.DURATION));
         own.put(Spell.FROSTBOLT, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
         own.put(Spell.WINTERS_BREATH, EnumSet.of(SpellUpgrades.Stat.REACH, SpellUpgrades.Stat.AREA));
-        own.put(Spell.SHATTER, EnumSet.of(SpellUpgrades.Stat.REACH, SpellUpgrades.Stat.COUNT));
         own.put(Spell.THUNDERPEAL, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.DURATION));
         own.put(Spell.STORMCLOUD, EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.REACH));
         own.put(Spell.TIDAL_WAVE, EnumSet.of(SpellUpgrades.Stat.REACH, SpellUpgrades.Stat.AREA));
         own.put(Spell.SINKHOLE, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.DURATION));
         own.put(Spell.WORLDROOT, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
         own.put(Spell.CINDERSEED, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT));
-        own.put(Spell.UNMAKE, EnumSet.of(SpellUpgrades.Stat.REACH));
         own.put(Spell.OVERFLOW, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
-        own.put(Spell.BLOOD_PRICE, EnumSet.of(SpellUpgrades.Stat.REACH));
-        own.put(Spell.TORMENT, EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.REACH));
-        own.put(Spell.AGONY_MARK, EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.AREA));
         own.put(Spell.EMBER_FUSILLADE, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT));
         own.put(Spell.POOR_MANS_ROSE, EnumSet.of(SpellUpgrades.Stat.AREA));
         own.put(Spell.GUANYIN, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));

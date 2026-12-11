@@ -79,7 +79,6 @@ public final class ArcaneSpells {
             case TWINCAST -> twincast(level, p);
             case WELLSPRING -> freedom(level, p);
             case TIME_STOP -> timeStop(level, p);
-            case UNMAKE -> unmake(level, p, dmg);
             case OVERFLOW -> overflow(level, p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not an arcane spell");
         };
@@ -1145,54 +1144,7 @@ public final class ArcaneSpells {
         }
     }
 
-    // ---------------------------------------------------------------- Unmake and Overflow (owner, 2026-12-11)
-
-    /** Unmake's hit grows by this share of itself for each share of health the target has lost. */
-    static final double UNMAKE_BONUS = 2;
-
-    static boolean unmake(ServerLevel level, ServerPlayer p, double dmg) {
-        Spell s = Spell.UNMAKE;
-        LivingEntity t = Spells.lookTarget(p, SpellUpgrades.scale(s, SpellUpgrades.Stat.REACH, 24));
-        if (t == null) {
-            SpellKit.say(p, "Look at a creature to unmake it");
-            return false;
-        }
-        double bonus = SpellUpgrades.perk(p, s, "Final Word") ? 3 : UNMAKE_BONUS;
-        unmakeOne(level, p, t, dmg, bonus);
-        boolean killed = !t.isAlive();
-        if (SpellUpgrades.perk(p, s, "Unthread"))
-            for (LivingEntity n : Perks.nearestMonsters(p, t, t.position(), 4, 1))
-                unmakeOne(level, p, n, dmg * .5, bonus);
-        if (killed && SpellUpgrades.perk(p, s, "Reclaimed Thread"))
-            Scheduler.later(1, () -> Perks.mana(p, s.mana / 2.0));
-        if (killed && SpellUpgrades.perk(p, s, "Chain of Endings")) Perks.grantFree(p, s, 80);
-        if (!killed && SpellUpgrades.perk(p, s, "Exposed"))
-            t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0), p);
-        return true;
-    }
-
-    private static void unmakeOne(ServerLevel level, ServerPlayer p, LivingEntity t, double dmg, double bonus) {
-        double missing = Math.max(0, 1 - t.getHealth() / t.getMaxHealth());
-        Vec3 c = SpellKit.chest(t);
-        Spells.hit(p, t, dmg * (1 + bonus * missing), Spell.UNMAKE);
-        for (int i = 0; i < 24; i++) {
-            double a = i * .7;
-            level.sendParticles(
-                    ParticleTypes.REVERSE_PORTAL,
-                    c.x + Math.cos(a) * .6,
-                    c.y - .8 + i * .08,
-                    c.z + Math.sin(a) * .6,
-                    1,
-                    0,
-                    0,
-                    0,
-                    .02);
-        }
-        level.sendParticles(ParticleTypes.ENCHANT, c.x, c.y, c.z, 30, .4, .6, .4, .6);
-        SpellKit.line(
-                level, p.getEyePosition().add(p.getLookAngle().scale(2.5)).add(0, -.3, 0), c, ParticleTypes.WITCH, .5);
-        SpellKit.sound(level, c, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, .6f);
-    }
+    // ---------------------------------------------------------------- Overflow (owner, 2026-12-11)
 
     /** Overflow's blast is its damage once for every this much mana poured out. */
     static final double OVERFLOW_PER = 50;

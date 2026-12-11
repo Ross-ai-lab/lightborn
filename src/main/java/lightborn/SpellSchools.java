@@ -53,7 +53,6 @@ public final class SpellSchools {
                     TWINCAST,
                     WELLSPRING,
                     TIME_STOP,
-                    UNMAKE,
                     OVERFLOW -> School.ARCANE;
             case FIREBALL, METEOR, EMBERWALK, FLAME_WALL, EMBER_FUSILLADE, POOR_MANS_ROSE, CINDERSEED -> School.FIRE;
             case CHAIN_LIGHTNING,
@@ -66,15 +65,8 @@ public final class SpellSchools {
                     THUNDERPEAL,
                     STORMCLOUD,
                     TIDAL_WAVE -> School.STORM;
-            case FROST_NOVA,
-                    BLIZZARD,
-                    SENTINEL,
-                    FROSTWALK,
-                    FROST_BOMB,
-                    EYE_OF_WINTER,
-                    FROSTBOLT,
-                    WINTERS_BREATH,
-                    SHATTER -> School.FROST;
+            case FROST_NOVA, BLIZZARD, SENTINEL, FROSTWALK, FROST_BOMB, EYE_OF_WINTER, FROSTBOLT, WINTERS_BREATH ->
+                School.FROST;
             case STONESKIN,
                     STONE_WALL,
                     EARTHSHATTER,
@@ -99,19 +91,7 @@ public final class SpellSchools {
                     LIGHT_BRIDGE,
                     SPIRIT_STEED,
                     GUANYIN -> School.LIGHT;
-            case SIPHON,
-                    CONTAGION,
-                    SOUL_LINK,
-                    DOOM,
-                    ENFEEBLE,
-                    FRIGHT,
-                    ECLIPSE,
-                    CAGE,
-                    TAUNT,
-                    BONESTORM,
-                    BLOOD_PRICE,
-                    TORMENT,
-                    AGONY_MARK -> School.CHAOS;
+            case SIPHON, CONTAGION, SOUL_LINK, DOOM, ENFEEBLE, FRIGHT, ECLIPSE, CAGE, TAUNT, BONESTORM -> School.CHAOS;
             case BLINK, TETHER, TRANSPOSE, MOONGATE, HOMEWARD, UPDRAFT, COMET_DASH, FLIGHT -> School.TRAVEL;
             case WOLF_FORM, BEAR_FORM, SPIDER_FORM, BLAZE_FORM, WARDEN_FORM, SPIRIT_WALK, SHRINKING, GILLS, ASCENSION ->
                 School.FORM;
@@ -174,12 +154,10 @@ public final class SpellSchools {
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
             if (taken <= 0) return;
             ArcaneSpells.storeBlow(entity, taken); // Time Stop
-            ChaosSpells.agony(entity, taken); // Agony Mark
             struck(entity, source, taken);
         });
         ServerLivingEntityEvents.ALLOW_DEATH.register((e, source, amount) -> {
             if (!(e instanceof Player) && amount > 0) {
-                ChaosSpells.agony(e, amount); // Agony Mark's last echo
                 struck(e, source, amount);
             }
             FrostSpells.shatter(e); // the Sentinel's chill

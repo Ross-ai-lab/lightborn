@@ -1783,18 +1783,13 @@ public class VisualTest implements FabricClientGameTest {
                 record Shot(Spell spell, String file, float pitch, int ticks, int mobs, double ahead) {}
                 for (var s : List.of(
                         new Shot(Spell.WINTERS_BREATH, "winters_breath", 0f, 3, 3, 5),
-                        new Shot(Spell.SHATTER, "shatter", 0f, 2, 3, 7),
                         new Shot(Spell.THUNDERPEAL, "thunderpeal", 12f, 2, 3, 3),
                         new Shot(Spell.STORMCLOUD, "stormcloud", 0f, 21, 1, 8),
                         new Shot(Spell.TIDAL_WAVE, "tidal_wave", 8f, 9, 3, 9),
                         new Shot(Spell.SINKHOLE, "sinkhole", 13f, 20, 3, 7),
                         new Shot(Spell.WORLDROOT, "worldroot", -5f, 7, 3, 9),
                         new Shot(Spell.CINDERSEED, "cinderseed", 0f, 61, 3, 8),
-                        new Shot(Spell.UNMAKE, "unmake", 0f, 2, 1, 8),
-                        new Shot(Spell.OVERFLOW, "overflow", 0f, 2, 3, 8),
-                        new Shot(Spell.BLOOD_PRICE, "blood_price", 0f, 2, 1, 8),
-                        new Shot(Spell.TORMENT, "torment", 0f, 2, 1, 8),
-                        new Shot(Spell.AGONY_MARK, "agony_mark", 0f, 20, 3, 8))) {
+                        new Shot(Spell.OVERFLOW, "overflow", 0f, 2, 3, 8))) {
                     fresh(ctx, sp, 18000, true);
                     // No natural night spawns: one became a wild boss (the Weaver) mid-scene and webbed later frames.
                     sp.getServer().runOnServer(server -> {

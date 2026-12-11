@@ -13,14 +13,12 @@ import static lightborn.Spells.withSpell;
 
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -35,7 +33,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
@@ -68,7 +65,6 @@ public final class FrostSpells {
             case SENTINEL -> sentinel(level, p, dmg);
             case FROSTWALK -> frostwalk(level, p);
             case WINTERS_BREATH -> wintersBreath(level, p, dmg);
-            case SHATTER -> shatterBurst(level, p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not a frost spell");
         };
     }
@@ -1074,56 +1070,5 @@ public final class FrostSpells {
         double d = to.length();
         if (d < 1e-4) return true;
         return d <= reach && Math.acos(Math.max(-1, Math.min(1, to.dot(look) / d))) <= half;
-    }
-
-    static final double SHATTER_RANGE = 16;
-    static final int SHATTER_COUNT = 5;
-
-    /** Whether frost has hold of {@code e}: chilled by a frost spell or frozen solid. */
-    static boolean chilled(LivingEntity e) {
-        return Freeze.frozen(e) || Frostbite.chill(e) > 0;
-    }
-
-    /**
-     * Ice bursts inside up to five creatures in sight: double on the chilled, triple on the frozen, and those are
-     * picked first (owner, 2026-12-11: a frost finisher).
-     */
-    static boolean shatterBurst(ServerLevel level, ServerPlayer p, double dmg) {
-        Spell s = Spell.SHATTER;
-        double range = SpellUpgrades.scale(s, SpellUpgrades.Stat.REACH, SHATTER_RANGE);
-        int count = SpellUpgrades.add(s, SpellUpgrades.Stat.COUNT, SHATTER_COUNT);
-        List<LivingEntity> picks = new ArrayList<>(level.getEntitiesOfClass(
-                LivingEntity.class,
-                p.getBoundingBox().inflate(range),
-                e -> Spells.canHitDirect(p, e) && e.distanceTo(p) <= range && p.hasLineOfSight(e)));
-        if (picks.isEmpty()) {
-            SpellKit.say(p, "Nothing to shatter in sight");
-            return false;
-        }
-        picks.sort(Comparator.comparingDouble(
-                e -> (chilled(e) ? 0 : 1000) + (e instanceof Enemy ? 0 : 500) + e.distanceToSqr(p)));
-        boolean snap = SpellUpgrades.perk(p, s, "Cold Snap"),
-                shards = SpellUpgrades.perk(p, s, "Ice Shards"),
-                refreeze = SpellUpgrades.perk(p, s, "Refreeze"),
-                brittle = SpellUpgrades.perk(p, s, "Frail Ice");
-        var ice = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BLUE_ICE.defaultBlockState());
-        int n = 0;
-        for (LivingEntity e : picks.subList(0, Math.min(count, picks.size()))) {
-            boolean frozen = Freeze.frozen(e), cold = frozen || Frostbite.chill(e) > 0;
-            double hitFor = dmg * (frozen ? 3 : cold ? 2 : 1);
-            Vec3 c = SpellKit.chest(e);
-            Spells.hit(p, e, hitFor, s);
-            level.sendParticles(ice, c.x, c.y, c.z, 24, .3, .4, .3, .15);
-            level.sendParticles(ParticleTypes.SNOWFLAKE, c.x, c.y, c.z, 10, .3, .4, .3, .08);
-            SpellKit.sound(level, c, SoundEvents.GLASS_BREAK, 1f, .8f + .15f * n++);
-            if (cold && shards)
-                for (LivingEntity near : Perks.nearestMonsters(p, e, e.position(), 2.5, 6))
-                    Spells.hit(p, near, hitFor / 2, s);
-            if (!e.isAlive()) continue;
-            if (frozen && refreeze) Freeze.freeze(level, p, e, 30);
-            if (!cold && snap) Perks.chill(e, p, 60, 25);
-            if (brittle) e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0), p);
-        }
-        return true;
     }
 }
