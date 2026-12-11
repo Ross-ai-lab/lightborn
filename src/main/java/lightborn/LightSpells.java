@@ -189,7 +189,7 @@ public final class LightSpells {
                     power * .5,
                     e -> level.sendParticles(
                             ParticleTypes.END_ROD, e.getX(), e.getY() + e.getBbHeight(), e.getZ(), 8, .2, .3, .2, .1));
-        if (SpellUpgrades.perk(p, Spell.MENDING_LIGHT, "Second Wind")) {
+        if (SpellUpgrades.perk(p, Spell.MENDING_LIGHT, "Restoring Light")) {
             Perks.mana(p, 25);
             p.getFoodData().eat(3, .6f);
         }

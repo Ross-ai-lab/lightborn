@@ -410,7 +410,7 @@ public final class FormSpells {
                         perk(p, Spell.GILLS, "Tide Healing"),
                         perk(p, Spell.GILLS, "Pressure Ward"),
                         perk(p, Spell.GILLS, "Sonar"),
-                        perk(p, Spell.GILLS, "Undertow")));
+                        perk(p, Spell.GILLS, "Heavy Water")));
         level.sendParticles(ParticleTypes.BUBBLE_POP, p.getX(), p.getY() + .3, p.getZ(), 20, .4, .2, .4, .05);
         flourish(p, 0x4FC3D9);
         sound(level, p.position(), SoundEvents.CONDUIT_ACTIVATE, .8f, 1.6f);

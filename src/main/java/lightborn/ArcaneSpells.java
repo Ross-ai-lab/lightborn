@@ -932,7 +932,7 @@ public final class ArcaneSpells {
                         SpellUpgrades.perk(p, Spell.WELLSPRING, "Swift Hands"),
                         SpellUpgrades.perk(p, Spell.WELLSPRING, "Fierce Tempest"),
                         SpellUpgrades.perk(p, Spell.WELLSPRING, "Free Fall")));
-        if (SpellUpgrades.perk(p, Spell.WELLSPRING, "Second Wind"))
+        if (SpellUpgrades.perk(p, Spell.WELLSPRING, "Soothing Waters"))
             p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, ticks, 0, false, true, true));
         if (SpellUpgrades.perk(p, Spell.WELLSPRING, "Light Feet"))
             p.addEffect(new MobEffectInstance(MobEffects.SPEED, ticks, 0, false, true, true));

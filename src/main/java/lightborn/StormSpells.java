@@ -134,7 +134,7 @@ public final class StormSpells {
             life = SpellUpgrades.scaleInt(Spell.ORB_OF_STORMS, DURATION, 120);
             slow = perk(owner, Spell.ORB_OF_STORMS, "Conduction");
             fork = perk(owner, Spell.ORB_OF_STORMS, "Forked Storm");
-            clap = perk(owner, Spell.ORB_OF_STORMS, "Thunderclap");
+            clap = perk(owner, Spell.ORB_OF_STORMS, "Final Discharge");
             surge = perk(owner, Spell.ORB_OF_STORMS, "Storm Surge");
             core = effectItem(level, at, Items.AMETHYST_SHARD, "storm_orb");
             if (core != null) {
@@ -964,7 +964,7 @@ public final class StormSpells {
                 SpellUpgrades.scaleInt(Spell.TEMPEST, DURATION, TEMPEST_TICKS),
                 SpellUpgrades.perk(p, Spell.TEMPEST, "Chain Bolts"),
                 SpellUpgrades.perk(p, Spell.TEMPEST, "Charged Air"),
-                SpellUpgrades.perk(p, Spell.TEMPEST, "Thunderclap")));
+                SpellUpgrades.perk(p, Spell.TEMPEST, "Battering Winds")));
         if (SpellUpgrades.perk(p, Spell.TEMPEST, "Storm Ward"))
             p.addEffect(new MobEffectInstance(
                     MobEffects.RESISTANCE,

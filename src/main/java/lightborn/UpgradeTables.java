@@ -151,7 +151,7 @@ final class UpgradeTables {
                 perk("Free Fall", "While it lasts you take no fall damage."),
                 perk("Swift Hands", "While it lasts, your spells' cooldowns are halved."),
                 perk("Fierce Tempest", "While it lasts, your spells strike 25% harder."),
-                perk("Second Wind", "While it lasts you mend: Regeneration I."));
+                perk("Soothing Waters", "While it lasts you mend: Regeneration I."));
         spell(
                 Spell.TIME_STOP,
                 u("Lasts Longer", "Holds 25% longer.", DURATION, .25),
@@ -335,7 +335,7 @@ final class UpgradeTables {
                 perk("Storm Ward", "Resistance I while the storm rages."),
                 perk("Chain Bolts", "Each bolt leaps on to a monster within 5 blocks of the first, for half."),
                 perk("Charged Air", "Each bolt gives you 2 mana back."),
-                perk("Thunderclap", "Struck monsters are slowed hard for 2 seconds."));
+                perk("Battering Winds", "Struck monsters are slowed hard for 2 seconds."));
         spell(
                 Spell.ORB_OF_STORMS,
                 u("More Damage", "+20% damage per strike.", POWER, .20),
@@ -347,7 +347,7 @@ final class UpgradeTables {
                 perk(
                         "Forked Storm",
                         "Each strike also arcs to one monster up to 3 blocks beyond the aura for half damage."),
-                perk("Thunderclap", "The orb ends with a burst for half damage to nearby enemies."),
+                perk("Final Discharge", "The orb ends with a burst for half damage to nearby enemies."),
                 perk("Storm Surge", "Bonus strikes from other Storm spells deal full damage."));
         spell(
                 Spell.SPARK,
@@ -655,7 +655,7 @@ final class UpgradeTables {
                         "Beacon of Hope",
                         "A pillar of light stays for 8 seconds, mending you and your friends within 8 blocks half a heart per second."),
                 perk("Smite", "Monsters in the light take damage equal to half the heal."),
-                perk("Second Wind", "You also regain 25 mana and 3 food."));
+                perk("Restoring Light", "You also regain 25 mana and 3 food."));
         spell(
                 Spell.SUNBEAM,
                 u("More Damage", "+20% damage.", POWER, .20),
@@ -1144,7 +1144,7 @@ final class UpgradeTables {
                 perk("Tide Healing", "In water, you heal a heart every 4 seconds."),
                 perk("Pressure Ward", "Resistance I while you are in water."),
                 perk("Sonar", "Monsters in the water within 24 blocks glow."),
-                perk("Undertow", "Monsters in the water within 8 blocks are dragged down: Slowness II."),
+                perk("Heavy Water", "Monsters in the water within 8 blocks are dragged down: Slowness II."),
                 perk("Shared Gills", "Players within 8 blocks gain the same."),
                 perk("Tidal Strength", "You strike harder while you are in water: Strength I."));
         spell(
