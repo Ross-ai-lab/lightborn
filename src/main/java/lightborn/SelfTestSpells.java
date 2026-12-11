@@ -52,6 +52,11 @@ final class SelfTestSpells {
     private SelfTestSpells() {}
 
     /** Puts a fresh tome of {@code spell} in the caster's off hand and casts it, the way a right-click with a staff does. */
+    private static double lostOf(Object mob) {
+        var m = (Mob) mob;
+        return m.getMaxHealth() - m.getHealth();
+    }
+
     private static boolean castTome(Spell spell) {
         caster.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TOMES.get(spell)));
         return Spells.cast(caster, caster.getOffhandItem());
@@ -1426,7 +1431,55 @@ final class SelfTestSpells {
             SpellSchools.clear();
             ready.run();
         });
-        Scheduler.later(294, () -> {
+        // Delayed tier III perks (owner, 2026-12-11): each adds a second strike a second later at its share.
+        Object[] late = new Object[3];
+        double[] before = new double[3];
+        // Overflow's Echoing Blast (first): a second blast at half.
+        at(294, () -> {
+            ready.run();
+            late[0] = dummy(EntityTypes.HUSK, 4, 0, false);
+            ok[0] = SpellTestKit.cast(Spell.OVERFLOW, new int[] {-1, -1, 0});
+            before[0] = lostOf(late[0]);
+        });
+        at(320, () -> {
+            check(
+                    "overflow_echoing_blast_blasts_twice",
+                    ok[0] && before[0] > 0 && Math.abs(lostOf(late[0]) - 1.5 * before[0]) < .05 * before[0],
+                    "first " + before[0] + ", after the echo " + lostOf(late[0]));
+            sweep.run();
+        });
+        // Sinkhole's Second Collapse (second): the ground closes again for 40% of the crush.
+        at(324, () -> {
+            ready.run();
+            caster.setXRot(15f);
+            late[1] = dummy(EntityTypes.HUSK, 6, 0, false);
+            ok[1] = SpellTestKit.cast(Spell.SINKHOLE, new int[] {-1, -1, 1});
+        });
+        at(394, () -> before[1] = lostOf(late[1]));
+        at(424, () -> {
+            check(
+                    "sinkhole_second_collapse_closes_again",
+                    ok[1] && before[1] > 0 && lostOf(late[1]) > before[1] * 1.2,
+                    "after the crush " + before[1] + ", after the second " + lostOf(late[1]));
+            sweep.run();
+        });
+        // Tidal Wave's Tidecaller (second): a second wave at half.
+        at(428, () -> {
+            ready.run();
+            late[2] = dummy(EntityTypes.HUSK, 3, 0, false);
+            ok[2] = SpellTestKit.cast(Spell.TIDAL_WAVE, new int[] {-1, -1, 1});
+        });
+        at(444, () -> before[2] = lostOf(late[2]));
+        at(474, () -> {
+            check(
+                    "tidal_wave_tidecaller_sends_a_second_wave",
+                    ok[2] && before[2] > 0 && Math.abs(lostOf(late[2]) - 1.5 * before[2]) < .05 * before[2],
+                    "first " + before[2] + ", after the second " + lostOf(late[2]));
+            sweep.run();
+            SpellSchools.clear();
+            ready.run();
+        });
+        Scheduler.later(478, () -> {
             crit.removeModifier(fixedRoll);
             done.run();
         });
