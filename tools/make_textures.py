@@ -497,6 +497,8 @@ TOMES = {
     "worldroot": ((34, 46, 26), (110, 150, 70), (220, 240, 160), ['..#..', '.###.', '..#..', '.#.#.', '#...#']),
     "cinderseed": ((70, 24, 20), (240, 110, 40), (255, 225, 140), ['..#..', '.#o#.', '#ooo#', '.#o#.', '..#..']),
     "overflow": ((30, 30, 80), (120, 140, 255), (230, 235, 255), ['o.o.o', '.###.', 'o#o#o', '.###.', 'o.o.o']),
+    "rimewyrm": ((20, 44, 70), (120, 205, 240), (240, 252, 255), ['.##..', '#..#.', '...#.', '..#..', '.#..#']),
+    "astral_sigil": ((40, 20, 70), (190, 130, 255), (250, 235, 255), ['.###.', '#.#.#', '##o##', '#.#.#', '.###.']),
     "ember_fusillade": ((82, 28, 35), (246, 110, 53), (255, 226, 141), ["..o..", ".#.#.", "o...o", ".#.#.", "....."]),
     "spark": ((35, 38, 85), (121, 154, 246), (220, 236, 255), [".#..#", "..#..", "#.o##", "...#.", ".#..#"]),
     "flame_wall": ((75, 32, 22), (255, 142, 61), (255, 223, 117), [".#.#.", "#####", "#o#o#", "#####", ".###."]),
@@ -1674,10 +1676,239 @@ def merged_monsters(zf):
         return p
 
     for kind, pools in (
-            ("bat_zombie", [pool("minecraft:rotten_flesh", 0, 1)])):
+            ("bat_zombie", [pool("minecraft:rotten_flesh", 0, 1)]),):
         (data_root / f"{kind}.json").write_text(json.dumps({"type": "minecraft:entity", "pools": pools,
                                                             "random_sequence": f"lightborn:entities/{kind}"}, indent=2) + "\n",
                                                 encoding="utf-8")
+
+
+def refill_models():
+    """Rimewyrm (Frost) and Astral Sigil (Arcane), 2026-12-11: each look its own.
+
+    Rimewyrm: an ice serpent, a horned head and diamond body segments, all facing +Z (forward), +Y up.
+    Astral Sigil: two runic circles drawn as textures, and a pillar of violet light."""
+    sides = ("north", "east", "south", "west", "up", "down")
+
+    def model(name, textures, pieces):
+        elements = []
+        for piece in pieces:
+            lo, hi, tex = piece[:3]
+            el = {"from": lo, "to": hi, "faces": {s: {"texture": "#" + tex} for s in sides}}
+            if len(piece) > 3:
+                el["rotation"] = piece[3]
+            if tex in ("eye", "core", "sheath"):
+                el["shade"] = False
+            elements.append(el)
+        first = next(iter(textures))
+        write_json(f"models/item/{name}.json", {"textures": {**textures, "particle": "#" + first}, "elements": elements})
+        write_json(f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"lightborn:item/{name}"}})
+
+    ice = {"ice": "minecraft:block/packed_ice", "deep": "minecraft:block/blue_ice", "snow": "minecraft:block/snow",
+           "eye": "minecraft:block/light_blue_concrete"}  # one atlas per model: block textures only
+
+    def tilt(x, y, z, angle, axis="x"):
+        return {"origin": [x, y, z], "axis": axis, "angle": angle}
+
+    model("rimewyrm_head", ice, [
+        ([4, 5, 1], [12, 11, 10], "ice"),                       # skull
+        ([5, 5.5, 10], [11, 9.5, 16], "ice"),                   # snout
+        ([5.3, 3, 8], [10.7, 5, 15.5], "deep", tilt(8, 5, 8, -22.5)),   # lower jaw, hanging open
+        ([5.6, 4.2, 14], [6.6, 5.6, 15.4], "snow"), ([9.4, 4.2, 14], [10.4, 5.6, 15.4], "snow"),  # fangs
+        ([3.7, 8.4, 9], [4.4, 9.6, 10.6], "eye"), ([11.6, 8.4, 9], [12.3, 9.6, 10.6], "eye"),
+        ([4.4, 10, -3], [6, 11.6, 4], "deep", tilt(5.2, 10.8, 4, 22.5)),     # horns swept back
+        ([10, 10, -3], [11.6, 11.6, 4], "deep", tilt(10.8, 10.8, 4, 22.5)),
+        ([7.4, 11, 2], [8.6, 14, 6], "snow", tilt(8, 11, 4, -22.5)),         # crest
+        ([2.5, 6, 3], [4, 8, 8], "deep"), ([12, 6, 3], [13.5, 8, 8], "deep"),  # cheek frills
+    ])
+    model("rimewyrm_body", ice, [
+        ([4.5, 4.5, 2], [11.5, 11.5, 14], "ice"),
+        ([5.5, 3.5, 3], [10.5, 4.5, 13], "snow"),                             # pale belly
+        ([7.3, 11, 4], [8.7, 15, 10], "deep", tilt(8, 11, 7, -22.5)),         # dorsal fin
+        ([1.5, 7, 5], [4.5, 8, 11], "deep", tilt(4.5, 7.5, 8, 22.5, "z")),   # side fins
+        ([11.5, 7, 5], [14.5, 8, 11], "deep", tilt(11.5, 7.5, 8, -22.5, "z")),
+    ])
+    model("rimewyrm_tail", ice, [
+        ([6, 6, 4], [10, 10, 14], "ice"), ([7, 7, -2], [9, 9, 4], "deep"),
+        ([7.5, 9, 0], [8.5, 14, 6], "snow", tilt(8, 9, 3, 22.5)),             # tail fan
+        ([7.5, 2, 0], [8.5, 7, 6], "snow", tilt(8, 7, 3, -22.5)),
+    ])
+
+    # The sigils: runes round a double ring, a hexagram inside (ground); a triangle in a ring of stars (sky).
+    def sigil(name, inner):
+        size = 256
+        img = Image.new("RGBA", (size, size))
+        px = img.load()
+        c = (size - 1) / 2
+        for y in range(size):
+            for x in range(size):
+                dx, dy = (x - c) / c, (y - c) / c
+                r, a = math.hypot(dx, dy), math.atan2(dy, dx)
+                glow = max(0, 1 - abs(r - .97) * 70) + max(0, 1 - abs(r - .80) * 70) + .7 * max(0, 1 - abs(r - .42) * 80)
+                if .82 < r < .95:                                   # the rune band
+                    cell = (a + math.pi) / (2 * math.pi) * 24
+                    u, v = cell % 1, (r - .82) / .13
+                    k = int(cell) * 7919
+                    strokes = [(k >> s) & 1 for s in range(6)]
+                    if strokes[0] and abs(u - .5) < .06 and .15 < v < .85: glow += 1
+                    if strokes[1] and abs(v - .5) < .07 and .2 < u < .8: glow += 1
+                    if strokes[2] and abs(v - .2) < .07 and .25 < u < .75: glow += 1
+                    if strokes[3] and abs(u - v) < .08 and .15 < v < .85: glow += 1
+                    if strokes[4] and abs(u + v - 1) < .08 and .15 < v < .85: glow += 1
+                    if strokes[5] and math.hypot(u - .5, v - .75) < .11: glow += 1
+                if r < .8:
+                    glow += inner(dx, dy, r, a)
+                if glow < .05:
+                    continue
+                g = min(1.0, glow)
+                px[x, y] = (int(180 + 75 * g), int(120 + 110 * g), 255, int(255 * g))
+        save(img, f"textures/item/{name}.png")
+        item_model(name, "minecraft:item/generated")
+
+    def line_glow(dx, dy, ax, ay, bx, by, width=.018):
+        vx, vy = bx - ax, by - ay
+        t = max(0, min(1, ((dx - ax) * vx + (dy - ay) * vy) / (vx * vx + vy * vy)))
+        d = math.hypot(dx - ax - t * vx, dy - ay - t * vy)
+        return max(0, 1 - d / width)
+
+    def triangle(points):
+        return lambda dx, dy: max(line_glow(dx, dy, *points[i], *points[(i + 1) % 3]) for i in range(3))
+
+    star_a = triangle([(.78 * math.cos(t), .78 * math.sin(t)) for t in (-math.pi / 2, math.pi / 6, 5 * math.pi / 6)])
+    star_b = triangle([(.78 * math.cos(t), .78 * math.sin(t)) for t in (math.pi / 2, -math.pi / 6, 7 * math.pi / 6)])
+    sigil("astral_sigil_ground", lambda dx, dy, r, a: max(star_a(dx, dy), star_b(dx, dy))
+          + (max(0, 1 - abs(r - .2) * 60) if r < .3 else 0))
+    sigil("astral_sigil_sky", lambda dx, dy, r, a: star_a(dx, dy)
+          + sum(max(0, 1 - math.hypot(dx - .6 * math.cos(t), dy - .6 * math.sin(t)) * 40) for t in
+                [i * math.pi / 4 for i in range(8)]))
+
+    beam = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            edge = abs(x - 7.5) / 7.5
+            beam.putpixel((x, y), (200, 150, 255, int(150 - 90 * edge + 20 * math.sin(y * 1.3))))
+    save(beam, "textures/item/astral_beam.png")
+    model("astral_pillar", {"sheath": "lightborn:item/astral_beam", "core": "lightborn:item/bolt_white"}, [
+        ([6.2, 0, 6.2], [9.8, 16, 9.8], "core"), ([3, 0, 3], [13, 16, 13], "sheath")])
+
+
+def spectacle_models():
+    """The rebuilt spells' own shapes (owner, 2026-12-11: visuals first, every look its own).
+
+    Thunderpeal: a jagged arc and a ring of sound waves. Stormcloud: a heavy dark cloud and its forked bolt.
+    Sinkhole: the round pit. Worldroot: a twisting giant root."""
+    sides = ("north", "east", "south", "west", "up", "down")
+
+    def shape(name, textures, pieces):
+        first = next(iter(textures))
+        elements = []
+        for piece in pieces:
+            lo, hi, tex = piece[:3]
+            el = {"from": lo, "to": hi, "faces": {s: {"texture": "#" + tex} for s in sides}}
+            if len(piece) > 3:
+                # A tilted piece is lightning: unshaded, so every face glows the same.
+                el["rotation"] = piece[3]
+                el["shade"] = False
+            elements.append(el)
+        write_json(f"models/item/{name}.json", {"textures": {**textures, "particle": "#" + first}, "elements": elements})
+        write_json(f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"lightborn:item/{name}"}})
+
+    def zigzag(angles, thick, tex, x0=8.0, y0=0.0, height=16.0):
+        """A jagged line of thin boxes, each tilted about z at its foot (model boxes tilt only by 22.5 or 45 degrees),
+        foot to tip, so the strokes join into one crooked bolt. Returns the pieces and every joint."""
+        length = height / sum(math.cos(math.radians(a)) for a in angles)
+        pieces, joints, x, y = [], [], x0, y0
+        for a in angles:
+            pieces.append(([x - thick / 2, y, 8 - thick / 2], [x + thick / 2, y + length, 8 + thick / 2], tex,
+                           {"origin": [x, y, 8], "axis": "z", "angle": a}))
+            x, y = x - length * math.sin(math.radians(a)), y + length * math.cos(math.radians(a))
+            joints.append((x, y))
+        return pieces, joints
+
+    # Lightning glows: textures of their own, near pure light (vanilla white concrete reads grey).
+    for name, (r0, g0, b0) in (("bolt_white", (250, 250, 255)), ("bolt_violet", (214, 160, 255)),
+                               ("bolt_blue", (130, 215, 255))):
+        img = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                k = ((x * 7 + y * 13) % 5) * 1.5
+                img.putpixel((x, y), (min(255, int(r0 + k)), min(255, int(g0 + k)), min(255, int(b0 + k)), 255))
+        save(img, f"textures/item/{name}.png")
+
+    # Thunderpeal's arc: a violet-white crackle that leaps sideways, with violet forks off two joints.
+    core, joints = zigzag([45, -45, 45, -45, 45, -45, 45], 1.1, "core")
+    arc = core
+    for (jx, jy), a in ((joints[1], 45), (joints[4], -45)):
+        fork, _ = zigzag([a, -a / 2], 1.0, "fork", jx, jy, 3.5)
+        arc += fork
+    shape("thunderpeal_arc", {"core": "lightborn:item/bolt_white", "fork": "lightborn:item/bolt_violet"}, arc)
+
+    # Stormcloud: a heavy, lumpy storm head of wool, black beneath, grey through, a few lit grey bumps on top.
+    head = [([0, 3, 1], [16, 6, 15], "black"), ([2, 1.5, 3], [14, 3, 13], "black"), ([-2, 4, 4], [3, 7, 11], "black"),
+            ([13, 4, 3], [18, 7, 12], "black"),
+            ([1, 6, 2], [9, 10, 10], "grey"), ([7, 6, 4], [15, 11, 13], "grey"), ([3, 6, 9], [11, 10.5, 16], "grey"),
+            ([-1, 5.5, 0], [5, 9, 6], "grey"), ([11, 5.5, -1], [16, 9.5, 5], "grey"),
+            ([4, 10, 4], [11, 13.5, 11], "grey"), ([8, 10.5, 7], [13, 14, 12], "lit"), ([2, 9.5, 2], [6, 12, 6], "lit"),
+            ([5.5, 13, 5.5], [9.5, 15.5, 9.5], "lit")]
+    shape("stormcloud_head", {"black": "minecraft:block/black_wool", "grey": "minecraft:block/gray_wool",
+                              "lit": "minecraft:block/light_gray_wool"}, head)
+    # Its bolt: a white-hot jagged spine with electric-blue branches.
+    spine, joints = zigzag([-22.5, 45, -45, 45, -45, 22.5, -45, 45], 1.2, "core")
+    bolt = spine
+    for (jx, jy), a in ((joints[2], -45), (joints[5], 45), (joints[6], -22.5)):
+        branch, _ = zigzag([a, -a, a], .9, "glow", jx, jy, 3.0)
+        bolt += branch
+    shape("stormcloud_bolt", {"core": "lightborn:item/bolt_white", "glow": "lightborn:item/bolt_blue"},
+          bolt)
+
+    # Worldroot: a twisting trunk that tapers to a point, with spurs at its foot.
+    shape("worldroot_root", {"bark": "minecraft:block/mangrove_log", "earth": "minecraft:block/rooted_dirt"}, [
+        ([3.5, 0, 3.5], [12.5, 2, 12.5], "earth"), ([4, 0, 4], [12, 4, 12], "bark"), ([4.6, 4, 5], [11.6, 7, 11.8], "bark"),
+        ([5.8, 7, 5.2], [11, 10, 10.8], "bark"), ([6.4, 10, 6.6], [10.4, 12.6, 10.2], "bark"),
+        ([7, 12.6, 7.2], [9.6, 14.6, 9.6], "bark"), ([7.7, 14.6, 7.6], [8.9, 16, 8.8], "bark"),
+        ([0.5, 0, 6], [4, 2.6, 9.5], "bark"), ([12, 0.5, 5], [15.5, 3, 8.5], "bark"), ([6, 0, 12], [9.5, 2.2, 15.5], "bark"),
+        ([2, 1.5, 2], [5, 4.5, 5], "bark"), ([10.5, 2, 10.5], [13, 5, 13], "bark")])
+
+    # Sinkhole: a round black pit with a broken earth rim and cracks running out of it.
+    pit = Image.new("RGBA", (128, 128))
+    for y in range(128):
+        for x in range(128):
+            dx, dy = (x - 63.5) / 62, (y - 63.5) / 62
+            a, r = math.atan2(dy, dx), math.hypot(dx, dy)
+            edge = .93 + .05 * math.sin(a * 7 + 1.3) + .03 * math.sin(a * 19)
+            if r > edge:
+                crack = max(0, math.cos(a * 9 + .7)) ** 40
+                if r < 1 and crack > .5:
+                    pit.putpixel((x, y), (40, 26, 16, int(200 * crack * (1 - (r - edge) * 8))))
+                continue
+            grain = (math.sin(x * 1.7 + y * .9) + math.sin(x * .6 - y * 1.9)) * 6
+            if r < .52:
+                shade = int(6 + 10 * r + grain * .3)
+                pit.putpixel((x, y), (shade, max(0, shade - 3), max(0, shade - 5), 255))
+            else:
+                k = (r - .52) / (edge - .52)
+                lip = max(0, 1 - abs(k - .82) * 6)
+                col = (int(34 + 60 * k + 40 * lip + grain), int(22 + 38 * k + 26 * lip + grain * .7),
+                       int(12 + 20 * k + 12 * lip + grain * .4))
+                pit.putpixel((x, y), (*[max(0, min(255, c)) for c in col], 255))
+    save(pit, "textures/item/sinkhole_pit.png")
+    item_model("sinkhole_pit", "minecraft:item/generated")
+
+    # Thunderpeal: rings of sound made visible, thin bright bands with crackling ticks, open in the middle.
+    wave = Image.new("RGBA", (128, 128))
+    for y in range(128):
+        for x in range(128):
+            dx, dy = (x - 63.5) / 62, (y - 63.5) / 62
+            a, r = math.atan2(dy, dx), math.hypot(dx, dy)
+            if r > 1 or r < .55:
+                continue
+            band = max(0, 1 - abs(r - .97) * 40) + .55 * max(0, 1 - abs(r - .86) * 45) + .3 * max(0, 1 - abs(r - .74) * 50)
+            ticks = max(0, math.cos(a * 48)) ** 30 * max(0, 1 - abs(r - .93) * 14)
+            alpha = min(250, int((band + ticks) * 255))
+            if alpha < 8:
+                continue
+            wave.putpixel((x, y), (min(255, 200 + int(55 * band)), min(255, 190 + int(40 * band)), 255, alpha))
+    save(wave, "textures/item/thunderpeal_wave.png")
+    item_model("thunderpeal_wave", "minecraft:item/generated")
 
 
 def main():
@@ -1705,6 +1936,8 @@ def main():
         tome_models(f"tome_{spell}")
     spell_effects()
     guanyin_models()
+    spectacle_models()
+    refill_models()
     frost_and_ember_projectiles()
     light_chest()
     tree_wood()

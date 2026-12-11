@@ -155,6 +155,46 @@ public final class SpellKit {
         return track(level, display, at);
     }
 
+    /** A real block drawn as a spell display at {@code at}; pose it with {@link #centred}. */
+    static Display.BlockDisplay effectBlock(ServerLevel level, Vec3 at, BlockState state) {
+        var display = EntityTypes.BLOCK_DISPLAY.create(level, EntitySpawnReason.COMMAND);
+        if (display == null) return null;
+        display.setBlockState(state);
+        return track(level, display, at);
+    }
+
+    /**
+     * Poses an item display so its model (16 units tall) grows out of the entity's position along {@code turn}'s up,
+     * {@code width} wide and {@code height} tall: a root, a pillar, a bolt. Item models draw about their centre, so the
+     * model is lifted half its height along that axis.
+     */
+    static void poseFromBase(Display.ItemDisplay d, Quaternionf turn, float width, float height, int interpolate) {
+        if (d == null) return;
+        Vector3f lift = turn.transform(new Vector3f(0, height / 2, 0));
+        d.setTransformation(new Transformation(lift, turn, new Vector3f(width, height, width), new Quaternionf()));
+        d.setTransformationInterpolationDelay(0);
+        // A pose with no interpolation time never reaches the client after the spawn tick, so at least one tick.
+        d.setTransformationInterpolationDuration(Math.max(1, interpolate));
+    }
+
+    /** Stretches an item display's model from {@code a} to {@code b}, spun {@code spin} radians about that line. */
+    static void span(Display.ItemDisplay d, Vec3 a, Vec3 b, float width, float spin) {
+        if (d == null) return;
+        Vec3 dir = b.subtract(a);
+        float len = (float) dir.length();
+        if (len < 1e-3) return;
+        d.setPos(a.x, a.y, a.z);
+        var turn = new Quaternionf()
+                .rotationTo(0, 1, 0, (float) (dir.x / len), (float) (dir.y / len), (float) (dir.z / len))
+                .rotateY(spin);
+        poseFromBase(d, turn, width, len, 0);
+    }
+
+    /** Takes a spell display away after {@code ticks}. */
+    static void dropLater(Display d, int ticks) {
+        if (d != null) Scheduler.later(ticks, () -> drop(d));
+    }
+
     static void poseItem(Display.ItemDisplay display, Quaternionf turn, float x, float y, float z) {
         display.setTransformation(new Transformation(new Vector3f(), turn, new Vector3f(x, y, z), new Quaternionf()));
         display.setTransformationInterpolationDelay(0);

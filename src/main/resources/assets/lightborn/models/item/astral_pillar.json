@@ -1,0 +1,75 @@
+{
+  "textures": {
+    "sheath": "lightborn:item/astral_beam",
+    "core": "lightborn:item/bolt_white",
+    "particle": "#sheath"
+  },
+  "elements": [
+    {
+      "from": [
+        6.2,
+        0,
+        6.2
+      ],
+      "to": [
+        9.8,
+        16,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#core"
+        },
+        "east": {
+          "texture": "#core"
+        },
+        "south": {
+          "texture": "#core"
+        },
+        "west": {
+          "texture": "#core"
+        },
+        "up": {
+          "texture": "#core"
+        },
+        "down": {
+          "texture": "#core"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sheath"
+        },
+        "east": {
+          "texture": "#sheath"
+        },
+        "south": {
+          "texture": "#sheath"
+        },
+        "west": {
+          "texture": "#sheath"
+        },
+        "up": {
+          "texture": "#sheath"
+        },
+        "down": {
+          "texture": "#sheath"
+        }
+      },
+      "shade": false
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import static lightborn.Spells.hit;
 import static lightborn.Spells.lookTarget;
 import static lightborn.Spells.sound;
 
+import com.mojang.math.Transformation;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -50,6 +51,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * Storm spells: lightning, wind and water. Chain Lightning, Ball Lightning, Tempest, Cyclone and Water Splash.
@@ -1043,7 +1045,8 @@ public final class StormSpells {
         boolean charge = SpellUpgrades.perk(p, s, "Static Charge"),
                 rolling = SpellUpgrades.perk(p, s, "Rolling Thunder");
         var cast = CastContext.current();
-        for (LivingEntity e : Perks.nearestMonsters(p, null, p.position(), r, 32)) {
+        List<LivingEntity> struck = Perks.nearestMonsters(p, null, p.position(), r, 32);
+        for (LivingEntity e : struck) {
             Spells.hit(p, e, dmg, s);
             SpellKit.throwFrom(e, p.position(), 1.1, .35);
             SpellKit.daze(e, p, dazed);
@@ -1052,31 +1055,96 @@ public final class StormSpells {
                     if (e.isAlive()) Spells.hit(p, e, dmg * .5, s, cast);
                 });
         }
-        clap(p, level, p.position(), r);
+        clap(p, level, p.position(), r, struck);
         if (rolling)
             Scheduler.later(20, () -> {
                 if (!p.isAlive()) return;
-                for (LivingEntity e : Perks.nearestMonsters(p, null, p.position(), r, 32))
-                    Spells.hit(p, e, dmg * .5, s, cast);
-                clap(p, level, p.position(), r);
+                List<LivingEntity> again = Perks.nearestMonsters(p, null, p.position(), r, 32);
+                for (LivingEntity e : again) Spells.hit(p, e, dmg * .5, s, cast);
+                clap(p, level, p.position(), r, again);
             });
         if (SpellUpgrades.perk(p, s, "Thunder Ward")) p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 80, 0));
         if (SpellUpgrades.perk(p, s, "Shock Step")) p.addEffect(new MobEffectInstance(MobEffects.SPEED, 60, 1));
         return true;
     }
 
-    private static void clap(ServerPlayer p, ServerLevel level, Vec3 at, double r) {
+    /**
+     * The peal made visible (owner, 2026-12-11: "I hear thunder, I don't see it"): two rings of sound race out over
+     * the ground from your feet, a crown of standing arcs crackles up where the first ring stops, and a jagged arc
+     * leaps from the wave front into every monster struck.
+     */
+    private static void clap(ServerPlayer p, ServerLevel level, Vec3 at, double r, List<LivingEntity> struck) {
         // The burst at the caster's body goes to everyone else: in his own view it would fill the screen.
         for (ServerPlayer viewer : level.players())
             if (viewer != p)
                 level.sendParticles(viewer, ParticleTypes.EXPLOSION, false, false, at.x, at.y + 1, at.z, 1, 0, 0, 0, 0);
-        for (int i = 0; i < 36; i++) {
-            double a = i * Math.PI * 2 / 36, c = Math.cos(a), sn = Math.sin(a);
-            level.sendParticles(
-                    ParticleTypes.ELECTRIC_SPARK, at.x + c * r, at.y + .3, at.z + sn * r, 2, .1, .2, .1, .05);
-            level.sendParticles(
-                    ParticleTypes.CLOUD, at.x + c * r * .85, at.y + .2, at.z + sn * r * .85, 1, 0, 0, 0, .05);
+        Quaternionf flat = new Quaternionf().rotationX((float) (-Math.PI / 2));
+        for (int ring = 0; ring < 2; ring++) {
+            int delay = ring * 4;
+            float reach = (float) (r * (ring == 0 ? 2.1 : 1.6));
+            Scheduler.later(delay, () -> {
+                var wave = effectItem(level, at.add(0, .08 + delay * .01, 0), Items.AMETHYST_SHARD, "thunderpeal_wave");
+                if (wave == null) return;
+                poseItem(wave, flat, 1.2f, 1.2f, .02f);
+                for (int i = 1; i <= 7; i++) {
+                    float grow = 1.2f + (reach - 1.2f) * (1 - (1 - i / 7f) * (1 - i / 7f));
+                    Scheduler.later(i, () -> {
+                        if (wave.isRemoved()) return;
+                        wave.setTransformation(new Transformation(
+                                new Vector3f(), flat, new Vector3f(grow, grow, .02f), new Quaternionf()));
+                        wave.setTransformationInterpolationDelay(0);
+                        wave.setTransformationInterpolationDuration(1);
+                    });
+                }
+                dropLater(wave, 10);
+            });
         }
+        // The crown: eight arcs standing round the edge, each flickering on its own.
+        var rng = level.getRandom();
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4 + rng.nextDouble() * .3;
+            Vec3 foot = at.add(Math.cos(a) * r, 0, Math.sin(a) * r);
+            Scheduler.later(5, () -> {
+                var arc = effectItem(level, foot, Items.AMETHYST_SHARD, "thunderpeal_arc");
+                if (arc == null) return;
+                poseFromBase(arc, new Quaternionf(), 2.4f, 3.4f, 1);
+                for (int k = 0; k < 6; k++) {
+                    int tick = k;
+                    Scheduler.later(tick, () -> {
+                        if (arc.isRemoved()) return;
+                        float h = 2.2f + (float) rng.nextDouble() * 1.6f - tick * .2f;
+                        poseFromBase(
+                                arc,
+                                new Quaternionf().rotationY((float) (rng.nextDouble() * Math.PI * 2)),
+                                h * .9f,
+                                h,
+                                0);
+                    });
+                }
+                dropLater(arc, 6);
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, foot.x, foot.y + 1.2, foot.z, 8, .25, .9, .25, .08);
+            });
+        }
+        // An arc leaps from the wave front into each monster.
+        for (LivingEntity e : struck) {
+            Vec3 toward = e.position().subtract(at).multiply(1, 0, 1);
+            if (toward.lengthSqr() < 1e-4) continue;
+            Vec3 from = at.add(toward.normalize().scale(Math.min(2.5, toward.length() * .5)))
+                    .add(0, .2, 0);
+            var leap = effectItem(level, from, Items.AMETHYST_SHARD, "thunderpeal_arc");
+            span(leap, from, chest(e), (float) from.distanceTo(chest(e)) * .55f, 0);
+            for (int k = 0; k < 4; k++) {
+                int tick = k;
+                Scheduler.later(tick, () -> {
+                    if (leap != null && !leap.isRemoved() && e.isAlive())
+                        span(leap, from, chest(e), (float) from.distanceTo(chest(e)) * (.55f - tick * .1f), (float)
+                                (rng.nextDouble() * Math.PI * 2));
+                });
+            }
+            dropLater(leap, 4);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, chest(e).x, chest(e).y, chest(e).z, 14, .3, .4, .3, .2);
+        }
+        level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + .3, at.z, 40, r * .5, .1, r * .5, .12);
         SpellKit.sound(level, at, SoundEvents.LIGHTNING_BOLT_THUNDER, .8f, 1.7f);
         SpellKit.sound(level, at, SoundEvents.LIGHTNING_BOLT_IMPACT, 1f, .8f);
     }
@@ -1091,8 +1159,16 @@ public final class StormSpells {
         final double dmg;
         final int life, every;
         final boolean soak, fork, wander;
+        /** The storm head: three dark puffs that churn over the target (owner, 2026-12-11: a thunder cloud is dark). */
+        final List<Display.ItemDisplay> heads = new ArrayList<>();
+
         LivingEntity target;
         int age, jumps;
+
+        void drop() {
+            heads.forEach(SpellKit::drop);
+            heads.clear();
+        }
 
         Stormcloud(ServerPlayer owner, LivingEntity target, double dmg) {
             this.owner = owner;
@@ -1113,7 +1189,10 @@ public final class StormSpells {
             SpellKit.say(p, "Look at a creature to call the cloud over it");
             return false;
         }
-        CLOUDS.add(new Stormcloud(p, t, dmg));
+        var cloud = new Stormcloud(p, t, dmg);
+        Vec3 top = cloudTop(t);
+        for (int i = 0; i < 5; i++) cloud.heads.add(effectItem(level, top, Items.AMETHYST_SHARD, "stormcloud_head"));
+        CLOUDS.add(cloud);
         SpellKit.sound(level, t.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, .5f, 1.3f);
         return true;
     }
@@ -1123,6 +1202,7 @@ public final class StormSpells {
             Stormcloud c = it.next();
             c.age++;
             if (!c.owner.isAlive() || c.age > c.life) {
+                c.drop();
                 it.remove();
                 continue;
             }
@@ -1133,29 +1213,71 @@ public final class StormSpells {
                                 .orElse(null)
                         : null;
                 if (next == null) {
+                    c.drop();
                     it.remove();
                     continue;
                 }
                 c.target = next;
                 c.jumps++;
             }
-            Vec3 top = c.target.position().add(0, c.target.getBbHeight() + 2.2, 0);
+            Vec3 top = cloudTop(c.target);
+            // The head swells in over its first half second, then churns: each puff turns its own way.
+            float grow = Math.min(1, c.age / 10f);
+            for (int i = 0; i < c.heads.size(); i++) {
+                var head = c.heads.get(i);
+                if (head == null) continue;
+                double a = i * Math.PI * 2 / 4 + c.age * .03, out = i == 0 ? 0 : 1.6;
+                head.setPos(
+                        top.x + Math.cos(a) * out * grow,
+                        top.y + (i == 0 ? .5 : (i % 2) * .3),
+                        top.z + Math.sin(a) * out * grow);
+                float w = (i == 0 ? 3.6f : 2.4f + (i % 3) * .5f) * grow;
+                poseItem(
+                        head,
+                        new Quaternionf().rotationY(c.age * (.02f + i * .015f) * (i % 2 == 0 ? 1 : -1)),
+                        w,
+                        w * .8f,
+                        w);
+            }
             if (c.age % 2 == 0) {
-                c.level.sendParticles(ParticleTypes.CLOUD, top.x, top.y, top.z, 5, .7, .15, .7, 0);
-                c.level.sendParticles(ParticleTypes.FALLING_WATER, top.x, top.y - .2, top.z, 2, .6, 0, .6, 0);
+                c.level.sendParticles(ParticleTypes.FALLING_WATER, top.x, top.y - .9, top.z, 6, 1.3, 0, 1.3, 0);
+                c.level.sendParticles(ParticleTypes.LARGE_SMOKE, top.x, top.y + .3, top.z, 2, 1.4, .2, 1.4, .005);
             }
             if (c.age % c.every != 0) continue;
             Spells.hit(c.owner, c.target, c.dmg, Spell.STORMCLOUD, c.cast);
-            SpellKit.line(c.level, top, SpellKit.chest(c.target), ParticleTypes.ELECTRIC_SPARK, .3);
+            strikeFromCloud(c.level, top, c.target);
             SpellKit.sound(c.level, top, SoundEvents.LIGHTNING_BOLT_IMPACT, .6f, 1.4f);
             if (c.soak && c.target.isAlive())
                 c.target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 0), c.owner);
             if (c.fork)
                 for (LivingEntity n : Perks.nearestMonsters(c.owner, c.target, c.target.position(), 4, 1)) {
                     Spells.hit(c.owner, n, c.dmg * .5, Spell.STORMCLOUD, c.cast);
-                    SpellKit.line(c.level, top, SpellKit.chest(n), ParticleTypes.ELECTRIC_SPARK, .3);
+                    strikeFromCloud(c.level, top, n);
                 }
         }
+    }
+
+    private static Vec3 cloudTop(LivingEntity target) {
+        return target.position().add(0, target.getBbHeight() + 3.2, 0);
+    }
+
+    /** The cloud's own forked bolt, white-hot to the feet, flickering three ticks, with a flash where it lands. */
+    private static void strikeFromCloud(ServerLevel level, Vec3 top, LivingEntity e) {
+        Vec3 from = top.add(0, -.8, 0), to = e.position();
+        var bolt = effectItem(level, from, Items.AMETHYST_SHARD, "stormcloud_bolt");
+        var rng = level.getRandom();
+        span(bolt, from, to, (float) from.distanceTo(to), 0);
+        for (int k = 0; k < 6; k++) {
+            int tick = k;
+            Scheduler.later(tick, () -> {
+                if (bolt != null && !bolt.isRemoved())
+                    span(bolt, from, to, (float) from.distanceTo(to) * (tick % 2 == 0 ? 1f : .8f), (float)
+                            (rng.nextDouble() * Math.PI * 2));
+            });
+        }
+        dropLater(bolt, 6);
+        level.sendParticles(ParticleTypes.END_ROD, to.x, to.y + .2, to.z, 18, .3, .1, .3, .15);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, to.x, to.y + .5, to.z, 16, .4, .5, .4, .2);
     }
 
     static final List<Tide> TIDES = new ArrayList<>();

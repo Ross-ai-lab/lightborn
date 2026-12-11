@@ -160,6 +160,7 @@ public class VisualTest implements FabricClientGameTest {
             "gravity_well",
             "five_new_tomes",
             "new_spells",
+            "spell_audit",
             "frostbolt_fusillade",
             "poor_mans_rose",
             "guanyin",
@@ -1783,13 +1784,17 @@ public class VisualTest implements FabricClientGameTest {
                 record Shot(Spell spell, String file, float pitch, int ticks, int mobs, double ahead) {}
                 for (var s : List.of(
                         new Shot(Spell.WINTERS_BREATH, "winters_breath", 0f, 3, 3, 5),
-                        new Shot(Spell.THUNDERPEAL, "thunderpeal", 12f, 2, 3, 3),
-                        new Shot(Spell.STORMCLOUD, "stormcloud", 0f, 21, 1, 8),
+                        new Shot(Spell.THUNDERPEAL, "thunderpeal", 20f, 7, 3, 3),
+                        new Shot(Spell.STORMCLOUD, "stormcloud", 0f, 22, 1, 12),
                         new Shot(Spell.TIDAL_WAVE, "tidal_wave", 8f, 9, 3, 9),
                         new Shot(Spell.SINKHOLE, "sinkhole", 13f, 20, 3, 7),
                         new Shot(Spell.WORLDROOT, "worldroot", -5f, 7, 3, 9),
                         new Shot(Spell.CINDERSEED, "cinderseed", 0f, 61, 3, 8),
-                        new Shot(Spell.OVERFLOW, "overflow", 0f, 2, 3, 8))) {
+                        new Shot(Spell.OVERFLOW, "overflow", 0f, 2, 3, 8),
+                        new Shot(Spell.RIMEWYRM, "rimewyrm_flight", 0f, 9, 3, 12),
+                        new Shot(Spell.RIMEWYRM, "rimewyrm_coil", 0f, 26, 3, 9),
+                        new Shot(Spell.ASTRAL_SIGIL, "astral_sigil_gather", 8f, 14, 3, 10),
+                        new Shot(Spell.ASTRAL_SIGIL, "astral_sigil_pillar", 0f, 27, 3, 12))) {
                     fresh(ctx, sp, 18000, true);
                     // No natural night spawns: one became a wild boss (the Weaver) mid-scene and webbed later frames.
                     sp.getServer().runOnServer(server -> {
@@ -1815,6 +1820,39 @@ public class VisualTest implements FabricClientGameTest {
                         mc.gui.toastManager().clear();
                     });
                     ctx.takeScreenshot("lightborn_new_" + s.file());
+                }
+            }
+
+            // Every attack spell mid-cast, one frame each (2026-12-11): the visual audit, so a spell whose whole show
+            // is
+            // a few pixels on a monster is found by eye. Run alone: -Shots spell_audit.
+            if (scene("spell_audit")) {
+                for (Spell spell : Spell.values()) {
+                    if (spell.kind != Spell.Kind.ATTACK || spell == Spell.GUANYIN) continue;
+                    fresh(ctx, sp, 18000, true);
+                    sp.getServer().runOnServer(server -> {
+                        lightborn.SpellSchools.clear();
+                        var level = server.overworld();
+                        level.getGameRules().set(GameRules.SPAWN_MOBS, false, server);
+                        var strays = new java.util.ArrayList<net.minecraft.world.entity.Entity>();
+                        for (var e : level.getAllEntities())
+                            if (e instanceof net.minecraft.world.entity.monster.Enemy && e instanceof Mob)
+                                strays.add(e);
+                        strays.forEach(net.minecraft.world.entity.Entity::discard);
+                    });
+                    lineUp(
+                            sp,
+                            java.util.Collections.<EntityType<? extends Mob>>nCopies(3, EntityTypes.HUSK),
+                            (i, pl) -> pl.position().add(8 + (i % 2) * 1.5, 0, (i - 1) * 2.0));
+                    ctx.getInput().lookAt(-90f, 4f);
+                    ctx.waitTicks(4);
+                    castGreater(sp, spell);
+                    ctx.waitTicks(8);
+                    ctx.runOnClient(mc -> {
+                        mc.gui.hud.getChat().clearMessages(false);
+                        mc.gui.toastManager().clear();
+                    });
+                    ctx.takeScreenshot("lightborn_audit_" + spell.name().toLowerCase(java.util.Locale.ROOT));
                 }
             }
 

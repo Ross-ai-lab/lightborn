@@ -80,6 +80,7 @@ public final class ArcaneSpells {
             case WELLSPRING -> freedom(level, p);
             case TIME_STOP -> timeStop(level, p);
             case OVERFLOW -> overflow(level, p, dmg);
+            case ASTRAL_SIGIL -> astralSigil(level, p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not an arcane spell");
         };
     }
@@ -93,6 +94,7 @@ public final class ArcaneSpells {
         tickTwins();
         tickFreedom();
         tickHeld();
+        tickSigils();
     }
 
     static void clear() {
@@ -105,6 +107,8 @@ public final class ArcaneSpells {
         FREEDOMS.clear();
         new ArrayList<>(HELD.keySet()).forEach(ArcaneSpells::release);
         HELD.clear();
+        SIGILS.forEach(Sigil::drop);
+        SIGILS.clear();
     }
 
     /** How many of each effect are running, for the self-test. */
@@ -1141,6 +1145,181 @@ public final class ArcaneSpells {
             }
             if (e.level() instanceof ServerLevel level)
                 level.sendParticles(ParticleTypes.CRIT, e.getX(), chest(e).y, e.getZ(), 14, .3, .4, .3, .3);
+        }
+    }
+
+    // ---------------------------------------------------------------- Astral Sigil (2026-12-11)
+
+    static final List<Sigil> SIGILS = new ArrayList<>();
+    /** The sigil gathers this long, then the pillar strikes every PULSE ticks, PULSES times. */
+    static final int SIGIL_GATHER = 22, SIGIL_PULSE = 4, SIGIL_PULSES = 5;
+
+    static final double SIGIL_HEIGHT = 7.5;
+
+    /**
+     * A magic circle in the old anime sense: a runic ring on the ground and a smaller one in the sky turn against each
+     * other while the ground ring binds what stands in it; then a pillar of starlight crashes from sky to ground and
+     * pulses, and the circles fold away.
+     */
+    static final class Sigil {
+        final ServerPlayer owner;
+        final ServerLevel level;
+        final CastContext.Cast cast = CastContext.current();
+        final Vec3 at;
+        final double r, dmg;
+        final boolean bind, tithe, collapse;
+        Display.ItemDisplay ground, sky, pillar;
+        int age;
+
+        Sigil(ServerPlayer owner, Vec3 at, double dmg) {
+            this.owner = owner;
+            this.level = owner.level();
+            this.at = at;
+            this.dmg = dmg;
+            r = SpellUpgrades.scale(Spell.ASTRAL_SIGIL, AREA, 4);
+            bind = SpellUpgrades.perk(owner, Spell.ASTRAL_SIGIL, "Binding Runes");
+            tithe = SpellUpgrades.perk(owner, Spell.ASTRAL_SIGIL, "Starlight Tithe");
+            collapse = SpellUpgrades.perk(owner, Spell.ASTRAL_SIGIL, "Collapsing Sigil");
+        }
+
+        void drop() {
+            SpellKit.drop(ground);
+            SpellKit.drop(sky);
+            SpellKit.drop(pillar);
+        }
+    }
+
+    static boolean astralSigil(ServerLevel level, ServerPlayer p, double dmg) {
+        double reach = SpellUpgrades.scale(Spell.ASTRAL_SIGIL, REACH, 28);
+        LivingEntity t = Spells.lookTarget(p, reach);
+        Vec3 at = t != null ? t.position() : SpellKit.groundAim(p, reach);
+        if (at == null) {
+            SpellKit.say(p, "Look at a monster or the ground for the sigil");
+            return false;
+        }
+        var s = new Sigil(p, at, dmg);
+        var rune = net.minecraft.world.item.Items.AMETHYST_SHARD;
+        s.ground = SpellKit.effectItem(level, at.add(0, .07, 0), rune, "astral_sigil_ground");
+        s.sky = SpellKit.effectItem(level, at.add(0, SIGIL_HEIGHT, 0), rune, "astral_sigil_sky");
+        poseSigil(s);
+        SIGILS.add(s);
+        if (t != null && SpellUpgrades.perk(p, Spell.ASTRAL_SIGIL, "Twin Pillars")) {
+            LivingEntity other = Perks.nearestMonsters(p, t, t.position(), 16, 1).stream()
+                    .findFirst()
+                    .orElse(null);
+            if (other != null) {
+                var twin = new Sigil(p, other.position(), dmg * .5);
+                twin.ground = SpellKit.effectItem(level, twin.at.add(0, .07, 0), rune, "astral_sigil_ground");
+                twin.sky = SpellKit.effectItem(level, twin.at.add(0, SIGIL_HEIGHT, 0), rune, "astral_sigil_sky");
+                poseSigil(twin);
+                SIGILS.add(twin);
+            }
+        }
+        sound(level, at, SoundEvents.BEACON_ACTIVATE, 1.2f, 1.4f);
+        sound(level, at, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.5f, .6f);
+        return true;
+    }
+
+    private static void poseSigil(Sigil s) {
+        int end = SIGIL_GATHER + SIGIL_PULSE * SIGIL_PULSES;
+        // Unfold over the first 8 ticks, fold away over the last 6.
+        float open = Math.min(1, s.age / 8f) * Math.min(1, Math.max(0, (end + 6 - s.age) / 6f));
+        float wide = (float) (s.r * 2.3) * open, small = (float) (s.r * 1.5) * open;
+        if (s.ground != null)
+            SpellKit.poseItem(
+                    s.ground,
+                    new Quaternionf().rotationY(s.age * .05f).rotateX((float) (-Math.PI / 2)),
+                    wide,
+                    wide,
+                    .02f);
+        if (s.sky != null)
+            SpellKit.poseItem(
+                    s.sky,
+                    new Quaternionf().rotationY(-s.age * .08f).rotateX((float) (Math.PI / 2)),
+                    small,
+                    small,
+                    .02f);
+    }
+
+    static void tickSigils() {
+        for (Iterator<Sigil> it = SIGILS.iterator(); it.hasNext(); ) {
+            Sigil s = it.next();
+            s.age++;
+            if (!s.owner.isAlive()) {
+                s.drop();
+                it.remove();
+                continue;
+            }
+            poseSigil(s);
+            int end = SIGIL_GATHER + SIGIL_PULSE * SIGIL_PULSES;
+            if (s.age < SIGIL_GATHER) {
+                // The runes bind: monsters in the ground circle are slowed (held, with Binding Runes).
+                if (s.age % 5 == 0)
+                    for (LivingEntity e : Perks.nearestMonsters(s.owner, null, s.at, s.r, 32))
+                        if (s.bind) Perks.root(e, s.owner, 8);
+                        else e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 8, 2), s.owner);
+                if (s.age % 2 == 0)
+                    s.level.sendParticles(
+                            ParticleTypes.REVERSE_PORTAL, s.at.x, s.at.y + .3, s.at.z, 10, s.r * .5, .1, s.r * .5, .04);
+            } else if (s.age == SIGIL_GATHER) {
+                s.pillar = SpellKit.effectItem(
+                        s.level,
+                        s.at.add(0, SIGIL_HEIGHT, 0),
+                        net.minecraft.world.item.Items.AMETHYST_SHARD,
+                        "astral_pillar");
+                // The pillar crashes down from the sky circle: it grows downward from there in two ticks.
+                SpellKit.poseFromBase(s.pillar, new Quaternionf().rotationX((float) Math.PI), .4f, 1f, 1);
+                Display.ItemDisplay pillar = s.pillar;
+                float w = (float) (s.r * 1.1);
+                Scheduler.later(
+                        1,
+                        () -> SpellKit.poseFromBase(
+                                pillar, new Quaternionf().rotationX((float) Math.PI), w, (float) SIGIL_HEIGHT, 2));
+                sound(s.level, s.at, SoundEvents.GENERIC_EXPLODE.value(), 1f, 1.5f);
+                sound(s.level, s.at, SoundEvents.BEACON_POWER_SELECT, 1.5f, .7f);
+            }
+            if (s.age > SIGIL_GATHER && s.age <= end && (s.age - SIGIL_GATHER) % SIGIL_PULSE == 0) {
+                int hits = 0;
+                for (LivingEntity e : Perks.nearestMonsters(s.owner, null, s.at, s.r, 32)) {
+                    Spells.hit(s.owner, e, s.dmg, Spell.ASTRAL_SIGIL, s.cast);
+                    hits++;
+                }
+                if (s.tithe) Perks.mana(s.owner, hits);
+                // Each pulse the pillar swells and settles.
+                float w = (float) (s.r * 1.1);
+                if (s.pillar != null) {
+                    var pillar = s.pillar;
+                    SpellKit.poseFromBase(
+                            pillar, new Quaternionf().rotationX((float) Math.PI), w * 1.25f, (float) SIGIL_HEIGHT, 1);
+                    Scheduler.later(
+                            2,
+                            () -> SpellKit.poseFromBase(
+                                    pillar, new Quaternionf().rotationX((float) Math.PI), w, (float) SIGIL_HEIGHT, 2));
+                }
+                s.level.sendParticles(
+                        ParticleTypes.END_ROD, s.at.x, s.at.y + .4, s.at.z, 30, s.r * .45, .2, s.r * .45, .12);
+                sound(s.level, s.at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.5f, .8f + .1f * (s.age - SIGIL_GATHER) / 4);
+            }
+            if (s.age == end + 1) {
+                if (s.collapse)
+                    for (LivingEntity e : Perks.nearestMonsters(s.owner, null, s.at, s.r + 2, 32))
+                        if (!SpellKit.mighty(e))
+                            SpellKit.push(
+                                    e,
+                                    s.at.subtract(e.position())
+                                            .multiply(.35, 0, .35)
+                                            .add(0, .25, 0));
+                if (s.pillar != null) {
+                    SpellKit.poseFromBase(
+                            s.pillar, new Quaternionf().rotationX((float) Math.PI), .1f, (float) SIGIL_HEIGHT, 3);
+                    SpellKit.dropLater(s.pillar, 4);
+                    s.pillar = null;
+                }
+            }
+            if (s.age > end + 6) {
+                s.drop();
+                it.remove();
+            }
         }
     }
 

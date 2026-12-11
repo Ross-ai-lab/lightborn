@@ -53,7 +53,8 @@ public final class SpellSchools {
                     TWINCAST,
                     WELLSPRING,
                     TIME_STOP,
-                    OVERFLOW -> School.ARCANE;
+                    OVERFLOW,
+                    ASTRAL_SIGIL -> School.ARCANE;
             case FIREBALL, METEOR, EMBERWALK, FLAME_WALL, EMBER_FUSILLADE, POOR_MANS_ROSE, CINDERSEED -> School.FIRE;
             case CHAIN_LIGHTNING,
                     BALL_LIGHTNING,
@@ -65,8 +66,15 @@ public final class SpellSchools {
                     THUNDERPEAL,
                     STORMCLOUD,
                     TIDAL_WAVE -> School.STORM;
-            case FROST_NOVA, BLIZZARD, SENTINEL, FROSTWALK, FROST_BOMB, EYE_OF_WINTER, FROSTBOLT, WINTERS_BREATH ->
-                School.FROST;
+            case FROST_NOVA,
+                    BLIZZARD,
+                    SENTINEL,
+                    FROSTWALK,
+                    FROST_BOMB,
+                    EYE_OF_WINTER,
+                    FROSTBOLT,
+                    WINTERS_BREATH,
+                    RIMEWYRM -> School.FROST;
             case STONESKIN,
                     STONE_WALL,
                     EARTHSHATTER,

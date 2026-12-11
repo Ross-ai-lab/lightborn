@@ -65,6 +65,7 @@ public final class FrostSpells {
             case SENTINEL -> sentinel(level, p, dmg);
             case FROSTWALK -> frostwalk(level, p);
             case WINTERS_BREATH -> wintersBreath(level, p, dmg);
+            case RIMEWYRM -> rimewyrm(level, p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not a frost spell");
         };
     }
@@ -76,6 +77,7 @@ public final class FrostSpells {
         tickBlizzards();
         tickChill();
         tickFrost();
+        tickWyrms();
     }
 
     static void clear() {
@@ -88,6 +90,8 @@ public final class FrostSpells {
         BLIZZARDS.clear();
         CHILLED.clear();
         FROST.clear();
+        WYRMS.forEach(w -> w.parts.forEach(SpellKit::drop));
+        WYRMS.clear();
     }
 
     /** How many of each effect are running, for the self-test. */
@@ -701,6 +705,216 @@ public final class FrostSpells {
                 .1);
         sound(s.level, from, SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.9f);
         sound(s.level, chest(e), SoundEvents.PLAYER_HURT_FREEZE, .8f, 1.3f);
+    }
+
+    // ---------------------------------------------------------------- Rimewyrm (2026-12-11)
+
+    static final List<Wyrm> WYRMS = new ArrayList<>();
+    static final int WYRM_SEGMENTS = 20, WYRM_SPACING = 1, WYRM_COIL = 24;
+    static final double WYRM_SPEED = .85;
+
+    /**
+     * An ice serpent of twenty display segments (a horned head, diamond body, fanned tail). It winds out of the air
+     * ahead of you toward its prey, weaving as it flies, strikes each monster it passes through once, then coils round
+     * the prey, rising, and bursts in a ring of ice. Each segment follows the head's own path, so the body bends.
+     */
+    static final class Wyrm {
+        final ServerPlayer owner;
+        final ServerLevel level;
+        final CastContext.Cast cast = CastContext.current();
+        final double dmg, burst;
+        final float scale;
+        final boolean hoarfrost, frozenCoil, heart;
+        final List<Display.ItemDisplay> parts = new ArrayList<>();
+        /** The head's past positions, newest first: segment i sits {@link #WYRM_SPACING} ticks behind segment i-1. */
+        final List<Vec3> trail = new ArrayList<>();
+
+        final Set<LivingEntity> passed = new java.util.HashSet<>();
+        LivingEntity prey;
+        Vec3 aim, head, heading, centre;
+        int age, coil = -1;
+
+        Wyrm(ServerPlayer owner, LivingEntity prey, Vec3 aim, Vec3 start, Vec3 heading, double dmg, float scale) {
+            this.owner = owner;
+            this.level = owner.level();
+            this.prey = prey;
+            this.aim = aim;
+            this.head = start;
+            this.heading = heading;
+            this.dmg = dmg;
+            this.scale = scale;
+            burst = SpellUpgrades.scale(Spell.RIMEWYRM, AREA, 3.5);
+            hoarfrost = SpellUpgrades.perk(owner, Spell.RIMEWYRM, "Hoarfrost Trail");
+            frozenCoil = SpellUpgrades.perk(owner, Spell.RIMEWYRM, "Frozen Coil");
+            heart = SpellUpgrades.perk(owner, Spell.RIMEWYRM, "Glacial Heart");
+            trail.add(start);
+        }
+
+        Vec3 target() {
+            return prey != null && prey.isAlive() ? chest(prey) : aim;
+        }
+    }
+
+    static boolean rimewyrm(ServerLevel level, ServerPlayer p, double dmg) {
+        double reach = SpellUpgrades.scale(Spell.RIMEWYRM, REACH, 28);
+        LivingEntity prey = Spells.lookTarget(p, reach);
+        Vec3 aim = prey != null ? chest(prey) : SpellKit.groundAim(p, reach);
+        if (aim == null) {
+            SpellKit.say(p, "Look at a monster or the ground for the wyrm");
+            return false;
+        }
+        Vec3 look = p.getLookAngle();
+        // Out of the air 3 blocks ahead (particles and shapes stay 2.5 blocks from the eye), first rising.
+        Vec3 start = p.getEyePosition().add(look.scale(3)).add(0, -.3, 0);
+        WYRMS.add(new Wyrm(p, prey, aim, start, look.add(0, .5, 0).normalize(), dmg, 1f));
+        if (SpellUpgrades.perk(p, Spell.RIMEWYRM, "Twin Wyrms")) {
+            LivingEntity second = prey == null
+                    ? null
+                    : Perks.nearestMonsters(p, prey, prey.position(), 16, 1).stream()
+                            .findFirst()
+                            .orElse(null);
+            if (second != null) {
+                Vec3 side = new Vec3(-look.z, 0, look.x).normalize().scale(1.5);
+                WYRMS.add(new Wyrm(
+                        p,
+                        second,
+                        chest(second),
+                        start.add(side),
+                        look.add(side).normalize(),
+                        dmg * .5,
+                        .7f));
+            }
+        }
+        sound(level, start, SoundEvents.ENDER_DRAGON_GROWL, .6f, 1.8f);
+        sound(level, start, SoundEvents.GLASS_BREAK, 1f, .6f);
+        return true;
+    }
+
+    static void tickWyrms() {
+        for (Iterator<Wyrm> it = WYRMS.iterator(); it.hasNext(); ) {
+            Wyrm w = it.next();
+            w.age++;
+            if (!w.owner.isAlive() || w.owner.level() != w.level) {
+                w.parts.forEach(SpellKit::drop);
+                it.remove();
+                continue;
+            }
+            if (w.coil < 0) {
+                Vec3 to = w.target().subtract(w.head);
+                if (to.length() < 1.8 || w.age > 50) {
+                    w.coil = 0;
+                    w.centre = w.prey != null && w.prey.isAlive() ? w.prey.position() : w.aim;
+                } else {
+                    // Steer toward the prey, and weave from side to side as a serpent swims.
+                    w.heading =
+                            w.heading.scale(.82).add(to.normalize().scale(.18)).normalize();
+                    Vec3 side = new Vec3(-w.heading.z, 0, w.heading.x);
+                    if (side.lengthSqr() > 1e-4) side = side.normalize();
+                    w.head = w.head.add(w.heading.scale(WYRM_SPEED)).add(side.scale(Math.cos(w.age * .45) * .32));
+                }
+            }
+            if (w.coil >= 0) {
+                if (w.prey != null && w.prey.isAlive()) w.centre = w.prey.position();
+                double a = w.coil * .45, rise = .3 + w.coil * .1;
+                w.head = w.centre.add(Math.cos(a) * 1.9 * w.scale, rise, Math.sin(a) * 1.9 * w.scale);
+                if (w.frozenCoil && w.prey != null && w.prey.isAlive()) Perks.root(w.prey, w.owner, 10);
+                w.coil++;
+            }
+            w.trail.addFirst(w.head);
+            while (w.trail.size() > WYRM_SEGMENTS * WYRM_SPACING + 2) w.trail.removeLast();
+            poseWyrm(w);
+            // It strikes each monster it passes through once.
+            for (LivingEntity e : Perks.nearestMonsters(w.owner, null, w.head, 1.7 * w.scale, 8)) {
+                if (!w.passed.add(e)) continue;
+                Spells.hit(w.owner, e, w.dmg * .5, Spell.RIMEWYRM, w.cast);
+                if (!e.isAlive()) continue;
+                Perks.chill(e, w.owner, w.hoarfrost ? 100 : 50, 20);
+                if (w.hoarfrost) e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 2), w.owner);
+            }
+            if (w.age % 2 == 0)
+                w.level.sendParticles(ParticleTypes.SNOWFLAKE, w.head.x, w.head.y, w.head.z, 4, .4, .4, .4, .02);
+            if (w.coil > WYRM_COIL) {
+                wyrmBurst(w);
+                it.remove();
+            }
+        }
+    }
+
+    private static void poseWyrm(Wyrm w) {
+        // A segment appears once the path behind the head is long enough to hold it: the wyrm emerges from the air.
+        while (w.parts.size() < WYRM_SEGMENTS && w.trail.size() > w.parts.size() * WYRM_SPACING) {
+            int i = w.parts.size();
+            String model = i == 0 ? "rimewyrm_head" : i == WYRM_SEGMENTS - 1 ? "rimewyrm_tail" : "rimewyrm_body";
+            w.parts.add(effectItem(w.level, w.trail.get(i * WYRM_SPACING), Items.BLUE_ICE, model));
+        }
+        for (int i = 0; i < w.parts.size(); i++) {
+            var part = w.parts.get(i);
+            if (part == null) continue;
+            int k = Math.min(i * WYRM_SPACING, w.trail.size() - 1);
+            Vec3 at = w.trail.get(k);
+            Vec3 ahead = w.trail.get(Math.max(0, k - 1)), behind = w.trail.get(Math.min(w.trail.size() - 1, k + 1));
+            Vec3 dir = ahead.subtract(behind);
+            if (dir.lengthSqr() < 1e-6) dir = w.heading;
+            dir = dir.normalize();
+            part.setPos(at.x, at.y, at.z);
+            // An item display draws its model turned half round, so the model's +Z (snout) faces along dir this way.
+            float yaw = (float) Math.atan2(-dir.x, -dir.z), pitch = (float) Math.asin(Math.max(-1, Math.min(1, dir.y)));
+            // The head is biggest; the body tapers to the tail.
+            float size = w.scale * (i == 0 ? 1.5f : 1.2f - .033f * i);
+            poseItem(part, new Quaternionf().rotationYXZ(yaw, pitch, 0), size, size, size);
+        }
+    }
+
+    private static void wyrmBurst(Wyrm w) {
+        Vec3 c = w.centre;
+        for (LivingEntity e : Perks.nearestMonsters(w.owner, null, c, w.burst, 32)) {
+            Spells.hit(w.owner, e, w.dmg, Spell.RIMEWYRM, w.cast);
+            if (!e.isAlive()) continue;
+            Perks.chill(e, w.owner, 80, 34);
+            if (w.frozenCoil) Perks.root(e, w.owner, 60);
+        }
+        if (w.heart) w.owner.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100, 0));
+        // The body breaks into ice: each segment is a shard flung outward from the coil.
+        for (var part : w.parts) {
+            if (part == null) continue;
+            Vec3 from = part.position(), out = from.subtract(c).multiply(1, 0, 1);
+            out = out.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : out.normalize();
+            var shard = SpellKit.effectBlock(w.level, from, Blocks.PACKED_ICE.defaultBlockState());
+            drop(part);
+            if (shard == null) continue;
+            var spin = new Quaternionf()
+                    .rotationXYZ(
+                            (float) w.level.getRandom().nextDouble() * 3,
+                            (float) w.level.getRandom().nextDouble() * 3,
+                            0);
+            centred(shard, .7f * w.scale, spin, 1);
+            Vec3 dir = out;
+            for (int t = 1; t <= 8; t++) {
+                int tick = t;
+                Scheduler.later(tick, () -> {
+                    if (shard.isRemoved()) return;
+                    Vec3 at = from.add(dir.scale(tick * .45)).add(0, tick * .25 - tick * tick * .05, 0);
+                    shard.setPos(at.x, at.y, at.z);
+                    centred(shard, (.7f - tick * .07f) * w.scale, spin.rotateY(.4f), 1);
+                });
+            }
+            SpellKit.dropLater(shard, 9);
+        }
+        w.parts.clear();
+        w.level.sendParticles(ParticleTypes.SNOWFLAKE, c.x, c.y + 1, c.z, 80, w.burst * .4, .6, w.burst * .4, .15);
+        w.level.sendParticles(
+                new net.minecraft.core.particles.BlockParticleOption(
+                        ParticleTypes.BLOCK, Blocks.BLUE_ICE.defaultBlockState()),
+                c.x,
+                c.y + 1,
+                c.z,
+                60,
+                w.burst * .4,
+                .5,
+                w.burst * .4,
+                .2);
+        sound(w.level, c, SoundEvents.GLASS_BREAK, 1.2f, .5f);
+        sound(w.level, c, SoundEvents.PLAYER_HURT_FREEZE, 1f, .7f);
     }
 
     /** Slowed and open to harm for four seconds (renewed by each shard); never frozen in a block. */

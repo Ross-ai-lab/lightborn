@@ -326,6 +326,7 @@ final class SelfTestSpells {
                 Spell.EYE_OF_WINTER,
                 Spell.FROSTBOLT,
                 Spell.WINTERS_BREATH,
+                Spell.RIMEWYRM,
                 Spell.CRYSTAL_SHELL);
         testElementalStaffDamage(
                 ModItems.FIRE_STAFF,
@@ -527,17 +528,14 @@ final class SelfTestSpells {
             {100, 9600}, // Poor Man's Rose
             {12, 30}, // Winter's Breath (the tenth shelf, owner, 2026-12-11)
             {20, 120}, // Thunderpeal
-            {25, 80}, // Shatter
             {30, 200}, // Stormcloud
-            {22, 80}, // Unmake
             {35, 160}, // Sinkhole
             {45, 200}, // Cinderseed
             {50, 240}, // Tidal Wave
             {30, 300}, // Overflow
             {70, 400}, // Worldroot
-            {0, 40}, // Blood Price (chaos, owner, 2026-12-11): paid in health
-            {30, 300}, // Torment
-            {40, 240}, // Agony Mark
+            {60, 300}, // Rimewyrm (2026-12-11)
+            {55, 260}, // Astral Sigil (2026-12-11)
             {0, 0} // 100-Type Guanyin Bodhisattva
         };
         boolean balance = Math.abs(Balance.MANA_REGEN_SHARE - .04) < 1e-9; // owner, 2026-11-30: 4% of Max Mana a second

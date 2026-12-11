@@ -1144,6 +1144,29 @@ public enum Spell {
             "A giant root bursts up under the monster you look at, throwing it and every monster within 4 blocks "
                     + "high into the air, then slams them back down.",
             Kind.ATTACK),
+    RIMEWYRM(
+            "Rimewyrm",
+            "minecraft:blue_ice",
+            60,
+            300,
+            16.0, // 2026-12-11: Frost's tenth spell, first draft before the bench
+            5,
+            true,
+            "An ice serpent winds out toward the monster you look at (28 blocks), wounding and chilling all it "
+                    + "passes through, then coils round its prey and bursts, striking every monster within 3.5 blocks.",
+            Kind.ATTACK),
+    ASTRAL_SIGIL(
+            "Astral Sigil",
+            "minecraft:amethyst_cluster",
+            55,
+            260,
+            4.0, // 2026-12-11: Arcane's tenth spell, first draft before the bench
+            4,
+            true,
+            "Two vast runic circles open where you look (28 blocks), one on the ground and one in the sky, slowing "
+                    + "everything inside; a second later a pillar of starlight crashes between them, striking every "
+                    + "monster within 4 blocks five times.",
+            Kind.ATTACK),
     GUANYIN(
             "100-Type Guanyin Bodhisattva",
             "minecraft:totem_of_undying",

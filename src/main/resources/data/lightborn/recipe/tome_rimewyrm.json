@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_block",
+    "minecraft:netherite_scrap",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:blue_ice",
+    "minecraft:packed_ice",
+    "minecraft:prismarine_crystals",
+    "minecraft:dragon_breath"
+  ],
+  "result": {
+    "id": "lightborn:tome_rimewyrm",
+    "count": 1
+  }
+}

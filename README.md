@@ -1,7 +1,7 @@
 # Lightborn
 
 A Minecraft Java mod for **Minecraft 26.3 on Fabric** that turns survival into *Path of Exile 2, in Minecraft*:
-106 spells in eleven schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
+108 spells in eleven schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
 chasing; a Chest of Light that is both your home's ward and a collection book; and a chained Light Dragon with a story
 of his own.
 
@@ -620,10 +620,28 @@ palms. Every spell is built and judged by these rules:
   throws visible bolts; a sinkhole opens a real pit; a giant root is a root you see burst up and slam. The owner's
   verdicts on the first tenth shelf (2026-12-11): Thunderpeal "just a little circle", Stormcloud a white cloud whose
   lightning never showed, Sinkhole "pitiful", Worldroot "does not even show a root, it just jumps the monster". All
-  four were rebuilt.
+  four were rebuilt the same day:
+  - **Thunderpeal**: two rings of sound race out over the ground from your feet (`thunderpeal_wave`, a drawn ring
+    texture on a flat display), a crown of eight white-violet zigzag arcs crackles up round the edge, flickering for
+    six ticks (`thunderpeal_arc`), and an arc leaps from the wave front into every monster struck.
+  - **Stormcloud**: five churning puffs of black, grey and lit-grey wool (`stormcloud_head`) swell over the target
+    and turn against each other, drizzling rain and smoke; each strike drops its own white-blue forked bolt
+    (`stormcloud_bolt`) to the target's feet, flickering six ticks.
+  - **Sinkhole**: a black pit spreads open over eight ticks (`sinkhole_pit`), a rim of fourteen torn grass, mud and
+    earth chunks (real blocks on block displays) tips inward and sinks while grains stream to the middle, and at the
+    crush the rim slams into the centre and the pit closes.
+  - **Worldroot**: a giant twisting mangrove root (`worldroot_root`) bursts out of the ground in four ticks with five
+    lesser roots leaning outward round it, and drags back under at the slam.
+  The helpers are `SpellKit.poseFromBase` (a model growing up out of a point), `SpellKit.span` (a model stretched
+  from one point to another, for bolts) and `SpellKit.effectBlock` (a real block as a display). A pose sent with
+  interpolation duration 0 never reaches the client, so the helpers use at least 1. Item-model element angles take
+  only 0, ±22.5 and ±45: one other angle and the whole model draws nothing.
 - **Build the big shapes from display entities**, not particles: `SpellKit.effectItem` puts a custom 3D model
   (`tools/make_textures.py` writes them from vanilla block textures) on an item display, posed and scaled every tick,
   as Guanyin, Bonestorm's spikes and Frost Bomb's crystal are. Particles are the dust, sparks and trails around them.
+- **Every spell's look is its own** (owner, 2026-12-11: "don't copy paste effects, I want originality in the looks").
+  A technique may be shared (display entities, scheduled poses); a finished effect, model or texture never is: a
+  rebuilt Thunderpeal does not borrow Tempest's vanilla lightning or the Orb of Storms' aura disc.
 - **Reach anywhere for ideas**: anime (Hunter x Hunter and the rest), films, myth. Take the spectacle, never a
   recreation of someone's named character or look.
 - **Judge it in a screenshot.** Every new or rebuilt spell gets a shot in the VisualTest scene `new_spells`, looked at
@@ -644,10 +662,10 @@ Frost):
 
 | School | Class | Spells |
 |---|---|---|
-| Arcane | `ArcaneSpells` | Arcane Bolt, Gravity Well, Trap, Mirror Ward, Rewind, Twincast, Mana Tempest, Time Stop, Overflow |
+| Arcane | `ArcaneSpells` | Arcane Bolt, Gravity Well, Trap, Mirror Ward, Rewind, Twincast, Mana Tempest, Time Stop, Overflow, Astral Sigil |
 | Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall, Ember Fusillade, Poor Man's Rose, Cinderseed |
 | Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash, Orb of Storms, Spark, Thunderpeal, Stormcloud, Tidal Wave |
-| Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb, Frostbolt, Winter's Breath |
+| Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb, Frostbolt, Winter's Breath, Rimewyrm |
 | Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify, Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal, Sinkhole, Worldroot |
 | Light | `LightSpells` | Light, Incinerate, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Fire Infusion, Blade Ring, Ward, Light Bridge, Light Steed, 100-Type Guanyin Bodhisattva |
 | Chaos | `ChaosSpells` | Essence Drain, Contagion, Chain Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt, Bonestorm |
@@ -757,7 +775,7 @@ colour and its first tooltip line ("Legendary spell"). The tier decides how a to
 - Every tome is found the same way. The Book of Souls stopped being given at the start (owner, 2026-11-18), and
   Eclipse stopped being Nyx's trophy (owner, 2026-11-22): it is a Legendary tome like any other.
 
-**Caps** (owner, 2026-11-29: raised from 20 and 10): **no rarity holds more than 25 spells, and Mythic no more than 12.** Uncommon and Rare
+**Caps** (owner, 2026-12-11: "lift freely", raised from 25 and 12, before that 20 and 10): **no rarity holds more than 30 spells, and Mythic no more than 16**, and they rise again whenever a good spell needs the room. Under the old caps: Uncommon and Rare
 were full at 20, and Basic (the seventh shelf) and Mythic (the sixth) filled theirs on 2026-11-22, so a new spell could
 only be Legendary (17 of 20 since 2026-11-23: Spirit Walk moved to Basic in Haste's place, and Warden Form took The
 Dragon's Mythic place). The eighth shelf's Comet Dash, Doom and Lifebloom filled it to 20 on 2026-11-23 (five went
@@ -773,8 +791,8 @@ Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was 
 | 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Spirit Walk, Winter's Breath, Thunderpeal (24) |
 | 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Fire Infusion, Trap, Owl Sight, Moongate, Comet Dash, Cyclone, Spark, Frostbolt, Stormcloud (25) |
 | 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Jump, Book of Souls, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Ember Fusillade (25) |
-| 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose, Sinkhole, Cinderseed, Tidal Wave, Overflow (25) |
-| 5 | Mythic | Comet, Flying, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form, 100-Type Guanyin Bodhisattva, Worldroot (12) |
+| 4 | Legendary | Gravity Well, Astral Sigil, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose, Sinkhole, Cinderseed, Tidal Wave, Overflow (25) |
+| 5 | Mythic | Comet, Rimewyrm, Flying, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form, 100-Type Guanyin Bodhisattva, Worldroot (12) |
 
 The **shop band** column in the tables below is the tier's band (`Spell.shopTier`).
 
@@ -1400,6 +1418,25 @@ Their perk names are their own: Thunderpeal was first drafted as Thunderclap, wh
 scene `new_spells` photographs the new spells mid-cast, and its first shots showed a lance and Winter's Breath's
 clouds filling the screen as big squares), and Thunderpeal's burst at the caster goes to other players only. Tidal Wave's wall is a dense sheet of spray
 for the same reason: sparse splashes read as scattered drops.
+### Rimewyrm and Astral Sigil
+
+Frost's and Arcane's tenth spells (2026-12-11), made when Shatter and Unmake were deleted, each built to the visual
+rule above. **Schools may grow past ten spells** and shelf caps may rise as needed (owner, 2026-12-11: "lift freely").
+
+| Tome | Rarity | Cost | Cooldown | Damage and behavior |
+|---|---|---:|---:|---|
+| Rimewyrm | Mythic | 60 | 15 s | An ice serpent of twenty segments (`rimewyrm_head`, `rimewyrm_body`, `rimewyrm_tail`) winds out of the air 3 blocks ahead toward the monster you look at (28 blocks), weaving as it swims. Each monster it passes through takes half its damage once and is chilled; then it coils round its prey, rising, and bursts in a ring of ice: every monster within 3.5 blocks takes its full damage and is chilled. Its segments fly outward as ice shards. |
+| Astral Sigil | Legendary | 55 | 13 s | Two runic magic circles open where you look (28 blocks): one 4 blocks round on the ground (`astral_sigil_ground`, runes round a hexagram), one in the sky 7.5 blocks up (`astral_sigil_sky`, a triangle in a ring of stars), turning against each other. For 22 ticks the ground circle slows all inside; then a pillar of violet starlight (`astral_pillar`) crashes from sky to ground and strikes every monster in the circle five times, a pulse every 4 ticks, and the circles fold away. |
+
+| Tome | Tier II | Tier III |
+|---|---|---|
+| Rimewyrm | 30% wider burst · 30% farther · Hoarfrost Trail slows what it passes | Frozen Coil holds the prey and the burst holds the pack 3 s · Twin Wyrms sends a smaller wyrm at the nearest other monster for half · Glacial Heart gives Resistance I 5 s |
+| Astral Sigil | 30% wider · 30% farther · Binding Runes holds, not only slows | Starlight Tithe gives 1 mana a monster struck · Collapsing Sigil pulls the pack to the centre · Twin Pillars opens a second sigil on the nearest other monster for half |
+
+Rimewyrm's segments face along the path they came from (an item display draws its model turned half round, so the
+facing uses the opposite yaw and pitch); its first head showed as the missing-model cube because it mixed a mod
+texture into a block-texture model.
+
 ### Night Vision is scarce
 
 **Night Vision comes from almost nothing** (owner, 2026-11-23: "the whole game is about night; a lot of night vision

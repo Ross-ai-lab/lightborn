@@ -438,6 +438,8 @@ final class SelfTest {
         own.put(Spell.WORLDROOT, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
         own.put(Spell.CINDERSEED, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT));
         own.put(Spell.OVERFLOW, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
+        own.put(Spell.RIMEWYRM, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
+        own.put(Spell.ASTRAL_SIGIL, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
         own.put(Spell.EMBER_FUSILLADE, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT));
         own.put(Spell.POOR_MANS_ROSE, EnumSet.of(SpellUpgrades.Stat.AREA));
         own.put(Spell.GUANYIN, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
@@ -512,7 +514,7 @@ final class SelfTest {
         for (Spell s : Spell.values()) per[s.tier]++;
         boolean capped = true;
         for (int t = 1; t <= 5; t++)
-            capped &= per[t] <= (t == 5 ? 12 : 25); // owner, 2026-11-29: 25 a rarity, 12 Mythic (was 20, 10)
+            capped &= per[t] <= (t == 5 ? 16 : 30); // owner, 2026-12-11: caps lift freely (was 25 and 12 Mythic)
         check("spell_rarity_caps", capped, java.util.Arrays.toString(per));
     }
 

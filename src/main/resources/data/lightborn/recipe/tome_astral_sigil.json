@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_block",
+    "minecraft:gold_ingot",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:amethyst_block",
+    "minecraft:lapis_block",
+    "minecraft:glowstone",
+    "minecraft:ender_eye"
+  ],
+  "result": {
+    "id": "lightborn:tome_astral_sigil",
+    "count": 1
+  }
+}

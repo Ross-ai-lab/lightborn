@@ -742,6 +742,10 @@ public final class NatureSpells {
         final double r, dmg;
         final int hold;
         final boolean quicksand, again, mud, grasp;
+        /** The pit (a round black hole in the ground) and the rim of earth that crumbles into it. */
+        Display.ItemDisplay pit;
+
+        final List<Display.BlockDisplay> rim = new ArrayList<>();
         int age;
 
         Sink(ServerPlayer owner, Vec3 at, double dmg) {
@@ -769,6 +773,7 @@ public final class NatureSpells {
             Spells.hit(p, e, dmg * .25, Spell.SINKHOLE);
             if (e.isAlive()) Perks.root(e, p, sink.hold + 5);
         }
+        openPit(level, sink);
         SINKS.add(sink);
         SpellKit.sound(level, at, SoundEvents.ROOTED_DIRT_BREAK, 1.2f, .5f);
         SpellKit.sound(level, at, SoundEvents.STONE_BREAK, 1f, .6f);
@@ -779,20 +784,13 @@ public final class NatureSpells {
         for (Iterator<Sink> it = SINKS.iterator(); it.hasNext(); ) {
             Sink k = it.next();
             k.age++;
-            if (k.age % 3 == 0) {
-                var dirt = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COARSE_DIRT.defaultBlockState());
-                var rng = k.level.getRandom();
-                for (int i = 0; i < 10; i++) {
-                    double a = rng.nextDouble() * Math.PI * 2, d = k.r * Math.sqrt(rng.nextDouble());
-                    k.level.sendParticles(
-                            dirt, k.at.x + Math.cos(a) * d, k.at.y + .1, k.at.z + Math.sin(a) * d, 1, 0, 0, 0, 0);
-                }
-            }
+            crumble(k);
             if (k.quicksand && k.age % 10 == 0)
                 for (LivingEntity e : Perks.nearestMonsters(k.owner, null, k.at, k.r, 32))
                     Perks.root(e, k.owner, k.hold - k.age + 5);
             if (k.age < k.hold) continue;
             crush(k, 1);
+            slamShut(k);
             if (k.again) Scheduler.later(20, () -> crush(k, .4));
             it.remove();
         }
@@ -810,6 +808,103 @@ public final class NatureSpells {
         k.level.sendParticles(ParticleTypes.CLOUD, k.at.x, k.at.y + .3, k.at.z, 20, k.r * .4, .1, k.r * .4, .02);
         SpellKit.sound(k.level, k.at, SoundEvents.GENERIC_EXPLODE.value(), .6f, .5f);
         SpellKit.sound(k.level, k.at, SoundEvents.ROOTED_DIRT_PLACE, 1.2f, .6f);
+    }
+
+    private static final Quaternionf FLAT = new Quaternionf().rotationX((float) (-Math.PI / 2));
+
+    /**
+     * The ground gives way (owner, 2026-12-11: "pitiful" before): a black pit spreads open where you looked and a ring
+     * of earth chunks stands round its lip, ready to fall in.
+     */
+    private static void openPit(ServerLevel level, Sink k) {
+        k.pit = SpellKit.effectItem(
+                level, k.at.add(0, .04, 0), net.minecraft.world.item.Items.COARSE_DIRT, "sinkhole_pit");
+        if (k.pit != null) SpellKit.poseItem(k.pit, FLAT, .4f, .4f, .02f);
+        float full = (float) (k.r * 2.15);
+        for (int i = 1; i <= 8; i++) {
+            float size = .4f + (full - .4f) * (1 - (1 - i / 8f) * (1 - i / 8f));
+            Scheduler.later(i, () -> {
+                if (k.pit != null && !k.pit.isRemoved()) {
+                    k.pit.setTransformation(new Transformation(
+                            new Vector3f(), FLAT, new Vector3f(size, size, .02f), new Quaternionf()));
+                    k.pit.setTransformationInterpolationDelay(0);
+                    k.pit.setTransformationInterpolationDuration(1);
+                }
+            });
+        }
+        BlockState[] earth = {
+            Blocks.GRASS_BLOCK.defaultBlockState(),
+            Blocks.COARSE_DIRT.defaultBlockState(),
+            Blocks.GRASS_BLOCK.defaultBlockState(),
+            Blocks.ROOTED_DIRT.defaultBlockState(),
+            Blocks.MUD.defaultBlockState()
+        };
+        int chunks = 14;
+        for (int i = 0; i < chunks; i++) {
+            double a = i * Math.PI * 2 / chunks;
+            var chunk = SpellKit.effectBlock(
+                    level, k.at.add(Math.cos(a) * k.r * .92, .2, Math.sin(a) * k.r * .92), earth[i % earth.length]);
+            if (chunk == null) continue;
+            SpellKit.centred(chunk, .75f, new Quaternionf().rotationY((float) a), 2);
+            k.rim.add(chunk);
+        }
+    }
+
+    /** Over the hold the lip tips inward and sinks, and loose earth streams toward the middle. */
+    private static void crumble(Sink k) {
+        float progress = Math.min(1, k.age / (float) k.hold);
+        if (k.age % 2 == 0)
+            for (int i = 0; i < k.rim.size(); i++) {
+                var chunk = k.rim.get(i);
+                double a = i * Math.PI * 2 / k.rim.size();
+                // Tip about the tangent so the top falls toward the pit, and slide down and in.
+                var tip = new Quaternionf().rotationY((float) a).rotateZ((float)
+                        (-progress * 1.1 - .15 * Math.sin(i * 1.7)));
+                double in = k.r * (.92 - .25 * progress), down = .2 - progress * .65;
+                chunk.setPos(k.at.x + Math.cos(a) * in, k.at.y + down, k.at.z + Math.sin(a) * in);
+                SpellKit.centred(chunk, .75f - .2f * progress, tip, 2);
+            }
+        if (k.age % 2 == 1) {
+            var dirt = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COARSE_DIRT.defaultBlockState());
+            var rng = k.level.getRandom();
+            for (int i = 0; i < 8; i++) {
+                double a = rng.nextDouble() * Math.PI * 2, d = k.r * (.6 + .4 * rng.nextDouble());
+                // Count 0 sends the offsets as a velocity: the grains run in toward the middle.
+                k.level.sendParticles(
+                        dirt,
+                        k.at.x + Math.cos(a) * d,
+                        k.at.y + .15,
+                        k.at.z + Math.sin(a) * d,
+                        0,
+                        -Math.cos(a),
+                        -.15,
+                        -Math.sin(a),
+                        .25);
+            }
+            k.level.sendParticles(ParticleTypes.SQUID_INK, k.at.x, k.at.y + .1, k.at.z, 2, k.r * .3, 0, k.r * .3, .01);
+        }
+    }
+
+    /** The crush: the lip slams into the middle and the pit closes over it. */
+    private static void slamShut(Sink k) {
+        for (var chunk : k.rim) {
+            chunk.setPos(k.at.x, k.at.y - .2, k.at.z);
+            SpellKit.centred(chunk, .4f, new Quaternionf().rotationXYZ(1, 2, .5f), 3);
+            SpellKit.dropLater(chunk, 4);
+        }
+        k.rim.clear();
+        if (k.pit != null) {
+            var pit = k.pit;
+            Scheduler.later(1, () -> {
+                if (pit.isRemoved()) return;
+                pit.setTransformation(
+                        new Transformation(new Vector3f(), FLAT, new Vector3f(.1f, .1f, .02f), new Quaternionf()));
+                pit.setTransformationInterpolationDelay(0);
+                pit.setTransformationInterpolationDuration(3);
+            });
+            SpellKit.dropLater(pit, 5);
+        }
+        k.level.sendParticles(ParticleTypes.EXPLOSION, k.at.x, k.at.y + .4, k.at.z, 2, k.r * .3, .1, k.r * .3, 0);
     }
 
     static final double ROOT_RADIUS = 4;
@@ -842,6 +937,48 @@ public final class NatureSpells {
         return true;
     }
 
+    /**
+     * The root you see (owner, 2026-12-11: "it does not even show a root"): a giant twisting root bursts out of the
+     * ground where you aimed, five smaller ones tear up round it leaning outward, all in four ticks.
+     */
+    private record RootPart(Display.ItemDisplay display, Quaternionf turn, float width) {}
+
+    private static List<RootPart> growRoots(ServerLevel level, Vec3 at, double r) {
+        List<RootPart> roots = new ArrayList<>();
+        var rng = level.getRandom();
+        var trunk = SpellKit.effectItem(level, at, net.minecraft.world.item.Items.MANGROVE_ROOTS, "worldroot_root");
+        var twist = new Quaternionf()
+                .rotationY((float) (rng.nextDouble() * Math.PI * 2))
+                .rotateX(.08f);
+        SpellKit.poseFromBase(trunk, twist, .6f, .3f, 0);
+        Scheduler.later(1, () -> SpellKit.poseFromBase(trunk, twist, 3.4f, 5.6f, 3));
+        roots.add(new RootPart(trunk, twist, 3.4f));
+        for (int i = 0; i < 5; i++) {
+            double a = i * Math.PI * 2 / 5 + rng.nextDouble() * .5;
+            Vec3 foot = at.add(Math.cos(a) * r * .75, 0, Math.sin(a) * r * .75);
+            var tendril =
+                    SpellKit.effectItem(level, foot, net.minecraft.world.item.Items.MANGROVE_ROOTS, "worldroot_root");
+            // Lean outward, away from the trunk.
+            var lean = new Quaternionf()
+                    .rotationTo(0, 1, 0, (float) Math.cos(a) * .55f, 1, (float) Math.sin(a) * .55f)
+                    .rotateY((float) (rng.nextDouble() * Math.PI));
+            SpellKit.poseFromBase(tendril, lean, .3f, .2f, 0);
+            float h = 2.4f + (float) rng.nextDouble() * 1.4f;
+            Scheduler.later(2 + i % 2, () -> SpellKit.poseFromBase(tendril, lean, 1.3f, h, 3));
+            roots.add(new RootPart(tendril, lean, 1.3f));
+        }
+        return roots;
+    }
+
+    /** At the slam the roots drag back under in three ticks. */
+    private static void sinkRoots(List<RootPart> roots) {
+        for (var root : roots) {
+            if (root.display() == null || root.display().isRemoved()) continue;
+            SpellKit.poseFromBase(root.display(), root.turn(), root.width(), .1f, 3);
+            SpellKit.dropLater(root.display(), 4);
+        }
+    }
+
     private static List<LivingEntity> rootBurst(
             ServerLevel level, ServerPlayer p, Vec3 at, double r, double dmg, CastContext.Cast cast) {
         Spell s = Spell.WORLDROOT;
@@ -849,21 +986,18 @@ public final class NatureSpells {
                 thorns = SpellUpgrades.perk(p, s, "Thornspray"),
                 deep = SpellUpgrades.perk(p, s, "Taproot");
         List<LivingEntity> lifted = Perks.nearestMonsters(p, null, at, r, 16);
+        List<RootPart> roots = growRoots(level, at, r);
         for (LivingEntity e : lifted) {
             Spells.hit(p, e, dmg * .35, s, cast);
             if (e.isAlive() && !SpellKit.mighty(e))
                 SpellKit.push(e, new Vec3(0, 1.15 * (1 - .5 * SpellKit.knockResist(e)), 0));
         }
-        var roots = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MANGROVE_ROOTS.defaultBlockState());
         var dirt = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState());
-        for (int y = 0; y < 7; y++) {
-            double w = .45 + .08 * (7 - y);
-            level.sendParticles(roots, at.x, at.y + y, at.z, 14, w, .4, w, .05);
-        }
         level.sendParticles(dirt, at.x, at.y + .2, at.z, 60, r * .5, .2, r * .5, .15);
         SpellKit.sound(level, at, SoundEvents.ROOTED_DIRT_BREAK, 1.5f, .4f);
         SpellKit.sound(level, at, SoundEvents.STONE_BREAK, 1.2f, .5f);
         Scheduler.later(14, () -> {
+            sinkRoots(roots);
             int slammed = 0;
             for (LivingEntity e : lifted) {
                 if (!e.isAlive()) continue;

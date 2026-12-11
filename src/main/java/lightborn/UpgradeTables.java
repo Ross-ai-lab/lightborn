@@ -174,6 +174,17 @@ final class UpgradeTables {
                 perk("Echoing Blast", "A second blast follows a second later at half."),
                 perk("Arcane Wake", "Struck monsters are slowed for 3 seconds."),
                 perk("Siphoning Blast", "Each monster struck gives you 3 mana back."));
+        spell(
+                Spell.ASTRAL_SIGIL,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                u("Wider Sigil", "The circles reach 30% farther round.", AREA, 0.3),
+                u("Farther Reach", "Opens 30% farther away.", REACH, 0.3),
+                perk("Binding Runes", "Monsters in the circle are held fast while it gathers, not only slowed."),
+                perk("Starlight Tithe", "Each monster the pillar strikes gives you 1 mana."),
+                perk("Collapsing Sigil", "As the circles fold, monsters near them are pulled to the centre."),
+                perk("Twin Pillars", "A second sigil opens on the nearest other monster, half as strong."));
     }
 
     // ---------------------------------------------------------------- Fire
@@ -479,6 +490,17 @@ final class UpgradeTables {
                 perk("Frozen Breath", "Each creature struck has a 25% chance to freeze for 1.5 seconds."),
                 perk("Hoarfrost", "Struck creatures are weakened for 3 seconds."),
                 perk("Ice Lungs", "Each creature struck gives you 1 mana back."));
+        spell(
+                Spell.RIMEWYRM,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                u("Wider Burst", "The burst reaches 30% farther.", AREA, 0.3),
+                u("Farther Reach", "Hunts 30% farther away.", REACH, 0.3),
+                perk("Hoarfrost Trail", "Monsters it passes through are slowed hard and chilled twice as long."),
+                perk("Frozen Coil", "Its prey is held fast in the coil, and the burst holds every monster 3 s."),
+                perk("Twin Wyrms", "A second, smaller wyrm hunts the nearest other monster, half as strong."),
+                perk("Glacial Heart", "The burst gives you Resistance I for 5 seconds."));
     }
 
     // ---------------------------------------------------------------- Nature
