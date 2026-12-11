@@ -1407,7 +1407,26 @@ final class SelfTestSpells {
             SpellSchools.clear();
             ready.run();
         });
-        Scheduler.later(264, () -> {
+        // Thunderpeal's Rolling Thunder (tier III, second; owner, 2026-12-11): a second peal a second later, at half.
+        at(264, () -> {
+            ready.run();
+            keep[3] = dummy(EntityTypes.HUSK, 2, 0, false);
+            ok[3] = SpellTestKit.cast(Spell.THUNDERPEAL, new int[] {-1, -1, 1});
+            Mob h = (Mob) keep[3];
+            num[3] = h.getMaxHealth() - h.getHealth();
+        });
+        at(290, () -> {
+            Mob h = (Mob) keep[3];
+            double after = h.getMaxHealth() - h.getHealth();
+            check(
+                    "thunderpeal_rolling_thunder_peals_twice",
+                    ok[3] && num[3] > 0 && after > num[3] * 1.4,
+                    "first " + num[3] + ", after the second " + after);
+            sweep.run();
+            SpellSchools.clear();
+            ready.run();
+        });
+        Scheduler.later(294, () -> {
             crit.removeModifier(fixedRoll);
             done.run();
         });
