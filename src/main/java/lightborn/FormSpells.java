@@ -688,7 +688,7 @@ public final class FormSpells {
                 if (sh.has("Haunting"))
                     for (var e : Perks.nearestMonsters(p, null, p.position(), 6, 32)) {
                         Spells.hit(p, e, Perks.flat(p, 8, Spell.SPIRIT_WALK, sh.cast), Spell.SPIRIT_WALK, sh.cast);
-                        HexSpells.frighten(p, e, 60, false, false);
+                        ChaosSpells.frighten(p, e, 60, false, false);
                     }
                 if (sh.has("Unseen Return")) {
                     for (var m : p.level()

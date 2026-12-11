@@ -320,6 +320,8 @@ final class SelfTestSpells {
                 Spell.FROST_BOMB,
                 Spell.EYE_OF_WINTER,
                 Spell.FROSTBOLT,
+                Spell.WINTERS_BREATH,
+                Spell.SHATTER,
                 Spell.CRYSTAL_SHELL);
         testElementalStaffDamage(
                 ModItems.FIRE_STAFF,
@@ -330,6 +332,7 @@ final class SelfTestSpells {
                 Spell.FLAME_WALL,
                 Spell.EMBER_FUSILLADE,
                 Spell.POOR_MANS_ROSE,
+                Spell.CINDERSEED,
                 Spell.SUNBEAM,
                 Spell.LIGHTBRAND,
                 Spell.BLAZE_FORM);
@@ -342,13 +345,15 @@ final class SelfTestSpells {
                 Spell.CYCLONE,
                 Spell.WATER_SPLASH,
                 Spell.ORB_OF_STORMS,
-                Spell.SPARK);
+                Spell.SPARK,
+                Spell.THUNDERPEAL,
+                Spell.STORMCLOUD,
+                Spell.TIDAL_WAVE);
         for (var school : java.util.List.of(
                 SpellSchools.School.ARCANE,
-                SpellSchools.School.EARTH,
                 SpellSchools.School.NATURE,
                 SpellSchools.School.LIGHT,
-                SpellSchools.School.HEX,
+                SpellSchools.School.CHAOS,
                 SpellSchools.School.FORM,
                 SpellSchools.School.SUMMON)) {
             var spells = java.util.Arrays.stream(Spell.values())
@@ -516,6 +521,16 @@ final class SelfTestSpells {
             {18, 48}, // Frostbolt
             {25, 70}, // Ember Fusillade (owner, 2026-12-10: 25 mana)
             {100, 9600}, // Poor Man's Rose
+            {12, 30}, // Winter's Breath (the tenth shelf, owner, 2026-12-11)
+            {20, 120}, // Thunderpeal
+            {25, 80}, // Shatter
+            {30, 200}, // Stormcloud
+            {22, 80}, // Unmake
+            {35, 160}, // Sinkhole
+            {45, 200}, // Cinderseed
+            {50, 240}, // Tidal Wave
+            {30, 300}, // Overflow
+            {70, 400}, // Worldroot
             {0, 0} // 100-Type Guanyin Bodhisattva
         };
         boolean balance = Math.abs(Balance.MANA_REGEN_SHARE - .04) < 1e-9; // owner, 2026-11-30: 4% of Max Mana a second
@@ -959,10 +974,11 @@ final class SelfTestSpells {
         SelfTestFireSpells.run();
         SelfTestStormSpells.run();
         SelfTestFrostSpells.run();
+        SelfTestTenthShelf.run();
         SelfTestEarthSpells.run();
         SelfTestNatureSpells.run();
         SelfTestLightSpells.run();
-        SelfTestHexSpells.run();
+        SelfTestChaosSpells.run();
         SelfTestTravelSpells.run();
         SelfTestFormSpells.run();
         SelfTestSummonSpells.run();
@@ -1136,7 +1152,7 @@ final class SelfTestSpells {
             dummy(EntityTypes.PIG, -4, 0, false);
             caster.setHealth(4f);
             ok[0] = castTome(Spell.SIPHON);
-            num[0] = HexSpells.live("tethers");
+            num[0] = ChaosSpells.live("tethers");
         });
         at(108, () -> {
             @SuppressWarnings("unchecked")
@@ -1158,9 +1174,9 @@ final class SelfTestSpells {
                     b = dummy(EntityTypes.HUSK, 6, 2, false),
                     c = dummy(EntityTypes.HUSK, 6, -4.2, false);
             boolean cast = castTome(Spell.CONTAGION);
-            boolean first = HexSpells.infected(a) && HexSpells.infected(b) && !HexSpells.infected(c);
+            boolean first = ChaosSpells.infected(a) && ChaosSpells.infected(b) && !ChaosSpells.infected(c);
             a.kill(level);
-            boolean spread = HexSpells.infected(c);
+            boolean spread = ChaosSpells.infected(c);
             check("spell_contagion", cast && first && spread, "cast=" + cast + " first=" + first + " spread=" + spread);
         });
         at(135, () -> {

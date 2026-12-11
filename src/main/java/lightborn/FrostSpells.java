@@ -13,12 +13,14 @@ import static lightborn.Spells.withSpell;
 
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -33,6 +35,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
@@ -64,6 +67,8 @@ public final class FrostSpells {
             case BLIZZARD -> blizzard(level, p, dmg);
             case SENTINEL -> sentinel(level, p, dmg);
             case FROSTWALK -> frostwalk(level, p);
+            case WINTERS_BREATH -> wintersBreath(level, p, dmg);
+            case SHATTER -> shatterBurst(level, p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not a frost spell");
         };
     }
@@ -1007,5 +1012,108 @@ public final class FrostSpells {
                     Frostbite.add(e, p, 20);
                 }
         }
+    }
+
+    // ---------------------------------------------------------------- Winter's Breath and Shatter (owner, 2026-12-11)
+
+    static final double BREATH_REACH = 8, BREATH_HALF_ANGLE = 35;
+
+    /** A cone of freezing breath: every creature in it that you can see is struck and chilled. */
+    static boolean wintersBreath(ServerLevel level, ServerPlayer p, double dmg) {
+        Spell s = Spell.WINTERS_BREATH;
+        double reach = SpellUpgrades.scale(s, SpellUpgrades.Stat.REACH, BREATH_REACH);
+        double half = Math.toRadians(SpellUpgrades.scale(s, SpellUpgrades.Stat.AREA, BREATH_HALF_ANGLE));
+        boolean deep = SpellUpgrades.perk(p, s, "Bitter Breath"),
+                freezing = SpellUpgrades.perk(p, s, "Frozen Breath"),
+                hoarfrost = SpellUpgrades.perk(p, s, "Hoarfrost"),
+                lungs = SpellUpgrades.perk(p, s, "Ice Lungs");
+        Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
+        for (LivingEntity e : level.getEntitiesOfClass(
+                LivingEntity.class, p.getBoundingBox().inflate(reach + 1), e -> Spells.canHitArea(p, e))) {
+            if (!inCone(eye, look, SpellKit.chest(e), reach + e.getBbWidth() / 2, half) || !p.hasLineOfSight(e))
+                continue;
+            Spells.hit(p, e, dmg, s);
+            if (!e.isAlive()) continue;
+            Perks.chill(e, p, deep ? 80 : 40, deep ? 40 : 25);
+            if (freezing && level.getRandom().nextFloat() < .25f) Freeze.freeze(level, p, e, 30);
+            if (hoarfrost) e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0), p);
+            if (lungs) Perks.mana(p, 1);
+        }
+        Vec3 right = look.cross(new Vec3(0, 1, 0));
+        right = right.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : right.normalize();
+        Vec3 up = right.cross(look).normalize();
+        double spread = Math.tan(half);
+        var rng = level.getRandom();
+        for (int i = 0; i < 80; i++) {
+            double a = rng.nextDouble() * Math.PI * 2, r = Math.sqrt(rng.nextDouble()) * spread;
+            Vec3 dir = look.add(right.scale(Math.cos(a) * r))
+                    .add(up.scale(Math.sin(a) * r))
+                    .normalize();
+            Vec3 q = eye.add(dir.scale(1 + rng.nextDouble() * (reach - 1)));
+            level.sendParticles(
+                    i % 3 == 0 ? ParticleTypes.CLOUD : ParticleTypes.SNOWFLAKE, q.x, q.y, q.z, 1, 0, 0, 0, .01);
+        }
+        SpellKit.sound(level, eye, SoundEvents.POWDER_SNOW_STEP, 1.2f, .6f);
+        SpellKit.sound(level, eye, SoundEvents.POWDER_SNOW_HIT, 1f, .5f);
+        return true;
+    }
+
+    /** Whether {@code at} lies within {@code reach} of {@code eye} and {@code half} radians of {@code look}. */
+    static boolean inCone(Vec3 eye, Vec3 look, Vec3 at, double reach, double half) {
+        Vec3 to = at.subtract(eye);
+        double d = to.length();
+        if (d < 1e-4) return true;
+        return d <= reach && Math.acos(Math.max(-1, Math.min(1, to.dot(look) / d))) <= half;
+    }
+
+    static final double SHATTER_RANGE = 16;
+    static final int SHATTER_COUNT = 5;
+
+    /** Whether frost has hold of {@code e}: chilled by a frost spell or frozen solid. */
+    static boolean chilled(LivingEntity e) {
+        return Freeze.frozen(e) || Frostbite.chill(e) > 0;
+    }
+
+    /**
+     * Ice bursts inside up to five creatures in sight: double on the chilled, triple on the frozen, and those are
+     * picked first (owner, 2026-12-11: a frost finisher).
+     */
+    static boolean shatterBurst(ServerLevel level, ServerPlayer p, double dmg) {
+        Spell s = Spell.SHATTER;
+        double range = SpellUpgrades.scale(s, SpellUpgrades.Stat.REACH, SHATTER_RANGE);
+        int count = SpellUpgrades.add(s, SpellUpgrades.Stat.COUNT, SHATTER_COUNT);
+        List<LivingEntity> picks = new ArrayList<>(level.getEntitiesOfClass(
+                LivingEntity.class,
+                p.getBoundingBox().inflate(range),
+                e -> Spells.canHitDirect(p, e) && e.distanceTo(p) <= range && p.hasLineOfSight(e)));
+        if (picks.isEmpty()) {
+            SpellKit.say(p, "Nothing to shatter in sight");
+            return false;
+        }
+        picks.sort(Comparator.comparingDouble(
+                e -> (chilled(e) ? 0 : 1000) + (e instanceof Enemy ? 0 : 500) + e.distanceToSqr(p)));
+        boolean snap = SpellUpgrades.perk(p, s, "Cold Snap"),
+                splinters = SpellUpgrades.perk(p, s, "Splinters"),
+                refreeze = SpellUpgrades.perk(p, s, "Refreeze"),
+                brittle = SpellUpgrades.perk(p, s, "Frail Ice");
+        var ice = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BLUE_ICE.defaultBlockState());
+        int n = 0;
+        for (LivingEntity e : picks.subList(0, Math.min(count, picks.size()))) {
+            boolean frozen = Freeze.frozen(e), cold = frozen || Frostbite.chill(e) > 0;
+            double hitFor = dmg * (frozen ? 3 : cold ? 2 : 1);
+            Vec3 c = SpellKit.chest(e);
+            Spells.hit(p, e, hitFor, s);
+            level.sendParticles(ice, c.x, c.y, c.z, 24, .3, .4, .3, .15);
+            level.sendParticles(ParticleTypes.SNOWFLAKE, c.x, c.y, c.z, 10, .3, .4, .3, .08);
+            SpellKit.sound(level, c, SoundEvents.GLASS_BREAK, 1f, .8f + .15f * n++);
+            if (cold && splinters)
+                for (LivingEntity near : Perks.nearestMonsters(p, e, e.position(), 2.5, 6))
+                    Spells.hit(p, near, hitFor / 2, s);
+            if (!e.isAlive()) continue;
+            if (frozen && refreeze) Freeze.freeze(level, p, e, 30);
+            if (!cold && snap) Perks.chill(e, p, 60, 25);
+            if (brittle) e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0), p);
+        }
+        return true;
     }
 }

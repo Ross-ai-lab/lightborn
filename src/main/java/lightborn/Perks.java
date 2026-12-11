@@ -108,7 +108,7 @@ final class Perks {
     /** Before a spell hit: perks that change how hard it lands. */
     static double beforeHit(ServerPlayer caster, LivingEntity target, Spell spell, double amount) {
         if (quiet || spell == null) return amount;
-        if (HexSpells.infected(target) && has(caster, Spell.CONTAGION, "Plague Bearer")) amount *= 1.3;
+        if (ChaosSpells.infected(target) && has(caster, Spell.CONTAGION, "Plague Bearer")) amount *= 1.3;
         amount = WorkSpells.beforeHit(caster, target, amount); // Hunter's Mark
         if (BossTrophies.concealed(caster) && has(caster, Spell.ECLIPSE, "Shadow Strike")) {
             amount *= 2;

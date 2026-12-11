@@ -15,6 +15,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -72,17 +73,24 @@ public final class NatureSpells {
             case LIFEBLOOM -> lifebloom(level, p);
             case RENEWAL -> goldenApple(level, p);
             case PURIFY -> purify(level, p);
+            // The stone half of the school (owner, 2026-12-11: Earth merged into Nature) keeps its own class.
+            case STONESKIN, STONE_WALL, EARTHSHATTER, BOULDER, CRYSTAL_SHELL ->
+                EarthSpells.perform(level, p, spell, dmg);
+            case SINKHOLE -> sinkhole(level, p, dmg);
+            case WORLDROOT -> worldroot(level, p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not a nature spell");
         };
     }
 
     static void tick(MinecraftServer server) {
+        tickSinks();
         tickThickets();
         tickBlooms();
         tickWards();
     }
 
     static void clear() {
+        SINKS.clear();
         THICKETS.forEach(t -> t.roots.forEach(r -> SpellKit.drop(r.d())));
         THICKETS.clear();
         BLOOMS.forEach(NatureSpells::fell);
@@ -676,5 +684,160 @@ public final class NatureSpells {
             if (b.left % 7 == 0)
                 level.sendParticles(ParticleTypes.END_ROD, b.at.x, b.at.y + 3.6, b.at.z, 1, 1.4, .8, 1.4, .01);
         }
+    }
+
+    // ---------------------------------------------------------------- Sinkhole and Worldroot (owner, 2026-12-11)
+
+    static final List<Sink> SINKS = new ArrayList<>();
+
+    /** Ground that gives way: monsters sink and are held, then crushed as it closes. */
+    static final class Sink {
+        final ServerPlayer owner;
+        final ServerLevel level;
+        final CastContext.Cast cast = CastContext.current();
+        final Vec3 at;
+        final double r, dmg;
+        final int hold;
+        final boolean quicksand, again, mud, grasp;
+        int age;
+
+        Sink(ServerPlayer owner, Vec3 at, double dmg) {
+            this.owner = owner;
+            this.level = owner.level();
+            this.at = at;
+            this.dmg = dmg;
+            r = SpellUpgrades.scale(Spell.SINKHOLE, SpellUpgrades.Stat.AREA, 3.5);
+            hold = SpellUpgrades.scaleInt(Spell.SINKHOLE, SpellUpgrades.Stat.DURATION, 60);
+            quicksand = SpellUpgrades.perk(owner, Spell.SINKHOLE, "Hungry Earth");
+            again = SpellUpgrades.perk(owner, Spell.SINKHOLE, "Second Collapse");
+            mud = SpellUpgrades.perk(owner, Spell.SINKHOLE, "Mudslide");
+            grasp = SpellUpgrades.perk(owner, Spell.SINKHOLE, "Grasping Earth");
+        }
+    }
+
+    static boolean sinkhole(ServerLevel level, ServerPlayer p, double dmg) {
+        Vec3 at = SpellKit.groundAim(p, 20);
+        if (at == null) {
+            SpellKit.say(p, "No ground there for a sinkhole");
+            return false;
+        }
+        var sink = new Sink(p, at, dmg);
+        for (LivingEntity e : Perks.nearestMonsters(p, null, at, sink.r, 32)) {
+            Spells.hit(p, e, dmg * .25, Spell.SINKHOLE);
+            if (e.isAlive()) Perks.root(e, p, sink.hold + 5);
+        }
+        SINKS.add(sink);
+        SpellKit.sound(level, at, SoundEvents.ROOTED_DIRT_BREAK, 1.2f, .5f);
+        SpellKit.sound(level, at, SoundEvents.STONE_BREAK, 1f, .6f);
+        return true;
+    }
+
+    static void tickSinks() {
+        for (Iterator<Sink> it = SINKS.iterator(); it.hasNext(); ) {
+            Sink k = it.next();
+            k.age++;
+            if (k.age % 3 == 0) {
+                var dirt = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COARSE_DIRT.defaultBlockState());
+                var rng = k.level.getRandom();
+                for (int i = 0; i < 10; i++) {
+                    double a = rng.nextDouble() * Math.PI * 2, d = k.r * Math.sqrt(rng.nextDouble());
+                    k.level.sendParticles(
+                            dirt, k.at.x + Math.cos(a) * d, k.at.y + .1, k.at.z + Math.sin(a) * d, 1, 0, 0, 0, 0);
+                }
+            }
+            if (k.quicksand && k.age % 10 == 0)
+                for (LivingEntity e : Perks.nearestMonsters(k.owner, null, k.at, k.r, 32))
+                    Perks.root(e, k.owner, k.hold - k.age + 5);
+            if (k.age < k.hold) continue;
+            crush(k, 1);
+            if (k.again) Scheduler.later(20, () -> crush(k, .4));
+            it.remove();
+        }
+    }
+
+    private static void crush(Sink k, double power) {
+        for (LivingEntity e : Perks.nearestMonsters(k.owner, null, k.at, k.r + .5, 32)) {
+            Spells.hit(k.owner, e, k.dmg * power, Spell.SINKHOLE, k.cast);
+            if (!e.isAlive()) continue;
+            if (k.grasp) Perks.root(e, k.owner, 40);
+            if (k.mud) e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), k.owner);
+        }
+        var earth = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState());
+        k.level.sendParticles(earth, k.at.x, k.at.y + .4, k.at.z, 80, k.r * .5, .3, k.r * .5, .2);
+        k.level.sendParticles(ParticleTypes.CLOUD, k.at.x, k.at.y + .3, k.at.z, 20, k.r * .4, .1, k.r * .4, .02);
+        SpellKit.sound(k.level, k.at, SoundEvents.GENERIC_EXPLODE.value(), .6f, .5f);
+        SpellKit.sound(k.level, k.at, SoundEvents.ROOTED_DIRT_PLACE, 1.2f, .6f);
+    }
+
+    static final double ROOT_RADIUS = 4;
+
+    /** A giant root bursts up under the monster you look at, lifting it and its neighbours, then slams them down. */
+    static boolean worldroot(ServerLevel level, ServerPlayer p, double dmg) {
+        Spell s = Spell.WORLDROOT;
+        double reach = SpellUpgrades.scale(s, SpellUpgrades.Stat.REACH, 24);
+        LivingEntity aimed = Spells.lookTarget(p, reach);
+        Vec3 at = aimed != null ? aimed.position() : SpellKit.groundAim(p, reach);
+        if (at == null) {
+            SpellKit.say(p, "Look at a creature or the ground for the root");
+            return false;
+        }
+        double r = SpellUpgrades.scale(s, SpellUpgrades.Stat.AREA, ROOT_RADIUS);
+        var cast = CastContext.current();
+        List<LivingEntity> first = rootBurst(level, p, at, r, dmg, cast);
+        if (SpellUpgrades.perk(p, s, "Twin Roots")) {
+            LivingEntity second = Perks.nearestMonsters(p, null, at, 12, 16).stream()
+                    .filter(e -> !first.contains(e))
+                    .findFirst()
+                    .orElse(null);
+            if (second != null) {
+                Vec3 there = second.position();
+                Scheduler.later(20, () -> {
+                    if (p.isAlive()) rootBurst(level, p, there, r, dmg * .5, cast);
+                });
+            }
+        }
+        return true;
+    }
+
+    private static List<LivingEntity> rootBurst(
+            ServerLevel level, ServerPlayer p, Vec3 at, double r, double dmg, CastContext.Cast cast) {
+        Spell s = Spell.WORLDROOT;
+        boolean strangle = SpellUpgrades.perk(p, s, "Rootbind"),
+                splinter = SpellUpgrades.perk(p, s, "Splinterwood"),
+                deep = SpellUpgrades.perk(p, s, "Taproot");
+        List<LivingEntity> lifted = Perks.nearestMonsters(p, null, at, r, 16);
+        for (LivingEntity e : lifted) {
+            Spells.hit(p, e, dmg * .35, s, cast);
+            if (e.isAlive() && !SpellKit.mighty(e))
+                SpellKit.push(e, new Vec3(0, 1.15 * (1 - .5 * SpellKit.knockResist(e)), 0));
+        }
+        var roots = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MANGROVE_ROOTS.defaultBlockState());
+        var dirt = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState());
+        for (int y = 0; y < 7; y++) {
+            double w = .45 + .08 * (7 - y);
+            level.sendParticles(roots, at.x, at.y + y, at.z, 14, w, .4, w, .05);
+        }
+        level.sendParticles(dirt, at.x, at.y + .2, at.z, 60, r * .5, .2, r * .5, .15);
+        SpellKit.sound(level, at, SoundEvents.ROOTED_DIRT_BREAK, 1.5f, .4f);
+        SpellKit.sound(level, at, SoundEvents.STONE_BREAK, 1.2f, .5f);
+        Scheduler.later(14, () -> {
+            int slammed = 0;
+            for (LivingEntity e : lifted) {
+                if (!e.isAlive()) continue;
+                if (!SpellKit.mighty(e)) SpellKit.push(e, new Vec3(0, -1.7, 0));
+                Spells.hit(p, e, dmg, s, cast);
+                slammed++;
+                if (strangle && e.isAlive()) Perks.root(e, p, 60);
+            }
+            for (LivingEntity e : Perks.nearestMonsters(p, null, at, r, 16))
+                if (!lifted.contains(e)) Spells.hit(p, e, dmg * .5, s, cast);
+            if (splinter)
+                for (LivingEntity e : Perks.nearestMonsters(p, null, at, 8, 16)) Spells.hit(p, e, dmg * .25, s, cast);
+            if (deep && p.isAlive()) p.heal(slammed);
+            level.sendParticles(dirt, at.x, at.y + .3, at.z, 90, r * .6, .3, r * .6, .25);
+            level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + .5, at.z, 2, .5, .1, .5, 0);
+            SpellKit.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), .9f, .6f);
+        });
+        return lifted;
     }
 }

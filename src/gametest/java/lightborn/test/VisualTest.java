@@ -3805,7 +3805,7 @@ public class VisualTest implements FabricClientGameTest {
                 castGreater(sp, Spell.DOOM, new int[] {2, 1, 0});
                 ctx.waitTicks(12);
                 ctx.takeScreenshot("lightborn_spell_doom");
-                boolean skull = sp.getServer().computeOnServer(server -> lightborn.HexSpells.skullRiding());
+                boolean skull = sp.getServer().computeOnServer(server -> lightborn.ChaosSpells.skullRiding());
                 Soft.require(skull, "Doom's skull rides the doomed husk");
                 sp.getServer().runOnServer(server -> lightborn.SpellSchools.clear());
                 sp.getServer().runCommand("kill @e[tag=lightborn_lineup]");

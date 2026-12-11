@@ -299,15 +299,17 @@ final class SelfTest {
             results.put(material, schoolRolls);
             complete &= schoolRolls == sample;
             for (var school : SpellSchools.School.values()) {
-                complete &= Math.abs(counts.getOrDefault(school, 0) - sample / 12.0) < sample * .025
-                        && rarities.getOrDefault(school, EnumSet.noneOf(LootRoller.Rarity.class))
-                                        .size()
-                                == LootRoller.Rarity.values().length;
+                complete &=
+                        Math.abs(counts.getOrDefault(school, 0) - sample / (double) SpellSchools.School.values().length)
+                                        < sample * .025
+                                && rarities.getOrDefault(school, EnumSet.noneOf(LootRoller.Rarity.class))
+                                                .size()
+                                        == LootRoller.Rarity.values().length;
             }
         }
         check(
                 "school_staffs_take_all_rolls_at_all_materials_and_rarities",
-                complete && ModItems.SCHOOL_STAFFS.size() == 12,
+                complete && ModItems.SCHOOL_STAFFS.size() == SpellSchools.School.values().length,
                 results + " of " + sample + " rolls per tier");
         check(
                 "legacy_elemental_staves_keep_diamond_material",
@@ -428,6 +430,16 @@ final class SelfTest {
         own.put(Spell.FLAME_WALL, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.DURATION));
         own.put(Spell.SPARK, EnumSet.of(SpellUpgrades.Stat.COUNT, SpellUpgrades.Stat.DURATION));
         own.put(Spell.FROSTBOLT, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
+        own.put(Spell.WINTERS_BREATH, EnumSet.of(SpellUpgrades.Stat.REACH, SpellUpgrades.Stat.AREA));
+        own.put(Spell.SHATTER, EnumSet.of(SpellUpgrades.Stat.REACH, SpellUpgrades.Stat.COUNT));
+        own.put(Spell.THUNDERPEAL, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.DURATION));
+        own.put(Spell.STORMCLOUD, EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.REACH));
+        own.put(Spell.TIDAL_WAVE, EnumSet.of(SpellUpgrades.Stat.REACH, SpellUpgrades.Stat.AREA));
+        own.put(Spell.SINKHOLE, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.DURATION));
+        own.put(Spell.WORLDROOT, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
+        own.put(Spell.CINDERSEED, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT));
+        own.put(Spell.UNMAKE, EnumSet.of(SpellUpgrades.Stat.REACH));
+        own.put(Spell.OVERFLOW, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
         own.put(Spell.EMBER_FUSILLADE, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT));
         own.put(Spell.POOR_MANS_ROSE, EnumSet.of(SpellUpgrades.Stat.AREA));
         own.put(Spell.GUANYIN, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));

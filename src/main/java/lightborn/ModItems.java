@@ -105,10 +105,12 @@ public final class ModItems {
             new SchoolStaffSpec("ashbringer", Tier.DIAMOND, .30, 0, SpellSchools.School.FIRE),
             new SchoolStaffSpec("diamond_storm_staff", Tier.DIAMOND, .15, 10, SpellSchools.School.STORM),
             schoolStaff("arcane_staff", SpellSchools.School.ARCANE),
-            schoolStaff("earth_staff", SpellSchools.School.EARTH),
+            // Earth merged into Nature (owner, 2026-12-11): the Earth Staff stays in worlds and boosts Nature, and
+            // the Nature Staff, put after it, is the school's own.
+            schoolStaff("earth_staff", SpellSchools.School.NATURE),
             schoolStaff("nature_staff", SpellSchools.School.NATURE),
             schoolStaff("radiant_staff", SpellSchools.School.LIGHT),
-            schoolStaff("hex_staff", SpellSchools.School.HEX),
+            schoolStaff("hex_staff", SpellSchools.School.CHAOS),
             schoolStaff("travel_staff", SpellSchools.School.TRAVEL),
             schoolStaff("form_staff", SpellSchools.School.FORM),
             schoolStaff("summon_staff", SpellSchools.School.SUMMON),

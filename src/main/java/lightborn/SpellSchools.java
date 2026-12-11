@@ -13,7 +13,8 @@ import net.minecraft.world.entity.player.Player;
 /**
  * Every spell belongs to one school, and each school keeps its spells' code in its own class (owner, 2026-11-23: the
  * shelves the spells were added in "look chaotic"): {@link ArcaneSpells}, {@link FireSpells}, {@link StormSpells},
- * {@link FrostSpells}, {@link EarthSpells}, {@link NatureSpells}, {@link LightSpells}, {@link HexSpells},
+ * {@link FrostSpells}, {@link NatureSpells} (its stone half in {@link EarthSpells}), {@link LightSpells},
+ * {@link ChaosSpells} (Hex until 2026-12-11),
  * {@link TravelSpells}, {@link FormSpells}, {@link SummonSpells} and {@link WorkSpells}, with the helpers they share in
  * {@link SpellKit}. A few spells with whole systems of their own keep their own class and are dispatched from their
  * school (Radiant Pulse, Treasure Thread, Flight, Cage, Taunt, Workbench, the Book of Souls). A new spell goes into the
@@ -30,10 +31,11 @@ public final class SpellSchools {
         FIRE,
         STORM,
         FROST,
-        EARTH,
+        /** Growth and stone (owner, 2026-12-11: Earth merged in; its spells keep their code in EarthSpells). */
         NATURE,
         LIGHT,
-        HEX,
+        /** Poison, decay, curses and the void (owner, 2026-12-11: renamed from Hex). */
+        CHAOS,
         TRAVEL,
         FORM,
         SUMMON,
@@ -43,13 +45,47 @@ public final class SpellSchools {
     /** The school a spell belongs to. */
     static School school(Spell spell) {
         return switch (spell) {
-            case ARCANE_BOLT, GRAVITY_WELL, RUNE_SNARE, MIRROR_WARD, REWIND, TWINCAST, WELLSPRING, TIME_STOP ->
-                School.ARCANE;
-            case FIREBALL, METEOR, EMBERWALK, FLAME_WALL, EMBER_FUSILLADE, POOR_MANS_ROSE -> School.FIRE;
-            case CHAIN_LIGHTNING, BALL_LIGHTNING, TEMPEST, CYCLONE, WATER_SPLASH, ORB_OF_STORMS, SPARK -> School.STORM;
-            case FROST_NOVA, BLIZZARD, SENTINEL, FROSTWALK, FROST_BOMB, EYE_OF_WINTER, FROSTBOLT -> School.FROST;
-            case STONESKIN, STONE_WALL, EARTHSHATTER, BOULDER, CRYSTAL_SHELL -> School.EARTH;
-            case THORNFIELD, LIFEBLOOM, RENEWAL, PURIFY -> School.NATURE;
+            case ARCANE_BOLT,
+                    GRAVITY_WELL,
+                    RUNE_SNARE,
+                    MIRROR_WARD,
+                    REWIND,
+                    TWINCAST,
+                    WELLSPRING,
+                    TIME_STOP,
+                    UNMAKE,
+                    OVERFLOW -> School.ARCANE;
+            case FIREBALL, METEOR, EMBERWALK, FLAME_WALL, EMBER_FUSILLADE, POOR_MANS_ROSE, CINDERSEED -> School.FIRE;
+            case CHAIN_LIGHTNING,
+                    BALL_LIGHTNING,
+                    TEMPEST,
+                    CYCLONE,
+                    WATER_SPLASH,
+                    ORB_OF_STORMS,
+                    SPARK,
+                    THUNDERPEAL,
+                    STORMCLOUD,
+                    TIDAL_WAVE -> School.STORM;
+            case FROST_NOVA,
+                    BLIZZARD,
+                    SENTINEL,
+                    FROSTWALK,
+                    FROST_BOMB,
+                    EYE_OF_WINTER,
+                    FROSTBOLT,
+                    WINTERS_BREATH,
+                    SHATTER -> School.FROST;
+            case STONESKIN,
+                    STONE_WALL,
+                    EARTHSHATTER,
+                    BOULDER,
+                    CRYSTAL_SHELL,
+                    THORNFIELD,
+                    LIFEBLOOM,
+                    RENEWAL,
+                    PURIFY,
+                    SINKHOLE,
+                    WORLDROOT -> School.NATURE;
             case MENDING_LIGHT,
                     SUNBEAM,
                     WISPS,
@@ -63,7 +99,7 @@ public final class SpellSchools {
                     LIGHT_BRIDGE,
                     SPIRIT_STEED,
                     GUANYIN -> School.LIGHT;
-            case SIPHON, CONTAGION, SOUL_LINK, DOOM, ENFEEBLE, FRIGHT, ECLIPSE, CAGE, TAUNT, BONESTORM -> School.HEX;
+            case SIPHON, CONTAGION, SOUL_LINK, DOOM, ENFEEBLE, FRIGHT, ECLIPSE, CAGE, TAUNT, BONESTORM -> School.CHAOS;
             case BLINK, TETHER, TRANSPOSE, MOONGATE, HOMEWARD, UPDRAFT, COMET_DASH, FLIGHT -> School.TRAVEL;
             case WOLF_FORM, BEAR_FORM, SPIDER_FORM, BLAZE_FORM, WARDEN_FORM, SPIRIT_WALK, SHRINKING, GILLS, ASCENSION ->
                 School.FORM;
@@ -96,10 +132,9 @@ public final class SpellSchools {
             case FIRE -> FireSpells.perform(level, p, spell, dmg);
             case STORM -> StormSpells.perform(level, p, spell, dmg);
             case FROST -> FrostSpells.perform(level, p, spell, dmg);
-            case EARTH -> EarthSpells.perform(level, p, spell, dmg);
             case NATURE -> NatureSpells.perform(level, p, spell, dmg);
             case LIGHT -> LightSpells.perform(level, p, spell, dmg);
-            case HEX -> HexSpells.perform(level, p, spell, dmg);
+            case CHAOS -> ChaosSpells.perform(level, p, spell, dmg);
             case TRAVEL -> TravelSpells.perform(level, p, spell, dmg);
             case FORM -> FormSpells.perform(level, p, spell, dmg);
             case SUMMON -> SummonSpells.perform(level, p, spell, dmg);
@@ -146,7 +181,7 @@ public final class SpellSchools {
         EarthSpells.tick(server);
         NatureSpells.tick(server);
         LightSpells.tick(server);
-        HexSpells.tick(server);
+        ChaosSpells.tick(server);
         TravelSpells.tick(server);
         FormSpells.tick(server);
         SummonSpells.tick(server);
@@ -164,7 +199,7 @@ public final class SpellSchools {
         EarthSpells.clear();
         NatureSpells.clear();
         LightSpells.clear();
-        HexSpells.clear();
+        ChaosSpells.clear();
         TravelSpells.clear();
         FormSpells.clear();
         SummonSpells.clear();
@@ -184,11 +219,11 @@ public final class SpellSchools {
         if (amount <= 0) return amount;
         amount = Workbench.incoming(target, source, amount);
         if (amount <= 0) return amount;
-        amount = HexSpells.weakenIncoming(target, source, amount);
+        amount = ChaosSpells.weakenIncoming(target, source, amount);
         if (amount <= 0) return amount;
         amount = FormSpells.smallIncoming(target, source, amount);
         if (amount <= 0) return amount;
-        amount = HexSpells.doomIncoming(target, source, amount);
+        amount = ChaosSpells.doomIncoming(target, source, amount);
         return FormSpells.incoming(target, source, amount);
     }
 

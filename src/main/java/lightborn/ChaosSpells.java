@@ -52,8 +52,8 @@ import org.joml.Vector3f;
  * Hexes: curses, fear and binding laid on monsters. Siphon, Contagion, Chain Link, Doom, Weaken and Fright
  * (Eclipse, Cage and Taunt live in their own classes and are dispatched from here).
  */
-public final class HexSpells {
-    private HexSpells() {}
+public final class ChaosSpells {
+    private ChaosSpells() {}
 
     static boolean perform(ServerLevel level, ServerPlayer p, Spell spell, double dmg) {
         return switch (spell) {
@@ -70,7 +70,7 @@ public final class HexSpells {
             }
             case CAGE -> Cage.cast(p);
             case TAUNT -> Taunt.cast(p);
-            default -> throw new IllegalArgumentException(spell + " is not a hex");
+            default -> throw new IllegalArgumentException(spell + " is not a chaos spell");
         };
     }
 
@@ -1054,7 +1054,7 @@ public final class HexSpells {
             case FROSTBITE -> Frostbite.bite(e, p, ticks);
             case BLEEDING -> FormSpells.bleed(p, e, ticks, Spell.DOOM, CastContext.current());
             case ROOTED -> Perks.root(e, p, ticks);
-            case TERROR -> HexSpells.frighten(p, e, ticks, false, false);
+            case TERROR -> ChaosSpells.frighten(p, e, ticks, false, false);
         }
     }
 

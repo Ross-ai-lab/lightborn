@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_block",
+    "minecraft:gold_ingot",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:experience_bottle",
+    "minecraft:lapis_block",
+    "minecraft:amethyst_shard",
+    "minecraft:glowstone"
+  ],
+  "result": {
+    "id": "lightborn:tome_overflow",
+    "count": 1
+  }
+}

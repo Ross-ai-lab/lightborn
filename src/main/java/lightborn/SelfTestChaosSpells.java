@@ -9,11 +9,11 @@ import java.util.EnumSet;
 import net.minecraft.world.entity.EntityTypes;
 
 /**
- * The hex school's spells ({@link HexSpells}), each cast for real by the test player on the
+ * The chaos school's spells ({@link ChaosSpells}), each cast for real by the test player on the
  * spell field, facing east.
  */
-final class SelfTestHexSpells {
-    private SelfTestHexSpells() {}
+final class SelfTestChaosSpells {
+    private SelfTestChaosSpells() {}
 
     static void run() {
         try {
@@ -42,14 +42,14 @@ final class SelfTestHexSpells {
                 .filter(pr -> pr.owner == caster && pr.spell == Spell.BONESTORM)
                 .forEach(pr -> SpellKit.drop(pr.model));
         Spells.PROJECTILES.removeIf(pr -> pr.owner == caster && pr.spell == Spell.BONESTORM);
-        boolean cooldown = !Spells.cast(caster, tome, HexSpells.BONE_CHARGE_TICKS);
+        boolean cooldown = !Spells.cast(caster, tome, ChaosSpells.BONE_CHARGE_TICKS);
         boolean full = cast(Spell.BONESTORM);
         long charged = Spells.PROJECTILES.stream()
                 .filter(pr -> pr.owner == caster && pr.spell == Spell.BONESTORM)
                 .count();
         check(
                 "bonestorm_charge_controls_volley",
-                tap && tapped == 1 && cooldown && full && charged == 35 && HexSpells.BONE_CHARGE_TICKS == 100,
+                tap && tapped == 1 && cooldown && full && charged == 35 && ChaosSpells.BONE_CHARGE_TICKS == 100,
                 tapped + " tapped, " + charged + " charged");
         Spells.PROJECTILES.removeIf(pr -> pr.owner == caster && pr.spell == Spell.BONESTORM);
         clean();
@@ -67,9 +67,9 @@ final class SelfTestHexSpells {
         float h0 = first.getHealth() + second.getHealth() + third.getHealth();
         double d0 = second.distanceTo(first) + third.distanceTo(first);
         boolean cast = cast(Spell.SOUL_LINK);
-        boolean bound = HexSpells.linked(first) && HexSpells.linked(second) && HexSpells.linked(third);
-        int drawn = HexSpells.chainLinks();
-        for (int i = 0; i < 20; i++) HexSpells.tickLinks();
+        boolean bound = ChaosSpells.linked(first) && ChaosSpells.linked(second) && ChaosSpells.linked(third);
+        int drawn = ChaosSpells.chainLinks();
+        for (int i = 0; i < 20; i++) ChaosSpells.tickLinks();
         double pulled = d0 - (second.distanceTo(first) + third.distanceTo(first));
         boolean slowed = second.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS)
                 && first.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS);
@@ -90,7 +90,7 @@ final class SelfTestHexSpells {
         float harm = SpellSchools.incoming(caster, caster.damageSources().mobAttack(zombie), 10);
         check(
                 "spell_enfeeble_halves_harm",
-                cast && HexSpells.live("enfeebled") == 1 && Math.abs(harm - 5) < 1e-3,
+                cast && ChaosSpells.live("enfeebled") == 1 && Math.abs(harm - 5) < 1e-3,
                 "10 became " + harm);
         clean();
     }
@@ -102,7 +102,7 @@ final class SelfTestHexSpells {
         zombie.setNoAi(false);
         zombie.setTarget(caster);
         boolean cast = cast(Spell.FRIGHT);
-        boolean afraid = HexSpells.afraid(zombie) && zombie.getTarget() == null;
+        boolean afraid = ChaosSpells.afraid(zombie) && zombie.getTarget() == null;
         check("spell_fright_scatters", cast && afraid, "afraid=" + afraid);
         clean();
     }
@@ -115,30 +115,30 @@ final class SelfTestHexSpells {
         faceFresh();
         var cow = mob(EntityTypes.COW, 6, 0);
         boolean cast = cast(Spell.DOOM);
-        var d = HexSpells.doomed(cow);
+        var d = ChaosSpells.doomed(cow);
         boolean one = d != null && d.curses.size() == 1 && d.skull != null && !d.skull.isRemoved();
         float harm = SpellSchools.incoming(cow, level.damageSources().generic(), 10);
         clean();
         faceFresh();
         var zombie = mob(EntityTypes.ZOMBIE, 6, 0);
         boolean cast2 = castWith(Spell.DOOM, new int[] {1, 1, 2});
-        var z = HexSpells.doomed(zombie);
+        var z = ChaosSpells.doomed(zombie);
         boolean chosen = z != null
                 && z.curses.size() == 4
                 && z.curses.containsAll(
-                        EnumSet.of(HexSpells.Curse.WEAKNESS, HexSpells.Curse.BURNING, HexSpells.Curse.TERROR))
+                        EnumSet.of(ChaosSpells.Curse.WEAKNESS, ChaosSpells.Curse.BURNING, ChaosSpells.Curse.TERROR))
                 && zombie.getRemainingFireTicks() > 0
-                && HexSpells.afraid(zombie);
+                && ChaosSpells.afraid(zombie);
         float dealt = SpellSchools.incoming(caster, caster.damageSources().mobAttack(zombie), 10);
-        for (int i = 0; i < 400 && HexSpells.doomed(zombie) != null; i++) HexSpells.tickDoom();
-        boolean ends = HexSpells.doomed(zombie) == null && (z == null || z.skull == null || z.skull.isRemoved());
+        for (int i = 0; i < 400 && ChaosSpells.doomed(zombie) != null; i++) ChaosSpells.tickDoom();
+        boolean ends = ChaosSpells.doomed(zombie) == null && (z == null || z.skull == null || z.skull.isRemoved());
         check(
                 "spell_doom_curses",
                 cast && one && Math.abs(harm - 13.5) < 1e-3 && cast2 && chosen && Math.abs(dealt - 7) < 1e-3 && ends,
                 "cow " + (d == null ? "not doomed" : d.curses + " skull=" + (d.skull != null)) + " took " + harm
                         + "; zombie " + (z == null ? "not doomed" : z.curses) + " fire "
                         + zombie.getRemainingFireTicks()
-                        + " afraid " + HexSpells.afraid(zombie) + " dealt " + dealt + " ends=" + ends);
+                        + " afraid " + ChaosSpells.afraid(zombie) + " dealt " + dealt + " ends=" + ends);
         clean();
     }
 }

@@ -81,7 +81,7 @@ public final class SummonSpells {
             p.addEffect(new MobEffectInstance(MobEffects.SPEED, 600, 0, false, false, true));
         if (SpellUpgrades.perk(p, spell, "Howl"))
             for (var e : Perks.nearestMonsters(p, null, p.position(), 8, 32))
-                HexSpells.frighten(p, e, 40, false, false);
+                ChaosSpells.frighten(p, e, 40, false, false);
         return true;
     }
 

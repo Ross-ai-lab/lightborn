@@ -30,7 +30,7 @@ public class StaffItem extends Item {
 
     public static int chargeTicks(Spell spell) {
         if (spell == Spell.UPDRAFT) return UPDRAFT_CHARGE_TICKS;
-        if (spell == Spell.BONESTORM) return HexSpells.BONE_CHARGE_TICKS;
+        if (spell == Spell.BONESTORM) return ChaosSpells.BONE_CHARGE_TICKS;
         return 0;
     }
 
@@ -126,7 +126,7 @@ public class StaffItem extends Item {
         }
         int held = USE_FOREVER - left;
         if (level instanceof ServerLevel sl && entity instanceof ServerPlayer p) {
-            if (spell == Spell.BONESTORM) HexSpells.previewBoneStaff(p, Spellstone.rightClick(p), held);
+            if (spell == Spell.BONESTORM) ChaosSpells.previewBoneStaff(p, Spellstone.rightClick(p), held);
             else if (held % 3 == 0 && held <= duration) {
                 float charge = Math.min(1f, held / (float) duration);
                 Bosses.ring(
@@ -155,7 +155,7 @@ public class StaffItem extends Item {
         Guanyin.release(p, 0);
         if (chargeTicks(chargedSpell(p)) == 0) return false;
         var tome = Spellstone.rightClick(p);
-        HexSpells.cancelBoneCharge(p, 0);
+        ChaosSpells.cancelBoneCharge(p, 0);
         boolean cast = Spells.cast(p, tome, USE_FOREVER - left);
         if (cast) Spellstone.writeBack(p, 0, tome);
         return cast;

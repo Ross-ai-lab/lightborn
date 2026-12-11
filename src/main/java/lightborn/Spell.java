@@ -805,7 +805,7 @@ public enum Spell {
             "minecraft:blaze_rod",
             100,
             3600,
-            3.8, // owner, 2026-12-10: 1.9 a fireball in play (was 2.5)
+            3.95, // owner retune 2026-12-11: was 3.8; owner, 2026-12-10: 1.9 a fireball in play (was 2.5)
             4,
             true,
             "For 30 seconds you become a blaze: fire cannot hurt you, you drift down slowly and hold jump to rise, and"
@@ -1056,6 +1056,116 @@ public enum Spell {
             "Cast to arm the Rose. Keep it equipped. If you take a fatal hit, survive with 6 hearts,"
                     + " blast nearby terrain, and strike monsters within 40 blocks.",
             Kind.DEFENCE),
+    WINTERS_BREATH(
+            "Winter's Breath",
+            "minecraft:snowball",
+            12,
+            30,
+            2.6, // owner, 2026-12-11: the tenth shelf, set by the real-fight bench (1.00 on its first run)
+            1,
+            true,
+            "Breathe a cone of freezing air 8 blocks ahead: every creature in it that you can see is struck and "
+                    + "chilled.",
+            Kind.ATTACK),
+    THUNDERPEAL(
+            "Thunderpeal",
+            "minecraft:copper_ingot",
+            20,
+            120,
+            3.7, // owner, 2026-12-11: the tenth shelf, set by the real-fight bench (first draft 4.0)
+            1,
+            true,
+            "A clap of thunder round you: every monster within 4.5 blocks is struck, thrown back and dazed for 2 "
+                    + "seconds.",
+            Kind.ATTACK),
+    SHATTER(
+            "Shatter",
+            "minecraft:blue_ice",
+            25,
+            80,
+            5.0, // owner, 2026-12-11: the tenth shelf, set by the real-fight bench (first draft 4.0)
+            2,
+            true,
+            "Ice bursts inside up to five creatures you can see within 16 blocks. Chilled ones take double and "
+                    + "frozen ones triple, and they are picked first.",
+            Kind.ATTACK),
+    STORMCLOUD(
+            "Stormcloud",
+            "minecraft:lightning_rod",
+            30,
+            200,
+            1.8, // owner, 2026-12-11: the tenth shelf, set by the real-fight bench (first draft 2.4)
+            2,
+            true,
+            "A storm cloud gathers over the creature you look at and follows it for 8 seconds, striking it with "
+                    + "lightning every second. If it dies, the cloud moves on to the nearest monster once.",
+            Kind.ATTACK),
+    UNMAKE(
+            "Unmake",
+            "minecraft:echo_shard",
+            22,
+            80,
+            6.5, // owner, 2026-12-11: the tenth shelf, set by the real-fight bench (first draft 4.5)
+            1,
+            true,
+            "Unravel the creature you look at: the less health it has left, the harder it strikes, up to three "
+                    + "times as hard on one almost dead.",
+            Kind.ATTACK),
+    SINKHOLE(
+            "Sinkhole",
+            "minecraft:coarse_dirt",
+            35,
+            160,
+            12.5, // owner, 2026-12-11: the tenth shelf, set by the real-fight bench (first draft 7.0)
+            4,
+            true,
+            "The ground where you look (up to 20 blocks) gives way 3.5 blocks round: monsters in it sink and are "
+                    + "held for 3 seconds, then crushed as it closes.",
+            Kind.ATTACK),
+    CINDERSEED(
+            "Cinderseed",
+            "minecraft:torchflower_seeds",
+            45,
+            200,
+            10.0, // owner, 2026-12-11: the tenth shelf, set by the real-fight bench (first draft 6.0)
+            4,
+            true,
+            "Plant a burning seed in the creature you look at. After 3 seconds it bursts within 3 blocks and "
+                    + "seeds the 2 nearest monsters, whose seeds burst and spread in turn, three times over.",
+            Kind.ATTACK),
+    TIDAL_WAVE(
+            "Tidal Wave",
+            "minecraft:heart_of_the_sea",
+            50,
+            240,
+            17.6, // owner, 2026-12-11: the tenth shelf, set by the real-fight bench (first draft 9.0)
+            4,
+            true,
+            "A wall of water 7 blocks wide rolls 16 blocks along your gaze, striking every creature once, "
+                    + "sweeping it along and putting out its fire.",
+            Kind.ATTACK),
+    OVERFLOW(
+            "Overflow",
+            "minecraft:experience_bottle",
+            30,
+            300,
+            20.5, // owner, 2026-12-11: the tenth shelf, set by the real-fight bench (first draft 10.0)
+            4,
+            true,
+            "Pour out all your mana in one blast 5 blocks round where you look. The more mana you have, the "
+                    + "harder it hits: full damage for every 50 mana.",
+            Kind.ATTACK),
+    WORLDROOT(
+            "Worldroot",
+            "minecraft:mangrove_roots",
+            70,
+            400,
+            27.7, // owner, 2026-12-11: the tenth shelf, set by the real-fight bench (first draft 22.0)
+            5,
+            true,
+            "A giant root bursts up under the monster you look at, throwing it and every monster within 4 blocks "
+                    + "high into the air, then slams them back down.",
+            Kind.ATTACK),
     GUANYIN(
             "100-Type Guanyin Bodhisattva",
             "minecraft:totem_of_undying",

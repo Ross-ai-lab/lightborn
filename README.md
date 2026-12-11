@@ -1,7 +1,7 @@
 # Lightborn
 
 A Minecraft Java mod for **Minecraft 26.3 on Fabric** that turns survival into *Path of Exile 2, in Minecraft*:
-98 spells in twelve schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
+108 spells in eleven schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
 chasing; a Chest of Light that is both your home's ward and a collection book; and a chained Light Dragon with a story
 of his own.
 
@@ -612,18 +612,24 @@ numbers in the tables below are the owner's retunes.
 **Code layout: one class per school** (owner, 2026-11-23: the shelves "look chaotic"; code only, nothing in play
 changed). The shelves below are the batches the spells were commissioned in; the code is grouped by theme instead.
 `SpellSchools.school` lists every spell's school (it will not compile until a new spell is placed), and casting,
-ticking, clearing and the shared damage hooks fan out from `SpellSchools`:
+ticking, clearing and the shared damage hooks fan out from `SpellSchools`.
+**Earth merged into Nature and Hex was renamed Chaos** (owner, 2026-12-11: "merge into Nature", "rename Hex to
+Chaos"), so a player can roleplay a druid or a chaos mage with a full kit. The stone spells keep their code in
+`EarthSpells`, dispatched from `NatureSpells`. The Earth Staff stays in worlds and boosts Nature but no longer drops
+(the Nature Staff is the school's own), and the Hex Staff (item id `hex_staff`) is called the Chaos Staff.
+**The four elements and Arcane hold 10 spells each** (owner, 2026-12-11), counted by the element a spell's damage
+belongs to (`SpellSchools.damageElement`: Incinerate, Fire Infusion and Blaze Form count as Fire, Ice Crystal as
+Frost):
 
 | School | Class | Spells |
 |---|---|---|
-| Arcane | `ArcaneSpells` | Arcane Bolt, Gravity Well, Trap, Mirror Ward, Rewind, Twincast, Mana Tempest, Time Stop |
-| Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall, Ember Fusillade, Poor Man's Rose |
-| Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash, Orb of Storms, Spark |
-| Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb, Frostbolt |
-| Earth | `EarthSpells` | Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal |
-| Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify |
+| Arcane | `ArcaneSpells` | Arcane Bolt, Gravity Well, Trap, Mirror Ward, Rewind, Twincast, Mana Tempest, Time Stop, Unmake, Overflow |
+| Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall, Ember Fusillade, Poor Man's Rose, Cinderseed |
+| Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash, Orb of Storms, Spark, Thunderpeal, Stormcloud, Tidal Wave |
+| Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb, Frostbolt, Winter's Breath, Shatter |
+| Nature | `NatureSpells`, its stone half in `EarthSpells` | Thornfield, Lifebloom, Golden Apple, Purify, Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal, Sinkhole, Worldroot |
 | Light | `LightSpells` | Light, Incinerate, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Fire Infusion, Blade Ring, Ward, Light Bridge, Light Steed, 100-Type Guanyin Bodhisattva |
-| Hex | `HexSpells` | Essence Drain, Contagion, Chain Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt, Bonestorm |
+| Chaos | `ChaosSpells` | Essence Drain, Contagion, Chain Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt, Bonestorm |
 | Travel | `TravelSpells` | Blink, Tether, Transpose, Moongate, Homeward, Jump, Comet Dash, Flying |
 | Form | `FormSpells` | Wolf, Bear, Spider, Blaze and Warden Form, Spirit Walk, Shrinking, Gills, Gigantify |
 | Summon | `SummonSpells` | Spirit Wolves, Giant Golem, Book of Souls (and the thralls) |
@@ -743,11 +749,11 @@ Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was 
 
 | Tier | Rarity | Spells |
 |---|---|---|
-| 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Spirit Walk (19) |
-| 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Fire Infusion, Trap, Owl Sight, Moongate, Comet Dash, Cyclone, Spark, Frostbolt (23) |
+| 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Spirit Walk, Winter's Breath, Thunderpeal, Unmake (22) |
+| 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Fire Infusion, Trap, Owl Sight, Moongate, Comet Dash, Cyclone, Spark, Frostbolt, Shatter, Stormcloud (25) |
 | 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Jump, Book of Souls, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Ember Fusillade (25) |
-| 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose (20) |
-| 5 | Mythic | Comet, Flying, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form, 100-Type Guanyin Bodhisattva (11) |
+| 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose, Sinkhole, Cinderseed, Tidal Wave, Overflow (24) |
+| 5 | Mythic | Comet, Flying, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form, 100-Type Guanyin Bodhisattva, Worldroot (12) |
 
 The **shop band** column in the tables below is the tier's band (`Spell.shopTier`).
 
@@ -1050,7 +1056,7 @@ crash, logout or death still returns you; the body is a vanilla mannequin wearin
 | Wolf Form | attack | 8.5 (owner retune 2026-12-11: was 6) a pounce | 100 | 155 s | Legendary (owner, 2026-12-10: 155 s, was 2 min; it read 1.29x strong) | 30 s as a great wolf: Speed II, Jump Boost II, melee half again as hard; right-click pounces on the monster you look at (12) and bites when it lands (3 s between) |
 | Bear Form | attack | 6 a roar | 100 | 160 s | Legendary (owner, 2026-12-10: 160 s, was 3 min, after 1.5x melee read 0.90x) | 30 s as a polar bear: +10 hearts (healed in), Resistance I, no knockback, melee half as hard again (owner, 2026-12-10: was twice as hard; it read 1.5x strong); right-click roars, striking and throwing back every monster within 5 (4 s between) |
 | Spider Form | utility | - | 100 | 2 min | Legendary | 45 s as a spider: climbs any wall it walks into, Night Vision, no fall damage, melee poisons (Poison I 3 s); right-click webs the monster you look at (24): Slowness VI and Weakness II under a cobweb for as long as you stay a spider (owner, 2026-11-23), all lifted when the form ends (3 s between) |
-| Blaze Form | attack | 3.8 a fireball | 100 | 3 min | Legendary (owner, 2026-12-10: 1.9 a fireball in play, was 2.5; it read 1.30x strong) | 30 s as a blaze: no fire or fall damage, Slow Falling in the air and Levitation while jump is held; right-click throws three fireballs where you look (1.5 s between), each bursting where it lands and burning every creature within 2 (owner, 2026-11-29; it struck only the one it hit). Fireballs never set blocks alight |
+| Blaze Form | attack | 3.95 (owner retune 2026-12-11: was 3.8; it read 0.92x) a fireball | 100 | 3 min | Legendary (owner, 2026-12-10: 1.9 a fireball in play, was 2.5; it read 1.30x strong) | 30 s as a blaze: no fire or fall damage, Slow Falling in the air and Levitation while jump is held; right-click throws three fireballs where you look (1.5 s between), each bursting where it lands and burning every creature within 2 (owner, 2026-11-29; it struck only the one it hit). Fireballs never set blocks alight |
 | Spirit Walk | utility | - | 100 | 1 min | Basic (owner, 2026-11-23) | 30 s of spectator flight and Night Vision while your body waits where you stood. Hold right-click to zoom like a spyglass and press Q to return early |
 | Shrinking | utility | - | 100 | 60 s | Basic | 30 s at a sixth of your size (`scale` 1/6; owner, 2026-11-23, was a fifth); it ends only once a full-size body fits where you are |
 | Gills | utility | - | 10 | 2.5 min | Basic | 2 min of Conduit Power and Dolphin's Grace |
@@ -1221,6 +1227,11 @@ Target   = Arcane Bolt's strength x 1.35^(tier - 1)  Balance = Strength / Target
   Smite costs 60 mana (was 100): a single blow wastes most of itself on a 16-to-32-health pack, so more damage alone
   could not lift it. Readings move about 5% between two runs of the same numbers (Tempest 1.09 then 1.16), so a spell
   just outside the band is re-measured before it is retuned.
+- **The tenth shelf was set by the same bench** (owner, 2026-12-11). On first drafts Winter's Breath read 1.00, Stormcloud 1.37 and
+  Thunderpeal 1.11 strong, and the slow, lasting ones read weak (Tidal Wave 0.52, Overflow 0.54, Sinkhole 0.57); a
+  proportional retune and two re-measures put all ten in the band. Cinderseed answers least to damage (a 28% raise
+  moved it 9%), because its chain often finishes the pack before the later links burst. Blaze Form, at 0.92 on this
+  run against 0.97 before, was nudged 3.8 to 3.95.
 - **Spell hits leave no hurt cooldown** (2026-12-11; `Spells.hit`, `mixin/HurtMemoryAccessor`, self-test
   `spell_hits_leave_no_hurt_cooldown`). A hit inside a creature's half-second hurt cooldown deals only what it exceeds
   the last hit by; spell hits always skipped that, but each left its own cooldown behind, so the next fire tick or
@@ -1327,6 +1338,39 @@ Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20%
 | Frostbolt | 30% farther · 35% wider terrain burst · chill lasts 4 s | Flash Freeze freezes on terrain bursts · Gathering Rime gains damage for each enemy pierced · Brittle Ice also weakens struck enemies |
 | Ember Fusillade | 35% wider impact bursts · two extra embers, for ten total · gathers in 2 s | Seeking Volley splits among visible monsters near your aim · Cinders ignites targets · Scorch Mark weakens targets |
 
+### Winter's Breath, Thunderpeal, Unmake, Shatter, Stormcloud, Sinkhole, Cinderseed, Tidal Wave, Overflow, and Worldroot
+
+The tenth shelf (owner, 2026-12-11: "all schools should have 10 spells", so a player can roleplay a fire, frost, storm, nature or arcane mage with a full kit). Each spell does something no other spell does: a breath cone, a finisher that cashes in chill, a cloud that hunts one target, a wave that sweeps, a pit that holds then crushes, a fire that spreads from monster to monster, a hit that grows as health falls, a blast that spends all your mana and a root that throws a crowd into the air. Their damage was set by the real-fight bench (`SpellBench`). The table gives damage in play at neutral Spell Power, before crits and upgrades.
+
+| Tome | Rarity | Mana | Cooldown | Damage and behavior |
+|---|---|---:|---:|---|
+| Winter's Breath | Basic | 12 | 1.5 s | Breathe a cone of freezing air 8 blocks ahead, 35 degrees either side of your gaze. Every creature in it that you can see takes 1.3 health and is chilled for 2 s. |
+| Thunderpeal | Basic | 20 | 6 s | A peal of thunder round you: every monster within 4.5 blocks takes 1.85 health, is thrown back and dazed for 2 s. |
+| Unmake | Basic | 22 | 4 s | Unravels the creature you look at (24 blocks) for 3.25 health, more the more health it has lost: 1 + 2 x the share lost, so 6.5 at half health and up to 9.75 on one almost dead. |
+| Shatter | Uncommon | 25 | 4 s | Ice bursts inside up to five creatures you can see within 16 blocks for 2.5 health each, double on a chilled one and triple on a frozen one; the chilled and frozen are picked first. It sets up after Frost spells. |
+| Stormcloud | Uncommon | 30 | 10 s | A cloud gathers over the creature you look at (24 blocks) and follows it for 8 s, striking it for 0.9 health every second. If the creature dies, the cloud moves on to the nearest monster within 8 blocks, once. |
+| Sinkhole | Legendary | 35 | 8 s | The aimed ground (20 blocks) gives way 3.5 blocks round: monsters in it take 1.56 health and are held for 3 s, then take 6.25 as it closes. |
+| Cinderseed | Legendary | 45 | 10 s | Plants a burning seed in the creature you look at (24 blocks). After 3 s it bursts within 3 blocks for 5 health and sets them burning for 3 s, then seeds the 2 nearest unseeded monsters within 6 blocks, whose seeds burst and spread in turn, three links deep. |
+| Tidal Wave | Legendary | 50 | 12 s | A wall of water 7 blocks wide rolls 16 blocks along your gaze at 0.55 blocks per tick and stops at walls. It strikes every creature once for 8.8 health, puts out its fire and sweeps it along (the mighty stand their ground). |
+| Overflow | Legendary | 30 | 15 s | Pours out all your mana in one blast 5 blocks round where you look (24 blocks): 10.25 health for every 50 mana poured, so 20.5 from a full 100. It costs at least 30. |
+| Worldroot | Mythic | 70 | 20 s | A giant root bursts under the monster you look at (24 blocks), throwing it and every monster within 4 blocks into the air for 4.85 health, then slams them down 0.7 s later for 13.85. Monsters that were not lifted take half. |
+
+Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20% shorter cooldown**.
+
+| Tome | Tier II | Tier III |
+|---|---|---|
+| Winter's Breath | 30% farther · 30% wider · Bitter Breath chills longer and deeper | Frozen Breath may freeze · Hoarfrost weakens · Ice Lungs gives 1 mana a creature |
+| Thunderpeal | 35% wider · dazes 50% longer · Thunder Ward gives Resistance | Static Charge shocks again for half · Rolling Thunder peals a second time · Shock Step gives Speed II |
+| Unmake | 30% farther · Reclaimed Thread refunds half on a kill · Exposed makes survivors glow | Final Word grows to four times · Chain of Endings recasts free after a kill · Unthread unravels a neighbour |
+| Shatter | 30% farther · two more creatures · Cold Snap chills the unchilled | Splinters bursts on neighbours · Refreeze freezes the frozen again · Frail Ice weakens |
+| Stormcloud | 50% longer · 30% farther · Soaking Rain slows | Wandering Storm moves on every time · Forked Bolts strike a neighbour · Downpour strikes faster |
+| Sinkhole | 30% wider · holds 50% longer · Grasping Earth holds survivors | Hungry Earth swallows late arrivals · Second Collapse closes again · Mudslide slows |
+| Cinderseed | 30% wider bursts · seeds one more · Short Fuse bursts in 2 s | Spreading Blaze goes five links deep · Lingering Embers burn 6 s · Kindling Soul gives 2 mana a burst |
+| Tidal Wave | 30% farther · 30% wider · Riptide slows the swept | Crashing Surf crashes where it ends · Tidecaller sends a second wave · Lost at Sea makes monsters forget you |
+| Overflow | 30% wider · 30% farther · Reservoir leaves 20 mana | Echoing Blast blasts again for half · Arcane Wake slows · Siphoning Blast gives 3 mana a monster |
+| Worldroot | 30% wider · 30% farther · Rootbind holds the slammed | Splinterwood strikes monsters within 8 · Taproot heals 1 a monster · Twin Roots bursts under a second monster |
+
+Their perk names are their own: Thunderpeal was first drafted as Thunderclap, which three Storm spells already use as a perk name, and eight drafted perk names that other spells already had were renamed the same way.
 ### Night Vision is scarce
 
 **Night Vision comes from almost nothing** (owner, 2026-11-23: "the whole game is about night; a lot of night vision
@@ -1487,7 +1531,7 @@ offers **three tiers of three upgrades**. Tiers open in order and each branch co
 Sparks** (owner, 2026-11-16: Sparks, not skill points; 2026-11-20: 10/20/40). **Buy as many branches of a tier as you like; one per tier is
 in use, and clicking a branch you own switches it in for free** (owner, 2026-11-17: no Clear, no refunds). Clicking a
 branch you do not own buys it and puts it in use. A tier opens once any branch of the tier above is owned. All the
-spells' tables live in `SpellUpgrades.java`; tomes have no durability, so no upgrade touches wear.
+spells' tables live in `UpgradeTables.java`, one method per school (owner, 2026-12-11: moved out of `SpellUpgrades`, which keeps the rules that read them); tomes have no durability, so no upgrade touches wear.
 
 **What the tiers hold** (owner, 2026-11-17). Tiers I and II are stat boosts: power, mana cost, cooldown, area, reach,
 count, duration, or a spell's own special number. **No stat kind repeats inside a tier**: a tier's three branches
@@ -1508,7 +1552,7 @@ owner's choice of "bespoke per spell" over shared cast bonuses. Blows run throug
 hit; once-a-cast ones through `CastPerks` (the first shelves) or the spell's own cast.
 
 **Tier II of the first shelves' spells** (owner, 2026-11-23: one aspect per tree; the later shelves' tables below
-carry theirs in their II column). Read from `SpellUpgrades.java`:
+carry theirs in their II column). Read from `UpgradeTables.java`:
 
 | Spell | II |
 |---|---|
@@ -1623,10 +1667,10 @@ material was eligible. The current rules use the single tier-based gear roll.
   Netherite. Rarity (Uncommon, Rare, Legendary, Mythic: 1, 2, 3, 4 bonus stats) is a second scale on top. The Dragon's
   Light gear is always the tier of its holder's best ore.
   **School staffs** take all staff drops in Iron, Diamond and Netherite, split evenly among the
-  same 12 schools at every tier (8⅓% per school). Material sets the base stats and rarity adds normal affixes.
+  same 11 schools at every tier (about 9% per school). Material sets the base stats and rarity adds normal affixes.
   Each school staff gives its full signature bonus from Basic through Mythic. Work costs 25% less mana for its
-  spells. Travel's spell cooldowns are 25% shorter. Arcane, Fire, Storm, Frost, Earth, Nature, Light, Hex, Form and
-  Summon give +25% spell damage in their schools, including spell upgrades that deal damage. Fire also covers
+  spells. Travel's spell cooldowns are 25% shorter. Arcane, Fire, Storm, Frost, Nature (the Earth Staff
+  too), Light, Chaos, Form and Summon give +25% spell damage in their schools, including spell upgrades that deal damage. Fire also covers
   Incinerate, Fire Infusion and Blaze Form's fireballs, and Ice covers Ice Crystal's Shard Burst.
   The Chest of Light shop rotates school staffs daily at its weekly rarity and the buyer's material cap. Older
   saves discard Bone Staff, Bonecaller's Staff, Thornwood Staff, Apprentice Staff, Adept Staff, Archmage Staff and
@@ -1635,7 +1679,7 @@ material was eligible. The current rules use the single tier-based gear roll.
   Check the head and key details in first person and at hotbar size. Give the Light Staff luminous ivory and gold,
   and make the Fire Staff read as flame through its shape as well as its colours.
   Ice has a crown of faceted crystals, Earth a fault through layered basalt, Storm a lightning bolt between copper
-  forks, Arcane an astrolabe, Hex a hooked curse eye, and Travel a portal with a directional needle. Nature has a
+  forks, Arcane an astrolabe, Chaos a hooked curse eye, and Travel a portal with a directional needle. Nature has a
   living branch and open blossom. Form joins a wolf's snout and a falcon's beak along one mask. Each school's
   particles orbit continuously at steady brightness in the hand and in item slots.
 - Rarity applies to every rolled item, staffs included. **Material does not affect the strength of an affix.** Armour suffix values are halved across every rarity.

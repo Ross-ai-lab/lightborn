@@ -15,9 +15,11 @@ import static lightborn.WorkSpells.GLOWS;
 
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -65,11 +67,13 @@ public final class FireSpells {
             case EMBER_FUSILLADE -> emberFusillade(p, dmg);
             case EMBERWALK -> emberwalk(level, p);
             case POOR_MANS_ROSE -> false; // Arming pays up front; a fatal hit triggers the blast.
+            case CINDERSEED -> cinderseed(level, p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not a fire spell");
         };
     }
 
     static void tick(MinecraftServer server) {
+        tickCinders();
         PoorMansRose.tick(server);
         tickFlameWalls();
         tickFusillades();
@@ -77,6 +81,7 @@ public final class FireSpells {
     }
 
     static void clear() {
+        CINDERS.clear();
         PoorMansRose.clear();
         FLAME_WALLS.clear();
         FUSILLADES.forEach(Fusillade::clear);
@@ -831,5 +836,117 @@ public final class FireSpells {
             if (level.getRandom().nextInt(4) == 0) sound(level, p.position(), SoundEvents.LAVA_EXTINGUISH, .3f, 1.4f);
         }
         return made;
+    }
+
+    // ---------------------------------------------------------------- Cinderseed (owner, 2026-12-11)
+
+    static final Map<LivingEntity, Cinder> CINDERS = new IdentityHashMap<>();
+
+    /** A burning seed in one creature: it bursts and seeds the nearest monsters, which burst in turn. */
+    static final class Cinder {
+        final ServerPlayer owner;
+        final ServerLevel level;
+        final CastContext.Cast cast;
+        final double dmg, radius;
+        final int fuse, depth, maxDepth, spread;
+        final Set<LivingEntity> chain;
+        final boolean smolder, heart;
+        Vec3 last = Vec3.ZERO;
+        int age;
+
+        Cinder(ServerPlayer owner, double dmg, CastContext.Cast cast) {
+            this.owner = owner;
+            this.level = owner.level();
+            this.cast = cast;
+            this.dmg = dmg;
+            radius = SpellUpgrades.scale(Spell.CINDERSEED, SpellUpgrades.Stat.AREA, 3);
+            fuse = SpellUpgrades.perk(owner, Spell.CINDERSEED, "Short Fuse") ? 40 : 60;
+            depth = 0;
+            maxDepth = SpellUpgrades.perk(owner, Spell.CINDERSEED, "Spreading Blaze") ? 5 : 3;
+            spread = SpellUpgrades.add(Spell.CINDERSEED, SpellUpgrades.Stat.COUNT, 2);
+            chain = new HashSet<>();
+            smolder = SpellUpgrades.perk(owner, Spell.CINDERSEED, "Lingering Embers");
+            heart = SpellUpgrades.perk(owner, Spell.CINDERSEED, "Kindling Soul");
+        }
+
+        /** The next link: the same fire, one step further along the chain. */
+        Cinder(Cinder from) {
+            owner = from.owner;
+            level = from.level;
+            cast = from.cast;
+            dmg = from.dmg;
+            radius = from.radius;
+            fuse = from.fuse;
+            depth = from.depth + 1;
+            maxDepth = from.maxDepth;
+            spread = from.spread;
+            chain = from.chain;
+            smolder = from.smolder;
+            heart = from.heart;
+        }
+    }
+
+    static boolean cinderseed(ServerLevel level, ServerPlayer p, double dmg) {
+        LivingEntity t = Spells.lookTarget(p, 24);
+        if (t == null) {
+            SpellKit.say(p, "Look at a creature to plant the seed");
+            return false;
+        }
+        plant(new Cinder(p, dmg, CastContext.current()), t);
+        SpellKit.sound(level, t.position(), SoundEvents.FIRECHARGE_USE, 1f, 1.3f);
+        return true;
+    }
+
+    private static void plant(Cinder c, LivingEntity t) {
+        c.chain.add(t);
+        c.last = SpellKit.chest(t);
+        CINDERS.put(t, c);
+    }
+
+    static void tickCinders() {
+        // Keys, not entries: an IdentityHashMap's entries go stale once its iteration ends.
+        List<LivingEntity> due = new ArrayList<>();
+        for (var entry : CINDERS.entrySet()) {
+            LivingEntity e = entry.getKey();
+            Cinder c = entry.getValue();
+            c.age++;
+            if (e.isAlive() && !e.isRemoved()) c.last = SpellKit.chest(e);
+            if (c.age % 3 == 0) {
+                double a = c.age * .5;
+                c.level.sendParticles(
+                        ParticleTypes.SMALL_FLAME,
+                        c.last.x + Math.cos(a) * .5,
+                        c.last.y,
+                        c.last.z + Math.sin(a) * .5,
+                        1,
+                        0,
+                        0,
+                        0,
+                        0);
+            }
+            if (c.age % 12 == 0) c.level.sendParticles(ParticleTypes.LAVA, c.last.x, c.last.y, c.last.z, 1, 0, 0, 0, 0);
+            if (c.age >= c.fuse || !e.isAlive()) due.add(e);
+        }
+        for (LivingEntity done : due) {
+            Cinder c = CINDERS.remove(done);
+            Vec3 at = c.last;
+            for (LivingEntity m : Perks.nearestMonsters(c.owner, null, at, c.radius, 16)) {
+                Spells.hit(c.owner, m, c.dmg, Spell.CINDERSEED, c.cast);
+                if (m.isAlive()) m.igniteForSeconds(c.smolder ? 6 : 3);
+            }
+            c.level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+            c.level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 40, c.radius * .4, .4, c.radius * .4, .08);
+            SpellKit.sound(c.level, at, SoundEvents.GENERIC_EXPLODE.value(), .7f, 1.4f);
+            if (c.heart) Perks.mana(c.owner, 2);
+            if (c.depth >= c.maxDepth || !c.owner.isAlive()) continue;
+            int planted = 0;
+            for (LivingEntity n : Perks.nearestMonsters(c.owner, null, at, 6, 16)) {
+                if (planted >= c.spread) break;
+                if (c.chain.contains(n) || CINDERS.containsKey(n) || !n.isAlive()) continue;
+                plant(new Cinder(c), n);
+                SpellKit.line(c.level, at, SpellKit.chest(n), ParticleTypes.FLAME, .4);
+                planted++;
+            }
+        }
     }
 }

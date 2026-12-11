@@ -79,6 +79,8 @@ public final class ArcaneSpells {
             case TWINCAST -> twincast(level, p);
             case WELLSPRING -> freedom(level, p);
             case TIME_STOP -> timeStop(level, p);
+            case UNMAKE -> unmake(level, p, dmg);
+            case OVERFLOW -> overflow(level, p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not an arcane spell");
         };
     }
@@ -1141,5 +1143,95 @@ public final class ArcaneSpells {
             if (e.level() instanceof ServerLevel level)
                 level.sendParticles(ParticleTypes.CRIT, e.getX(), chest(e).y, e.getZ(), 14, .3, .4, .3, .3);
         }
+    }
+
+    // ---------------------------------------------------------------- Unmake and Overflow (owner, 2026-12-11)
+
+    /** Unmake's hit grows by this share of itself for each share of health the target has lost. */
+    static final double UNMAKE_BONUS = 2;
+
+    static boolean unmake(ServerLevel level, ServerPlayer p, double dmg) {
+        Spell s = Spell.UNMAKE;
+        LivingEntity t = Spells.lookTarget(p, SpellUpgrades.scale(s, SpellUpgrades.Stat.REACH, 24));
+        if (t == null) {
+            SpellKit.say(p, "Look at a creature to unmake it");
+            return false;
+        }
+        double bonus = SpellUpgrades.perk(p, s, "Final Word") ? 3 : UNMAKE_BONUS;
+        unmakeOne(level, p, t, dmg, bonus);
+        boolean killed = !t.isAlive();
+        if (SpellUpgrades.perk(p, s, "Unthread"))
+            for (LivingEntity n : Perks.nearestMonsters(p, t, t.position(), 4, 1))
+                unmakeOne(level, p, n, dmg * .5, bonus);
+        if (killed && SpellUpgrades.perk(p, s, "Reclaimed Thread"))
+            Scheduler.later(1, () -> Perks.mana(p, s.mana / 2.0));
+        if (killed && SpellUpgrades.perk(p, s, "Chain of Endings")) Perks.grantFree(p, s, 80);
+        if (!killed && SpellUpgrades.perk(p, s, "Exposed"))
+            t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0), p);
+        return true;
+    }
+
+    private static void unmakeOne(ServerLevel level, ServerPlayer p, LivingEntity t, double dmg, double bonus) {
+        double missing = Math.max(0, 1 - t.getHealth() / t.getMaxHealth());
+        Vec3 c = SpellKit.chest(t);
+        Spells.hit(p, t, dmg * (1 + bonus * missing), Spell.UNMAKE);
+        for (int i = 0; i < 24; i++) {
+            double a = i * .7;
+            level.sendParticles(
+                    ParticleTypes.REVERSE_PORTAL,
+                    c.x + Math.cos(a) * .6,
+                    c.y - .8 + i * .08,
+                    c.z + Math.sin(a) * .6,
+                    1,
+                    0,
+                    0,
+                    0,
+                    .02);
+        }
+        level.sendParticles(ParticleTypes.ENCHANT, c.x, c.y, c.z, 30, .4, .6, .4, .6);
+        SpellKit.line(level, p.getEyePosition().add(0, -.3, 0), c, ParticleTypes.WITCH, .5);
+        SpellKit.sound(level, c, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, .6f);
+    }
+
+    /** Overflow's blast is its damage once for every this much mana poured out. */
+    static final double OVERFLOW_PER = 50;
+
+    /** Pours out all the caster's mana in one blast where they look: the more mana, the harder it hits. */
+    static boolean overflow(ServerLevel level, ServerPlayer p, double dmg) {
+        Spell s = Spell.OVERFLOW;
+        double reach = SpellUpgrades.scale(s, SpellUpgrades.Stat.REACH, 24);
+        Vec3 aim = SpellKit.aimPoint(p, reach);
+        Vec3 at = aim != null ? aim : p.getEyePosition().add(p.getLookAngle().scale(reach * .5));
+        double spent = Progression.mana(p);
+        Progression.setMana(p, 0);
+        double r = SpellUpgrades.scale(s, SpellUpgrades.Stat.AREA, 5);
+        double power = dmg * spent / OVERFLOW_PER;
+        var cast = CastContext.current();
+        int struck = blast(level, p, at, r, power, SpellUpgrades.perk(p, s, "Arcane Wake"), cast);
+        if (SpellUpgrades.perk(p, s, "Echoing Blast"))
+            Scheduler.later(20, () -> {
+                if (p.isAlive()) blast(level, p, at, r, power * .5, false, cast);
+            });
+        double back = (SpellUpgrades.perk(p, s, "Reservoir") ? 20 : 0)
+                + (SpellUpgrades.perk(p, s, "Siphoning Blast") ? 3 * struck : 0);
+        if (back > 0) Scheduler.later(1, () -> Perks.mana(p, back));
+        return true;
+    }
+
+    private static int blast(
+            ServerLevel level, ServerPlayer p, Vec3 at, double r, double power, boolean wake, CastContext.Cast cast) {
+        int struck = 0;
+        for (LivingEntity e : Perks.nearestMonsters(p, null, at, r, 32)) {
+            Spells.hit(p, e, power, Spell.OVERFLOW, cast);
+            SpellKit.throwFrom(e, at, .6, .25);
+            if (wake && e.isAlive()) e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), p);
+            struck++;
+        }
+        level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + .5, at.z, 3, r * .2, r * .2, r * .2, 0);
+        level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + .5, at.z, 80, r * .3, r * .3, r * .3, .35);
+        level.sendParticles(ParticleTypes.WITCH, at.x, at.y + .5, at.z, 60, r * .35, r * .35, r * .35, .1);
+        SpellKit.sound(level, at, SoundEvents.BEACON_DEACTIVATE, 1.5f, .6f);
+        SpellKit.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), .8f, 1.2f);
+        return struck;
     }
 }

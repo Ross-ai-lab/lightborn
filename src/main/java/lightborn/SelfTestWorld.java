@@ -213,6 +213,27 @@ final class SelfTestWorld {
         }
         check("tome_recipes", recipes == Spell.values().length, recipes);
         check("tome_recipes_fill_nine_by_tier", badRecipes.isEmpty(), badRecipes);
+        // Owner, 2026-12-11: a new tome missing its art shows as a purple-black box only in play, so the mod's own
+        // files are checked here: the closed and open textures, both models, the item definition and the name.
+        var missingArt = new java.util.ArrayList<String>();
+        String lang;
+        try (var in = SelfTestWorld.class.getResourceAsStream("/assets/lightborn/lang/en_us.json")) {
+            lang = in == null ? "" : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException e) {
+            lang = "";
+        }
+        for (Spell spell : Spell.values()) {
+            String tome = "tome_" + spell.name().toLowerCase(java.util.Locale.ROOT);
+            for (String file : List.of(
+                    "textures/item/" + tome + ".png",
+                    "textures/item/" + tome + "_open.png",
+                    "models/item/" + tome + ".json",
+                    "models/item/" + tome + "_open.json",
+                    "items/" + tome + ".json"))
+                if (SelfTestWorld.class.getResource("/assets/lightborn/" + file) == null) missingArt.add(file);
+            if (!lang.contains("\"item.lightborn." + tome + "\"")) missingArt.add("name of " + tome);
+        }
+        check("every_tome_has_art_models_and_a_name", missingArt.isEmpty(), missingArt);
         // The unique starter chest no longer has a crafting recipe.
         var torch = new ItemStack(Items.TORCH);
         var fourTorches = CraftingInput.of(2, 2, List.of(torch, torch, torch, torch));

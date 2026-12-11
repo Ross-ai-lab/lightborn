@@ -301,7 +301,7 @@ public final class Spellstone {
             return;
         }
         if (charge == CANCEL_BONESTORM) {
-            HexSpells.cancelBoneCharge(p, slot);
+            ChaosSpells.cancelBoneCharge(p, slot);
             return;
         }
         if (!casting(p) || !p.isAlive() || p.isSpectator() || ChestTravel.flying(p)) return;
@@ -315,11 +315,11 @@ public final class Spellstone {
         }
         if (charge == BEGIN_BONESTORM) {
             if (spell == Spell.BONESTORM && (!p.getCooldowns().isOnCooldown(tome) || StaffItem.skipsCooldown(p)))
-                HexSpells.startBoneKey(p, slot, tome);
+                ChaosSpells.startBoneKey(p, slot, tome);
             return;
         }
         if (charge < 0) return;
-        if (spell == Spell.BONESTORM) charge = HexSpells.releaseBoneKey(p, slot, charge);
+        if (spell == Spell.BONESTORM) charge = ChaosSpells.releaseBoneKey(p, slot, charge);
         if (Spells.cast(p, tome, charge)) writeBack(p, slot, tome);
     }
 

@@ -70,11 +70,16 @@ public final class StormSpells {
             case CYCLONE -> cyclone(level, p, dmg);
             case WATER_SPLASH ->
                 waterSplash(level, p, dmg, SpellUpgrades.special(spell)) && waterSplashBranches(p, spell);
+            case THUNDERPEAL -> thunderpeal(level, p, dmg);
+            case STORMCLOUD -> stormcloud(level, p, dmg);
+            case TIDAL_WAVE -> tidalWave(level, p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not a storm spell");
         };
     }
 
     static void tick(MinecraftServer server) {
+        tickClouds();
+        tickTides();
         tickWaves();
         tickOrbs();
         tickStormOrbs();
@@ -84,6 +89,8 @@ public final class StormSpells {
     }
 
     static void clear() {
+        CLOUDS.clear();
+        TIDES.clear();
         WAVES.clear();
         ORBS.clear();
         STORM_ORBS.values().forEach(StormOrb::clear);
@@ -489,7 +496,7 @@ public final class StormSpells {
 
     // ---------------------------------------------------------------- Water Splash
 
-    /** How far the wave runs and its full width in degrees; upgraded (Tidecaller) it runs further and wider. */
+    /** How far the wave runs and its full width in degrees; upgraded (Wider Wave) it runs further and wider. */
     static final double WAVE_RANGE = 8, WAVE_LONG = 12, WAVE_ARC = 70, WAVE_WIDE = 100;
     /** Blocks the wave front moves each tick. */
     static final double WAVE_SPEED = 1.0;
@@ -1021,5 +1028,238 @@ public final class StormSpells {
         e.igniteForSeconds(3);
         if (t.clap) e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 3), t.owner);
         if (t.charged) Perks.mana(t.owner, 2);
+    }
+
+    // ---------------------------------------------------------------- Thunderpeal, Stormcloud, Tidal Wave (owner,
+    // 2026-12-11)
+
+    static final double CLAP_RADIUS = 4.5;
+
+    /** A peal of thunder round you: every monster near is struck, thrown back and dazed. */
+    static boolean thunderpeal(ServerLevel level, ServerPlayer p, double dmg) {
+        Spell s = Spell.THUNDERPEAL;
+        double r = SpellUpgrades.scale(s, SpellUpgrades.Stat.AREA, CLAP_RADIUS);
+        int dazed = SpellUpgrades.scaleInt(s, SpellUpgrades.Stat.DURATION, 40);
+        boolean charge = SpellUpgrades.perk(p, s, "Static Charge"),
+                rolling = SpellUpgrades.perk(p, s, "Rolling Thunder");
+        var cast = CastContext.current();
+        for (LivingEntity e : Perks.nearestMonsters(p, null, p.position(), r, 32)) {
+            Spells.hit(p, e, dmg, s);
+            SpellKit.throwFrom(e, p.position(), 1.1, .35);
+            SpellKit.daze(e, p, dazed);
+            if (charge)
+                Scheduler.later(20, () -> {
+                    if (e.isAlive()) Spells.hit(p, e, dmg * .5, s, cast);
+                });
+        }
+        clap(level, p.position(), r);
+        if (rolling)
+            Scheduler.later(20, () -> {
+                if (!p.isAlive()) return;
+                for (LivingEntity e : Perks.nearestMonsters(p, null, p.position(), r, 32))
+                    Spells.hit(p, e, dmg * .5, s, cast);
+                clap(level, p.position(), r);
+            });
+        if (SpellUpgrades.perk(p, s, "Thunder Ward")) p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 80, 0));
+        if (SpellUpgrades.perk(p, s, "Shock Step")) p.addEffect(new MobEffectInstance(MobEffects.SPEED, 60, 1));
+        return true;
+    }
+
+    private static void clap(ServerLevel level, Vec3 at, double r) {
+        level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 1, at.z, 1, 0, 0, 0, 0);
+        for (int i = 0; i < 36; i++) {
+            double a = i * Math.PI * 2 / 36, c = Math.cos(a), sn = Math.sin(a);
+            level.sendParticles(
+                    ParticleTypes.ELECTRIC_SPARK, at.x + c * r, at.y + .3, at.z + sn * r, 2, .1, .2, .1, .05);
+            level.sendParticles(ParticleTypes.CLOUD, at.x + c * r * .6, at.y + .2, at.z + sn * r * .6, 1, 0, 0, 0, .05);
+        }
+        SpellKit.sound(level, at, SoundEvents.LIGHTNING_BOLT_THUNDER, .8f, 1.7f);
+        SpellKit.sound(level, at, SoundEvents.LIGHTNING_BOLT_IMPACT, 1f, .8f);
+    }
+
+    static final List<Stormcloud> CLOUDS = new ArrayList<>();
+
+    /** A storm cloud over one creature, striking it every second; when it dies the cloud moves on (once). */
+    static final class Stormcloud {
+        final ServerPlayer owner;
+        final ServerLevel level;
+        final CastContext.Cast cast = CastContext.current();
+        final double dmg;
+        final int life, every;
+        final boolean soak, fork, wander;
+        LivingEntity target;
+        int age, jumps;
+
+        Stormcloud(ServerPlayer owner, LivingEntity target, double dmg) {
+            this.owner = owner;
+            this.level = owner.level();
+            this.target = target;
+            this.dmg = dmg;
+            life = SpellUpgrades.scaleInt(Spell.STORMCLOUD, SpellUpgrades.Stat.DURATION, 160);
+            every = SpellUpgrades.perk(owner, Spell.STORMCLOUD, "Downpour") ? 15 : 20;
+            soak = SpellUpgrades.perk(owner, Spell.STORMCLOUD, "Soaking Rain");
+            fork = SpellUpgrades.perk(owner, Spell.STORMCLOUD, "Forked Bolts");
+            wander = SpellUpgrades.perk(owner, Spell.STORMCLOUD, "Wandering Storm");
+        }
+    }
+
+    static boolean stormcloud(ServerLevel level, ServerPlayer p, double dmg) {
+        LivingEntity t = lookTarget(p, SpellUpgrades.scale(Spell.STORMCLOUD, SpellUpgrades.Stat.REACH, 24));
+        if (t == null) {
+            SpellKit.say(p, "Look at a creature to call the cloud over it");
+            return false;
+        }
+        CLOUDS.add(new Stormcloud(p, t, dmg));
+        SpellKit.sound(level, t.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, .5f, 1.3f);
+        return true;
+    }
+
+    static void tickClouds() {
+        for (Iterator<Stormcloud> it = CLOUDS.iterator(); it.hasNext(); ) {
+            Stormcloud c = it.next();
+            c.age++;
+            if (!c.owner.isAlive() || c.age > c.life) {
+                it.remove();
+                continue;
+            }
+            if (!c.target.isAlive() || c.target.isRemoved() || c.target.level() != c.level) {
+                LivingEntity next = c.wander || c.jumps == 0
+                        ? Perks.nearestMonsters(c.owner, c.target, c.target.position(), 8, 1).stream()
+                                .findFirst()
+                                .orElse(null)
+                        : null;
+                if (next == null) {
+                    it.remove();
+                    continue;
+                }
+                c.target = next;
+                c.jumps++;
+            }
+            Vec3 top = c.target.position().add(0, c.target.getBbHeight() + 2.2, 0);
+            if (c.age % 2 == 0) {
+                c.level.sendParticles(ParticleTypes.CLOUD, top.x, top.y, top.z, 5, .7, .15, .7, 0);
+                c.level.sendParticles(ParticleTypes.FALLING_WATER, top.x, top.y - .2, top.z, 2, .6, 0, .6, 0);
+            }
+            if (c.age % c.every != 0) continue;
+            Spells.hit(c.owner, c.target, c.dmg, Spell.STORMCLOUD, c.cast);
+            SpellKit.line(c.level, top, SpellKit.chest(c.target), ParticleTypes.ELECTRIC_SPARK, .3);
+            SpellKit.sound(c.level, top, SoundEvents.LIGHTNING_BOLT_IMPACT, .6f, 1.4f);
+            if (c.soak && c.target.isAlive())
+                c.target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 0), c.owner);
+            if (c.fork)
+                for (LivingEntity n : Perks.nearestMonsters(c.owner, c.target, c.target.position(), 4, 1)) {
+                    Spells.hit(c.owner, n, c.dmg * .5, Spell.STORMCLOUD, c.cast);
+                    SpellKit.line(c.level, top, SpellKit.chest(n), ParticleTypes.ELECTRIC_SPARK, .3);
+                }
+        }
+    }
+
+    static final List<Tide> TIDES = new ArrayList<>();
+    static final double TIDE_SPEED = .55;
+
+    /** A wall of water rolling along the ground, striking each creature once and sweeping it along. */
+    static final class Tide {
+        final ServerPlayer owner;
+        final ServerLevel level;
+        final CastContext.Cast cast;
+        final Vec3 dir, along;
+        final double dmg, halfWidth;
+        final int life;
+        final boolean surf, undertow, lost;
+        final Set<LivingEntity> struck = new HashSet<>(), carried = new HashSet<>();
+        Vec3 pos;
+        int age;
+
+        Tide(ServerPlayer owner, Vec3 start, Vec3 dir, double dmg, CastContext.Cast cast) {
+            this.owner = owner;
+            this.level = owner.level();
+            this.cast = cast;
+            this.pos = start;
+            this.dir = dir;
+            this.along = new Vec3(-dir.z, 0, dir.x);
+            this.dmg = dmg;
+            halfWidth = SpellUpgrades.scale(Spell.TIDAL_WAVE, SpellUpgrades.Stat.AREA, 3.5);
+            life = (int) (SpellUpgrades.scale(Spell.TIDAL_WAVE, SpellUpgrades.Stat.REACH, 16) / TIDE_SPEED);
+            surf = SpellUpgrades.perk(owner, Spell.TIDAL_WAVE, "Crashing Surf");
+            undertow = SpellUpgrades.perk(owner, Spell.TIDAL_WAVE, "Riptide");
+            lost = SpellUpgrades.perk(owner, Spell.TIDAL_WAVE, "Lost at Sea");
+        }
+
+        void end() {
+            if (surf) {
+                for (LivingEntity e : Perks.nearestMonsters(owner, null, pos, 3, 16))
+                    Spells.hit(owner, e, dmg * .5, Spell.TIDAL_WAVE, cast);
+                level.sendParticles(ParticleTypes.SPLASH, pos.x, pos.y + .5, pos.z, 120, 1.5, .5, 1.5, .4);
+            }
+            if (undertow)
+                for (LivingEntity e : carried)
+                    if (e.isAlive()) e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 2), owner);
+        }
+    }
+
+    static boolean tidalWave(ServerLevel level, ServerPlayer p, double dmg) {
+        Vec3 look = p.getLookAngle();
+        Vec3 dir = new Vec3(look.x, 0, look.z);
+        if (dir.lengthSqr() < 1e-4) {
+            SpellKit.say(p, "Look ahead, not straight up or down, to send the wave");
+            return false;
+        }
+        dir = dir.normalize();
+        Vec3 start = p.position().add(dir.scale(1.5));
+        var cast = CastContext.current();
+        TIDES.add(new Tide(p, start, dir, dmg, cast));
+        if (SpellUpgrades.perk(p, Spell.TIDAL_WAVE, "Tidecaller")) {
+            // Built now, while the cast's upgrades can still be read; it sets off a second later.
+            var second = new Tide(p, start, dir, dmg * .5, cast);
+            Scheduler.later(20, () -> {
+                if (p.isAlive()) TIDES.add(second);
+            });
+        }
+        SpellKit.sound(level, start, SoundEvents.GENERIC_SPLASH, 1.5f, .5f);
+        return true;
+    }
+
+    static void tickTides() {
+        for (Iterator<Tide> it = TIDES.iterator(); it.hasNext(); ) {
+            Tide t = it.next();
+            t.age++;
+            Vec3 next = t.pos.add(t.dir.scale(TIDE_SPEED));
+            BlockPos ahead = BlockPos.containing(next.add(0, .6, 0));
+            boolean wall = !t.level
+                    .getBlockState(ahead)
+                    .getCollisionShape(t.level, ahead)
+                    .isEmpty();
+            if (t.age > t.life || wall || !t.owner.isAlive()) {
+                t.end();
+                it.remove();
+                continue;
+            }
+            t.pos = next;
+            for (LivingEntity e : t.level.getEntitiesOfClass(
+                    LivingEntity.class,
+                    new AABB(t.pos, t.pos).inflate(t.halfWidth + 1, 3, t.halfWidth + 1),
+                    e -> Spells.canHitArea(t.owner, e))) {
+                Vec3 rel = e.position().subtract(t.pos);
+                double side = rel.dot(t.along), fwd = rel.dot(t.dir);
+                if (Math.abs(side) > t.halfWidth || fwd < -1.5 || fwd > 1 || Math.abs(rel.y) > 2.5) continue;
+                if (t.struck.add(e)) {
+                    Spells.hit(t.owner, e, t.dmg, Spell.TIDAL_WAVE, t.cast);
+                    e.clearFire();
+                    if (t.lost && e instanceof net.minecraft.world.entity.Mob m) m.setTarget(null);
+                }
+                if (e.isAlive() && !SpellKit.mighty(e)) {
+                    SpellKit.push(e, new Vec3(t.dir.x * TIDE_SPEED, .08, t.dir.z * TIDE_SPEED));
+                    t.carried.add(e);
+                }
+            }
+            for (double w = -t.halfWidth; w <= t.halfWidth; w += .7) {
+                Vec3 q = t.pos.add(t.along.scale(w));
+                t.level.sendParticles(ParticleTypes.SPLASH, q.x, q.y + .3, q.z, 4, .2, .6, .2, .1);
+                t.level.sendParticles(ParticleTypes.FALLING_WATER, q.x, q.y + 2.1, q.z, 2, .2, .2, .2, 0);
+                if (t.age % 2 == 0)
+                    t.level.sendParticles(ParticleTypes.BUBBLE_POP, q.x, q.y + 1.2, q.z, 2, .2, .6, .2, .02);
+            }
+            if (t.age % 5 == 1) SpellKit.sound(t.level, t.pos, SoundEvents.GENERIC_SPLASH, .7f, .7f);
+        }
     }
 }

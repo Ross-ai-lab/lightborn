@@ -370,7 +370,7 @@ public class Lightborn implements ModInitializer {
         CollectionLight.release(player);
         Bosses.rememberDeath(player, source);
         Cleanse.onDeath(player);
-        HexSpells.onDeath(player);
+        ChaosSpells.onDeath(player);
     }
 
     private static void onDeath(LivingEntity dead, DamageSource source) {
@@ -383,7 +383,7 @@ public class Lightborn implements ModInitializer {
         GiantGolems.died(dead);
         Command.died(dead);
         Cleanse.onDeath(dead);
-        HexSpells.onDeath(dead);
+        ChaosSpells.onDeath(dead);
         if (dead.entityTags().contains(Bosses.ADD_TAG)) return;
         if (Souls.summoned(dead) || dead.getAttached(ModData.THRALL_MASTER) != null) return;
         MonsterInfo info = Monsters.info(dead);

@@ -401,7 +401,7 @@ public final class Spells {
             this.spell = spell;
             this.level = owner.level();
             this.model = switch (spell) {
-                case BONESTORM -> HexSpells.boneDisplay(level, pos, vel.normalize());
+                case BONESTORM -> ChaosSpells.boneDisplay(level, pos, vel.normalize());
                 case FROSTBOLT -> FrostSpells.frostboltDisplay(level, pos);
                 case EMBER_FUSILLADE -> FireSpells.emberDisplay(level, pos, .42f);
                 default -> null;
@@ -586,7 +586,7 @@ public final class Spells {
             if (pr.heat > 0) struck.igniteForSeconds(3);
             double damage = pr.damage * (pr.heat == 2 ? 1.25 : 1);
             if (frost) FrostSpells.winterShardHit(pr.owner, struck, damage, pr.freezeAttempts);
-            else HexSpells.boneHit(pr.owner, struck, damage);
+            else ChaosSpells.boneHit(pr.owner, struck, damage);
             return;
         }
         StoryGlow.near(level, at, 15, 60);
