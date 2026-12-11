@@ -46,7 +46,7 @@ final class SelfTestTravelSpells {
         clean();
         face();
         zombie = mob(EntityTypes.ZOMBIE, 8, 0);
-        boolean lasso = cast(Spell.TETHER, new int[] {-1, -1, 0});
+        boolean lasso = castPerk(Spell.TETHER, "Lasso");
         int pulls = TravelSpells.live("pulls");
         TravelSpells.tickPulls();
         double toward = zombie.getDeltaMovement().x;

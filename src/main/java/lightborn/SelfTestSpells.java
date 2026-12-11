@@ -1416,7 +1416,7 @@ final class SelfTestSpells {
         at(264, () -> {
             ready.run();
             keep[3] = dummy(EntityTypes.HUSK, 2, 0, false);
-            ok[3] = SpellTestKit.cast(Spell.THUNDERPEAL, new int[] {-1, -1, 1});
+            ok[3] = SpellTestKit.castPerk(Spell.THUNDERPEAL, "Rolling Thunder");
             Mob h = (Mob) keep[3];
             num[3] = h.getMaxHealth() - h.getHealth();
         });
@@ -1438,7 +1438,7 @@ final class SelfTestSpells {
         at(294, () -> {
             ready.run();
             late[0] = dummy(EntityTypes.HUSK, 4, 0, false);
-            ok[0] = SpellTestKit.cast(Spell.OVERFLOW, new int[] {-1, -1, 0});
+            ok[0] = SpellTestKit.castPerk(Spell.OVERFLOW, "Echoing Blast");
             before[0] = lostOf(late[0]);
         });
         at(320, () -> {
@@ -1453,7 +1453,7 @@ final class SelfTestSpells {
             ready.run();
             caster.setXRot(15f);
             late[1] = dummy(EntityTypes.HUSK, 6, 0, false);
-            ok[1] = SpellTestKit.cast(Spell.SINKHOLE, new int[] {-1, -1, 1});
+            ok[1] = SpellTestKit.castPerk(Spell.SINKHOLE, "Second Collapse");
         });
         at(394, () -> before[1] = lostOf(late[1]));
         at(424, () -> {
@@ -1467,7 +1467,7 @@ final class SelfTestSpells {
         at(428, () -> {
             ready.run();
             late[2] = dummy(EntityTypes.HUSK, 3, 0, false);
-            ok[2] = SpellTestKit.cast(Spell.TIDAL_WAVE, new int[] {-1, -1, 1});
+            ok[2] = SpellTestKit.castPerk(Spell.TIDAL_WAVE, "Tidecaller");
         });
         at(444, () -> before[2] = lostOf(late[2]));
         at(474, () -> {
@@ -1485,7 +1485,7 @@ final class SelfTestSpells {
             ready.run();
             thorn[0] = dummy(EntityTypes.HUSK, 8, 0, false);
             thorn[1] = dummy(EntityTypes.HUSK, 8, 6, false);
-            ok[0] = SpellTestKit.cast(Spell.WORLDROOT, new int[] {-1, -1, 0});
+            ok[0] = SpellTestKit.castPerk(Spell.WORLDROOT, "Thornspray");
         });
         at(500, () -> {
             double rooted = lostOf(thorn[0]), far = lostOf(thorn[1]);

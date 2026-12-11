@@ -172,7 +172,7 @@ final class SelfTestFireSpells {
     private static void flameWall() {
         faceFresh();
         lookDown(6);
-        boolean cast = cast(Spell.FLAME_WALL, new int[] {-1, -1, 0});
+        boolean cast = castPerk(Spell.FLAME_WALL, "Kindled Shots");
         var from = caster.getEyePosition();
         var endpoint = from.add(9, 0, 0);
         int heat = FireSpells.passingHeat(caster, from, endpoint);
@@ -230,7 +230,7 @@ final class SelfTestFireSpells {
                 gathered + " gathered / " + volley + " fired / HP " + target.getHealth() + ", " + near.getHealth());
         clean();
 
-        boolean upgraded = cast(Spell.EMBER_FUSILLADE, new int[] {-1, 1, -1});
+        boolean upgraded = castPerk(Spell.EMBER_FUSILLADE, "More Embers");
         for (int i = 0; i < 60; i++) FireSpells.tickFusillades();
         long extra = Spells.PROJECTILES.stream()
                 .filter(shot -> shot.spell == Spell.EMBER_FUSILLADE)

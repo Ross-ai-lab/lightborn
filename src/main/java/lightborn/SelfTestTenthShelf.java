@@ -184,7 +184,7 @@ final class SelfTestTenthShelf {
         // Cinderseed's Short Fuse (tier II, third): the seed bursts after 2 seconds, not 3.
         faceFresh();
         var seeded = tough(8, 0);
-        boolean cast = cast(Spell.CINDERSEED, new int[] {-1, 2, -1});
+        boolean cast = castPerk(Spell.CINDERSEED, "Short Fuse");
         for (int tick = 0; tick < 40; tick++) FireSpells.tickCinders();
         check("cinderseed_short_fuse_bursts_at_two_seconds", cast && lost(seeded) > 0, lost(seeded));
         clean();
@@ -193,7 +193,7 @@ final class SelfTestTenthShelf {
         // one.
         faceFresh();
         var soaked = tough(8, 0);
-        cast = cast(Spell.STORMCLOUD, new int[] {-1, -1, 2});
+        cast = castPerk(Spell.STORMCLOUD, "Downpour");
         for (int tick = 0; tick < 31; tick++) StormSpells.tickClouds();
         double strike = Spells.damage(caster, Spell.STORMCLOUD);
         check(
@@ -205,10 +205,10 @@ final class SelfTestTenthShelf {
         // Unmake's Final Word (tier III, first): 1 + 3 x the share lost, so two and a half times at half health.
         faceFresh();
         var doomed = tough(8, 0);
-        cast = cast(Spell.UNMAKE, new int[] {-1, -1, 0});
+        cast = castPerk(Spell.UNMAKE, "Final Word");
         float whole = lost(doomed);
         doomed.setHealth(doomed.getMaxHealth() / 2);
-        boolean again = cast(Spell.UNMAKE, new int[] {-1, -1, 0});
+        boolean again = castPerk(Spell.UNMAKE, "Final Word");
         float half = doomed.getMaxHealth() / 2 - doomed.getHealth();
         check(
                 "unmake_final_word_grows_faster",
@@ -220,7 +220,7 @@ final class SelfTestTenthShelf {
         faceFresh();
         var first = tough(8, 0);
         var near = tough(9, 2);
-        cast = cast(Spell.UNMAKE, new int[] {-1, -1, 2});
+        cast = castPerk(Spell.UNMAKE, "Unthread");
         check(
                 "unmake_unthread_takes_a_neighbour_at_half",
                 cast && lost(first) > 0 && Math.abs(lost(near) - lost(first) / 2) < .02,
@@ -230,7 +230,7 @@ final class SelfTestTenthShelf {
         // Unmake's Exposed (tier II, third): a creature it does not kill glows.
         faceFresh();
         var survivor = tough(8, 0);
-        cast = cast(Spell.UNMAKE, new int[] {-1, 2, -1});
+        cast = castPerk(Spell.UNMAKE, "Exposed");
         check("unmake_exposed_marks_a_survivor", cast && survivor.hasEffect(MobEffects.GLOWING), survivor.isAlive());
         clean();
 
@@ -240,7 +240,7 @@ final class SelfTestTenthShelf {
         var chilled = tough(15, 0);
         var beside = tough(17, 0);
         Perks.chill(chilled, caster, 100, 25);
-        cast = cast(Spell.SHATTER, new int[] {-1, -1, 0});
+        cast = castPerk(Spell.SHATTER, "Ice Shards");
         check(
                 "shatter_ice_shards_bursts_on_a_neighbour",
                 cast && lost(chilled) > 0 && Math.abs(lost(beside) - lost(chilled) / 2) < .02,
@@ -250,7 +250,7 @@ final class SelfTestTenthShelf {
         // Overflow's Arcane Wake (tier III, second): struck monsters are slowed.
         faceFresh();
         var woken = tough(4, 0);
-        cast = cast(Spell.OVERFLOW, new int[] {-1, -1, 1});
+        cast = castPerk(Spell.OVERFLOW, "Arcane Wake");
         check(
                 "overflow_arcane_wake_slows",
                 cast && lost(woken) > 0 && woken.hasEffect(MobEffects.SLOWNESS),

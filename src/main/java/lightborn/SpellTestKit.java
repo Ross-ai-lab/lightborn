@@ -47,6 +47,23 @@ final class SpellTestKit {
         return cast(spell, upgrades);
     }
 
+    /**
+     * Casts with this one upgrade in use, found by name: a reordered table can never point a test at another upgrade,
+     * and a renamed one fails the test instead of passing on whatever now sits in its place.
+     */
+    static boolean castPerk(Spell spell, String upgrade) {
+        var tiers = SpellUpgrades.tiers(spell);
+        int[] picks = new int[tiers.size()];
+        java.util.Arrays.fill(picks, -1);
+        for (int t = 0; t < tiers.size(); t++)
+            for (int c = 0; c < tiers.get(t).size(); c++)
+                if (tiers.get(t).get(c).name().equals(upgrade)) {
+                    picks[t] = c;
+                    return cast(spell, picks);
+                }
+        throw new IllegalArgumentException(spell + " has no upgrade named " + upgrade);
+    }
+
     static <T extends Mob> T mob(EntityType<T> type, double dx, double dz) {
         T m = type.create(level, EntitySpawnReason.COMMAND);
         m.snapTo(caster.getX() + dx, caster.getY(), caster.getZ() + dz, 90f, 0f);

@@ -82,7 +82,7 @@ final class SelfTestChaosShelf {
         faceFresh();
         tough(8, 0);
         tough(9, 3);
-        boolean cast = cast(Spell.AGONY_MARK, new int[] {-1, -1, 0});
+        boolean cast = castPerk(Spell.AGONY_MARK, "Twin Marks");
         check("agony_mark_twin_marks_marks_two", cast && ChaosSpells.MARKED.size() == 2, ChaosSpells.MARKED.size());
         ChaosSpells.MARKED.clear();
         clean();
@@ -92,7 +92,7 @@ final class SelfTestChaosShelf {
         var frail = mob(net.minecraft.world.entity.EntityTypes.ZOMBIE, 8, 0);
         frail.setHealth(1);
         caster.setHealth(caster.getMaxHealth());
-        cast = cast(Spell.BLOOD_PRICE, new int[] {-1, -1, 0});
+        cast = castPerk(Spell.BLOOD_PRICE, "Sanguine Return");
         check(
                 "blood_price_sanguine_return_refunds_a_kill",
                 cast && !frail.isAlive() && caster.getHealth() >= caster.getMaxHealth() - .01,
@@ -105,7 +105,7 @@ final class SelfTestChaosShelf {
         var front = tough(6, 0);
         var behind = tough(10, 0);
         caster.setHealth(caster.getMaxHealth());
-        cast = cast(Spell.BLOOD_PRICE, new int[] {-1, -1, 1});
+        cast = castPerk(Spell.BLOOD_PRICE, "Crimson Pierce");
         check(
                 "blood_price_crimson_pierce_runs_through",
                 cast && lost(front) > 0 && Math.abs(lost(behind) - lost(front)) < .02,
@@ -117,7 +117,7 @@ final class SelfTestChaosShelf {
         faceFresh();
         tough(8, 0);
         tough(9, 3);
-        cast = cast(Spell.TORMENT, new int[] {-1, -1, 1});
+        cast = castPerk(Spell.TORMENT, "Twin Torment");
         check(
                 "torment_twin_torment_curses_two",
                 cast && ChaosSpells.TORMENTED.size() == 2,

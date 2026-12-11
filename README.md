@@ -2826,6 +2826,9 @@ Written after a batch where client tests took two hours, failing one stale line 
   `build\test-hang.txt`, is killed with every child process, and fails naming the scene it stuck in.
 - **The AI runs builds in the background and never waits on one by hand** (owner, 2026-11-18: a frozen run was waited
   on for almost two hours). The watchdog ends every run; a run that has not reported is still going, not slow.
+- **A test that needs one upgrade names it:** `SpellTestKit.castPerk(Spell.X, "Perk Name")` finds its tier and place in the table
+  (2026-12-11). A pick written as positions (`new int[] {-1, -1, 1}`) silently tests another upgrade once the table is
+  reordered; a name that no longer exists throws, so the test fails. Positions stay only for casts with several picks.
 - **Tests stay separate files; the cost is not the count.** A test world costs about 13 s, so merging the fourteen into
   three would save about two minutes of an 18-minute run (measured 2026-11-17). The slow ones are Story (about
   270 s) and Home (about 250 s); a faster run trims those.
