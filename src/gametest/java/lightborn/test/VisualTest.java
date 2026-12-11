@@ -1787,7 +1787,7 @@ public class VisualTest implements FabricClientGameTest {
                         new Shot(Spell.THUNDERPEAL, "thunderpeal", 12f, 2, 3, 3),
                         new Shot(Spell.STORMCLOUD, "stormcloud", 0f, 21, 1, 8),
                         new Shot(Spell.TIDAL_WAVE, "tidal_wave", 8f, 9, 3, 9),
-                        new Shot(Spell.SINKHOLE, "sinkhole", 28f, 20, 3, 7),
+                        new Shot(Spell.SINKHOLE, "sinkhole", 13f, 20, 3, 7),
                         new Shot(Spell.WORLDROOT, "worldroot", -5f, 7, 3, 9),
                         new Shot(Spell.CINDERSEED, "cinderseed", 0f, 61, 3, 8),
                         new Shot(Spell.UNMAKE, "unmake", 0f, 2, 1, 8),
@@ -1796,7 +1796,17 @@ public class VisualTest implements FabricClientGameTest {
                         new Shot(Spell.TORMENT, "torment", 0f, 2, 1, 8),
                         new Shot(Spell.AGONY_MARK, "agony_mark", 0f, 20, 3, 8))) {
                     fresh(ctx, sp, 18000, true);
-                    sp.getServer().runOnServer(server -> lightborn.SpellSchools.clear());
+                    // No natural night spawns: one became a wild boss (the Weaver) mid-scene and webbed later frames.
+                    sp.getServer().runOnServer(server -> {
+                        lightborn.SpellSchools.clear();
+                        var level = server.overworld();
+                        level.getGameRules().set(GameRules.SPAWN_MOBS, false, server);
+                        var strays = new java.util.ArrayList<net.minecraft.world.entity.Entity>();
+                        for (var e : level.getAllEntities())
+                            if (e instanceof net.minecraft.world.entity.monster.Enemy && e instanceof Mob)
+                                strays.add(e);
+                        strays.forEach(net.minecraft.world.entity.Entity::discard);
+                    });
                     lineUp(
                             sp,
                             java.util.Collections.<EntityType<? extends Mob>>nCopies(s.mobs(), EntityTypes.HUSK),
