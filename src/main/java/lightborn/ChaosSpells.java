@@ -252,6 +252,9 @@ public final class ChaosSpells {
         BONE_CHARGES.clear();
         TETHERS.clear();
         INFECTED.clear();
+        SWARMS.values().forEach(s -> s.forEach(l -> SpellKit.drop(l.d())));
+        SWARMS.clear();
+        SWARM_FROM.clear();
         LINKS.forEach(Link::drop);
         LINKS.clear();
         ENFEEBLED.clear();
@@ -265,6 +268,7 @@ public final class ChaosSpells {
         return switch (what) {
             case "tethers" -> TETHERS.size();
             case "infected" -> INFECTED.size();
+            case "locusts" -> SWARMS.values().stream().mapToInt(List::size).sum();
             case "links" -> LINKS.size();
             case "enfeebled" -> ENFEEBLED.size();
             case "afraid" -> AFRAID.size();
@@ -463,6 +467,7 @@ public final class ChaosSpells {
                     Component.literal("Look at a creature within 24 blocks").withStyle(ChatFormatting.GRAY), true);
             return false;
         }
+        SWARM_FROM.put(target, p.getEyePosition().add(p.getLookAngle().scale(2.6)));
         infect(target, p, dmg, spread);
         for (LivingEntity e : level.getEntitiesOfClass(
                 LivingEntity.class,
@@ -498,7 +503,64 @@ public final class ChaosSpells {
         return INFECTED.containsKey(e);
     }
 
+    /**
+     * Contagion's swarm (2026-12-11, visuals first; it was green dust before): plague locusts buzz round every sick
+     * creature, so you see at a glance who carries the plague, and when it leaps on a death the swarm flies to the
+     * new hosts. Six a host, each on its own orbit, half of them circling the other way.
+     */
+    private record Locust(Display.ItemDisplay d, double phase, double height, double radius, Vec3 from, long born) {}
+
+    private static final Map<LivingEntity, List<Locust>> SWARMS = new IdentityHashMap<>();
+    /** Where a new host's swarm flies in from: the caster's hand, or the creature it leapt from. */
+    private static final Map<LivingEntity, Vec3> SWARM_FROM = new IdentityHashMap<>();
+
+    static final int SWARM_SIZE = 6, SWARM_FLIGHT = 8;
+
+    private static void tickSwarms() {
+        for (var it = SWARMS.entrySet().iterator(); it.hasNext(); ) {
+            var en = it.next();
+            if (INFECTED.containsKey(en.getKey())) continue;
+            en.getValue().forEach(l -> SpellKit.drop(l.d()));
+            it.remove();
+        }
+        for (LivingEntity e : INFECTED.keySet()) {
+            if (!(e.level() instanceof ServerLevel level) || !e.isAlive()) continue;
+            long now = level.getGameTime();
+            List<Locust> swarm = SWARMS.get(e);
+            if (swarm == null) {
+                Vec3 from = SWARM_FROM.remove(e);
+                if (from == null) from = chest(e);
+                var rng = level.getRandom();
+                swarm = new ArrayList<>();
+                for (int i = 0; i < SWARM_SIZE; i++)
+                    swarm.add(new Locust(
+                            SpellKit.effectItem(level, from, Items.ROTTEN_FLESH, "plague_locust"),
+                            i * Math.PI * 2 / SWARM_SIZE + rng.nextDouble() * .5,
+                            .25 + rng.nextDouble() * .85,
+                            .45 + rng.nextDouble() * .55,
+                            from,
+                            now));
+                SWARMS.put(e, swarm);
+            }
+            double body = e.getBbWidth() * .5;
+            for (Locust l : swarm) {
+                if (l.d() == null || l.d().isRemoved()) continue;
+                double turn = l.radius() > .72 ? 1 : -1, a = l.phase() + now * .38 * turn;
+                double bob = Math.sin(now * 1.7 + l.phase() * 5) * .14;
+                double r = body + l.radius();
+                Vec3 orbit = e.position().add(Math.cos(a) * r, e.getBbHeight() * l.height() + bob, Math.sin(a) * r);
+                double k = Math.min(1, (now - l.born()) / (double) SWARM_FLIGHT);
+                Vec3 at = l.from().add(orbit.subtract(l.from()).scale(k));
+                l.d().setPos(at.x, at.y, at.z);
+                // Face along the orbit (an item display draws its model turned half round: hence the minus signs).
+                double dx = -Math.sin(a) * turn, dz = Math.cos(a) * turn;
+                SpellKit.poseItem(l.d(), new Quaternionf().rotationY((float) Math.atan2(-dx, -dz)), .75f, .75f, .75f);
+            }
+        }
+    }
+
     static void tickInfections() {
+        tickSwarms();
         for (Iterator<Map.Entry<LivingEntity, Infection>> it =
                         INFECTED.entrySet().iterator();
                 it.hasNext(); ) {
@@ -551,6 +613,7 @@ public final class ChaosSpells {
                 e -> e != dead && e instanceof Enemy && Spells.canHitArea(inf.owner, e) && !INFECTED.containsKey(e))) {
             if (e.distanceTo(dead) > inf.spread) continue;
             INFECTED.put(e, new Infection(inf.owner, inf.dmg, inf.spread, inf.cast));
+            SWARM_FROM.put(e, at);
             rot(e, inf.owner);
             line(level, at, chest(e), new DustParticleOptions(0x6FBF2A, 0.7f), 0.5);
             caught++;

@@ -632,6 +632,16 @@ palms. Every spell is built and judged by these rules:
     crush the rim slams into the centre and the pit closes.
   - **Worldroot**: a giant twisting mangrove root (`worldroot_root`) bursts out of the ground in four ticks with five
     lesser roots leaning outward round it, and drags back under at the slam.
+
+  The old-spell audit (same day; the owner chose "fix old spells first") then rebuilt the spells whose whole show was
+  particles on one monster:
+  - **Banish**: a colossal blade of light (`banish_blade`, 9 blocks long, broad face turned to the caster so it is never
+    seen edge-on as a pole) plunges hilt-up out of the sky in three ticks and impales the monster, a gold ring
+    (`banish_ring`) spreads from the point, and it stands a second before thinning away. It was a thread of sparkles.
+  - **Contagion**: a swarm of plague locusts (`plague_locust`, six a host, black banded lime) buzzes round every sick
+    monster for as long as the plague lasts, half of them circling the other way; the first swarm flies in from your
+    hand, and when the plague leaps on a death, each new host's swarm flies over from the dead one. It was green dust.
+  The VisualTest scene `spell_audit` photographs every attack spell mid-cast, one frame each, to find the rest.
   The helpers are `SpellKit.poseFromBase` (a model growing up out of a point), `SpellKit.span` (a model stretched
   from one point to another, for bolts) and `SpellKit.effectBlock` (a real block as a display). A pose sent with
   interpolation duration 0 never reaches the client, so the helpers use at least 1. Item-model element angles take
@@ -1425,8 +1435,8 @@ rule above. **Schools may grow past ten spells** and shelf caps may rise as need
 
 | Tome | Rarity | Cost | Cooldown | Damage and behavior |
 |---|---|---:|---:|---|
-| Rimewyrm | Mythic | 60 | 15 s | An ice serpent of twenty segments (`rimewyrm_head`, `rimewyrm_body`, `rimewyrm_tail`) winds out of the air 3 blocks ahead toward the monster you look at (28 blocks), weaving as it swims. Each monster it passes through takes half its damage once and is chilled; then it coils round its prey, rising, and bursts in a ring of ice: every monster within 3.5 blocks takes its full damage and is chilled. Its segments fly outward as ice shards. |
-| Astral Sigil | Legendary | 55 | 13 s | Two runic magic circles open where you look (28 blocks): one 4 blocks round on the ground (`astral_sigil_ground`, runes round a hexagram), one in the sky 7.5 blocks up (`astral_sigil_sky`, a triangle in a ring of stars), turning against each other. For 22 ticks the ground circle slows all inside; then a pillar of violet starlight (`astral_pillar`) crashes from sky to ground and strikes every monster in the circle five times, a pulse every 4 ticks, and the circles fold away. |
+| Rimewyrm | Mythic | 60 | 15 s | An ice serpent of twenty segments (`rimewyrm_head`, `rimewyrm_body`, `rimewyrm_tail`) winds out of the air 3 blocks ahead toward the monster you look at (28 blocks), weaving as it swims. Damage 50 (set by the real-fight bench, 0.96; first draft 16). Each monster it passes through takes half its damage once and is chilled; then it coils round its prey, rising, and bursts in a ring of ice: every monster within 3.5 blocks takes its full damage and is chilled. Its segments fly outward as ice shards. |
+| Astral Sigil | Legendary | 55 | 13 s | Two runic magic circles open where you look (28 blocks): one 4 blocks round on the ground (`astral_sigil_ground`, runes round a hexagram), one in the sky 7.5 blocks up (`astral_sigil_sky`, a triangle in a ring of stars), turning against each other. For 22 ticks the ground circle slows all inside; then a pillar of violet starlight (`astral_pillar`) crashes from sky to ground and strikes every monster in the circle five times, a pulse every 4 ticks, 6.4 a pulse (set by the real-fight bench, 0.98; first draft 4), and the circles fold away. |
 
 | Tome | Tier II | Tier III |
 |---|---|---|

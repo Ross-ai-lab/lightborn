@@ -1149,7 +1149,7 @@ public enum Spell {
             "minecraft:blue_ice",
             60,
             300,
-            16.0, // 2026-12-11: Frost's tenth spell, first draft before the bench
+            50.0, // 2026-12-11: Frost's tenth spell, set by the real-fight bench (first draft 16.0)
             5,
             true,
             "An ice serpent winds out toward the monster you look at (28 blocks), wounding and chilling all it "
@@ -1160,7 +1160,7 @@ public enum Spell {
             "minecraft:amethyst_cluster",
             55,
             260,
-            4.0, // 2026-12-11: Arcane's tenth spell, first draft before the bench
+            6.4, // 2026-12-11: Arcane's tenth spell, set by the real-fight bench (first draft 4.0)
             4,
             true,
             "Two vast runic circles open where you look (28 blocks), one on the ground and one in the sky, slowing "

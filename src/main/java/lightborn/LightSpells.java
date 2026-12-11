@@ -1639,6 +1639,7 @@ public final class LightSpells {
         if (SpellUpgrades.perk(p, Spell.BANISH, "Execution") && target.getHealth() < target.getMaxHealth() / 2)
             dmg *= 2;
         pillarOfLight(level, target.position(), target.getBbHeight());
+        judgementBlade(level, target.position(), p.position());
         Spells.hit(p, target, dmg, Spell.BANISH);
         if (SpellUpgrades.perk(p, Spell.BANISH, "Searing Light") && target.isAlive()) {
             target.igniteForSeconds(6);
@@ -1669,5 +1670,51 @@ public final class LightSpells {
         }
         Spells.ring(level, at.add(0, .1, 0), 1.2, new DustParticleOptions(0xFFE27A, 1.4f));
         level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + height / 2, at.z, 40, .3, height / 3, .3, .25);
+    }
+
+    /**
+     * Banish's own shape (2026-12-11, visuals first): a colossal blade of light, hilt up, plunges out of the sky in
+     * three ticks and impales the monster to the ground, stands glowing while a gold ring spreads from its point, then
+     * thins away. The blade is 9 blocks long and two wide.
+     */
+    private static void judgementBlade(ServerLevel level, Vec3 at, Vec3 caster) {
+        // Turn the blade's broad face toward the caster, so it is never seen edge-on as a thin pole.
+        Vec3 toward = caster.subtract(at);
+        float spin = (float) Math.atan2(toward.x, -toward.z);
+        double length = 9;
+        Vec3 tip0 = at.add(0, 12, 0);
+        var blade = SpellKit.effectItem(level, tip0.add(0, length, 0), Items.GOLDEN_SWORD, "banish_blade");
+        if (blade == null) return;
+        SpellKit.span(blade, tip0.add(0, length, 0), tip0, (float) length, spin);
+        for (int t = 1; t <= 3; t++) {
+            Vec3 tip = at.add(0, 12 - t * 4.2, 0);
+            Scheduler.later(t, () -> {
+                if (!blade.isRemoved()) SpellKit.span(blade, tip.add(0, length, 0), tip, (float) length, spin);
+            });
+        }
+        Scheduler.later(3, () -> {
+            var ring = SpellKit.effectItem(level, at.add(0, .08, 0), Items.GOLDEN_SWORD, "banish_ring");
+            if (ring == null) return;
+            Quaternionf flat = new Quaternionf().rotationX((float) (-Math.PI / 2));
+            SpellKit.poseItem(ring, flat, .5f, .5f, .02f);
+            for (int i = 1; i <= 8; i++) {
+                float size = .5f + 6.5f * (1 - (1 - i / 8f) * (1 - i / 8f));
+                Scheduler.later(i, () -> {
+                    if (!ring.isRemoved()) SpellKit.poseItem(ring, flat, size, size, .02f);
+                });
+            }
+            SpellKit.dropLater(ring, 10);
+            level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + .3, at.z, 50, 1.5, .1, 1.5, .2);
+            sound(level, at, SoundEvents.ANVIL_LAND, .8f, 1.7f);
+        });
+        // It stands a second, then thins to nothing where it stands.
+        Vec3 rest = at.add(0, 12 - 3 * 4.2, 0);
+        for (int i = 0; i < 5; i++) {
+            float w = (float) length * (1 - (i + 1) / 5f);
+            Scheduler.later(24 + i, () -> {
+                if (!blade.isRemoved()) SpellKit.span(blade, rest.add(0, length, 0), rest, Math.max(.05f, w), spin);
+            });
+        }
+        SpellKit.dropLater(blade, 30);
     }
 }

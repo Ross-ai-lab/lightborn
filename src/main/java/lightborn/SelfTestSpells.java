@@ -1147,8 +1147,9 @@ final class SelfTestSpells {
                 130,
                 () -> check(
                         "spell_earthshatter_sinks",
-                        NatureSpells.live("shards") == 0 && SpellKit.live("displays") == 0,
-                        "left=" + SpellKit.live("displays")));
+                        // Contagion's locusts are still buzzing round the plague's hosts here: not Earthshatter's.
+                        NatureSpells.live("shards") == 0 && SpellKit.live("displays") == ChaosSpells.live("locusts"),
+                        "left=" + SpellKit.live("displays") + " locusts=" + ChaosSpells.live("locusts")));
 
         // Siphon: threads on the two husks (and the pig behind), drained life heals the caster.
         at(82, () -> {

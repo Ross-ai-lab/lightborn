@@ -1781,6 +1781,45 @@ def refill_models():
           + sum(max(0, 1 - math.hypot(dx - .6 * math.cos(t), dy - .6 * math.sin(t)) * 40) for t in
                 [i * math.pi / 4 for i in range(8)]))
 
+    # Banish: a colossal blade of light, pommel at the bottom of the model (y 0) and point at the top (y 16), so a
+    # span from hilt to point stands it point-down. Item textures only: one atlas per model.
+    for name, (r0, g0, b0) in (("light_blade", (255, 253, 238)), ("light_gold", (255, 205, 80))):
+        img = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                k = 10 * math.sin(x * .9 + y * .4)
+                img.putpixel((x, y), (min(255, int(r0 + k)), min(255, int(g0 + k)), max(0, min(255, int(b0 + k))), 255))
+        save(img, f"textures/item/{name}.png")
+    model("banish_blade", {"core": "lightborn:item/light_blade", "eye": "lightborn:item/light_gold"}, [
+        ([7.5, 0, 7.5], [8.5, 1, 8.5], "eye"),                 # pommel
+        ([7.7, 1, 7.7], [8.3, 3, 8.3], "eye"),                 # grip
+        ([4, 3, 7.2], [12, 3.8, 8.8], "eye"),                   # crossguard
+        ([6.2, 3.8, 7.4], [9.8, 13, 8.6], "core"),             # blade
+        ([6.9, 13, 7.6], [9.1, 14.8, 8.4], "core"),            # narrowing
+        ([7.6, 14.8, 7.8], [8.4, 16, 8.2], "core"),            # point
+    ])
+    ring = Image.new("RGBA", (128, 128))
+    for y in range(128):
+        for x in range(128):
+            r = math.hypot(x - 63.5, y - 63.5) / 62
+            g = max(0, 1 - abs(r - .95) * 30) + .4 * max(0, 1 - abs(r - .8) * 40)
+            if g > .05:
+                ring.putpixel((x, y), (255, 225, 120, min(255, int(255 * g))))
+    save(ring, "textures/item/banish_ring.png")
+    item_model("banish_ring", "minecraft:item/generated")
+
+    # Contagion's plague locust: black body banded lime, sickly eyes, raised wings. Block textures only.
+    model("plague_locust", {"body": "minecraft:block/black_concrete", "band": "minecraft:block/lime_concrete",
+                             "wing": "minecraft:block/green_stained_glass", "eye": "minecraft:block/lime_concrete"}, [
+        ([6.5, 6, 3], [9.5, 8.8, 12.5], "body"),
+        ([6.4, 6.3, 6], [9.6, 8.5, 7], "band"), ([6.4, 6.3, 8.5], [9.6, 8.5, 9.5], "band"),
+        ([6.8, 6.4, 12.5], [9.2, 8.8, 15], "body"),
+        ([6.5, 7.8, 13.8], [7.1, 8.5, 14.8], "eye"), ([8.9, 7.8, 13.8], [9.5, 8.5, 14.8], "eye"),
+        ([1.5, 8.6, 4.5], [6.5, 9, 11.5], "wing", {"origin": [6.5, 8.8, 8], "axis": "z", "angle": -22.5}),
+        ([9.5, 8.6, 4.5], [14.5, 9, 11.5], "wing", {"origin": [9.5, 8.8, 8], "axis": "z", "angle": 22.5}),
+        ([6.2, 4.5, 7], [6.8, 6, 7.6], "body"), ([9.2, 4.5, 7], [9.8, 6, 7.6], "body"),  # legs
+    ])
+
     beam = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16):
