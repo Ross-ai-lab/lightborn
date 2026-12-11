@@ -652,13 +652,16 @@ palms. Every spell is built and judged by these rules:
   - **Dawnbreak**: while you gather the light, a golden sunburst (`dawn_sigil`) unfolds and turns on the ground
     under you to the blast's full width; when the dawn breaks, twelve shafts of sunlight (`dawn_ray`) burst up round
     its edge and thin away. It was sparkles. The shafts read pale against a night sky.
+  - **Chain Lightning**: each jump is its own arc (`chain_arc`), two jagged strands, cyan and white, twisted round
+    each other from link to link and flickering four ticks. Its first link now starts 2.5 blocks out from the eyes:
+    the particle bolt's sparks used to burst in the caster's face.
   Shapes that pass within 3 blocks of the caster's eyes (Blizzard's shards, Halo Disc's ring at the hand) hide there,
   as particles keep 2.5 blocks away.
   The VisualTest scene `spell_audit` photographs every attack spell mid-cast, one frame each, looking 4 degrees down
   at three monsters 8 blocks ahead. A spell aimed at the ground lands about 23 blocks out at that angle, out of frame,
   so a ground or sky spell is judged in its own `new_spells` shot (Starfall's looks up, Thornfield's down). The audit
   of 2026-12-11 left these for later: Lightbrand (white sparkles), Siphon (red streams, modest), and
-  the small quick bolts (Arcane Bolt, Chain Lightning, Spark). Forms, held spells and dashes cannot be judged from one
+  the small quick bolts (Arcane Bolt, Spark). Forms, held spells and dashes cannot be judged from one
   first-person frame.
   The helpers are `SpellKit.poseFromBase` (a model growing up out of a point), `SpellKit.span` (a model stretched
   from one point to another, for bolts) and `SpellKit.effectBlock` (a real block as a display). A pose sent with

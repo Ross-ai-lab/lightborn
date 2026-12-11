@@ -1803,7 +1803,8 @@ public class VisualTest implements FabricClientGameTest {
                         new Shot(Spell.HALO_DISC, "halo_disc", 4f, 6, 3, 8),
                         new Shot(Spell.DAWNBREAK, "dawnbreak_gather", 40f, 20, 3, 4),
                         new Shot(Spell.DAWNBREAK, "dawnbreak", 10f, 33, 3, 4),
-                        new Shot(Spell.SIPHON, "siphon", 4f, 14, 3, 6))) {
+                        new Shot(Spell.SIPHON, "siphon", 4f, 14, 3, 6),
+                        new Shot(Spell.CHAIN_LIGHTNING, "chain_lightning", 4f, 3, 3, 7))) {
                     fresh(ctx, sp, 18000, true);
                     // No natural night spawns: one became a wild boss (the Weaver) mid-scene and webbed later frames.
                     sp.getServer().runOnServer(server -> {

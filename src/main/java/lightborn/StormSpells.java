@@ -416,7 +416,13 @@ public final class StormSpells {
         double amount = dmg;
         for (int i = 0; i <= jumps && current != null; i++) {
             Vec3 to = current.position().add(0, current.getBbHeight() * 0.6, 0);
-            bolt(level, from, to);
+            // The first link starts 2.5 blocks out from the eyes (the particle rule): its sparks filled the view.
+            double near = from.distanceTo(p.getEyePosition());
+            Vec3 start = near < 2.5 && to.distanceTo(from) > 2.6
+                    ? from.add(to.subtract(from).normalize().scale(2.5 - near))
+                    : from;
+            bolt(level, start, to);
+            chainArc(level, start, to, p);
             hit(p, current, amount);
             hitSet.add(current);
             last = current;
@@ -468,6 +474,33 @@ public final class StormSpells {
     }
 
     /** A jagged line of sparks between two points. */
+    /**
+     * Chain Lightning's own arc (2026-12-11, visuals first: it was a thread of sparks): two jagged strands, cyan and
+     * white, twisted round each other from link to link, flickering four ticks. The first link starts 2.5 blocks out
+     * from the caster's eyes, as particles do.
+     */
+    private static void chainArc(ServerLevel level, Vec3 from, Vec3 to, ServerPlayer caster) {
+        Vec3 eye = caster.getEyePosition();
+        if (from.distanceTo(eye) < 2.5) {
+            Vec3 dir = to.subtract(from);
+            if (dir.length() < 2.6) return;
+            from = from.add(dir.normalize().scale(2.5 - from.distanceTo(eye)));
+        }
+        Vec3 a = from;
+        float len = (float) a.distanceTo(to);
+        var arc = effectItem(level, a, Items.COPPER_INGOT, "chain_arc");
+        var rng = level.getRandom();
+        for (int k = 0; k < 4; k++) {
+            int tick = k;
+            Scheduler.later(tick, () -> {
+                if (arc != null && !arc.isRemoved())
+                    span(arc, a, to, len * (tick % 2 == 0 ? .55f : .4f), (float) (rng.nextDouble() * Math.PI * 2));
+            });
+        }
+        span(arc, a, to, len * .55f, 0);
+        dropLater(arc, 4);
+    }
+
     private static void bolt(ServerLevel level, Vec3 a, Vec3 b) {
         StoryGlow.near(level, a, 15, 12);
         StoryGlow.near(level, b, 15, 12);

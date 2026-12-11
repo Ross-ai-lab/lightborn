@@ -1964,6 +1964,21 @@ def spectacle_models():
                 img.putpixel((x, y), (min(255, int(r0 + k)), min(255, int(g0 + k)), min(255, int(b0 + k)), 255))
         save(img, f"textures/item/{name}.png")
 
+    # Chain Lightning: two jagged strands twisted round each other, cyan and white, offset front and back.
+    cyan = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            k = ((x * 5 + y * 11) % 7) * 1.5
+            cyan.putpixel((x, y), (int(90 + k), 255, int(235 + k), 255))
+    save(cyan, "textures/item/bolt_cyan.png")
+    strand_a, _ = zigzag([45, -22.5, -45, 45, -45, 22.5, 45, -45], .9, "cyan", 8.0)
+    strand_b, _ = zigzag([-45, 45, 22.5, -45, 45, -45, -22.5, 45], .7, "core", 8.0)
+    for piece in strand_a:
+        piece[0][2] -= .8; piece[1][2] -= .8; piece[3]["origin"][2] -= .8
+    for piece in strand_b:
+        piece[0][2] += .8; piece[1][2] += .8; piece[3]["origin"][2] += .8
+    shape("chain_arc", {"core": "lightborn:item/bolt_white", "cyan": "lightborn:item/bolt_cyan"}, strand_a + strand_b)
+
     # Thunderpeal's arc: a violet-white crackle that leaps sideways, with violet forks off two joints.
     core, joints = zigzag([45, -45, 45, -45, 45, -45, 45], 1.1, "core")
     arc = core
