@@ -42,6 +42,7 @@ final class SelfTestTenthShelf {
             cinderseed();
             unmake();
             overflow();
+            perks();
         } finally {
             crit.removeModifier(noCrit);
             clean();
@@ -175,6 +176,44 @@ final class SelfTestTenthShelf {
                 "unmake_grows_with_missing_health",
                 first && second && full > 0 && Math.abs(half - 2 * full) < .05,
                 full + " on a whole one, " + half + " at half health");
+        clean();
+    }
+
+    /** Tier II and III perks with an outcome a test can hold (owner, 2026-12-11). */
+    private static void perks() {
+        // Cinderseed's Short Fuse (tier II, third): the seed bursts after 2 seconds, not 3.
+        faceFresh();
+        var seeded = tough(8, 0);
+        boolean cast = cast(Spell.CINDERSEED, new int[] {-1, 2, -1});
+        for (int tick = 0; tick < 40; tick++) FireSpells.tickCinders();
+        check("cinderseed_short_fuse_bursts_at_two_seconds", cast && lost(seeded) > 0, lost(seeded));
+        clean();
+
+        // Stormcloud's Downpour (tier III, third): a strike every 0.75 s, so two by 1.55 s where the bare cloud has
+        // one.
+        faceFresh();
+        var soaked = tough(8, 0);
+        cast = cast(Spell.STORMCLOUD, new int[] {-1, -1, 2});
+        for (int tick = 0; tick < 31; tick++) StormSpells.tickClouds();
+        double strike = Spells.damage(caster, Spell.STORMCLOUD);
+        check(
+                "stormcloud_downpour_strikes_faster",
+                cast && Math.abs(lost(soaked) - 2 * strike) < .05,
+                lost(soaked) + " (a strike " + strike + ")");
+        clean();
+
+        // Unmake's Final Word (tier III, first): 1 + 3 x the share lost, so two and a half times at half health.
+        faceFresh();
+        var doomed = tough(8, 0);
+        cast = cast(Spell.UNMAKE, new int[] {-1, -1, 0});
+        float whole = lost(doomed);
+        doomed.setHealth(doomed.getMaxHealth() / 2);
+        boolean again = cast(Spell.UNMAKE, new int[] {-1, -1, 0});
+        float half = doomed.getMaxHealth() / 2 - doomed.getHealth();
+        check(
+                "unmake_final_word_grows_faster",
+                cast && again && whole > 0 && Math.abs(half - 2.5 * whole) < .05,
+                whole + " whole, " + half + " at half");
         clean();
     }
 

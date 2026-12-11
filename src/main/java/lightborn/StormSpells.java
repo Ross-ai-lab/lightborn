@@ -1205,7 +1205,7 @@ public final class StormSpells {
             return false;
         }
         dir = dir.normalize();
-        Vec3 start = p.position().add(dir.scale(2.5));
+        Vec3 start = p.position().add(dir.scale(1.5));
         var cast = CastContext.current();
         TIDES.add(new Tide(p, start, dir, dmg, cast));
         if (SpellUpgrades.perk(p, Spell.TIDAL_WAVE, "Tidecaller")) {
@@ -1253,7 +1253,8 @@ public final class StormSpells {
                 }
             }
             // A standing sheet of spray with a crest thrown high, so it reads as a wall of water, not scattered drops.
-            for (double w = -t.halfWidth; w <= t.halfWidth; w += .5) {
+            // Held back its first two ticks, while it is still in the caster's face: it strikes there all the same.
+            for (double w = -t.halfWidth; t.age > 2 && w <= t.halfWidth; w += .5) {
                 Vec3 q = t.pos.add(t.along.scale(w));
                 for (double h = .1; h <= 2.1; h += .4)
                     t.level.sendParticles(ParticleTypes.SPLASH, q.x, q.y + h, q.z, 3, .12, .15, .12, .05);

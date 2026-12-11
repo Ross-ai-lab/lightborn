@@ -23,6 +23,7 @@ final class SelfTestChaosShelf {
             bloodPrice();
             torment();
             agonyMark();
+            perks();
         } finally {
             crit.removeModifier(noCrit);
             caster.setHealth(health);
@@ -72,6 +73,31 @@ final class SelfTestChaosShelf {
                 "torment_hurts_for_each_block_walked",
                 cast && still == 0 && Math.abs(lost(target) - 3 * step) < .05,
                 still + " standing, " + lost(target) + " after 3 blocks (a step " + step + ")");
+        clean();
+    }
+
+    /** Tier III perks with an outcome a test can hold (owner, 2026-12-11). */
+    private static void perks() {
+        // Agony Mark's Twin Marks (first): the nearest other monster within 8 blocks is marked too.
+        faceFresh();
+        tough(8, 0);
+        tough(9, 3);
+        boolean cast = cast(Spell.AGONY_MARK, new int[] {-1, -1, 0});
+        check("agony_mark_twin_marks_marks_two", cast && ChaosSpells.MARKED.size() == 2, ChaosSpells.MARKED.size());
+        ChaosSpells.MARKED.clear();
+        clean();
+
+        // Blood Price's Sanguine Return (first): a kill gives back the health paid.
+        faceFresh();
+        var frail = mob(net.minecraft.world.entity.EntityTypes.ZOMBIE, 8, 0);
+        frail.setHealth(1);
+        caster.setHealth(caster.getMaxHealth());
+        cast = cast(Spell.BLOOD_PRICE, new int[] {-1, -1, 0});
+        check(
+                "blood_price_sanguine_return_refunds_a_kill",
+                cast && !frail.isAlive() && caster.getHealth() >= caster.getMaxHealth() - .01,
+                "killed " + !frail.isAlive() + ", health " + caster.getHealth());
+        caster.setHealth(caster.getMaxHealth());
         clean();
     }
 
