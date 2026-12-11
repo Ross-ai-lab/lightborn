@@ -1050,7 +1050,7 @@ public final class FrostSpells {
                     .add(up.scale(Math.sin(a) * r))
                     .normalize();
             // Out of the caster's face: a particle within a block or two of the eye fills the screen.
-            double d = 1.8 + rng.nextDouble() * (reach - 1.8);
+            double d = 2.5 + rng.nextDouble() * (reach - 2.5);
             Vec3 q = eye.add(dir.scale(d));
             level.sendParticles(
                     i % 3 == 0 && d > 3 ? ParticleTypes.CLOUD : ParticleTypes.SNOWFLAKE,

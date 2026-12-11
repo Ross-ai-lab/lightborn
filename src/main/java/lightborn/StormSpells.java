@@ -1052,26 +1052,30 @@ public final class StormSpells {
                     if (e.isAlive()) Spells.hit(p, e, dmg * .5, s, cast);
                 });
         }
-        clap(level, p.position(), r);
+        clap(p, level, p.position(), r);
         if (rolling)
             Scheduler.later(20, () -> {
                 if (!p.isAlive()) return;
                 for (LivingEntity e : Perks.nearestMonsters(p, null, p.position(), r, 32))
                     Spells.hit(p, e, dmg * .5, s, cast);
-                clap(level, p.position(), r);
+                clap(p, level, p.position(), r);
             });
         if (SpellUpgrades.perk(p, s, "Thunder Ward")) p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 80, 0));
         if (SpellUpgrades.perk(p, s, "Shock Step")) p.addEffect(new MobEffectInstance(MobEffects.SPEED, 60, 1));
         return true;
     }
 
-    private static void clap(ServerLevel level, Vec3 at, double r) {
-        level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 1, at.z, 1, 0, 0, 0, 0);
+    private static void clap(ServerPlayer p, ServerLevel level, Vec3 at, double r) {
+        // The burst at the caster's body goes to everyone else: in his own view it would fill the screen.
+        for (ServerPlayer viewer : level.players())
+            if (viewer != p)
+                level.sendParticles(viewer, ParticleTypes.EXPLOSION, false, false, at.x, at.y + 1, at.z, 1, 0, 0, 0, 0);
         for (int i = 0; i < 36; i++) {
             double a = i * Math.PI * 2 / 36, c = Math.cos(a), sn = Math.sin(a);
             level.sendParticles(
                     ParticleTypes.ELECTRIC_SPARK, at.x + c * r, at.y + .3, at.z + sn * r, 2, .1, .2, .1, .05);
-            level.sendParticles(ParticleTypes.CLOUD, at.x + c * r * .6, at.y + .2, at.z + sn * r * .6, 1, 0, 0, 0, .05);
+            level.sendParticles(
+                    ParticleTypes.CLOUD, at.x + c * r * .85, at.y + .2, at.z + sn * r * .85, 1, 0, 0, 0, .05);
         }
         SpellKit.sound(level, at, SoundEvents.LIGHTNING_BOLT_THUNDER, .8f, 1.7f);
         SpellKit.sound(level, at, SoundEvents.LIGHTNING_BOLT_IMPACT, 1f, .8f);

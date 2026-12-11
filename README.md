@@ -1381,9 +1381,9 @@ Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20%
 
 Their perk names are their own: Thunderpeal was first drafted as Thunderclap, which three Storm spells already use as a perk name, and eight drafted perk names that other spells already had were renamed the same way.
 
-**Particles start at least 1.5 blocks from the caster's eye** (2026-12-11, from the VisualTest scene `new_spells`, which
-photographs all thirteen new spells mid-cast): nearer than that, one dust or cloud particle fills the screen as a big
-square, as Blood Price's lance and Winter's Breath's clouds did on their first shots. Tidal Wave's wall is a dense sheet of spray
+**Their particles start 2.5 blocks from the caster's eye** (the workspace rule in `Knowledge/modding.md`; the VisualTest
+scene `new_spells` photographs all thirteen new spells mid-cast, and its first shots showed Blood Price's lance and
+Winter's Breath's clouds filling the screen as big squares), and Thunderpeal's burst at the caster goes to other players only. Tidal Wave's wall is a dense sheet of spray
 for the same reason: sparse splashes read as scattered drops.
 ### Blood Price, Torment, and Agony Mark
 

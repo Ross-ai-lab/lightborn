@@ -1190,7 +1190,7 @@ public final class ArcaneSpells {
         }
         level.sendParticles(ParticleTypes.ENCHANT, c.x, c.y, c.z, 30, .4, .6, .4, .6);
         SpellKit.line(
-                level, p.getEyePosition().add(p.getLookAngle().scale(1.5)).add(0, -.3, 0), c, ParticleTypes.WITCH, .5);
+                level, p.getEyePosition().add(p.getLookAngle().scale(2.5)).add(0, -.3, 0), c, ParticleTypes.WITCH, .5);
         SpellKit.sound(level, c, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, .6f);
     }
 

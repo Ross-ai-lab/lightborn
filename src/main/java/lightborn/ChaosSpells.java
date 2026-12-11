@@ -1123,7 +1123,7 @@ public final class ChaosSpells {
     private static final DustParticleOptions BLOOD_LINE = new DustParticleOptions(0xB0101C, .8f);
 
     private static Vec3 ahead(ServerPlayer p) {
-        return p.getEyePosition().add(p.getLookAngle().scale(1.5)).add(0, -.3, 0);
+        return p.getEyePosition().add(p.getLookAngle().scale(2.5)).add(0, -.3, 0);
     }
 
     /** Paid in the caster's own health, not mana: a crimson lance at the creature looked at. */
