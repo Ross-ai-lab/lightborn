@@ -245,8 +245,13 @@ public final class Spells {
         boolean crit = level.getRandom().nextDouble() < caster.getAttributeValue(ModAttributes.SPELL_CRIT);
         if (crit) amount *= caster.getAttributeValue(ModAttributes.CRIT_DAMAGE);
         // 26.3 keeps the hurt cooldown in LivingEntity.damageCooldownTime (Entity.invulnerableTime no longer gates
-        // hits):
-        // inside it a new hit only deals what it exceeds the last one by.
+        // hits): inside it a new hit only deals what it exceeds the last one by. A spell hit neither waits for it nor
+        // leaves one behind (2026-12-11): it left its own half second, so the next burn tick or sword blow dealt only
+        // what it exceeded the spell hit by (Fire Infusion's bonus vanished into its own fire; a blow after a bolt
+        // was cut short).
+        int cooldown = target.damageCooldownTime;
+        var memory = (lightborn.mixin.HurtMemoryAccessor) target;
+        float lastHurt = memory.lightborn$lastHurt();
         target.damageCooldownTime = 0;
         critHit = crit;
         boolean alive = target.isAlive();
@@ -255,6 +260,8 @@ public final class Spells {
             else part.hurtServer(level, source, (float) amount);
         } finally {
             critHit = false;
+            target.damageCooldownTime = cooldown;
+            memory.lightborn$setLastHurt(lastHurt);
         }
         boolean killed = alive && target.isDeadOrDying();
         if (killed) TomeAwakening.killed(caster, target, CONTEXT.get());

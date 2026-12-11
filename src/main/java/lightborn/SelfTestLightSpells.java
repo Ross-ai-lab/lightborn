@@ -77,8 +77,9 @@ final class SelfTestLightSpells {
             holdGuanyin(4);
             check(
                     "guanyin_palm_strikes_where_aimed_and_pays_mana",
-                    // A palm is 1.3 at neutral Spell Power (owner, 2026-12-10; it was 3.5).
-                    Math.abs(near.getHealth() - (near.getMaxHealth() - 1.3)) < .01
+                    // A palm is its base at neutral Spell Power (owner retune 2026-12-11: 3.4; it was 3.5, then 1.3).
+                    Math.abs(near.getHealth() - (near.getMaxHealth() - Spell.GUANYIN.baseDamage * Balance.SPELL_DAMAGE))
+                                    < .01
                             && far.getHealth() == far.getMaxHealth()
                             && Progression.mana(caster) == 82,
                     near.getHealth() + "/" + far.getHealth() + ", mana " + Progression.mana(caster));
@@ -95,8 +96,11 @@ final class SelfTestLightSpells {
             check(
                     "guanyin_channels_past_old_limit_and_ramps_to_ten_palms_per_second",
                     Guanyin.locked(caster)
-                            && rampDamage < 6.49
-                            && Math.abs(beforeFlurry - near.getHealth() - 6.5) < .01,
+                            && rampDamage < 5 * Spell.GUANYIN.baseDamage * Balance.SPELL_DAMAGE - .01
+                            && Math.abs(beforeFlurry
+                                            - near.getHealth()
+                                            - 5 * Spell.GUANYIN.baseDamage * Balance.SPELL_DAMAGE)
+                                    < .01,
                     rampDamage + " ramp, " + (beforeFlurry - near.getHealth()) + " at full speed");
             Spellstone.cast(caster, 1, Spellstone.END_GUANYIN);
             check(
@@ -340,10 +344,20 @@ final class SelfTestLightSpells {
                         && glows
                         && lost >= brand + .5
                         && burning
-                        // 0.85 extra a blow in play (owner, 2026-12-10; it was 2, then 1.15).
-                        && Math.abs(Spell.LIGHTBRAND.baseDamage * Balance.SPELL_DAMAGE - 0.85) < 1e-9
+                        // 0.35 extra a blow in play (owner retune 2026-12-11; it was 2, then 1.15, then 0.85).
+                        && Math.abs(Spell.LIGHTBRAND.baseDamage * Balance.SPELL_DAMAGE - 0.35) < 1e-9
                         && LightSpells.BRAND_TICKS == 3600,
                 "lost " + lost + " (brand " + brand + ") burning=" + burning + " glow flag=" + glows);
+        // A spell hit leaves no hurt cooldown behind (2026-12-11): the next blow lands whole.
+        var fresh = tough(3, 2);
+        Spells.hit(caster, fresh, 2.0);
+        int left = fresh.damageCooldownTime;
+        float h1 = fresh.getHealth();
+        fresh.hurtServer(level, level.damageSources().playerAttack(caster), 5f);
+        check(
+                "spell_hits_leave_no_hurt_cooldown",
+                left == 0 && h1 - fresh.getHealth() > 4,
+                "cooldown " + left + ", blow after " + (h1 - fresh.getHealth()));
         boolean ranged = true;
         for (var weapon : java.util.List.of(Items.BOW, Items.CROSSBOW, Items.TRIDENT)) {
             var stack = new ItemStack(weapon);

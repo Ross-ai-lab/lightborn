@@ -12,6 +12,7 @@
     "AnvilQuickMoveMixin",
     "ArrowDamageAccessor",
     "CreeperAccessor",
+    "HurtMemoryAccessor",
     "CaptainTridentMixin",
     "DragonTransitMixin",
     "EnchantmentMenuMixin",

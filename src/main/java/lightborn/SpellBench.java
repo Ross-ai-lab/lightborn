@@ -153,6 +153,13 @@ final class SpellBench {
      */
     private static final Set<Spell> ONLY = readOnly();
 
+    /**
+     * Test switch: with {@code bench-noslow.txt} in the run folder, monsters walk at full pace whatever slows them, to
+     * measure how much of a slow's worth the bench already counts (as damage from fewer steps back) against the side
+     * value that also pays for it.
+     */
+    private static final boolean NO_SLOW = Files.exists(Path.of("bench-noslow.txt"));
+
     private static Set<Spell> readOnly() {
         Path f = Path.of("bench-only.txt");
         if (!Files.exists(f)) return Set.of();
@@ -764,6 +771,7 @@ final class SpellBench {
 
     /** A monster's walk this tick, slowed as its Movement Speed is slowed. */
     private static double pace(Mob m) {
+        if (NO_SLOW) return WALK;
         var speed = m.getAttribute(Attributes.MOVEMENT_SPEED);
         return WALK * Math.max(0, speed.getValue() / speed.getBaseValue());
     }

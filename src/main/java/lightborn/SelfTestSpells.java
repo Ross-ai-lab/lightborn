@@ -467,7 +467,7 @@ final class SelfTestSpells {
             // The fifth and last shelf (2026-11-22): Cyclone, Trap, Dawnbreak, Emberwalk, Crystal Shell, Transpose,
             // Moongate, Quickening, Light Bore (Beastfriend deleted 2026-11-22).
             {30, 240},
-            {40, 80}, // Trap (owner, 2026-12-10: 40 mana, 4 s)
+            {30, 80}, // Trap (owner retune 2026-12-11: back to 30 mana; 4 s)
             {100, 1300}, // Dawnbreak (owner, 2026-12-10: 100 mana, 65 s)
             {30, 3600}, // Emberwalk (owner, 2026-11-22)
             {50, 1600}, // Ice Crystal
@@ -477,9 +477,9 @@ final class SelfTestSpells {
             {100, 200}, // Light Bore (owner, 2026-11-22)
             // The sixth shelf (owner, 2026-11-22): first-pass numbers of my own, then the owner's rework the same day.
             {80, 2000}, // Sentinel (owner, 2026-12-10: 80 mana, 100 s)
-            {80, 1800}, // Blizzard (owner, 2026-12-10: 80 mana, 90 s)
+            {50, 500}, // Blizzard (owner retune 2026-12-11: back to 50 mana, 25 s)
             {0, 3600}, // Mana Tempest
-            {100, 1400}, // Smite (owner, 2026-12-10: 100 mana, 70 s)
+            {60, 1400}, // Smite (owner retune 2026-12-11: 60 mana, was 100; 70 s)
             {30, 600}, // Chain Link
             {100, 3600}, // Time Stop (100 is all the mana a player starts with)
             {80, 1900}, // Tempest (owner, 2026-12-10: 80 mana, 95 s)
