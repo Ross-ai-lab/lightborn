@@ -70,6 +70,9 @@ public final class ChaosSpells {
             }
             case CAGE -> Cage.cast(p);
             case TAUNT -> Taunt.cast(p);
+            case BLOOD_PRICE -> bloodPrice(level, p, dmg);
+            case TORMENT -> torment(level, p, dmg);
+            case AGONY_MARK -> agonyMark(level, p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not a chaos spell");
         };
     }
@@ -245,6 +248,8 @@ public final class ChaosSpells {
         tickEnfeebled();
         tickFright();
         tickDoom();
+        tickTorment();
+        tickAgony();
     }
 
     static void clear() {
@@ -258,6 +263,8 @@ public final class ChaosSpells {
         AFRAID.clear();
         DOOMED.values().forEach(c -> SpellKit.drop(c.skull));
         DOOMED.clear();
+        TORMENTED.clear();
+        MARKED.clear();
     }
 
     /** How many of each effect are running, for the self-test. */
@@ -1104,5 +1111,229 @@ public final class ChaosSpells {
     /** For the client test: whether some doomed creature carries its skull as a rider. */
     public static boolean skullRiding() {
         return DOOMED.values().stream().anyMatch(d -> d.skull != null && d.skull.isPassenger());
+    }
+    // ---------------------------------------------------------------- Blood Price, Torment, Agony Mark (owner,
+    // 2026-12-11)
+
+    /** Health Blood Price takes from its caster, before upgrades; it costs no mana. */
+    static final double BLOOD_COST = 4;
+
+    private static final DustParticleOptions BLOOD = new DustParticleOptions(0x8A0A12, 1.4f);
+
+    /** Paid in the caster's own health, not mana: a crimson lance at the creature looked at. */
+    static boolean bloodPrice(ServerLevel level, ServerPlayer p, double dmg) {
+        Spell s = Spell.BLOOD_PRICE;
+        float price = (float) SpellUpgrades.scale(s, COST, BLOOD_COST);
+        if (!p.isCreative() && p.getHealth() <= price + 1) {
+            SpellKit.say(p, "Too little blood left to pay the price");
+            return false;
+        }
+        double reach = SpellUpgrades.scale(s, REACH, 24);
+        LivingEntity t = Spells.lookTarget(p, reach);
+        if (t == null) {
+            SpellKit.say(p, "Look at a creature to strike");
+            return false;
+        }
+        if (!p.isCreative()) p.setHealth(p.getHealth() - price);
+        Vec3 from = p.getEyePosition().add(0, -.25, 0);
+        List<LivingEntity> struck = new ArrayList<>(List.of(t));
+        if (SpellUpgrades.perk(p, s, "Crimson Pierce")) {
+            Vec3 dir = chest(t).subtract(from).normalize();
+            Vec3 to = from.add(dir.scale(reach));
+            for (LivingEntity e : level.getEntitiesOfClass(
+                    LivingEntity.class,
+                    new AABB(from, to).inflate(1),
+                    e -> e != t
+                            && Spells.canHitArea(p, e)
+                            && e.getBoundingBox().inflate(.4).clip(from, to).isPresent())) struck.add(e);
+        }
+        var cast = CastContext.current();
+        boolean bleed = SpellUpgrades.perk(p, s, "Bloodletting");
+        for (LivingEntity e : struck) {
+            Spells.hit(p, e, dmg, s);
+            level.sendParticles(BLOOD, chest(e).x, chest(e).y, chest(e).z, 30, .3, .4, .3, 0);
+            if (bleed)
+                for (int i = 1; i <= 3; i++)
+                    Scheduler.later(20 * i, () -> {
+                        if (e.isAlive()) Spells.hit(p, e, dmg * .15, s, cast);
+                    });
+        }
+        if (SpellUpgrades.perk(p, s, "Heart Rend"))
+            for (LivingEntity n : Perks.nearestMonsters(p, t, t.position(), 4, 1)) {
+                Spells.hit(p, n, dmg * .5, s, cast);
+                line(level, chest(t), chest(n), BLOOD, .3);
+            }
+        Vec3 end = struck.size() > 1 ? chest(struck.get(struck.size() - 1)) : chest(t);
+        line(level, from, end, BLOOD, .25);
+        level.sendParticles(BLOOD, from.x, from.y, from.z, 12, .2, .2, .2, 0);
+        sound(level, chest(t), SoundEvents.TRIDENT_THUNDER.value(), .5f, 1.6f);
+        sound(level, p.position(), SoundEvents.PLAYER_HURT, .6f, .6f);
+        if (!t.isAlive() && SpellUpgrades.perk(p, s, "Sanguine Return")) p.heal(price);
+        if (SpellUpgrades.perk(p, s, "Blood Frenzy")) p.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 100, 0));
+        return true;
+    }
+
+    /** How long Torment's curse lasts, in ticks. */
+    static final int TORMENT_TICKS = 120;
+
+    static final Map<LivingEntity, Torment> TORMENTED = new IdentityHashMap<>();
+
+    /** A curse that tears at a creature for every block it walks: a charger hurts itself coming at you. */
+    static final class Torment {
+        final ServerPlayer owner;
+        final CastContext.Cast cast = CastContext.current();
+        final double dmg;
+        final int life;
+        final boolean feeds;
+        Vec3 last;
+        double walked;
+        int age;
+
+        Torment(ServerPlayer owner, LivingEntity e, double dmg) {
+            this.owner = owner;
+            this.dmg = dmg;
+            this.last = e.position();
+            life = SpellUpgrades.scaleInt(Spell.TORMENT, DURATION, TORMENT_TICKS);
+            feeds = SpellUpgrades.perk(owner, Spell.TORMENT, "Torment Feeds");
+        }
+    }
+
+    static boolean torment(ServerLevel level, ServerPlayer p, double dmg) {
+        Spell s = Spell.TORMENT;
+        LivingEntity t = Spells.lookTarget(p, SpellUpgrades.scale(s, REACH, 24));
+        if (t == null) {
+            SpellKit.say(p, "Look at a creature to torment");
+            return false;
+        }
+        List<LivingEntity> cursed = new ArrayList<>(List.of(t));
+        if (SpellUpgrades.perk(p, s, "Twin Torment")) cursed.addAll(Perks.nearestMonsters(p, t, t.position(), 8, 1));
+        for (LivingEntity e : cursed) {
+            TORMENTED.put(e, new Torment(p, e, dmg));
+            if (SpellUpgrades.perk(p, s, "Wracked Nerves"))
+                e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 0), p);
+            if (SpellUpgrades.perk(p, s, "Panic") && e instanceof Mob m && !SpellKit.mighty(e)) {
+                Vec3 away = e.position().subtract(p.position()).multiply(1, 0, 1);
+                if (away.lengthSqr() > 1e-4) {
+                    Vec3 go = e.position().add(away.normalize().scale(8));
+                    m.getNavigation().moveTo(go.x, go.y, go.z, 1.4);
+                }
+            }
+            level.sendParticles(ParticleTypes.SOUL, chest(e).x, chest(e).y, chest(e).z, 16, .3, .5, .3, .03);
+        }
+        line(level, p.getEyePosition().add(0, -.3, 0), chest(t), ParticleTypes.SMOKE, .4);
+        sound(level, chest(t), SoundEvents.EVOKER_CAST_SPELL, .8f, .5f);
+        return true;
+    }
+
+    static void tickTorment() {
+        for (Iterator<Map.Entry<LivingEntity, Torment>> it =
+                        TORMENTED.entrySet().iterator();
+                it.hasNext(); ) {
+            var entry = it.next();
+            LivingEntity e = entry.getKey();
+            Torment c = entry.getValue();
+            if (++c.age > c.life || !e.isAlive() || e.isRemoved() || !c.owner.isAlive()) {
+                it.remove();
+                continue;
+            }
+            Vec3 now = e.position();
+            c.walked += Math.min(2, now.subtract(c.last).horizontalDistance());
+            c.last = now;
+            if (c.age % 4 == 0 && e.level() instanceof ServerLevel level)
+                level.sendParticles(ParticleTypes.SOUL, now.x, now.y + .2, now.z, 1, .2, 0, .2, .01);
+            while (c.walked >= 1) {
+                c.walked -= 1;
+                // The step's harm does not shove: a knock would count as walking and feed the curse (owner,
+                // 2026-12-11: the bench read it near three times too strong until the shove was kept out).
+                Vec3 motion = e.getDeltaMovement();
+                Spells.hit(c.owner, e, c.dmg, Spell.TORMENT, c.cast);
+                e.setDeltaMovement(motion);
+                if (c.feeds) Perks.mana(c.owner, .5);
+                if (e.level() instanceof ServerLevel level)
+                    level.sendParticles(BLOOD, chest(e).x, chest(e).y, chest(e).z, 6, .2, .3, .2, 0);
+                if (!e.isAlive()) break;
+            }
+        }
+    }
+
+    /** Agony Mark: its pulses, its life, and the share of every blow that echoes onto the monsters near it. */
+    static final int AGONY_TICKS = 120;
+
+    static final double AGONY_SHARE = .5, AGONY_RADIUS = 5;
+    static final Map<LivingEntity, Agony> MARKED = new IdentityHashMap<>();
+    /** Set while an echo lands, so two marks side by side do not echo a blow back and forth forever. */
+    private static boolean echoing;
+
+    static final class Agony {
+        final ServerPlayer owner;
+        final CastContext.Cast cast = CastContext.current();
+        final double dmg, radius;
+        final int life;
+        final boolean slow, feast, last;
+        int age;
+
+        Agony(ServerPlayer owner, double dmg) {
+            this.owner = owner;
+            this.dmg = dmg;
+            radius = SpellUpgrades.scale(Spell.AGONY_MARK, AREA, AGONY_RADIUS);
+            life = SpellUpgrades.scaleInt(Spell.AGONY_MARK, DURATION, AGONY_TICKS);
+            slow = SpellUpgrades.perk(owner, Spell.AGONY_MARK, "Painful Bond");
+            feast = SpellUpgrades.perk(owner, Spell.AGONY_MARK, "Agony Feast");
+            last = SpellUpgrades.perk(owner, Spell.AGONY_MARK, "Final Agony");
+        }
+    }
+
+    /** Marks the creature looked at: it is wracked each second, and half of all harm it takes echoes onto its pack. */
+    static boolean agonyMark(ServerLevel level, ServerPlayer p, double dmg) {
+        Spell s = Spell.AGONY_MARK;
+        LivingEntity t = Spells.lookTarget(p, 24);
+        if (t == null) {
+            SpellKit.say(p, "Look at a creature to mark");
+            return false;
+        }
+        MARKED.put(t, new Agony(p, dmg));
+        if (SpellUpgrades.perk(p, s, "Twin Marks"))
+            for (LivingEntity n : Perks.nearestMonsters(p, t, t.position(), 8, 1)) MARKED.put(n, new Agony(p, dmg));
+        level.sendParticles(ParticleTypes.WITCH, chest(t).x, chest(t).y + .8, chest(t).z, 30, .3, .3, .3, .1);
+        line(level, p.getEyePosition().add(0, -.3, 0), chest(t), ParticleTypes.WITCH, .4);
+        sound(level, chest(t), SoundEvents.SCULK_CATALYST_BLOOM, 1f, .7f);
+        return true;
+    }
+
+    static void tickAgony() {
+        for (Iterator<Map.Entry<LivingEntity, Agony>> it = MARKED.entrySet().iterator(); it.hasNext(); ) {
+            var entry = it.next();
+            LivingEntity e = entry.getKey();
+            Agony a = entry.getValue();
+            if (++a.age > a.life || !e.isAlive() || e.isRemoved() || !a.owner.isAlive()) {
+                it.remove();
+                continue;
+            }
+            if (e.level() instanceof ServerLevel level && a.age % 5 == 0) {
+                double ang = a.age * .3;
+                Vec3 top = e.position().add(Math.cos(ang) * .5, e.getBbHeight() + .4, Math.sin(ang) * .5);
+                level.sendParticles(ParticleTypes.WITCH, top.x, top.y, top.z, 1, 0, 0, 0, 0);
+            }
+            if (a.age % 20 == 0) Spells.hit(a.owner, e, a.dmg, Spell.AGONY_MARK, a.cast);
+        }
+    }
+
+    /** Any blow on a marked creature: a share of it echoes onto the monsters within the mark's reach. */
+    static void agony(LivingEntity e, float taken) {
+        Agony a = MARKED.get(e);
+        if (a == null || echoing || taken <= 0 || !(e.level() instanceof ServerLevel level)) return;
+        echoing = true;
+        try {
+            boolean dying = !e.isAlive() || e.getHealth() <= 0;
+            for (LivingEntity n : Perks.nearestMonsters(a.owner, e, e.position(), a.radius, 16)) {
+                Spells.hit(a.owner, n, taken * AGONY_SHARE, Spell.AGONY_MARK, a.cast);
+                line(level, chest(e), chest(n), ParticleTypes.WITCH, .5);
+                if (a.slow && n.isAlive()) n.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 1), a.owner);
+                if (a.feast) a.owner.heal(.25f);
+                if (dying && a.last) Spells.hit(a.owner, n, e.getMaxHealth() * .1, Spell.AGONY_MARK, a.cast);
+            }
+        } finally {
+            echoing = false;
+        }
     }
 }

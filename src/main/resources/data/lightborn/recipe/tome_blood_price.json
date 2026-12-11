@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_lazuli",
+    "minecraft:lapis_lazuli",
+    "minecraft:redstone",
+    "minecraft:redstone",
+    "minecraft:redstone",
+    "minecraft:redstone",
+    "minecraft:crimson_fungus",
+    "minecraft:crimson_fungus"
+  ],
+  "result": {
+    "id": "lightborn:tome_blood_price",
+    "count": 1
+  }
+}

@@ -159,7 +159,7 @@ final class AncientBossMoves {
             for (int depth = -1; depth <= 1; depth++) {
                 Vec3 guess = at.add(side.scale(line * 2.7)).add(facing.scale(depth * 2.15));
                 if (!level.hasChunkAt(BlockPos.containing(guess))) continue;
-                BlockPos ground = EarthSpells.standing(level, guess);
+                BlockPos ground = SpellKit.standing(level, guess);
                 if (ground == null) continue;
                 Vec3 foot = Vec3.atBottomCenterOf(ground);
                 Bosses.ring(level, foot, 1.08, CRYPT, 16);

@@ -167,6 +167,9 @@ final class SpellBench {
             Set<Spell> only = EnumSet.noneOf(Spell.class);
             for (String line : Files.readAllLines(f, StandardCharsets.UTF_8))
                 if (!line.isBlank()) only.add(Spell.valueOf(line.strip()));
+            // Arcane Bolt is the yardstick every reading is measured against; without it a short run measured against
+            // its own median, so two strong spells benched together both read as balanced (2026-12-11).
+            if (!only.isEmpty()) only.add(SpellBalance.GOLDEN);
             return only;
         } catch (java.io.IOException | IllegalArgumentException e) {
             throw new IllegalStateException("bench-only.txt: " + e, e);
@@ -590,10 +593,16 @@ final class SpellBench {
                 ItemStack tome = c.getOffhandItem();
                 if (!c.getCooldowns().isOnCooldown(tome) && Progression.mana(c) >= spell.mana) {
                     if (StaffItem.chargeTicks(spell) == 0 || ++lane.heldTicks >= StaffItem.chargeTicks(spell)) {
-                        float before = Progression.mana(c);
+                        float before = Progression.mana(c), blood = c.getHealth();
                         if (Spells.cast(c, tome, lane.heldTicks)) {
                             lane.fightCasts++;
                             if (lane.counting) lane.spent += Math.max(0, before - Progression.mana(c));
+                            // Blood Price's health, priced as mana and given back so the caster stays whole.
+                            float paid = blood - c.getHealth();
+                            if (paid > 0) {
+                                if (lane.counting) lane.spent += paid * SpellBalance.MANA_PER_HEALTH;
+                                c.setHealth(blood);
+                            }
                             if (spell == Spell.GUANYIN) c.startUsingItem(InteractionHand.MAIN_HAND);
                         }
                         lane.heldTicks = 0;

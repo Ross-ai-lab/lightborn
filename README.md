@@ -1,7 +1,7 @@
 # Lightborn
 
 A Minecraft Java mod for **Minecraft 26.3 on Fabric** that turns survival into *Path of Exile 2, in Minecraft*:
-108 spells in eleven schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
+111 spells in eleven schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
 chasing; a Chest of Light that is both your home's ward and a collection book; and a chained Light Dragon with a story
 of his own.
 
@@ -614,8 +614,9 @@ changed). The shelves below are the batches the spells were commissioned in; the
 `SpellSchools.school` lists every spell's school (it will not compile until a new spell is placed), and casting,
 ticking, clearing and the shared damage hooks fan out from `SpellSchools`.
 **Earth merged into Nature and Hex was renamed Chaos** (owner, 2026-12-11: "merge into Nature", "rename Hex to
-Chaos"), so a player can roleplay a druid or a chaos mage with a full kit. The stone spells keep their code in
-`EarthSpells`, dispatched from `NatureSpells`. The Earth Staff stays in worlds and boosts Nature but no longer drops
+Chaos"), so a player can roleplay a druid or a chaos mage with a full kit. The stone spells moved into
+`NatureSpells` too (owner, 2026-12-11: one class per school), and their "find a spot to stand" helper, used by bosses,
+summons and other spells, moved to `SpellKit.standing`. The Earth Staff stays in worlds and boosts Nature but no longer drops
 (the Nature Staff is the school's own), and the Hex Staff (item id `hex_staff`) is called the Chaos Staff.
 **The four elements and Arcane hold 10 spells each** (owner, 2026-12-11), counted by the element a spell's damage
 belongs to (`SpellSchools.damageElement`: Incinerate, Fire Infusion and Blaze Form count as Fire, Ice Crystal as
@@ -627,9 +628,9 @@ Frost):
 | Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall, Ember Fusillade, Poor Man's Rose, Cinderseed |
 | Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash, Orb of Storms, Spark, Thunderpeal, Stormcloud, Tidal Wave |
 | Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb, Frostbolt, Winter's Breath, Shatter |
-| Nature | `NatureSpells`, its stone half in `EarthSpells` | Thornfield, Lifebloom, Golden Apple, Purify, Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal, Sinkhole, Worldroot |
+| Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify, Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal, Sinkhole, Worldroot |
 | Light | `LightSpells` | Light, Incinerate, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Fire Infusion, Blade Ring, Ward, Light Bridge, Light Steed, 100-Type Guanyin Bodhisattva |
-| Chaos | `ChaosSpells` | Essence Drain, Contagion, Chain Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt, Bonestorm |
+| Chaos | `ChaosSpells` | Essence Drain, Contagion, Chain Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt, Bonestorm, Blood Price, Torment, Agony Mark |
 | Travel | `TravelSpells` | Blink, Tether, Transpose, Moongate, Homeward, Jump, Comet Dash, Flying |
 | Form | `FormSpells` | Wolf, Bear, Spider, Blaze and Warden Form, Spirit Walk, Shrinking, Gills, Gigantify |
 | Summon | `SummonSpells` | Spirit Wolves, Giant Golem, Book of Souls (and the thralls) |
@@ -749,10 +750,10 @@ Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was 
 
 | Tier | Rarity | Spells |
 |---|---|---|
-| 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Spirit Walk, Winter's Breath, Thunderpeal, Unmake (22) |
+| 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Spirit Walk, Winter's Breath, Thunderpeal, Unmake, Blood Price, Torment (24) |
 | 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Fire Infusion, Trap, Owl Sight, Moongate, Comet Dash, Cyclone, Spark, Frostbolt, Shatter, Stormcloud (25) |
 | 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Jump, Book of Souls, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Ember Fusillade (25) |
-| 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose, Sinkhole, Cinderseed, Tidal Wave, Overflow (24) |
+| 4 | Legendary | Gravity Well, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose, Sinkhole, Cinderseed, Tidal Wave, Overflow, Agony Mark (25) |
 | 5 | Mythic | Comet, Flying, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form, 100-Type Guanyin Bodhisattva, Worldroot (12) |
 
 The **shop band** column in the tables below is the tier's band (`Spell.shopTier`).
@@ -1169,8 +1170,10 @@ Target   = Arcane Bolt's strength x 1.35^(tier - 1)  Balance = Strength / Target
     in the arena (a village at the far end) is cleared before the first fight. Lanes are 160 blocks apart with a
     floor from 70 blocks west of the caster's mark (room to step back) to 85 east (room to chase); the floors go
     down one lane a tick, setting only blocks that change, since every set wakes the mod's surface-light watch.
-  - **Trace mode** (for finding a fault, not for balance): a file `run-spellbench\bench-only.txt` naming spells (enum
-    names, one a line) benches only those and the sword baseline, and logs a `LIGHTBORN BENCH TRACE` line for every
+  - **Short runs and trace mode**: a file `run-spellbench\bench-only.txt` naming spells (enum names, one a line)
+    benches only those, Arcane Bolt and the sword baseline. Arcane Bolt is added always (2026-12-11): without it a short
+    run measured against its own median, so a run of two strong spells read them both as balanced (Torment read 1.00
+    when it was 2.78). With it a short run re-measures a few retuned spells for balance in a few minutes. It also logs a `LIGHTBORN BENCH TRACE` line for every
     lane every half second of a counted fight: the caster's step, each monster's distance, height, motion and health.
     Delete the file for a real bench.
   - These replaced two hand-typed guesses: **reliability** (0.7 to 1, how much lands on monsters that move) and
@@ -1232,6 +1235,10 @@ Target   = Arcane Bolt's strength x 1.35^(tier - 1)  Balance = Strength / Target
   proportional retune and two re-measures put all ten in the band. Cinderseed answers least to damage (a 28% raise
   moved it 9%), because its chain often finishes the pack before the later links burst. Blaze Form, at 0.92 on this
   run against 0.97 before, was nudged 3.8 to 3.95.
+- **The chaos damage spells were set the same way** (owner, 2026-12-11). Blood Price first read 1.29 and Agony Mark 0.57.
+  Torment read 4.85 strong because each step's hit knocked the monster back and the knock counted as walking, which
+  fed the curse; its hits now keep the monster's motion (as Incinerate's do), and it costs 30 mana with a 15 s
+  cooldown so each curse is a choice. All three then read 1.01 to 1.06.
 - **Spell hits leave no hurt cooldown** (2026-12-11; `Spells.hit`, `mixin/HurtMemoryAccessor`, self-test
   `spell_hits_leave_no_hurt_cooldown`). A hit inside a creature's half-second hurt cooldown deals only what it exceeds
   the last hit by; spell hits always skipped that, but each left its own cooldown behind, so the next fire tick or
@@ -1371,6 +1378,23 @@ Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20%
 | Worldroot | 30% wider · 30% farther · Rootbind holds the slammed | Splinterwood strikes monsters within 8 · Taproot heals 1 a monster · Twin Roots bursts under a second monster |
 
 Their perk names are their own: Thunderpeal was first drafted as Thunderclap, which three Storm spells already use as a perk name, and eight drafted perk names that other spells already had were renamed the same way.
+### Blood Price, Torment, and Agony Mark
+
+Three chaos damage spells (owner, 2026-12-11: "make some chaos spells too"), so a chaos mage has a damage kit beside the curses: Chaos had only Essence Drain, Contagion and Bonestorm. Each pays or hurts in a way no other spell does. The table gives damage in play at neutral Spell Power, before crits and upgrades.
+
+| Tome | Rarity | Cost | Cooldown | Damage and behavior |
+|---|---|---:|---:|---|
+| Blood Price | Basic | 4 health | 2 s | Paid in health, not mana: you lose 4 health (2 hearts) and a crimson lance strikes the creature you look at (24 blocks) for 2.75 health. It is refused when it would leave you with 1 health or less. The bench prices each point of health as 5 mana (`SpellBalance.MANA_PER_HEALTH`: the health bar is a fifth the size of the mana bar). |
+| Torment | Basic | 30 | 15 s | Curses the creature you look at (24 blocks) for 6 s: every block it walks deals 0.42 health. A monster standing still takes nothing, so it rewards kiting and punishes chargers. |
+| Agony Mark | Legendary | 40 | 12 s | Marks the creature you look at (24 blocks) for 6 s. It takes 1.93 health each second, and half of all harm it takes from anything echoes onto every monster within 5 blocks of it. Echoes do not echo again. |
+
+Blood Price's first tier offers 20% more damage, **25% less health** or a 20% shorter cooldown; the others offer the usual 20% more damage, 25% less mana or a 20% shorter cooldown.
+
+| Tome | Tier II | Tier III |
+|---|---|---|
+| Blood Price | 30% farther · Bloodletting makes the struck bleed · Blood Frenzy gives Strength | Sanguine Return refunds the health on a kill · Crimson Pierce runs through everything behind · Heart Rend strikes a neighbour for half |
+| Torment | 50% longer · 30% farther · Wracked Nerves weakens | Panic makes the cursed bolt away, tearing itself · Twin Torment curses a second monster · Torment Feeds gives half a mana a step |
+| Agony Mark | 50% longer · 30% wider echo · Painful Bond slows the echoed | Twin Marks marks a second monster · Agony Feast heals a quarter point an echo · Final Agony strikes the pack for a tenth of the marked one's full health as it dies |
 ### Night Vision is scarce
 
 **Night Vision comes from almost nothing** (owner, 2026-11-23: "the whole game is about night; a lot of night vision

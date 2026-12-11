@@ -435,7 +435,7 @@ public final class Bosses {
         if (mob == null) return;
         for (int tryIndex = 0; tryIndex < 8; tryIndex++) {
             double angle = level.getRandom().nextDouble() * Math.PI * 2;
-            var spot = EarthSpells.standing(level, around.add(Math.cos(angle) * 3, 0, Math.sin(angle) * 3));
+            var spot = SpellKit.standing(level, around.add(Math.cos(angle) * 3, 0, Math.sin(angle) * 3));
             if (spot == null) continue;
             mob.setPos(Vec3.atBottomCenterOf(spot));
             if (!level.noCollision(mob) || !mob.checkSpawnObstruction(level)) continue;

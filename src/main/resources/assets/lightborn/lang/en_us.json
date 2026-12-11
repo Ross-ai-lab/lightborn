@@ -286,5 +286,8 @@
   "item.lightborn.tome_worldroot": "Tome of Worldroot",
   "item.lightborn.tome_cinderseed": "Tome of Cinderseed",
   "item.lightborn.tome_unmake": "Tome of Unmake",
-  "item.lightborn.tome_overflow": "Tome of Overflow"
+  "item.lightborn.tome_overflow": "Tome of Overflow",
+  "item.lightborn.tome_blood_price": "Tome of Blood Price",
+  "item.lightborn.tome_torment": "Tome of Torment",
+  "item.lightborn.tome_agony_mark": "Tome of Agony Mark"
 }

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
@@ -118,7 +119,7 @@ public final class SpellKit {
     static Vec3 groundAim(ServerPlayer p, double range) {
         Vec3 aim = aimPoint(p, range);
         if (aim == null) return null;
-        BlockPos feet = EarthSpells.standing(p.level(), aim);
+        BlockPos feet = SpellKit.standing(p.level(), aim);
         return feet == null ? null : new Vec3(aim.x, feet.getY(), aim.z);
     }
 
@@ -381,5 +382,25 @@ public final class SpellKit {
     static Vec3 flat(Vec3 v) {
         Vec3 f = v.multiply(1, 0, 1);
         return f.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : f.normalize();
+    }
+
+    /** Whether the block under {@code feet} is solid on top. */
+    static boolean groundBelow(ServerLevel level, BlockPos feet) {
+        BlockPos below = feet.below();
+        return level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
+    }
+
+    /** The standing spot near {@code at}: up to 1 block up or 3 down, open at feet and head, solid below. */
+    static BlockPos standing(ServerLevel level, Vec3 at) {
+        BlockPos base = BlockPos.containing(at);
+        for (int dy = 1; dy >= -3; dy--) {
+            BlockPos q = base.offset(0, dy, 0);
+            if (level.getBlockState(q).getCollisionShape(level, q).isEmpty()
+                    && level.getBlockState(q.above())
+                            .getCollisionShape(level, q.above())
+                            .isEmpty()
+                    && groundBelow(level, q)) return q;
+        }
+        return null;
     }
 }

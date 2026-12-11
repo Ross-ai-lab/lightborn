@@ -219,7 +219,7 @@ public final class StormSpells {
 
     private static Vec3 stormAuraPoint(StormOrb orb, double angle, double radius) {
         Vec3 at = orb.at.add(Math.cos(angle) * radius, -.9, Math.sin(angle) * radius);
-        BlockPos floor = EarthSpells.standing(orb.level, at);
+        BlockPos floor = SpellKit.standing(orb.level, at);
         return floor == null ? at : new Vec3(at.x, floor.getY() + .16, at.z);
     }
 
@@ -586,7 +586,7 @@ public final class StormSpells {
             for (int i = 0; i <= n; i++) {
                 double a = -w.half + 2 * w.half * i / n;
                 Vec3 q = w.origin.add(w.dir.yRot((float) a).scale(w.r));
-                BlockPos spot = EarthSpells.standing(level, q.add(0, 0.5, 0));
+                BlockPos spot = SpellKit.standing(level, q.add(0, 0.5, 0));
                 double y = spot != null ? spot.getY() : w.origin.y;
                 if (i == 0 || i == n / 2 || i == n) StoryGlow.projectile(level, new Vec3(q.x, y + crest, q.z), w.age);
                 level.sendParticles(new DustParticleOptions(0x1F5FC8, 1.8f), q.x, y + 0.25, q.z, 1, 0.1, 0.12, 0.1, 0);

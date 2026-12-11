@@ -531,6 +531,9 @@ final class SelfTestSpells {
             {50, 240}, // Tidal Wave
             {30, 300}, // Overflow
             {70, 400}, // Worldroot
+            {0, 40}, // Blood Price (chaos, owner, 2026-12-11): paid in health
+            {30, 300}, // Torment
+            {40, 240}, // Agony Mark
             {0, 0} // 100-Type Guanyin Bodhisattva
         };
         boolean balance = Math.abs(Balance.MANA_REGEN_SHARE - .04) < 1e-9; // owner, 2026-11-30: 4% of Max Mana a second
@@ -975,7 +978,8 @@ final class SelfTestSpells {
         SelfTestStormSpells.run();
         SelfTestFrostSpells.run();
         SelfTestTenthShelf.run();
-        SelfTestEarthSpells.run();
+        SelfTestChaosShelf.run();
+        SelfTestStoneSpells.run();
         SelfTestNatureSpells.run();
         SelfTestLightSpells.run();
         SelfTestChaosSpells.run();
@@ -1125,12 +1129,12 @@ final class SelfTestSpells {
             keep[2] = List.of(dummy(EntityTypes.HUSK, 3, 0, false), dummy(EntityTypes.HUSK, 8, 0, false));
             ok[0] = castTome(Spell.EARTHSHATTER);
         });
-        at(42, () -> num[2] = EarthSpells.live("shards"));
+        at(42, () -> num[2] = NatureSpells.live("shards"));
         at(80, () -> {
             @SuppressWarnings("unchecked")
             List<Mob> line = (List<Mob>) keep[2];
             long struck = line.stream().filter(SelfTest::hurt).count();
-            num[3] = EarthSpells.live("shards");
+            num[3] = NatureSpells.live("shards");
             check(
                     "spell_earthshatter",
                     ok[0] && num[2] > 2 && struck == 2 && num[3] > 0,
@@ -1142,7 +1146,7 @@ final class SelfTestSpells {
                 130,
                 () -> check(
                         "spell_earthshatter_sinks",
-                        EarthSpells.live("shards") == 0 && SpellKit.live("displays") == 0,
+                        NatureSpells.live("shards") == 0 && SpellKit.live("displays") == 0,
                         "left=" + SpellKit.live("displays")));
 
         // Siphon: threads on the two husks (and the pig behind), drained life heals the caster.

@@ -12,11 +12,11 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The earth school's spells ({@link EarthSpells}), each cast for real by the test player on the
+ * The stone spells of the Nature school ({@link NatureSpells}), each cast for real by the test player on the
  * spell field, facing east.
  */
-final class SelfTestEarthSpells {
-    private SelfTestEarthSpells() {}
+final class SelfTestStoneSpells {
+    private SelfTestStoneSpells() {}
 
     static void run() {
         try {
@@ -44,7 +44,7 @@ final class SelfTestEarthSpells {
         check(
                 "spell_stone_wall_rises_and_crumbles",
                 raised
-                        && count == EarthSpells.WALL_WIDTH * EarthSpells.WALL_HEIGHT
+                        && count == NatureSpells.WALL_WIDTH * NatureSpells.WALL_HEIGHT
                         && ticking
                         && conjured(ground, 8).isEmpty(),
                 "placed=" + count + " ticking=" + ticking + " left="
@@ -59,14 +59,15 @@ final class SelfTestEarthSpells {
         caster.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.POISON, 400, 0));
         boolean cast = cast(Spell.CRYSTAL_SHELL);
         boolean pure = !caster.hasEffect(MobEffects.POISON);
-        boolean safe = !EarthSpells.allowDamage(caster, level.damageSources().generic(), 5f);
+        boolean safe = !NatureSpells.allowDamage(caster, level.damageSources().generic(), 5f);
         boolean still = caster.getAttributeValue(Attributes.MOVEMENT_SPEED) < 1e-6
                 && Boolean.TRUE.equals(caster.getAttached(ModData.ICE_CRYSTAL));
-        for (int i = 0; i <= EarthSpells.SHELL_TICKS; i++) EarthSpells.tickShells();
+        for (int i = 0; i <= NatureSpells.SHELL_TICKS; i++) NatureSpells.tickShells();
         boolean free = caster.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0
-                && !EarthSpells.shelled(caster)
+                && !NatureSpells.shelled(caster)
                 && caster.getAttached(ModData.ICE_CRYSTAL) == null;
-        boolean hurtable = EarthSpells.allowDamage(caster, level.damageSources().generic(), 5f);
+        boolean hurtable =
+                NatureSpells.allowDamage(caster, level.damageSources().generic(), 5f);
         double thrown = zombie.getDeltaMovement().x;
         check(
                 "spell_crystal_shell_shields_then_shatters",
@@ -83,11 +84,11 @@ final class SelfTestEarthSpells {
         float z0 = zombie.getHealth();
         caster.setXRot(0f);
         boolean cast = cast(Spell.BOULDER);
-        for (int i = 0; i < 60 && EarthSpells.live("boulders") > 0; i++) EarthSpells.tickBoulders();
+        for (int i = 0; i < 60 && NatureSpells.live("boulders") > 0; i++) NatureSpells.tickBoulders();
         float lost = z0 - zombie.getHealth();
         check(
                 "spell_boulder_smashes",
-                cast && lost >= dmg - 1e-3 && EarthSpells.live("boulders") == 0,
+                cast && lost >= dmg - 1e-3 && NatureSpells.live("boulders") == 0,
                 "lost " + lost + " of " + dmg);
         clean();
     }
@@ -106,7 +107,7 @@ final class SelfTestEarthSpells {
             caster.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));
             double expected = Perks.flat(caster, 8) * 1.25;
             float before = target.getHealth();
-            for (int i = 0; i <= EarthSpells.SHELL_TICKS; i++) EarthSpells.tickShells();
+            for (int i = 0; i <= NatureSpells.SHELL_TICKS; i++) NatureSpells.tickShells();
             check(
                     "ice_staff_boosts_ice_crystal_shards_after_staff_swap",
                     cast && Math.abs(before - target.getHealth() - expected) < .001,

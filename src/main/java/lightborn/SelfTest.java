@@ -440,6 +440,9 @@ final class SelfTest {
         own.put(Spell.CINDERSEED, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT));
         own.put(Spell.UNMAKE, EnumSet.of(SpellUpgrades.Stat.REACH));
         own.put(Spell.OVERFLOW, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
+        own.put(Spell.BLOOD_PRICE, EnumSet.of(SpellUpgrades.Stat.REACH));
+        own.put(Spell.TORMENT, EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.REACH));
+        own.put(Spell.AGONY_MARK, EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.AREA));
         own.put(Spell.EMBER_FUSILLADE, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT));
         own.put(Spell.POOR_MANS_ROSE, EnumSet.of(SpellUpgrades.Stat.AREA));
         own.put(Spell.GUANYIN, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
@@ -629,7 +632,7 @@ final class SelfTest {
         caster.getInventory().setItem(9, ItemStack.EMPTY);
         check(
                 "upgrade_helpers_base_outside_cast",
-                EarthSpells.stoneskinTicks() == 240
+                NatureSpells.stoneskinTicks() == 240
                         && WorkSpells.verdantRadius() == 15
                         && WorkSpells.reapRadius() == 8
                         && WorkSpells.excavateDepth() == 3

@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 /**
  * Every spell belongs to one school, and each school keeps its spells' code in its own class (owner, 2026-11-23: the
  * shelves the spells were added in "look chaotic"): {@link ArcaneSpells}, {@link FireSpells}, {@link StormSpells},
- * {@link FrostSpells}, {@link NatureSpells} (its stone half in {@link EarthSpells}), {@link LightSpells},
+ * {@link FrostSpells}, {@link NatureSpells}, {@link LightSpells},
  * {@link ChaosSpells} (Hex until 2026-12-11),
  * {@link TravelSpells}, {@link FormSpells}, {@link SummonSpells} and {@link WorkSpells}, with the helpers they share in
  * {@link SpellKit}. A few spells with whole systems of their own keep their own class and are dispatched from their
@@ -31,7 +31,7 @@ public final class SpellSchools {
         FIRE,
         STORM,
         FROST,
-        /** Growth and stone (owner, 2026-12-11: Earth merged in; its spells keep their code in EarthSpells). */
+        /** Growth and stone (owner, 2026-12-11: Earth merged in). */
         NATURE,
         LIGHT,
         /** Poison, decay, curses and the void (owner, 2026-12-11: renamed from Hex). */
@@ -99,7 +99,19 @@ public final class SpellSchools {
                     LIGHT_BRIDGE,
                     SPIRIT_STEED,
                     GUANYIN -> School.LIGHT;
-            case SIPHON, CONTAGION, SOUL_LINK, DOOM, ENFEEBLE, FRIGHT, ECLIPSE, CAGE, TAUNT, BONESTORM -> School.CHAOS;
+            case SIPHON,
+                    CONTAGION,
+                    SOUL_LINK,
+                    DOOM,
+                    ENFEEBLE,
+                    FRIGHT,
+                    ECLIPSE,
+                    CAGE,
+                    TAUNT,
+                    BONESTORM,
+                    BLOOD_PRICE,
+                    TORMENT,
+                    AGONY_MARK -> School.CHAOS;
             case BLINK, TETHER, TRANSPOSE, MOONGATE, HOMEWARD, UPDRAFT, COMET_DASH, FLIGHT -> School.TRAVEL;
             case WOLF_FORM, BEAR_FORM, SPIDER_FORM, BLAZE_FORM, WARDEN_FORM, SPIRIT_WALK, SHRINKING, GILLS, ASCENSION ->
                 School.FORM;
@@ -157,15 +169,19 @@ public final class SpellSchools {
         PoorMansRose.init();
         ServerLivingEntityEvents.AFTER_DAMAGE.register(
                 (entity, source, base, taken, blocked) -> LightSpells.afterDamage(entity, source, taken)); // Lightbrand
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register(EarthSpells::allowDamage); // Crystal Shell
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register(NatureSpells::allowDamage); // Crystal Shell
         ServerLivingEntityEvents.AFTER_DAMAGE.register(FireSpells::afterDamage); // Emberwalk
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
             if (taken <= 0) return;
             ArcaneSpells.storeBlow(entity, taken); // Time Stop
+            ChaosSpells.agony(entity, taken); // Agony Mark
             struck(entity, source, taken);
         });
         ServerLivingEntityEvents.ALLOW_DEATH.register((e, source, amount) -> {
-            if (!(e instanceof Player) && amount > 0) struck(e, source, amount);
+            if (!(e instanceof Player) && amount > 0) {
+                ChaosSpells.agony(e, amount); // Agony Mark's last echo
+                struck(e, source, amount);
+            }
             FrostSpells.shatter(e); // the Sentinel's chill
             return true;
         });
@@ -178,7 +194,6 @@ public final class SpellSchools {
         FireSpells.tick(server);
         StormSpells.tick(server);
         FrostSpells.tick(server);
-        EarthSpells.tick(server);
         NatureSpells.tick(server);
         LightSpells.tick(server);
         ChaosSpells.tick(server);
@@ -196,7 +211,6 @@ public final class SpellSchools {
         FireSpells.clear();
         StormSpells.clear();
         FrostSpells.clear();
-        EarthSpells.clear();
         NatureSpells.clear();
         LightSpells.clear();
         ChaosSpells.clear();

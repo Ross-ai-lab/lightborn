@@ -94,6 +94,11 @@ final class SpellBalance {
     /** Spend below this counts as this, so a spell that costs next to nothing is not counted as near infinitely strong. */
     static final double MANA_FLOOR = 10;
     /**
+     * Blood Price is paid in health, priced here as mana (owner, 2026-12-11): the health bar is 20 against a 100 mana
+     * bar, so a point of health is a fifth of the bar, the same share as 5 mana.
+     */
+    static final double MANA_PER_HEALTH = 5;
+    /**
      * The balance rule (owner, 2026-12-10): a spell from 0.95 to 1.10 is on target (green; first 0.94 to 1.15); above is nerfed, below is
      * buffed. Within {@link #YELLOW} either way it is worth a look (yellow), beyond it red.
      */
@@ -198,6 +203,10 @@ final class SpellBalance {
         p(Spell.TIDAL_WAVE, Aim.LOOK, 16, .1, "a wave that sweeps monsters away");
         p(Spell.OVERFLOW, Aim.LOOK, 24, 0, "pours out all the mana: its damage once for every 50");
         p(Spell.WORLDROOT, Aim.LOOK, 24, .1, "lifts and slams; the fall counts");
+        // Chaos (owner, 2026-12-11)
+        p(Spell.BLOOD_PRICE, Aim.LOOK, 24, 0, "paid in health, priced at MANA_PER_HEALTH");
+        p(Spell.TORMENT, Aim.LOOK, 24, 0, "harm for every block the cursed walks");
+        p(Spell.AGONY_MARK, Aim.LOOK, 24, 0, "pulses each second; half of all harm on the marked echoes to its pack");
     }
 
     /**

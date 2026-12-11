@@ -59,7 +59,7 @@ final class CastPerks {
                 }
             }
             case STONESKIN -> {
-                int ticks = EarthSpells.stoneskinTicks();
+                int ticks = NatureSpells.stoneskinTicks();
                 if (has(p, spell, "Mossy Skin")) give(p, MobEffects.REGENERATION, ticks, 0);
                 if (has(p, spell, "Stone Fists")) give(p, MobEffects.STRENGTH, ticks, 0);
             }

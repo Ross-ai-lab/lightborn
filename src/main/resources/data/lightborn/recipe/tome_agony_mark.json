@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_block",
+    "minecraft:gold_ingot",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:crying_obsidian",
+    "minecraft:ghast_tear",
+    "minecraft:echo_shard",
+    "minecraft:fermented_spider_eye"
+  ],
+  "result": {
+    "id": "lightborn:tome_agony_mark",
+    "count": 1
+  }
+}

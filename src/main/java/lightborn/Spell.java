@@ -1166,6 +1166,39 @@ public enum Spell {
             "A giant root bursts up under the monster you look at, throwing it and every monster within 4 blocks "
                     + "high into the air, then slams them back down.",
             Kind.ATTACK),
+    BLOOD_PRICE(
+            "Blood Price",
+            "minecraft:redstone",
+            0,
+            40,
+            5.5, // owner, 2026-12-11: a chaos spell, set by the real-fight bench (first draft 7.0; it read 1.29x)
+            1,
+            true,
+            "Paid in your own blood, not mana: lose 2 hearts to drive a crimson lance into the creature you look "
+                    + "at, up to 24 blocks away. It will not take your last heart and a half.",
+            Kind.ATTACK),
+    TORMENT(
+            "Torment",
+            "minecraft:wither_rose",
+            30, // owner, 2026-12-11: bench (first draft 18 mana and 5 s, when its own knock fed it)
+            300,
+            0.85, // owner, 2026-12-11: a chaos spell, set by the real-fight bench (first draft 1.0)
+            1,
+            true,
+            "Curse the creature you look at for 6 seconds: every block it walks tears at it. A monster charging "
+                    + "at you hurts itself all the way.",
+            Kind.ATTACK),
+    AGONY_MARK(
+            "Agony Mark",
+            "minecraft:crying_obsidian",
+            40,
+            240,
+            3.85, // owner, 2026-12-11: a chaos spell, set by the real-fight bench (first draft 2.0; it read 0.57x)
+            4,
+            true,
+            "Mark the creature you look at for 6 seconds: it is wracked every second, and half of all harm it "
+                    + "takes, from anything, echoes onto every monster within 5 blocks of it.",
+            Kind.ATTACK),
     GUANYIN(
             "100-Type Guanyin Bodhisattva",
             "minecraft:totem_of_undying",

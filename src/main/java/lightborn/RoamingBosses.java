@@ -97,7 +97,7 @@ final class RoamingBosses {
             double angle = level.getRandom().nextDouble() * 2 * Math.PI;
             Vec3 point = mob.position().add(Math.cos(angle) * 11, 0, Math.sin(angle) * 11);
             if (!level.hasChunkAt(BlockPos.containing(point))) continue;
-            BlockPos feet = EarthSpells.standing(level, point);
+            BlockPos feet = SpellKit.standing(level, point);
             if (feet != null
                     && !LightWards.covers(level, feet)
                     && mob.getNavigation().moveTo(feet.getX() + .5, feet.getY(), feet.getZ() + .5, .8)) return;

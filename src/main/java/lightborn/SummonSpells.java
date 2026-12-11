@@ -199,7 +199,7 @@ public final class SummonSpells {
     private static Vec3 besidePlayer(ServerLevel level, ServerPlayer p, int i) {
         double a = Math.toRadians(p.getYRot()) + Math.PI / 2 + i * Math.PI * 2 / 3;
         Vec3 at = p.position().add(Math.cos(a) * 1.6, 0, Math.sin(a) * 1.6);
-        BlockPos spot = EarthSpells.standing(level, at.add(0, 0.5, 0));
+        BlockPos spot = SpellKit.standing(level, at.add(0, 0.5, 0));
         return spot != null ? new Vec3(at.x, spot.getY(), at.z) : p.position();
     }
 

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_lazuli",
+    "minecraft:lapis_lazuli",
+    "minecraft:soul_sand",
+    "minecraft:soul_sand",
+    "minecraft:soul_sand",
+    "minecraft:soul_sand",
+    "minecraft:bone",
+    "minecraft:bone"
+  ],
+  "result": {
+    "id": "lightborn:tome_torment",
+    "count": 1
+  }
+}

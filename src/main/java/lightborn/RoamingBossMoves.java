@@ -103,7 +103,7 @@ final class RoamingBossMoves {
         for (int lane = -1; lane <= 1; lane++) {
             Vec3 guess = target.position().add(side.scale(3.15 * lane));
             if (!level.hasChunkAt(BlockPos.containing(guess))) continue;
-            var feet = EarthSpells.standing(level, guess);
+            var feet = SpellKit.standing(level, guess);
             if (feet == null) continue;
             Vec3 at = Vec3.atBottomCenterOf(feet);
             Bosses.ring(level, at, 1.55, BRIAR, 24);

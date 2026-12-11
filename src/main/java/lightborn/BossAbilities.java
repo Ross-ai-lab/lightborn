@@ -87,7 +87,7 @@ final class BossAbilities {
             for (int x = -radius; x <= radius; x++)
                 for (int z = -radius; z <= radius; z++) {
                     if (x * x + z * z > radius * radius || ((x + z) & 1) != 0) continue;
-                    var spot = EarthSpells.standing(level, Vec3.atBottomCenterOf(center.offset(x, 0, z)));
+                    var spot = SpellKit.standing(level, Vec3.atBottomCenterOf(center.offset(x, 0, z)));
                     if (spot != null) WeaverSpider.spin(level, spot, Balance.BOSS_WEB_TICKS);
                 }
         });

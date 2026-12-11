@@ -267,7 +267,7 @@ final class HollowDangers {
             double angle = ((i + 1) / 2) * (i % 2 == 0 ? 1 : -1) * (flank ? .3 : .52);
             Vec3 point = p.position().add(back.yRot((float) angle).scale(radius));
             if (!level.hasChunkAt(BlockPos.containing(point))) continue;
-            BlockPos feet = EarthSpells.standing(level, point);
+            BlockPos feet = SpellKit.standing(level, point);
             if (feet == null) continue;
             Vec3 at = Vec3.atBottomCenterOf(feet);
             if (room(level, mob, at)) return at;
