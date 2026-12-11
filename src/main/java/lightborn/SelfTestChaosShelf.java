@@ -124,6 +124,21 @@ final class SelfTestChaosShelf {
                 ChaosSpells.TORMENTED.size());
         ChaosSpells.TORMENTED.clear();
         clean();
+
+        // Torment's Panic: the cursed is held in Fright's fear for the curse's length, unless it is mighty (a Warden).
+        faceFresh();
+        var coward = mob(net.minecraft.world.entity.EntityTypes.ZOMBIE, 8, 0);
+        boolean fled = castPerk(Spell.TORMENT, "Panic") && ChaosSpells.AFRAID.containsKey(coward);
+        ChaosSpells.TORMENTED.clear();
+        ChaosSpells.AFRAID.clear();
+        clean();
+        faceFresh();
+        var warden = mob(net.minecraft.world.entity.EntityTypes.WARDEN, 8, 0);
+        boolean stood = castPerk(Spell.TORMENT, "Panic") && !ChaosSpells.AFRAID.containsKey(warden);
+        check("torment_panic_spares_the_mighty", fled && stood, "zombie afraid " + fled + ", warden stood " + stood);
+        ChaosSpells.TORMENTED.clear();
+        ChaosSpells.AFRAID.clear();
+        clean();
     }
 
     private static void agonyMark() {

@@ -1216,13 +1216,11 @@ public final class ChaosSpells {
             TORMENTED.put(e, new Torment(p, e, dmg));
             if (SpellUpgrades.perk(p, s, "Wracked Nerves"))
                 e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 0), p);
-            if (SpellUpgrades.perk(p, s, "Panic") && e instanceof Mob m && !SpellKit.mighty(e)) {
-                Vec3 away = e.position().subtract(p.position()).multiply(1, 0, 1);
-                if (away.lengthSqr() > 1e-4) {
-                    Vec3 go = e.position().add(away.normalize().scale(8));
-                    m.getNavigation().moveTo(go.x, go.y, go.z, 1.4);
-                }
-            }
+            // Fright's fear, held every tick for the curse's length (a one-off path away lost to the monster's own
+            // chase
+            // on the next tick); the mighty stand, as from Fright.
+            if (SpellUpgrades.perk(p, s, "Panic"))
+                frighten(p, e, SpellUpgrades.scaleInt(s, DURATION, TORMENT_TICKS), false, false);
             level.sendParticles(ParticleTypes.SOUL, chest(e).x, chest(e).y, chest(e).z, 16, .3, .5, .3, .03);
         }
         line(level, ahead(p), chest(t), ParticleTypes.SMOKE, .4);
