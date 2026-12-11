@@ -84,6 +84,7 @@ Server-authoritative throughout, so co-op later only needs both players to have 
 [16. The Hollow](#16-the-hollow) ·
 [17. Companion mods](#17-companion-mods) ·
 [18. Build and test](#18-build-and-test) ·
+[19. Later: the owner's to-do list](#19-later-the-owners-to-do-list) ·
 
 ## 1. Vision: three equal thirds
 
@@ -1253,6 +1254,9 @@ Target   = Arcane Bolt's strength x 1.35^(tier - 1)  Balance = Strength / Target
   Bomb 15 to 5 alone, Blizzard 3.6 to 1.8), so they stay aimed at the feet. Slows are not counted twice: with every slow
   switched off (`bench-noslow.txt` in the run folder) slow spells did as much or more damage (Frostbolt 21 to 23), so the
   bench gives a slow no damage worth and its side value is its only credit.
+- **Control, defence and utility spells are tuned by feel** (owner, 2026-12-11). A slow, fear, root, shield or heal has
+  no fair number for a formula, so the bench leaves them out on purpose; their values are set and checked by how they
+  play, and a retune says what felt wrong.
 - **Verdict:** balance from 0.95 to 1.10 is green, within 1.5 either way yellow, beyond red (owner, 2026-12-10; green
   was within 1.2 either way). **Report only** (owner, 2026-11-29): the bench never fails a build, since a retune can be
   deliberate.
@@ -2842,3 +2846,14 @@ Written after a batch where client tests took two hours, failing one stale line 
   and prints the table, also saved as `run-spellbench\spell-bench.md`.
 - **A new visual gets one screenshot** in an existing client test (a named scene in `VisualTest`, night and ward scenes in
   `WardDragonShowcaseClientTest`), not a new test file.
+
+## 19. Later: the owner's to-do list
+
+Work the owner has chosen to do later; take an item off when it is done.
+
+- **A perk pass: each school gets a signature flavour** (owner, 2026-12-11). Perks are growing faster than their
+  variety. Five tier III perks are one idea, "it strikes again a second later at half" (Thunderpeal's Rolling
+  Thunder, Overflow's Echoing Blast, Tidal Wave's Tidecaller, Sinkhole's Second Collapse, Worldroot's Twin Roots), and
+  many others are a plain slow or weaken. Give each school perks that play with its own idea (Frost with freezing and
+  shattering, Chaos with paying a price, Storm with chaining and charge), and rework the repeats so no two perks on one
+  shelf share a mechanic.
