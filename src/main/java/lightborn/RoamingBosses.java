@@ -159,6 +159,10 @@ final class RoamingBosses {
                 || biome.is(Biomes.STONY_PEAKS)) out.add(BossKind.SKYRAY);
         if (biome.is(BiomeTags.IS_BADLANDS) || biome.is(Biomes.SAVANNA_PLATEAU) || biome.is(Biomes.WINDSWEPT_SAVANNA))
             out.add(BossKind.TERRACOTTA_TITAN);
+        if (biome.is(Biomes.JUNGLE)
+                || biome.is(Biomes.SPARSE_JUNGLE)
+                || biome.is(Biomes.BAMBOO_JUNGLE)
+                || biome.is(Biomes.MANGROVE_SWAMP)) out.add(BossKind.CANOPY_SERPENT);
         if (out.isEmpty()) out.add(BossKind.GORATH);
         return List.copyOf(out);
     }

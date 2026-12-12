@@ -231,6 +231,7 @@ public final class Bosses {
             case LIGHTKEEPER -> 40;
             case SKYRAY -> 34;
             case TERRACOTTA_TITAN -> 42;
+            case CANOPY_SERPENT -> 36;
             default -> 0;
         };
         if (health > 0) {
@@ -253,7 +254,8 @@ public final class Bosses {
                     HARVEST_WIGHT,
                     LIGHTKEEPER,
                     SKYRAY,
-                    TERRACOTTA_TITAN -> 0;
+                    TERRACOTTA_TITAN,
+                    CANOPY_SERPENT -> 0;
             case BRAMBLEBACK -> .55;
             default -> 1;
         };

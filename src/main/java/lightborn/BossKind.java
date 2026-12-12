@@ -29,6 +29,7 @@ enum BossKind {
     LIGHTKEEPER("lightkeeper", "The Lightkeeper", () -> ModEntities.LIGHTKEEPER),
     SKYRAY("skyray", "The Skyray", () -> ModEntities.SKYRAY),
     TERRACOTTA_TITAN("terracotta_titan", "The Terracotta Titan", () -> ModEntities.TERRACOTTA_TITAN),
+    CANOPY_SERPENT("canopy_serpent", "The Canopy Serpent", () -> ModEntities.CANOPY_SERPENT),
 
     // Decode old encounters so they can be retired without treating their mobs as another boss.
     VEXMORA("vexmora", "Bonecaller", null),
