@@ -117,6 +117,8 @@ public class LightbornClient implements ClientModInitializer {
         EntityRendererRegistry.register(
                 ModEntities.HUNTER_SPIDER, ctx -> new MonsterKindRenderers.SpiderKind(ctx, "hunter_spider"));
         EntityRendererRegistry.register(ModEntities.BAT_ZOMBIE, MonsterKindRenderers.BatZombieRenderer::new);
+        ModelLayerRegistry.registerModelLayer(LanternMothModel.LAYER, LanternMothModel::layer);
+        EntityRendererRegistry.register(ModEntities.LANTERN_MOTH, LanternMothRenderer::new);
         EntityRendererRegistry.register(ModEntities.SPIRIT_WOLF, MonsterKindRenderers.SpiritWolf::new);
         EntityRendererRegistry.register(ModEntities.SPIRIT_STEED, SpiritSteedRenderer::new);
         EntityRendererRegistry.register(ModEntities.LIGHT_BUTTERFLY, LightButterflyRenderer::new);

@@ -62,6 +62,8 @@ public final class ModEntities {
     /** A zombie and a spider grown into one; spawns wherever zombies do. */
     /** A zombie and a bat grown into one; caves only. */
     public static EntityType<BatZombie> BAT_ZOMBIE;
+
+    public static EntityType<LanternMoth> LANTERN_MOTH;
     /** Never spawns on its own: raised by the Spirit Wolves tome. */
     public static EntityType<SpiritWolf> SPIRIT_WOLF;
 
@@ -172,6 +174,23 @@ public final class ModEntities {
                         .notInPeaceful()
                         .clientTrackingRange(8)
                         .build(batKey));
+        var mothKey = ResourceKey.create(Registries.ENTITY_TYPE, ModItems.id("lantern_moth"));
+        LANTERN_MOTH = Registry.register(
+                BuiltInRegistries.ENTITY_TYPE,
+                mothKey,
+                FabricEntityType.Builder.<LanternMoth>createMob(
+                                LanternMoth::new,
+                                MobCategory.MONSTER,
+                                b -> b.defaultAttributes(LanternMoth::createAttributes)
+                                        .spawnPlacement(
+                                                SpawnPlacementTypes.ON_GROUND,
+                                                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                                                LanternMoth::checkSpawnRules))
+                        .sized(1.1f, .7f)
+                        .eyeHeight(.4f)
+                        .notInPeaceful()
+                        .clientTrackingRange(8)
+                        .build(mothKey));
         var captainKey = ResourceKey.create(Registries.ENTITY_TYPE, ModItems.id("drowned_captain"));
         DROWNED_CAPTAIN = Registry.register(
                 BuiltInRegistries.ENTITY_TYPE,
@@ -250,6 +269,7 @@ public final class ModEntities {
         egg("deep_stalker_spider", DEEP_STALKER_SPIDER);
         egg("drowned_captain", DROWNED_CAPTAIN);
         egg("bat_zombie", BAT_ZOMBIE);
+        egg("lantern_moth", LANTERN_MOTH);
         for (BossKind kind : BossKind.ALL) {
             EGGS.put(
                     kind.id,
@@ -273,6 +293,8 @@ public final class ModEntities {
         BiomeModifications.addSpawn(zombieBiomes, MobCategory.MONSTER, GIANT_ZOMBIE, 35, 1, 1);
         // Bat zombies ask for the Overworld everywhere, but their own spawn rule keeps them to dark caves below y 40.
         BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, BAT_ZOMBIE, 30, 1, 3);
+        // Lantern moths (2026-12-12) ask for the Overworld everywhere; their own rule keeps them to the open night sky.
+        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, LANTERN_MOTH, 25, 1, 3);
         BiomeModifications.create(ModItems.id("monster_kinds"))
                 .add(
                         ModificationPhase.REPLACEMENTS,

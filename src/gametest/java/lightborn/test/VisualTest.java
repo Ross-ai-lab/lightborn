@@ -138,6 +138,7 @@ public class VisualTest implements FabricClientGameTest {
     static final List<String> FIELD = List.of(
             "zombies",
             "monster_kinds",
+            "lantern_moth",
             "giants",
             "cage",
             "taunt",
@@ -1116,6 +1117,35 @@ public class VisualTest implements FabricClientGameTest {
                 ctx.getInput().lookAt(-90f, -6f);
                 ctx.waitTicks(5);
                 ctx.takeScreenshot("lightborn_zombies");
+            }
+
+            if (scene("lantern_moth")) {
+                // Lantern Moth (2026-12-12): three moths hanging in the night air ahead, wings beating.
+                fresh(ctx, sp, 18000, true);
+                sp.getServer().runOnServer(server -> {
+                    ServerPlayer p = player(server);
+                    ServerLevel level = p.level();
+                    for (int i = 0; i < 3; i++) {
+                        var m = ModEntities.LANTERN_MOTH.create(level, EntitySpawnReason.COMMAND);
+                        m.snapTo(
+                                p.getX() + 4.5 + i % 2,
+                                p.getY() + 1.4 + (i == 1 ? .8 : 0),
+                                p.getZ() - 1.8 + i * 1.8,
+                                90f,
+                                0f);
+                        m.setYHeadRot(90f);
+                        m.setYBodyRot(90f);
+                        m.setNoAi(true);
+                        m.setNoGravity(true);
+                        m.addTag("lightborn_lineup");
+                        level.addFreshEntity(m);
+                    }
+                });
+                ctx.waitTicks(20);
+                sp.getServer().runCommand("title @a clear");
+                ctx.getInput().lookAt(-90f, -6f);
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("lightborn_lantern_moth");
             }
 
             if (scene("monster_kinds")) {

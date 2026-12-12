@@ -2155,6 +2155,21 @@ vanilla body's ingredient drops.
 | Deep Stalker Spider | Overworld caves below Y 0 | Invisible, including its eyes, until a player comes within six blocks |
 | Drowned Captain | Oceans | Always carries a trident; a successful hit pulls its victim toward it |
 
+### Lantern Moth
+
+A night flier of the open sky (2026-12-12), built to the game's light-against-dark theme: a moth as wide as a door,
+dusk-brown with feathered gold antennae and an amber eye-spot burning on each forewing (own model `LanternMothModel`,
+atlas from `tools/make_moth_art.py`; the eye-spots, wing dust and eyes are full-bright). It spawns anywhere in the
+Overworld at y 50 or higher under open sky when it is dark enough for monsters (weight 25, groups of one to three).
+
+- **Drawn to light.** It finds a player from 24 blocks when they stand in block light 7 or more (a torch, a lantern,
+  a lit base) and from 14 otherwise.
+- **Circle, dive, wheel away.** It circles 4.5 blocks round its prey's head for 2.5 s, dives for up to 1.5 s, and
+  after a bite or a miss wheels away for 1 s before circling again. Wards shield as they do from bat zombies.
+- **Its bite eats light.** 3 damage and 8 mana.
+- **Glowing dust.** It bursts into motes when it dies (0 to 2 glowstone dust) and fades away at dawn under open sky
+  instead of burning. Health 14.
+
 ## 9. Moon nights and the Cleanse
 
 The Overworld sky phase drives an eight-night

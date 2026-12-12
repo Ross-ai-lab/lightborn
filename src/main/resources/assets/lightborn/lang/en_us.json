@@ -291,5 +291,7 @@
   "item.lightborn.tome_astral_sigil": "Tome of Astral Sigil",
   "entity.lightborn.rimeshell": "Rimeshell",
   "item.lightborn.rimeshell_spawn_egg": "Rimeshell Spawn Egg",
-  "block.lightborn.rimeshell_head": "Mounted Head of Rimeshell"
+  "block.lightborn.rimeshell_head": "Mounted Head of Rimeshell",
+  "entity.lightborn.lantern_moth": "Lantern Moth",
+  "item.lightborn.lantern_moth_spawn_egg": "Lantern Moth Spawn Egg"
 }
