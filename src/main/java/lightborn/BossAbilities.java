@@ -45,6 +45,7 @@ final class BossAbilities {
             case FOXFIRE -> FoxfireMoves.cast(move, level, boss, target);
             case SUN_SCARAB -> SunScarabMoves.cast(move, level, boss, target);
             case MOTH_QUEEN -> MothQueenMoves.cast(move, level, boss, target);
+            case HOARFROST_OWL -> HoarfrostOwlMoves.cast(move, level, boss, target);
             default -> {} // Retired fights are discarded before they can act.
         }
     }

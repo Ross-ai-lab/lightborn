@@ -26,6 +26,7 @@ BOSSES = {
     'foxfire': ('', 'the Foxfire', (0, 0)),
     'sun_scarab': ('', 'the Sun Scarab', (0, 0)),
     'moth_queen': ('', 'the Moth Queen', (0, 0)),
+    'hoarfrost_owl': ('', 'the Hoarfrost Owl', (0, 0)),
 }
 if len(sys.argv) > 1:
     BOSSES = {name: BOSSES[name] for name in sys.argv[1:]}
@@ -72,15 +73,23 @@ def ancient_crest(boss):
     fox = boss == 'foxfire'
     scarab = boss == 'sun_scarab'
     queen = boss == 'moth_queen'
+    owl = boss == 'hoarfrost_owl'
     sheet = Image.new('RGBA', (32, 32))
-    bronze = (128, 96, 186, 255) if queen else (150, 150, 56, 255) if scarab else (236, 136, 58, 255) if fox else (78, 88, 80, 255) if lamp else (48, 58, 84, 255) if roc else (62, 34, 112, 255) if tide else (131, 92, 38, 255) if warm else (66, 102, 122, 255) if ice else (176, 116, 72, 255) if bloom else (54, 73, 88, 255)
-    bright = (255, 220, 110, 255) if queen else (255, 230, 120, 255) if scarab else (255, 220, 90, 255) if fox else (180, 250, 255, 255) if lamp else (255, 240, 120, 255) if roc else (150, 255, 240, 255) if tide else (255, 231, 119, 255) if warm else (210, 250, 255, 255) if ice else (255, 190, 222, 255) if bloom else (108, 249, 208, 255)
-    shade = (44, 32, 92, 255) if queen else (40, 30, 16, 255) if scarab else (168, 70, 26, 255) if fox else (10, 12, 12, 255) if lamp else (30, 32, 48, 255) if roc else (34, 70, 128, 255) if tide else (52, 37, 30, 255) if warm else (22, 38, 52, 255) if ice else (90, 56, 40, 255) if bloom else (25, 33, 42, 255)
+    bronze = (236, 240, 248, 255) if owl else (128, 96, 186, 255) if queen else (150, 150, 56, 255) if scarab else (236, 136, 58, 255) if fox else (78, 88, 80, 255) if lamp else (48, 58, 84, 255) if roc else (62, 34, 112, 255) if tide else (131, 92, 38, 255) if warm else (66, 102, 122, 255) if ice else (176, 116, 72, 255) if bloom else (54, 73, 88, 255)
+    bright = (140, 230, 255, 255) if owl else (255, 220, 110, 255) if queen else (255, 230, 120, 255) if scarab else (255, 220, 90, 255) if fox else (180, 250, 255, 255) if lamp else (255, 240, 120, 255) if roc else (150, 255, 240, 255) if tide else (255, 231, 119, 255) if warm else (210, 250, 255, 255) if ice else (255, 190, 222, 255) if bloom else (108, 249, 208, 255)
+    shade = (170, 180, 192, 255) if owl else (44, 32, 92, 255) if queen else (40, 30, 16, 255) if scarab else (168, 70, 26, 255) if fox else (10, 12, 12, 255) if lamp else (30, 32, 48, 255) if roc else (34, 70, 128, 255) if tide else (52, 37, 30, 255) if warm else (22, 38, 52, 255) if ice else (90, 56, 40, 255) if bloom else (25, 33, 42, 255)
     draw = ImageDraw.Draw(sheet)
     for x, y in ((0, 8), (8, 8), (16, 8), (24, 8), (8, 0), (16, 0)):
         draw.rectangle((x, y, x + 7, y + 7), fill=bronze)
         draw.rectangle((x + 1, y + 1, x + 6, y + 6), fill=shade)
-    if queen:
+    if owl:
+        # Two great ice-blue eyes over a black beak, icicle tufts above.
+        draw.rectangle((9, 10, 10, 11), fill=bright)
+        draw.rectangle((13, 10, 14, 11), fill=bright)
+        draw.rectangle((11, 12, 12, 14), fill=(20, 20, 26, 255))
+        draw.point((9, 8), fill=bright)
+        draw.point((14, 8), fill=bright)
+    elif queen:
         # Two wing eye-spots either side of a white furred face with violet eyes.
         draw.ellipse((8, 9, 10, 11), fill=bright)
         draw.ellipse((13, 9, 15, 11), fill=bright)

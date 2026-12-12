@@ -141,6 +141,8 @@ final class RoamingBosses {
                 || biome.is(Biomes.FLOWER_FOREST)
                 || biome.is(Biomes.DARK_FOREST)
                 || biome.is(Biomes.PALE_GARDEN)) out.add(BossKind.MOTH_QUEEN);
+        if (snowy || biome.is(Biomes.OLD_GROWTH_PINE_TAIGA) || biome.is(Biomes.OLD_GROWTH_SPRUCE_TAIGA))
+            out.add(BossKind.HOARFROST_OWL);
         if (out.isEmpty()) out.add(BossKind.GORATH);
         return List.copyOf(out);
     }
