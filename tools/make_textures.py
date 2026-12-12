@@ -1216,6 +1216,7 @@ EGGS = {
     "asterion": ("blaze", [(62, 22, 17), (129, 55, 24), (206, 121, 43), (255, 186, 73), (255, 248, 171)]),
     "osskara": ("shulker", [(20, 29, 38), (50, 74, 80), (96, 109, 117), (87, 201, 185), (195, 255, 223)]),
     "rimeshell": ("turtle", [(18, 32, 46), (52, 92, 114), (120, 170, 190), (196, 236, 250), (250, 255, 255)]),
+    "harvest_wight": ("zombie", [(40, 24, 10), (120, 70, 20), (244, 150, 40), (246, 214, 120), (255, 246, 170)]),
     "hoarfrost_owl": ("parrot", [(60, 66, 78), (150, 160, 172), (236, 240, 248), (120, 220, 255), (255, 255, 255)]),
     "moth_queen": ("bat", [(20, 14, 44), (44, 32, 92), (128, 96, 186), (255, 200, 70), (252, 248, 240)]),
     "sun_scarab": ("silverfish", [(30, 24, 10), (60, 96, 40), (232, 196, 70), (255, 140, 30), (255, 250, 200)]),
@@ -2181,6 +2182,14 @@ def refill_models():
         ([7, 0, 3], [9, 11, 5], "root", tilt(8, 0, 4, 22.5, "x")),
         ([7, 0, 11], [9, 11, 13], "root", tilt(8, 0, 12, -22.5, "x")),
         ([4, 12, 4], [12, 16, 12], "leaf")])
+
+    # The Harvest Wight's straw effigy: a hay body on a stick with a carved pumpkin head.
+    model("straw_effigy", {"hay": "minecraft:block/hay_block_side", "head": "minecraft:block/jack_o_lantern",
+                           "pole": "minecraft:block/stripped_spruce_log"}, [
+        ([7, 0, 7], [9, 6, 9], "pole"),
+        ([5, 5, 6], [11, 11, 10], "hay"),
+        ([1, 9, 7], [15, 10.5, 9], "hay"),
+        ([5, 11, 5], [11, 16, 11], "head")])
 
     # The Sun Scarab's rolled sun fragment, and the small golden scarabs that burst from the sand.
     model("sun_fragment", {"core": "minecraft:block/ochre_froglight_side", "ray": "minecraft:block/shroomlight"}, [

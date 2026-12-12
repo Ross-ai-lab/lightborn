@@ -25,6 +25,7 @@ enum BossKind {
     SUN_SCARAB("sun_scarab", "The Sun Scarab", () -> ModEntities.SUN_SCARAB),
     MOTH_QUEEN("moth_queen", "The Moth Queen", () -> ModEntities.MOTH_QUEEN),
     HOARFROST_OWL("hoarfrost_owl", "The Hoarfrost Owl", () -> ModEntities.HOARFROST_OWL),
+    HARVEST_WIGHT("harvest_wight", "The Harvest Wight", () -> ModEntities.HARVEST_WIGHT),
 
     // Decode old encounters so they can be retired without treating their mobs as another boss.
     VEXMORA("vexmora", "Bonecaller", null),
