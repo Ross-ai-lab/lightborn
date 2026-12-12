@@ -229,6 +229,7 @@ public final class Bosses {
             case HOARFROST_OWL -> 36;
             case HARVEST_WIGHT -> 34;
             case LIGHTKEEPER -> 40;
+            case SKYRAY -> 34;
             default -> 0;
         };
         if (health > 0) {
@@ -249,7 +250,8 @@ public final class Bosses {
                     MOTH_QUEEN,
                     HOARFROST_OWL,
                     HARVEST_WIGHT,
-                    LIGHTKEEPER -> 0;
+                    LIGHTKEEPER,
+                    SKYRAY -> 0;
             case BRAMBLEBACK -> .55;
             default -> 1;
         };

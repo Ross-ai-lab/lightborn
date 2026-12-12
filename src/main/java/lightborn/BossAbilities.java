@@ -48,6 +48,7 @@ final class BossAbilities {
             case HOARFROST_OWL -> HoarfrostOwlMoves.cast(move, level, boss, target);
             case HARVEST_WIGHT -> HarvestWightMoves.cast(move, level, boss, target);
             case LIGHTKEEPER -> LightkeeperMoves.cast(move, level, boss, target);
+            case SKYRAY -> SkyrayMoves.cast(move, level, boss, target);
             default -> {} // Retired fights are discarded before they can act.
         }
     }

@@ -2529,7 +2529,8 @@ public class VisualTest implements FabricClientGameTest {
                         "moth_queen",
                         "hoarfrost_owl",
                         "harvest_wight",
-                        "lightkeeper")) {
+                        "lightkeeper",
+                        "skyray")) {
                     fresh(ctx, sp, 12000, false);
                     boolean spawned = sp.getServer().computeOnServer(server -> {
                         var p = player(server);

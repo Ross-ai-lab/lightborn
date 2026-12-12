@@ -286,7 +286,7 @@ final class SelfTestCleanse {
                 && Bosses.identity(briar).kind() == BossKind.BRAMBLEBACK
                 && retired == null
                 && !ModEntities.EGGS.containsKey("veyra")
-                && BossKind.ALL.size() == 16;
+                && BossKind.ALL.size() == 17;
         check(
                 "roaming_bosses_have_distinct_bodies_and_overworld_spacing",
                 bodies
@@ -320,7 +320,8 @@ final class SelfTestCleanse {
                 && BossHeads.BLOCKS.containsKey(BossKind.MOTH_QUEEN)
                 && BossHeads.BLOCKS.containsKey(BossKind.HOARFROST_OWL)
                 && BossHeads.BLOCKS.containsKey(BossKind.HARVEST_WIGHT)
-                && BossHeads.BLOCKS.containsKey(BossKind.LIGHTKEEPER);
+                && BossHeads.BLOCKS.containsKey(BossKind.LIGHTKEEPER)
+                && BossHeads.BLOCKS.containsKey(BossKind.SKYRAY);
         check("ancient_roamers_have_boss_sized_bodies_and_trophies", ancientBodies, ancientBodies);
         if (orrery != null) {
             orrery.discard();

@@ -87,6 +87,7 @@ public final class ModEntities {
     public static EntityType<AncientBoss> HOARFROST_OWL;
     public static EntityType<AncientBoss> HARVEST_WIGHT;
     public static EntityType<AncientBoss> LIGHTKEEPER;
+    public static EntityType<AncientBoss> SKYRAY;
     public static EntityType<AncientBoss> WALKING_MAUSOLEUM;
     public static EntityType<WardAura> WARD_AURA;
     public static EntityType<RadiantPulse.Wave> RADIANT_WAVE;
@@ -163,6 +164,7 @@ public final class ModEntities {
         HOARFROST_OWL = mob("hoarfrost_owl", AncientBoss::new, AncientBoss::attributes, 2.8f, 5f, 4.2f);
         HARVEST_WIGHT = mob("harvest_wight", AncientBoss::new, AncientBoss::attributes, 2.4f, 6.2f, 5.4f);
         LIGHTKEEPER = mob("lightkeeper", AncientBoss::new, AncientBoss::attributes, 3.2f, 7.4f, 6f);
+        SKYRAY = mob("skyray", AncientBoss::new, AncientBoss::attributes, 4f, 4.4f, 3.6f);
         WALKING_MAUSOLEUM = mob("walking_mausoleum", AncientBoss::new, AncientBoss::attributes, 5.55f, 6.05f, 3.85f);
         DARKNESS_ZOMBIE = zombie("darkness_zombie", DarknessZombie::new, Zombie::createAttributes, 1f);
         VAMPIRE_ZOMBIE = zombie("vampire_zombie", VampireZombie::new, Zombie::createAttributes, 1f);
