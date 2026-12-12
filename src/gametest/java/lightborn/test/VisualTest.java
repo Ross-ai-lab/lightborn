@@ -139,6 +139,7 @@ public class VisualTest implements FabricClientGameTest {
             "zombies",
             "monster_kinds",
             "lantern_moth",
+            "fallen_star",
             "shade_stalker",
             "giants",
             "cage",
@@ -1141,6 +1142,21 @@ public class VisualTest implements FabricClientGameTest {
                 ctx.getInput().lookAt(-90f, -10f);
                 ctx.waitTicks(3);
                 ctx.takeScreenshot("lightborn_shade_stalker");
+            }
+
+            if (scene("fallen_star")) {
+                // The Fallen Star (2026-12-12): one streaking down, then the core in its crater with its moths.
+                fresh(ctx, sp, 18000, true);
+                sp.getServer().runOnServer(server -> {
+                    ServerPlayer p = player(server);
+                    lightborn.FallenStar.start(p.level(), p.position().add(14, 0, 0), null);
+                });
+                ctx.getInput().lookAt(-90f, -25f);
+                ctx.waitTicks(40);
+                ctx.takeScreenshot("lightborn_fallen_star_falling");
+                ctx.getInput().lookAt(-90f, -4f);
+                ctx.waitTicks(45);
+                ctx.takeScreenshot("lightborn_fallen_star_landed");
             }
 
             if (scene("lantern_moth")) {

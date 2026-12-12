@@ -2175,6 +2175,16 @@ def refill_models():
         ([7, 0, 11], [9, 11, 13], "root", tilt(8, 0, 12, -22.5, "x")),
         ([4, 12, 4], [12, 16, 12], "leaf")])
 
+    # The Fallen Star's core: a white-gold heart with eight burning spikes, unshaded so it glows at night.
+    star_tex = {"core": "minecraft:block/pearlescent_froglight_side", "eye": "minecraft:block/ochre_froglight_side"}
+    model("star_core", star_tex, [
+        ([4.5, 4.5, 4.5], [11.5, 11.5, 11.5], "core"),
+        ([7, -3, 7], [9, 19, 9], "eye"), ([-3, 7, 7], [19, 9, 9], "eye"), ([7, 7, -3], [9, 9, 19], "eye"),
+        ([7, -1, 7], [9, 17, 9], "eye", tilt(8, 8, 8, 45, "z")),
+        ([7, -1, 7], [9, 17, 9], "eye", tilt(8, 8, 8, -45, "z")),
+        ([7, -1, 7], [9, 17, 9], "eye", tilt(8, 8, 8, 45, "x")),
+        ([7, -1, 7], [9, 17, 9], "eye", tilt(8, 8, 8, -45, "x"))])
+
     beam = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16):

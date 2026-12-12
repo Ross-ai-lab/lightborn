@@ -2344,6 +2344,18 @@ Right-click it
 to discover a cache of gold and amethyst, meet a traveling Pilgrim of the Light, or release a friendly wisp and
 receive a healing blessing. Every outcome grants Sparks. A claimed fountain stays lit and has given its reward.
 
+### The Fallen Star
+
+A night event (2026-12-12, `FallenStar`). Every 20 s at night each player on the surface outside a ward rolls a 1 in
+40 chance (about one night in two); on a hit a burning star streaks down the sky over 3 s, a long tail of flame and
+sparks behind it, and crashes on open ground 40 to 70 blocks away. It leaves a white-gold star core (`star_core`
+display: a froglight heart with eight burning spikes) turning over a ring of fire, and its light draws five Lantern
+Moths, two more every 15 s while it lies unclaimed (twelve at most). When no moth is left within 14 blocks, a player
+who touches the core claims it: 4 to 6 Sparks, 3 to 6 glowstone dust, and a Rare and an Uncommon rolled piece of
+gear. Unclaimed, it burns out at dawn. The player then waits one in-game day before another star can fall for them.
+Nothing in the world changes: the crater is particles and the star a display. The VisualTest scene `fallen_star`
+photographs one falling and one landed.
+
 ## 10. Bosses
 
 Lightborn has **nine bosses**. Seven roam the Overworld, and two of those also headline Cleanses. The Last Scribe and

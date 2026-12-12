@@ -95,6 +95,7 @@ public class Lightborn implements ModInitializer {
         Hordes.init();
         DayAmbush.init();
         RoamingBosses.init();
+        FallenStar.init();
         Cleanse.init();
         Net.init();
         ChestTravel.init();
@@ -269,6 +270,7 @@ public class Lightborn implements ModInitializer {
             Refugee.tick(server);
             GameMusic.tick(server);
             RoamingBosses.tick(server);
+            FallenStar.tick(server);
             Bosses.tick(server);
             LootBeams.tick();
             Wilds.tick(server);
