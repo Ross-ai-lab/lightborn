@@ -81,6 +81,9 @@ public final class ModEntities {
     public static EntityType<AncientBoss> TIDEBELL;
     public static EntityType<AncientBoss> STORMCREST_ROC;
     public static EntityType<AncientBoss> LAMPLIGHTER;
+    public static EntityType<AncientBoss> FOXFIRE;
+    public static EntityType<AncientBoss> SUN_SCARAB;
+    public static EntityType<AncientBoss> MOTH_QUEEN;
     public static EntityType<AncientBoss> WALKING_MAUSOLEUM;
     public static EntityType<WardAura> WARD_AURA;
     public static EntityType<RadiantPulse.Wave> RADIANT_WAVE;
@@ -151,6 +154,9 @@ public final class ModEntities {
         TIDEBELL = mob("tidebell", AncientBoss::new, AncientBoss::attributes, 3.6f, 7.4f, 5.6f);
         STORMCREST_ROC = mob("stormcrest_roc", AncientBoss::new, AncientBoss::attributes, 2.8f, 5.6f, 5f);
         LAMPLIGHTER = mob("lamplighter", AncientBoss::new, AncientBoss::attributes, 2.2f, 6.2f, 5.4f);
+        FOXFIRE = mob("foxfire", AncientBoss::new, AncientBoss::attributes, 2.6f, 3.6f, 3f);
+        SUN_SCARAB = mob("sun_scarab", AncientBoss::new, AncientBoss::attributes, 3.2f, 4.8f, 2.2f);
+        MOTH_QUEEN = mob("moth_queen", AncientBoss::new, AncientBoss::attributes, 2.6f, 5.2f, 2.2f);
         WALKING_MAUSOLEUM = mob("walking_mausoleum", AncientBoss::new, AncientBoss::attributes, 5.55f, 6.05f, 3.85f);
         DARKNESS_ZOMBIE = zombie("darkness_zombie", DarknessZombie::new, Zombie::createAttributes, 1f);
         VAMPIRE_ZOMBIE = zombie("vampire_zombie", VampireZombie::new, Zombie::createAttributes, 1f);

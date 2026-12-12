@@ -286,7 +286,7 @@ final class SelfTestCleanse {
                 && Bosses.identity(briar).kind() == BossKind.BRAMBLEBACK
                 && retired == null
                 && !ModEntities.EGGS.containsKey("veyra")
-                && BossKind.ALL.size() == 10;
+                && BossKind.ALL.size() == 13;
         check(
                 "roaming_bosses_have_distinct_bodies_and_overworld_spacing",
                 bodies
@@ -314,7 +314,10 @@ final class SelfTestCleanse {
                 && BossHeads.BLOCKS.containsKey(BossKind.BLOOM_STAG)
                 && BossHeads.BLOCKS.containsKey(BossKind.TIDEBELL)
                 && BossHeads.BLOCKS.containsKey(BossKind.STORMCREST)
-                && BossHeads.BLOCKS.containsKey(BossKind.LAMPLIGHTER);
+                && BossHeads.BLOCKS.containsKey(BossKind.LAMPLIGHTER)
+                && BossHeads.BLOCKS.containsKey(BossKind.FOXFIRE)
+                && BossHeads.BLOCKS.containsKey(BossKind.SUN_SCARAB)
+                && BossHeads.BLOCKS.containsKey(BossKind.MOTH_QUEEN);
         check("ancient_roamers_have_boss_sized_bodies_and_trophies", ancientBodies, ancientBodies);
         if (orrery != null) {
             orrery.discard();
@@ -335,7 +338,9 @@ final class SelfTestCleanse {
                         Biomes.SNOWY_PLAINS,
                         Biomes.CHERRY_GROVE,
                         Biomes.BEACH,
-                        Biomes.DARK_FOREST)
+                        Biomes.DARK_FOREST,
+                        Biomes.TAIGA,
+                        Biomes.JUNGLE)
                 .stream()
                 .map(key -> RoamingBosses.candidates(biomes.getOrThrow(key)))
                 .toList();

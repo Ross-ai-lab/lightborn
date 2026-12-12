@@ -21,6 +21,9 @@ enum BossKind {
     TIDEBELL("tidebell", "The Tidebell", () -> ModEntities.TIDEBELL),
     STORMCREST("stormcrest_roc", "The Stormcrest Roc", () -> ModEntities.STORMCREST_ROC),
     LAMPLIGHTER("lamplighter", "The Lamplighter", () -> ModEntities.LAMPLIGHTER),
+    FOXFIRE("foxfire", "The Foxfire", () -> ModEntities.FOXFIRE),
+    SUN_SCARAB("sun_scarab", "The Sun Scarab", () -> ModEntities.SUN_SCARAB),
+    MOTH_QUEEN("moth_queen", "The Moth Queen", () -> ModEntities.MOTH_QUEEN),
 
     // Decode old encounters so they can be retired without treating their mobs as another boss.
     VEXMORA("vexmora", "Bonecaller", null),

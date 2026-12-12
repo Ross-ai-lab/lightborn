@@ -42,6 +42,9 @@ final class BossAbilities {
             case TIDEBELL -> TidebellMoves.cast(move, level, boss, target);
             case STORMCREST -> StormcrestMoves.cast(move, level, boss, target);
             case LAMPLIGHTER -> LamplighterMoves.cast(move, level, boss, target);
+            case FOXFIRE -> FoxfireMoves.cast(move, level, boss, target);
+            case SUN_SCARAB -> SunScarabMoves.cast(move, level, boss, target);
+            case MOTH_QUEEN -> MothQueenMoves.cast(move, level, boss, target);
             default -> {} // Retired fights are discarded before they can act.
         }
     }

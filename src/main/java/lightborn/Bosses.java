@@ -223,6 +223,9 @@ public final class Bosses {
             case TIDEBELL -> 38;
             case STORMCREST -> 36;
             case LAMPLIGHTER -> 34;
+            case FOXFIRE -> 32;
+            case SUN_SCARAB -> 36;
+            case MOTH_QUEEN -> 32;
             default -> 0;
         };
         if (health > 0) {
@@ -231,7 +234,16 @@ public final class Bosses {
         Monsters.setRank(mob, MonsterInfo.BOSS);
         double extraScale = switch (encounter.kind) {
             case MAELIS -> Balance.WEAVER_BOSS_SCALE_BONUS;
-            case ASTERION, OSSKARA, RIMESHELL, BLOOM_STAG, TIDEBELL, STORMCREST, LAMPLIGHTER -> 0;
+            case ASTERION,
+                    OSSKARA,
+                    RIMESHELL,
+                    BLOOM_STAG,
+                    TIDEBELL,
+                    STORMCREST,
+                    LAMPLIGHTER,
+                    FOXFIRE,
+                    SUN_SCARAB,
+                    MOTH_QUEEN -> 0;
             case BRAMBLEBACK -> .55;
             default -> 1;
         };

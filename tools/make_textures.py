@@ -1216,6 +1216,9 @@ EGGS = {
     "asterion": ("blaze", [(62, 22, 17), (129, 55, 24), (206, 121, 43), (255, 186, 73), (255, 248, 171)]),
     "osskara": ("shulker", [(20, 29, 38), (50, 74, 80), (96, 109, 117), (87, 201, 185), (195, 255, 223)]),
     "rimeshell": ("turtle", [(18, 32, 46), (52, 92, 114), (120, 170, 190), (196, 236, 250), (250, 255, 255)]),
+    "moth_queen": ("bat", [(20, 14, 44), (44, 32, 92), (128, 96, 186), (255, 200, 70), (252, 248, 240)]),
+    "sun_scarab": ("silverfish", [(30, 24, 10), (60, 96, 40), (232, 196, 70), (255, 140, 30), (255, 250, 200)]),
+    "foxfire": ("fox", [(60, 24, 10), (168, 70, 26), (236, 136, 58), (120, 220, 255), (252, 246, 236)]),
     "lamplighter": ("witch", [(10, 12, 12), (34, 38, 40), (78, 88, 80), (90, 220, 255), (236, 255, 255)]),
     "stormcrest_roc": ("parrot", [(20, 22, 34), (48, 58, 84), (118, 132, 164), (255, 220, 90), (255, 250, 220)]),
     "tidebell": ("glow_squid", [(20, 26, 70), (52, 60, 140), (110, 120, 220), (120, 240, 232), (236, 255, 255)]),
@@ -2177,6 +2180,17 @@ def refill_models():
         ([7, 0, 3], [9, 11, 5], "root", tilt(8, 0, 4, 22.5, "x")),
         ([7, 0, 11], [9, 11, 13], "root", tilt(8, 0, 12, -22.5, "x")),
         ([4, 12, 4], [12, 16, 12], "leaf")])
+
+    # The Sun Scarab's rolled sun fragment, and the small golden scarabs that burst from the sand.
+    model("sun_fragment", {"core": "minecraft:block/ochre_froglight_side", "ray": "minecraft:block/shroomlight"}, [
+        ([3, 3, 3], [13, 13, 13], "core"),
+        ([6, 0, 6], [10, 16, 10], "ray"), ([0, 6, 6], [16, 10, 10], "ray"), ([6, 6, 0], [10, 10, 16], "ray")])
+    model("sand_scarab", {"shell": "minecraft:block/gold_block", "dark": "minecraft:block/black_concrete"}, [
+        ([5, 1, 4], [11, 4, 12], "shell"), ([7.5, 4, 4], [8.5, 4.5, 12], "dark"),
+        ([6, 0, 2], [10, 3, 4], "dark"),
+        ([3, 0, 5], [5, 1, 6], "dark"), ([11, 0, 5], [13, 1, 6], "dark"),
+        ([3, 0, 8], [5, 1, 9], "dark"), ([11, 0, 8], [13, 1, 9], "dark"),
+        ([3, 0, 11], [5, 1, 12], "dark"), ([11, 0, 11], [13, 1, 12], "dark")])
 
     # The Lamplighter's wisp: a small black-iron lantern round a pale blue flame.
     model("wisp_lantern", {"iron": "minecraft:block/polished_blackstone", "flame": "minecraft:block/sea_lantern"}, [

@@ -129,6 +129,18 @@ final class RoamingBosses {
                 || biome.is(Biomes.STONY_SHORE)
                 || biome.is(BiomeTags.IS_SAVANNA)) out.add(BossKind.STORMCREST);
         if (gloom || biome.is(BiomeTags.IS_TAIGA)) out.add(BossKind.LAMPLIGHTER);
+        if (biome.is(BiomeTags.IS_TAIGA)
+                || biome.is(Biomes.GROVE)
+                || biome.is(Biomes.CHERRY_GROVE)
+                || biome.is(Biomes.BIRCH_FOREST)
+                || biome.is(Biomes.OLD_GROWTH_BIRCH_FOREST)
+                || biome.is(BiomeTags.IS_RIVER)) out.add(BossKind.FOXFIRE);
+        if (dry || biome.is(BiomeTags.IS_SAVANNA)) out.add(BossKind.SUN_SCARAB);
+        if (biome.is(BiomeTags.IS_JUNGLE)
+                || biome.is(Biomes.MUSHROOM_FIELDS)
+                || biome.is(Biomes.FLOWER_FOREST)
+                || biome.is(Biomes.DARK_FOREST)
+                || biome.is(Biomes.PALE_GARDEN)) out.add(BossKind.MOTH_QUEEN);
         if (out.isEmpty()) out.add(BossKind.GORATH);
         return List.copyOf(out);
     }
