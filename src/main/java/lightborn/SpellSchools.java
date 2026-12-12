@@ -55,7 +55,8 @@ public final class SpellSchools {
                     TIME_STOP,
                     OVERFLOW,
                     ASTRAL_SIGIL -> School.ARCANE;
-            case FIREBALL, METEOR, EMBERWALK, FLAME_WALL, EMBER_FUSILLADE, POOR_MANS_ROSE, CINDERSEED -> School.FIRE;
+            case FIREBALL, METEOR, EMBERWALK, FLAME_WALL, EMBER_FUSILLADE, POOR_MANS_ROSE, CINDERSEED, PHOENIX_DIVE ->
+                School.FIRE;
             case CHAIN_LIGHTNING,
                     BALL_LIGHTNING,
                     TEMPEST,

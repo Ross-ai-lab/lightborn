@@ -1,7 +1,7 @@
 # Lightborn
 
 A Minecraft Java mod for **Minecraft 26.3 on Fabric** that turns survival into *Path of Exile 2, in Minecraft*:
-108 spells in eleven schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
+109 spells in eleven schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
 chasing; a Chest of Light that is both your home's ward and a collection book; and a chained Light Dragon with a story
 of his own.
 
@@ -661,13 +661,32 @@ palms. Every spell is built and judged by these rules:
   - **Lightbrand**: every branded blow carves a full-bright golden crescent (`brand_slash`) across the target at a
     random swing angle; it flashes wide, thins to a line and goes, just behind the target and never nearer than 3
     blocks to the eyes. It was six sparkles. The `new_spells` shot gives the player a sword and strikes one husk.
+  - **Arcane Bolt**: a faceted violet crystal dart (`arcane_dart`, 3.2 blocks) spins along its flight, and a rune
+    circle (`arcane_glyph`, two rings and six runes) opens 4 to 5 blocks wide where it strikes. The dart spawns at
+    zero size: a model left unposed draws full size at the caster's face for its first tick (it showed as a giant
+    purple block).
+  - **Spark**: each of the seven sparks is a tumbling spiky orb of electric yellow (`spark_orb`) round a white core.
+  - **Frost Bomb**: a cluster of ice spires (`frost_bomb_spire`, glowing tips) grows out of the ground to about 3
+    blocks, swells at each pulse and shivers before the burst, when twelve ice needles (`frost_bomb_needle`) blast
+    out in every direction. Its old crystal was under a block tall and hid behind the monsters.
+  - **Boulder**: a craggy rock of stone, cobble and moss (`boulder_rock`, an item display; it was a cobblestone block
+    display that began 1.6 blocks from the eyes), unseen until 3 blocks out. Where it lands nine slabs of broken
+    ground (`boulder_slab`) heave up round the impact, tilted outward, and sink back over 1.5 s; four chunks bounce
+    away.
+  - **Cinderseed**: the seed is a burning bud (`cinder_bud`) riding over the creature's head, swelling and spinning
+    faster as the fuse burns; the burst opens a lotus of eight fire petals (`cinder_petal`), and a bud flies in an arc
+    to each next creature it kindles.
   Shapes that pass within 3 blocks of the caster's eyes (Blizzard's shards, Halo Disc's ring at the hand) hide there,
   as particles keep 2.5 blocks away.
   The VisualTest scene `spell_audit` photographs every attack spell mid-cast, one frame each, looking 4 degrees down
   at three monsters 8 blocks ahead. A spell aimed at the ground lands about 23 blocks out at that angle, out of frame,
   so a ground or sky spell is judged in its own `new_spells` shot (Starfall's looks up, Thornfield's down). The audit
-  of 2026-12-11 left only the small quick bolts (Arcane Bolt, Spark) for later. Forms, held spells and dashes cannot be judged from one
-  first-person frame.
+  of 2026-12-11 is finished. The scene `timeline` (2026-12-12) covers what one frame cannot: delayed, held and
+  dashing spells at several moments, and the five forms from a third-person camera. Incinerate is held by recasting
+  every 4 ticks. Its verdict: Ember Fusillade, Comet Dash and a fully poured Incinerate are fine; Frost Bomb, Boulder
+  and Cinderseed were rebuilt (above). In it, Bear Form's and Blaze Form's frames come out dark.
+  The test client lags 2 to 3 ticks behind the server, so photograph a short-lived shape at least 3 ticks after it
+  spawns (Arcane Bolt's rune needs tick 10 of the cast).
   The helpers are `SpellKit.poseFromBase` (a model growing up out of a point), `SpellKit.span` (a model stretched
   from one point to another, for bolts) and `SpellKit.effectBlock` (a real block as a display). A pose sent with
   interpolation duration 0 never reaches the client, so the helpers use at least 1. Item-model element angles take
@@ -699,7 +718,7 @@ Frost):
 | School | Class | Spells |
 |---|---|---|
 | Arcane | `ArcaneSpells` | Arcane Bolt, Gravity Well, Trap, Mirror Ward, Rewind, Twincast, Mana Tempest, Time Stop, Overflow, Astral Sigil |
-| Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall, Ember Fusillade, Poor Man's Rose, Cinderseed |
+| Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall, Ember Fusillade, Poor Man's Rose, Cinderseed, Phoenix Dive |
 | Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash, Orb of Storms, Spark, Thunderpeal, Stormcloud, Tidal Wave |
 | Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb, Frostbolt, Winter's Breath, Rimewyrm |
 | Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify, Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal, Sinkhole, Worldroot |
@@ -827,7 +846,7 @@ Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was 
 | 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Spirit Walk, Winter's Breath, Thunderpeal (24) |
 | 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Fire Infusion, Trap, Owl Sight, Moongate, Comet Dash, Cyclone, Spark, Frostbolt, Stormcloud (25) |
 | 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Jump, Book of Souls, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Ember Fusillade (25) |
-| 4 | Legendary | Gravity Well, Astral Sigil, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose, Sinkhole, Cinderseed, Tidal Wave, Overflow (25) |
+| 4 | Legendary | Gravity Well, Astral Sigil, Phoenix Dive, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose, Sinkhole, Cinderseed, Tidal Wave, Overflow (25) |
 | 5 | Mythic | Comet, Rimewyrm, Flying, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form, 100-Type Guanyin Bodhisattva, Worldroot (12) |
 
 The **shop band** column in the tables below is the tier's band (`Spell.shopTier`).
@@ -1472,6 +1491,22 @@ rule above. **Schools may grow past ten spells** and shelf caps may rise as need
 Rimewyrm's segments face along the path they came from (an item display draws its model turned half round, so the
 facing uses the opposite yaw and pitch); its first head showed as the missing-model cube because it mixed a mod
 texture into a block-texture model.
+
+### Phoenix Dive
+
+Fire's eleventh spell (2026-12-12), made in the autopilot run after the visual audit.
+
+| Tome | Rarity | Cost | Cooldown | Damage and behavior |
+|---|---|---:|---:|---|
+| Phoenix Dive | Legendary | 50 | 12 s | A phoenix of fire (`phoenix_body`, two flapping `phoenix_wing` plates about 4 blocks across, a `phoenix_tail` of streamers) bursts up beside you, wheels round behind and overhead on a curve (16 ticks), then dives in a straight line to the monster or ground you look at (30 blocks, 12 ticks). Each monster within 2.5 blocks of its dive takes half its damage once and burns 4 s; where it lands it bursts in a ring of fire feathers (`phoenix_burst`): every monster within 4 blocks takes its full damage, 8 (first draft, before the bench), and burns 4 s. |
+
+| Tome | Tier II | Tier III |
+|---|---|---|
+| Phoenix Dive | 30% wider burst · 30% farther · Searing Wings doubles what the dive deals | Rebirth Flame heals 4 · Wildfire burns 8 s · Ember Rain bursts again at half strength a second later |
+
+Display items are lit from above, so the phoenix overhead shows its dim underside (about 40% bright, olive instead of
+gold, noon or night): every tick its wings are traced with flame particles, which are always full-bright. The wings
+and tail are thin unshaded plates, not `item/generated`.
 
 ### Night Vision is scarce
 

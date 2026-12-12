@@ -1167,6 +1167,17 @@ public enum Spell {
                     + "everything inside; a second later a pillar of starlight crashes between them, striking every "
                     + "monster within 4 blocks five times.",
             Kind.ATTACK),
+    PHOENIX_DIVE(
+            "Phoenix Dive",
+            "minecraft:fire_charge",
+            50,
+            240,
+            8.0, // 2026-12-12: a new Fire spell, first draft before the real-fight bench
+            4,
+            true,
+            "A phoenix of fire bursts up beside you, wheels overhead and dives where you look (30 blocks), searing "
+                    + "every monster its wings sweep past, then bursts into a ring of fire striking all within 4 blocks.",
+            Kind.ATTACK),
     GUANYIN(
             "100-Type Guanyin Bodhisattva",
             "minecraft:totem_of_undying",

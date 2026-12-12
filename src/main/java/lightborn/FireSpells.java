@@ -68,12 +68,14 @@ public final class FireSpells {
             case EMBERWALK -> emberwalk(level, p);
             case POOR_MANS_ROSE -> false; // Arming pays up front; a fatal hit triggers the blast.
             case CINDERSEED -> cinderseed(level, p, dmg);
+            case PHOENIX_DIVE -> phoenixDive(level, p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not a fire spell");
         };
     }
 
     static void tick(MinecraftServer server) {
         tickCinders();
+        tickPhoenixes();
         PoorMansRose.tick(server);
         tickFlameWalls();
         tickFusillades();
@@ -81,6 +83,9 @@ public final class FireSpells {
     }
 
     static void clear() {
+        CINDERS.values().forEach(c -> SpellKit.drop(c.bud));
+        PHOENIXES.forEach(Phoenix::drop);
+        PHOENIXES.clear();
         CINDERS.clear();
         PoorMansRose.clear();
         FLAME_WALLS.clear();
@@ -853,6 +858,8 @@ public final class FireSpells {
         final boolean smolder, heart;
         Vec3 last = Vec3.ZERO;
         int age;
+        /** The seed made visible (2026-12-12; it was a few flame specks): a burning bud over the creature's head. */
+        Display.ItemDisplay bud;
 
         Cinder(ServerPlayer owner, double dmg, CastContext.Cast cast) {
             this.owner = owner;
@@ -903,6 +910,261 @@ public final class FireSpells {
         CINDERS.put(t, c);
     }
 
+    /** The bud rides above the head, swelling and spinning faster as the fuse burns down. */
+    private static void cinderBud(Cinder c, LivingEntity e) {
+        Vec3 over = c.last.add(0, e.getBbHeight() * .5 + .7, 0);
+        if (c.bud == null) {
+            c.bud = SpellKit.effectItem(c.level, over, Items.TORCHFLOWER_SEEDS, "cinder_bud");
+            if (c.bud == null) return;
+        }
+        c.bud.setPos(over.x, over.y, over.z);
+        float ripe = Math.min(1, c.age / (float) c.fuse);
+        float size = .55f + ripe * .75f + (float) Math.sin(c.age * (.3 + ripe)) * .08f * (1 + ripe * 2);
+        SpellKit.poseItem(c.bud, new Quaternionf().rotationY(c.age * (.08f + ripe * .35f)), size, size, size);
+    }
+
+    /** The burst: a lotus of eight fire petals opens flat round the seed, then burns away. */
+    private static void fireLotus(ServerLevel level, Vec3 at, double radius) {
+        for (int i = 0; i < 8; i++) {
+            float a = (float) (i * Math.PI / 4);
+            var petal = SpellKit.effectItem(level, at, Items.BLAZE_POWDER, "cinder_petal");
+            if (petal == null) continue;
+            float len = (float) radius * 1.1f;
+            SpellKit.poseFromBase(petal, new Quaternionf().rotationY(a).rotateX(.15f), .6f, .3f, 1);
+            Scheduler.later(
+                    1,
+                    () -> SpellKit.poseFromBase(
+                            petal, new Quaternionf().rotationY(a).rotateX(1.25f), 1.8f, len, 3));
+            Scheduler.later(
+                    9,
+                    () -> SpellKit.poseFromBase(
+                            petal, new Quaternionf().rotationY(a).rotateX(1.5f), .2f, len * 1.15f, 6));
+            SpellKit.dropLater(petal, 15);
+        }
+    }
+
+    /** A seed flies on to the next creature it kindles. */
+    private static void flyingSeed(ServerLevel level, Vec3 from, LivingEntity to) {
+        var seed = SpellKit.effectItem(level, from, Items.TORCHFLOWER_SEEDS, "cinder_bud");
+        if (seed == null) return;
+        for (int t = 0; t <= 6; t++) {
+            int tick = t;
+            Scheduler.later(tick, () -> {
+                if (seed.isRemoved()) return;
+                Vec3 end = SpellKit.chest(to).add(0, to.getBbHeight() * .5 + .7, 0);
+                Vec3 p = from.lerp(end, tick / 6.0).add(0, Math.sin(Math.PI * tick / 6.0) * 1.5, 0);
+                seed.setPos(p.x, p.y, p.z);
+                SpellKit.poseItem(seed, new Quaternionf().rotationY(tick * .8f), .5f, .5f, .5f);
+            });
+        }
+        SpellKit.dropLater(seed, 7);
+    }
+
+    // ---------------------------------------------------------------- Phoenix Dive
+
+    /**
+     * A phoenix of item displays (2026-12-12): a body, two flat flame wings that flap from the shoulders, and a streaming
+     * tail. It rises from the caster's side through a curve overhead (RISE ticks), then dives in a straight line to
+     * where they looked (DIVE ticks), searing monsters within 2.5 blocks of its path once each, and bursts.
+     */
+    static final List<Phoenix> PHOENIXES = new ArrayList<>();
+
+    static final int PHOENIX_RISE = 16, PHOENIX_DIVE_TICKS = 12;
+
+    static final class Phoenix {
+        final ServerPlayer owner;
+        final ServerLevel level;
+        final CastContext.Cast cast = CastContext.current();
+        final double dmg, radius;
+        final Vec3 start, bend, high, target;
+        final Set<LivingEntity> seared = new HashSet<>();
+        Vec3 pos, last;
+        int age;
+        Display.ItemDisplay body, wingL, wingR, tail;
+
+        Phoenix(ServerPlayer owner, double dmg, Vec3 target) {
+            this.owner = owner;
+            this.level = owner.level();
+            this.dmg = dmg;
+            this.target = target;
+            radius = SpellUpgrades.scale(Spell.PHOENIX_DIVE, SpellUpgrades.Stat.AREA, 4);
+            Vec3 flat = new Vec3(owner.getLookAngle().x, 0, owner.getLookAngle().z);
+            flat = flat.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : flat.normalize();
+            Vec3 side = new Vec3(-flat.z, 0, flat.x);
+            start = owner.position().add(side.scale(1.4)).add(0, 1, 0);
+            bend = owner.position().add(side.scale(-7)).add(flat.scale(-2)).add(0, 11, 0);
+            high = owner.position().add(flat.scale(5)).add(0, 10, 0);
+            pos = last = start;
+        }
+
+        void drop() {
+            SpellKit.drop(body);
+            SpellKit.drop(wingL);
+            SpellKit.drop(wingR);
+            SpellKit.drop(tail);
+        }
+    }
+
+    static boolean phoenixDive(ServerLevel level, ServerPlayer p, double dmg) {
+        double reach = SpellUpgrades.scale(Spell.PHOENIX_DIVE, SpellUpgrades.Stat.REACH, 30);
+        LivingEntity t = Spells.lookTarget(p, reach);
+        Vec3 target = t != null ? t.position() : SpellKit.groundAim(p, reach);
+        if (target == null) target = p.getEyePosition().add(p.getLookAngle().scale(reach));
+        var bird = new Phoenix(p, dmg, target);
+        bird.body = SpellKit.effectItem(level, bird.start, Items.FIRE_CHARGE, "phoenix_body");
+        bird.wingL = SpellKit.effectItem(level, bird.start, Items.FIRE_CHARGE, "phoenix_wing");
+        bird.wingR = SpellKit.effectItem(level, bird.start, Items.FIRE_CHARGE, "phoenix_wing");
+        bird.tail = SpellKit.effectItem(level, bird.start, Items.FIRE_CHARGE, "phoenix_tail");
+        for (var part : new Display.ItemDisplay[] {bird.body, bird.wingL, bird.wingR, bird.tail})
+            if (part != null) SpellKit.poseItem(part, new Quaternionf(), 0, 0, 0);
+        PHOENIXES.add(bird);
+        SpellKit.sound(level, p.position(), SoundEvents.BLAZE_SHOOT, 1.2f, .6f);
+        SpellKit.sound(level, p.position(), SoundEvents.ENDER_DRAGON_FLAP, 1f, 1.4f);
+        return true;
+    }
+
+    static void tickPhoenixes() {
+        for (var it = PHOENIXES.iterator(); it.hasNext(); ) {
+            var b = it.next();
+            if (!b.owner.isAlive() || b.owner.level() != b.level) {
+                b.drop();
+                it.remove();
+                continue;
+            }
+            b.age++;
+            b.last = b.pos;
+            boolean diving = b.age > PHOENIX_RISE;
+            if (!diving) {
+                double k = b.age / (double) PHOENIX_RISE;
+                // A quadratic curve: out to the side and up, round behind, to the top of the dive.
+                b.pos = b.start
+                        .scale((1 - k) * (1 - k))
+                        .add(b.bend.scale(2 * k * (1 - k)))
+                        .add(b.high.scale(k * k));
+            } else {
+                double k = Math.min(1, (b.age - PHOENIX_RISE) / (double) PHOENIX_DIVE_TICKS);
+                b.pos = b.high.lerp(b.target.add(0, .6, 0), Math.pow(k, 1.5));
+                searPath(b);
+            }
+            showPhoenix(b, diving);
+            if (b.age % 2 == 0)
+                b.level.sendParticles(ParticleTypes.FLAME, b.pos.x, b.pos.y, b.pos.z, 6, .5, .3, .5, .02);
+            if (b.age % 6 == 0) SpellKit.sound(b.level, b.pos, SoundEvents.ENDER_DRAGON_FLAP, .8f, 1.6f);
+            if (b.age >= PHOENIX_RISE + PHOENIX_DIVE_TICKS) {
+                b.drop();
+                it.remove();
+                phoenixBurst(b, 1);
+                if (SpellUpgrades.perk(b.owner, Spell.PHOENIX_DIVE, "Ember Rain"))
+                    Scheduler.later(20, () -> {
+                        if (b.owner.isAlive() && b.owner.level() == b.level) phoenixBurst(b, .5);
+                    });
+            }
+        }
+    }
+
+    private static void searPath(Phoenix b) {
+        double share = SpellUpgrades.perk(b.owner, Spell.PHOENIX_DIVE, "Searing Wings") ? 1 : .5;
+        for (LivingEntity e : b.level.getEntitiesOfClass(
+                LivingEntity.class,
+                new net.minecraft.world.phys.AABB(b.last, b.pos).inflate(2.5),
+                e -> Spells.canHitDirect(b.owner, e) && !b.seared.contains(e))) {
+            if (SpellKit.distToSegment(e.getBoundingBox().getCenter(), b.last, b.pos) > 2.5) continue;
+            b.seared.add(e);
+            Spells.hit(b.owner, e, b.dmg * share, Spell.PHOENIX_DIVE, b.cast);
+            if (e.isAlive()) e.igniteForSeconds(4);
+        }
+    }
+
+    /** Poses the four parts along the flight direction; all hidden within 3 blocks of the caster's eyes. */
+    private static void showPhoenix(Phoenix b, boolean diving) {
+        Vec3 d = b.pos.subtract(b.last);
+        if (d.lengthSqr() < 1e-6) d = b.high.subtract(b.start);
+        d = d.normalize();
+        boolean near = b.pos.distanceTo(b.owner.getEyePosition()) < 3;
+        float s = near ? 0 : 1;
+        Vec3 side = new Vec3(-d.z, 0, d.x);
+        side = side.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : side.normalize();
+        Vec3 up = side.cross(d).normalize();
+        if (up.y < 0) up = up.scale(-1);
+        if (b.body != null) {
+            b.body.setPos(b.pos.x, b.pos.y, b.pos.z);
+            float yaw = (float) Math.atan2(-d.x, -d.z), pitch = (float) Math.asin(Math.max(-1, Math.min(1, d.y)));
+            SpellKit.poseItem(b.body, new Quaternionf().rotationYXZ(yaw, pitch, 0), 2.8f * s, 2.8f * s, 2.8f * s);
+        }
+        double flap = diving ? -.25 : Math.sin(b.age * .9) * .7;
+        double sweep = diving ? 1.6 : .6, span = 3.6;
+        for (int sign : new int[] {1, -1}) {
+            var wing = sign == 1 ? b.wingR : b.wingL;
+            if (wing == null) continue;
+            Vec3 shoulder = b.pos.add(side.scale(sign * .35)).add(up.scale(.25));
+            Vec3 tip = shoulder.add(side.scale(sign * span * Math.cos(flap)))
+                    .add(up.scale(span * Math.sin(flap)))
+                    .subtract(d.scale(sweep));
+            Vec3 axis = tip.subtract(shoulder).normalize();
+            SpellKit.span(wing, shoulder, tip, 2.4f * s, flatSpin(axis, up));
+            // Fire traced along the wing every tick. Displays are lit from above, so a wing seen from below draws at
+            // about 40% brightness; particles are always full-bright, so the wing reads as burning from any angle.
+            if (!near) {
+                var rng = b.level.getRandom();
+                for (int k = 0; k < 6; k++) {
+                    double along = rng.nextDouble();
+                    Vec3 at = shoulder.lerp(tip, along).subtract(d.scale(rng.nextDouble() * 1.1 * (1 - along * .5)));
+                    b.level.sendParticles(
+                            k % 3 == 0 ? ParticleTypes.SMALL_FLAME : ParticleTypes.FLAME,
+                            at.x,
+                            at.y,
+                            at.z,
+                            1,
+                            .05,
+                            .05,
+                            .05,
+                            .004);
+                }
+            }
+        }
+        if (b.tail != null) {
+            Vec3 root = b.pos.subtract(d.scale(.6));
+            Vec3 end = root.subtract(d.scale(3.4)).add(up.scale(Math.sin(b.age * .7) * .4));
+            SpellKit.span(
+                    b.tail, root, end, 1.8f * s, flatSpin(end.subtract(root).normalize(), up));
+        }
+    }
+
+    /** The spin about {@code axis} that turns a flat (generated) model's face toward {@code up}. */
+    private static float flatSpin(Vec3 axis, Vec3 up) {
+        var q = new Quaternionf().rotationTo(0, 1, 0, (float) axis.x, (float) axis.y, (float) axis.z);
+        var x = q.transform(new org.joml.Vector3f(1, 0, 0));
+        var z = q.transform(new org.joml.Vector3f(0, 0, 1));
+        return (float) Math.atan2(x.x * up.x + x.y * up.y + x.z * up.z, z.x * up.x + z.y * up.y + z.z * up.z);
+    }
+
+    private static void phoenixBurst(Phoenix b, double share) {
+        Vec3 at = b.target;
+        boolean wild = SpellUpgrades.perk(b.owner, Spell.PHOENIX_DIVE, "Wildfire");
+        for (LivingEntity m : Perks.nearestMonsters(b.owner, null, at, b.radius, 32)) {
+            Spells.hit(b.owner, m, b.dmg * share, Spell.PHOENIX_DIVE, b.cast);
+            if (m.isAlive()) m.igniteForSeconds(wild ? 8 : 4);
+        }
+        if (share >= 1 && SpellUpgrades.perk(b.owner, Spell.PHOENIX_DIVE, "Rebirth Flame")) b.owner.heal(4);
+        var ring = SpellKit.effectItem(b.level, at.add(0, .15, 0), Items.FIRE_CHARGE, "phoenix_burst");
+        if (ring != null) {
+            var flat = new Quaternionf().rotationX((float) (-Math.PI / 2));
+            float full = (float) (b.radius * 2.3 * (share >= 1 ? 1 : .7));
+            SpellKit.poseItem(ring, flat, full * .2f, full * .2f, .02f);
+            Scheduler.later(1, () -> SpellKit.poseItem(ring, new Quaternionf(flat).rotateZ(.4f), full, full, .02f));
+            Scheduler.later(
+                    8,
+                    () -> SpellKit.poseItem(
+                            ring, new Quaternionf(flat).rotateZ(.9f), full * 1.15f, full * 1.15f, .02f));
+            SpellKit.dropLater(ring, 14);
+        }
+        b.level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y + .5, at.z, 1, 0, 0, 0, 0);
+        b.level.sendParticles(ParticleTypes.FLAME, at.x, at.y + 1, at.z, 90, b.radius * .4, 1.2, b.radius * .4, .12);
+        b.level.sendParticles(ParticleTypes.LAVA, at.x, at.y + .5, at.z, 12, b.radius * .3, .3, b.radius * .3, 0);
+        SpellKit.sound(b.level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, .8f);
+        SpellKit.sound(b.level, at, SoundEvents.BLAZE_DEATH, 1f, .7f);
+    }
+
     static void tickCinders() {
         // Keys, not entries: an IdentityHashMap's entries go stale once its iteration ends.
         List<LivingEntity> due = new ArrayList<>();
@@ -911,6 +1173,7 @@ public final class FireSpells {
             Cinder c = entry.getValue();
             c.age++;
             if (e.isAlive() && !e.isRemoved()) c.last = SpellKit.chest(e);
+            cinderBud(c, e);
             if (c.age % 3 == 0) {
                 double a = c.age * .5;
                 c.level.sendParticles(
@@ -929,7 +1192,9 @@ public final class FireSpells {
         }
         for (LivingEntity done : due) {
             Cinder c = CINDERS.remove(done);
+            SpellKit.drop(c.bud);
             Vec3 at = c.last;
+            fireLotus(c.level, at, c.radius);
             for (LivingEntity m : Perks.nearestMonsters(c.owner, null, at, c.radius, 16)) {
                 Spells.hit(c.owner, m, c.dmg, Spell.CINDERSEED, c.cast);
                 if (m.isAlive()) m.igniteForSeconds(c.smolder ? 6 : 3);
@@ -945,6 +1210,7 @@ public final class FireSpells {
                 if (c.chain.contains(n) || CINDERS.containsKey(n) || !n.isAlive()) continue;
                 plant(new Cinder(c), n);
                 SpellKit.line(c.level, at, SpellKit.chest(n), ParticleTypes.FLAME, .4);
+                flyingSeed(c.level, at, n);
                 planted++;
             }
         }

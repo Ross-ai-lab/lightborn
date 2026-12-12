@@ -338,7 +338,7 @@ public final class FrostSpells {
             lock = perk(owner, Spell.FROST_BOMB, "Crystal Lock");
             scatter = perk(owner, Spell.FROST_BOMB, "Shatter Ring");
             aftershock = perk(owner, Spell.FROST_BOMB, "Ice Aftershock");
-            core = effectItem(level, at.add(0, -.5, 0), Items.PACKED_ICE, "frost_bomb_crystal");
+            core = effectItem(level, at, Items.PACKED_ICE, "frost_bomb_spire");
         }
     }
 
@@ -361,10 +361,15 @@ public final class FrostSpells {
             b.age++;
             Vec3 heart = b.at.add(0, .48, 0);
             if (b.core != null) {
+                // A cluster of ice spires grows out of the ground over half a second, swells at each pulse and
+                // shivers harder as the burst nears (2026-12-12, visuals first: the old crystal hid behind monsters).
                 double lift = Math.min(1, b.age / 11.0);
-                b.core.setPos(b.at.x, b.at.y - .5 + lift * .98, b.at.z);
-                float scale = .35f + (float) lift * .46f;
-                poseItem(b.core, new Quaternionf().rotateY(b.age * .12f), scale, scale, scale);
+                int sincePulse = b.age % (FROST_BOMB_TICKS / 4);
+                float swell = sincePulse < 4 ? .25f * (4 - sincePulse) / 4f : 0;
+                float shiver = b.age > FROST_BOMB_TICKS - 20 ? (float) Math.sin(b.age * 2.7) * .06f : 0;
+                float width = (float) (.4 + lift * 1.9) + swell, height = (float) (.4 + lift * 2.8) + swell;
+                poseFromBase(
+                        b.core, new Quaternionf().rotateY(b.age * .02f + shiver).rotateX(shiver), width, height, 2);
             }
             if (b.age % 3 == 1) StoryGlow.near(b.level, heart, 15, 6);
             b.level.sendParticles(ParticleTypes.SNOWFLAKE, heart.x, heart.y, heart.z, 3, .28, .15, .28, .035);
@@ -375,12 +380,36 @@ public final class FrostSpells {
             drop(b.core);
             it.remove();
             frostBombPulse(b, 1, true);
+            frostBombNeedles(b);
             if (b.aftershock)
                 Scheduler.later(20, () -> {
                     if (b.owner.isAlive()
                             && b.owner.level() == b.level
                             && b.level.hasChunkAt(BlockPos.containing(b.at))) frostBombPulse(b, .5, false);
                 });
+        }
+    }
+
+    /** The burst: twelve ice needles blast out of the spire in every direction, spinning, and break off. */
+    private static void frostBombNeedles(FrostBomb b) {
+        var rng = b.level.getRandom();
+        Vec3 heart = b.at.add(0, 1.2, 0);
+        for (int i = 0; i < 12; i++) {
+            double a = i * Math.PI / 6 + rng.nextDouble() * .4, up = .15 + rng.nextDouble() * .55;
+            Vec3 dir = new Vec3(Math.cos(a), up, Math.sin(a)).normalize();
+            var needle = effectItem(b.level, heart, Items.PACKED_ICE, "frost_bomb_needle");
+            if (needle == null) continue;
+            double reach = b.radius * (1.1 + rng.nextDouble() * .5);
+            for (int t = 0; t <= 8; t++) {
+                int tick = t;
+                Scheduler.later(tick, () -> {
+                    if (needle.isRemoved()) return;
+                    double k = 1 - Math.pow(1 - tick / 8.0, 2);
+                    Vec3 at = heart.add(dir.scale(reach * k)).add(0, -tick * tick * .012, 0);
+                    span(needle, at, at.add(dir.scale(1.6)), 1.1f, tick * .6f);
+                });
+            }
+            dropLater(needle, 10);
         }
     }
 

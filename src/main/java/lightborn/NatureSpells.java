@@ -49,6 +49,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -1618,7 +1619,7 @@ public final class NatureSpells {
         final CastContext.Cast cast = CastContext.elemental();
         final ServerPlayer owner;
         final ServerLevel level;
-        final Display.BlockDisplay stone;
+        final Display.ItemDisplay stone;
         /** Quake: the landing slows every monster round it. */
         boolean quake;
 
@@ -1630,7 +1631,7 @@ public final class NatureSpells {
 
         Boulder(
                 ServerPlayer owner,
-                Display.BlockDisplay stone,
+                Display.ItemDisplay stone,
                 Vec3 pos,
                 Vec3 vel,
                 double dmg,
@@ -1655,15 +1656,15 @@ public final class NatureSpells {
 
     /** A boulder thrown along your aim that falls in an arc and smashes what is round where it lands. */
     static boolean boulder(ServerLevel level, ServerPlayer p, double dmg) {
-        var d = EntityTypes.BLOCK_DISPLAY.create(level, EntitySpawnReason.MOB_SUMMONED);
-        if (d == null) return false;
-        d.setBlockState(Blocks.COBBLESTONE.defaultBlockState());
-        SpellKit.centred(d, BOULDER_SIZE, new Quaternionf(), 0);
         Vec3 look = p.getLookAngle();
         Vec3 from = p.getEyePosition().add(look.scale(1.6)).add(0, -.3, 0);
+        // A craggy rock of its own (2026-12-12, visuals first: it was a cobblestone cube), unseen until 3 blocks out.
+        var d = SpellKit.effectItem(level, from, Items.COBBLESTONE, "boulder_rock");
+        if (d == null) return false;
+        SpellKit.poseItem(d, new Quaternionf(), 0, 0, 0);
         var made = new Boulder(
                 p,
-                SpellKit.track(level, d, from),
+                d,
                 from,
                 look.scale(BOULDER_SPEED * (perk(p, Spell.BOULDER, "Long Throw") ? 1.5 : 1))
                         .add(0, BOULDER_UP, 0),
@@ -1724,7 +1725,8 @@ public final class NatureSpells {
             b.pos = next;
             b.vel = b.vel.add(0, -BOULDER_GRAVITY, 0).scale(.99);
             b.spin += .35f;
-            SpellKit.centred(b.stone, BOULDER_SIZE, new Quaternionf().rotateXYZ(b.spin, b.spin * .6f, 0), 1);
+            float rock = b.pos.distanceTo(b.owner.getEyePosition()) < 3 ? 0 : BOULDER_SIZE * 2.2f;
+            SpellKit.poseItem(b.stone, new Quaternionf().rotateXYZ(b.spin, b.spin * .6f, 0), rock, rock, rock);
             b.stone.setPos(b.pos.x, b.pos.y, b.pos.z);
             StoryGlow.projectile(b.level, b.pos, ++b.age);
             if (b.life % 2 == 0)
@@ -1741,7 +1743,45 @@ public final class NatureSpells {
         }
     }
 
+    /**
+     * Where the boulder lands the ground breaks: nine slabs of rock heave up round the impact, tilted outward, and sink
+     * back over a second and a half; four chunks of the boulder bounce away.
+     */
+    private static void craterSlabs(ServerLevel level, Vec3 at, double radius) {
+        var rng = level.getRandom();
+        Vec3 ground = new Vec3(at.x, Math.floor(at.y + .01), at.z);
+        for (int i = 0; i < 9; i++) {
+            double a = i * Math.PI * 2 / 9 + rng.nextDouble() * .3, r = radius * (.45 + rng.nextDouble() * .35);
+            Vec3 foot = ground.add(Math.cos(a) * r, -.4, Math.sin(a) * r);
+            var slab = SpellKit.effectItem(level, foot, Items.COBBLESTONE, "boulder_slab");
+            if (slab == null) continue;
+            float tall = 1.4f + rng.nextFloat() * 1.2f, wide = 1.3f + rng.nextFloat() * .6f;
+            var tilt = new Quaternionf().rotationY((float) (-a + Math.PI / 2)).rotateX(.45f + rng.nextFloat() * .3f);
+            SpellKit.poseFromBase(slab, tilt, wide * .5f, .2f, 1);
+            Scheduler.later(1, () -> SpellKit.poseFromBase(slab, tilt, wide, tall, 3));
+            Scheduler.later(24, () -> SpellKit.poseFromBase(slab, tilt, wide, .05f, 8));
+            SpellKit.dropLater(slab, 33);
+        }
+        for (int i = 0; i < 4; i++) {
+            Vec3 dir = new Vec3(rng.nextDouble() - .5, .9 + rng.nextDouble() * .6, rng.nextDouble() - .5).normalize();
+            var chunk = SpellKit.effectItem(level, ground.add(0, .6, 0), Items.COBBLESTONE, "boulder_rock");
+            if (chunk == null) continue;
+            for (int t = 0; t <= 12; t++) {
+                int tick = t;
+                Scheduler.later(tick, () -> {
+                    if (chunk.isRemoved()) return;
+                    Vec3 p = ground.add(0, .6, 0).add(dir.scale(tick * .35)).add(0, -tick * tick * .035, 0);
+                    chunk.setPos(p.x, Math.max(ground.y + .2, p.y), p.z);
+                    SpellKit.poseItem(
+                            chunk, new Quaternionf().rotationXYZ(tick * .5f, tick * .3f, 0), .55f, .55f, .55f);
+                });
+            }
+            SpellKit.dropLater(chunk, 13);
+        }
+    }
+
     private static void smash(Boulder b, Vec3 at, double dmg, double radius) {
+        craterSlabs(b.level, at, radius);
         StoryGlow.near(b.level, at.add(0, .5, 0), 13, 6);
         b.level.sendParticles(
                 new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COBBLESTONE.defaultBlockState()),

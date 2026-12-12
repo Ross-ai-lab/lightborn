@@ -338,6 +338,7 @@ final class SelfTestSpells {
                 Spell.EMBER_FUSILLADE,
                 Spell.POOR_MANS_ROSE,
                 Spell.CINDERSEED,
+                Spell.PHOENIX_DIVE,
                 Spell.SUNBEAM,
                 Spell.LIGHTBRAND,
                 Spell.BLAZE_FORM);
@@ -536,6 +537,7 @@ final class SelfTestSpells {
             {70, 400}, // Worldroot
             {60, 300}, // Rimewyrm (2026-12-11)
             {55, 260}, // Astral Sigil (2026-12-11)
+            {50, 240}, // Phoenix Dive (2026-12-12)
             {0, 0} // 100-Type Guanyin Bodhisattva
         };
         boolean balance = Math.abs(Balance.MANA_REGEN_SHARE - .04) < 1e-9; // owner, 2026-11-30: 4% of Max Mana a second

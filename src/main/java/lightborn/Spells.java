@@ -404,6 +404,7 @@ public final class Spells {
                 case BONESTORM -> ChaosSpells.boneDisplay(level, pos, vel.normalize());
                 case FROSTBOLT -> FrostSpells.frostboltDisplay(level, pos);
                 case EMBER_FUSILLADE -> FireSpells.emberDisplay(level, pos, .42f);
+                case ARCANE_BOLT -> ArcaneSpells.dartDisplay(level, pos);
                 default -> null;
             };
             this.cast = switch (spell) {
@@ -508,6 +509,7 @@ public final class Spells {
                 pr.pos = next;
             }
             if (pr.model != null) pr.model.setPos(pr.pos.x, pr.pos.y, pr.pos.z);
+            if (pr.spell == Spell.ARCANE_BOLT) ArcaneSpells.dartFly(pr);
         }
     }
 
@@ -608,6 +610,7 @@ public final class Spells {
                 struck.igniteForSeconds(burn);
             }
         } else if (pr.spell == Spell.ARCANE_BOLT) {
+            ArcaneSpells.runeBurst(level, pr, at);
             ParticleOptions burst = new DustParticleOptions(0xD4B8FF, 1.5f);
             level.sendParticles(burst, at.x, at.y, at.z, 14, 0.25, 0.25, 0.25, 0.05);
             level.sendParticles(ParticleTypes.WITCH, at.x, at.y, at.z, 6, 0.2, 0.2, 0.2, 0.05);

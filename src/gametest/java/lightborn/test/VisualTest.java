@@ -161,6 +161,7 @@ public class VisualTest implements FabricClientGameTest {
             "five_new_tomes",
             "new_spells",
             "spell_audit",
+            "timeline",
             "frostbolt_fusillade",
             "poor_mans_rose",
             "guanyin",
@@ -1805,7 +1806,14 @@ public class VisualTest implements FabricClientGameTest {
                         new Shot(Spell.DAWNBREAK, "dawnbreak", 10f, 33, 3, 4),
                         new Shot(Spell.SIPHON, "siphon", 4f, 14, 3, 8),
                         new Shot(Spell.CHAIN_LIGHTNING, "chain_lightning", 4f, 3, 3, 7),
-                        new Shot(Spell.LIGHTBRAND, "lightbrand", 4f, 4, 1, 2.8))) {
+                        new Shot(Spell.LIGHTBRAND, "lightbrand", 4f, 4, 1, 2.8),
+                        new Shot(Spell.ARCANE_BOLT, "arcane_bolt_a", 4f, 3, 3, 14),
+                        new Shot(Spell.ARCANE_BOLT, "arcane_bolt_b", 4f, 4, 3, 14),
+                        new Shot(Spell.ARCANE_BOLT, "arcane_bolt_hit", 4f, 10, 3, 9),
+                        new Shot(Spell.SPARK, "spark", 8f, 14, 3, 10),
+                        new Shot(Spell.PHOENIX_DIVE, "phoenix_rise", -70f, 12, 3, 14),
+                        new Shot(Spell.PHOENIX_DIVE, "phoenix_dive", -30f, 20, 3, 14),
+                        new Shot(Spell.PHOENIX_DIVE, "phoenix_burst", 4f, 31, 3, 12))) {
                     fresh(ctx, sp, 18000, true);
                     // No natural night spawns: one became a wild boss (the Weaver) mid-scene and webbed later frames.
                     sp.getServer().runOnServer(server -> {
@@ -1845,6 +1853,63 @@ public class VisualTest implements FabricClientGameTest {
                         mc.gui.toastManager().clear();
                     });
                     ctx.takeScreenshot("lightborn_new_" + s.file());
+                }
+            }
+
+            // Spells one early frame cannot judge (2026-12-12): delayed, held and dashing spells at several moments,
+            // and the forms from a third-person camera, since a form changes the caster's own body. -Shots timeline.
+            if (scene("timeline")) {
+                record Moment(Spell spell, String file, float pitch, int ticks, boolean third) {}
+                var moments = new java.util.ArrayList<Moment>();
+                for (int t : new int[] {24, 120}) moments.add(new Moment(Spell.SUNBEAM, "sunbeam_" + t, 4f, t, false));
+                for (int t : new int[] {14, 62, 84})
+                    moments.add(new Moment(Spell.FROST_BOMB, "frost_bomb_" + t, 8f, t, false));
+                for (int t : new int[] {6, 16, 30})
+                    moments.add(new Moment(Spell.EMBER_FUSILLADE, "ember_fusillade_" + t, 4f, t, false));
+                for (int t : new int[] {12, 56, 64})
+                    moments.add(new Moment(Spell.CINDERSEED, "cinderseed_" + t, 3f, t, false));
+                for (int t : new int[] {5, 14, 22})
+                    moments.add(new Moment(Spell.BOULDER, "boulder_" + t, 2f, t, false));
+                for (int t : new int[] {4, 10})
+                    moments.add(new Moment(Spell.COMET_DASH, "comet_dash_" + t, 4f, t, true));
+                for (Spell form : List.of(
+                        Spell.WOLF_FORM, Spell.BEAR_FORM, Spell.SPIDER_FORM, Spell.BLAZE_FORM, Spell.WARDEN_FORM))
+                    moments.add(new Moment(form, form.name().toLowerCase(java.util.Locale.ROOT), 10f, 20, true));
+                for (var m : moments) {
+                    fresh(ctx, sp, 18000, true);
+                    sp.getServer().runOnServer(server -> {
+                        lightborn.SpellSchools.clear();
+                        var level = server.overworld();
+                        level.getGameRules().set(GameRules.SPAWN_MOBS, false, server);
+                        var strays = new java.util.ArrayList<net.minecraft.world.entity.Entity>();
+                        for (var e : level.getAllEntities())
+                            if (e instanceof net.minecraft.world.entity.monster.Enemy && e instanceof Mob)
+                                strays.add(e);
+                        strays.forEach(net.minecraft.world.entity.Entity::discard);
+                    });
+                    lineUp(
+                            sp,
+                            java.util.Collections.<EntityType<? extends Mob>>nCopies(3, EntityTypes.HUSK),
+                            (i, pl) -> pl.position().add(9 + (i % 2) * 1.5, 0, (i - 1) * 2));
+                    ctx.getInput().lookAt(-90f, m.pitch());
+                    if (m.third()) ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+                    ctx.waitTicks(4);
+                    if (m.spell() == Spell.SUNBEAM)
+                        // Held: the tome recasts every fifth of a second, so the stream grows as it pours.
+                        for (int k = 0; k < m.ticks(); k += 4) {
+                            castGreater(sp, m.spell());
+                            ctx.waitTicks(4);
+                        }
+                    else {
+                        castGreater(sp, m.spell());
+                        ctx.waitTicks(m.ticks());
+                    }
+                    ctx.runOnClient(mc -> {
+                        mc.gui.hud.getChat().clearMessages(false);
+                        mc.gui.toastManager().clear();
+                    });
+                    ctx.takeScreenshot("lightborn_time_" + m.file());
+                    ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
                 }
             }
 

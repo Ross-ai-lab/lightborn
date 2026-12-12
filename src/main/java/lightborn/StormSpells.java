@@ -97,6 +97,7 @@ public final class StormSpells {
         ORBS.clear();
         STORM_ORBS.values().forEach(StormOrb::clear);
         STORM_ORBS.clear();
+        SPARKS.forEach(s -> drop(s.orb));
         SPARKS.clear();
         GALES.clear();
         TEMPESTS.clear();
@@ -264,6 +265,9 @@ public final class StormSpells {
             boolean aftershock) {}
 
     private static final class FlyingSpark {
+        /** Spark's own shape (2026-12-12; it was a dust line): a tumbling ball of electric yellow. */
+        Display.ItemDisplay orb;
+
         final SparkVolley volley;
         final double phase;
         final Set<LivingEntity> struck = new HashSet<>();
@@ -307,7 +311,33 @@ public final class StormSpells {
     }
 
     static void tickSparks() {
-        SPARKS.removeIf(shot -> !advanceSpark(shot));
+        SPARKS.removeIf(shot -> {
+            if (advanceSpark(shot)) {
+                sparkOrb(shot);
+                return false;
+            }
+            drop(shot.orb);
+            return true;
+        });
+    }
+
+    /** Each spark's orb: hidden within 3 blocks of the caster's eyes, then tumbling and flickering as it flies. */
+    private static void sparkOrb(FlyingSpark shot) {
+        var v = shot.volley;
+        if (shot.orb == null) {
+            shot.orb = effectItem(v.level, shot.at, Items.GLOWSTONE_DUST, "spark_orb");
+            if (shot.orb == null) return;
+            poseItem(shot.orb, new Quaternionf(), 0, 0, 0);
+        }
+        shot.orb.setPos(shot.at.x, shot.at.y + .1, shot.at.z);
+        boolean near = shot.at.distanceTo(v.owner.getEyePosition()) < 3;
+        float size = near ? 0 : (float) (.75 + .15 * Math.sin(shot.age * 2.1 + shot.phase));
+        poseItem(
+                shot.orb,
+                new Quaternionf().rotationXYZ(shot.age * .5f, shot.age * .37f + (float) shot.phase, shot.age * .23f),
+                size,
+                size,
+                size);
     }
 
     private static boolean advanceSpark(FlyingSpark shot) {

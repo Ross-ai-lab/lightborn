@@ -204,6 +204,7 @@ final class SpellBalance {
         // The refill (2026-12-11)
         p(Spell.RIMEWYRM, Aim.LOOK, 24, 0, "an ice serpent hits what it passes, then coils and bursts");
         p(Spell.ASTRAL_SIGIL, Aim.LOOK, 24, 0, "binds a circle 1 s, then a pillar strikes five times");
+        p(Spell.PHOENIX_DIVE, Aim.LOOK, 24, 0, "a phoenix dives along the look line, searing, then bursts");
         // Chaos (owner, 2026-12-11)
     }
 

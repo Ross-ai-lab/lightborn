@@ -16,7 +16,8 @@ final class SelfTestTenthShelf {
     private SelfTestTenthShelf() {}
 
     static void run() {
-        // Owner, 2026-12-11: "all schools should have 10 spells", counted by the element a spell's damage belongs to.
+        // Owner, 2026-12-11: "all schools should have 10 spells", counted by the element a spell's damage belongs to;
+        // later the same day schools may grow past ten ("lift freely"), so ten is the floor, not the size.
         var counts = new java.util.EnumMap<SpellSchools.School, Integer>(SpellSchools.School.class);
         for (Spell s : Spell.values()) counts.merge(SpellSchools.damageElement(s), 1, Integer::sum);
         var off = new java.util.ArrayList<String>();
@@ -26,8 +27,8 @@ final class SelfTestTenthShelf {
                 SpellSchools.School.STORM,
                 SpellSchools.School.NATURE,
                 SpellSchools.School.ARCANE))
-            if (counts.getOrDefault(school, 0) != 10) off.add(school + "=" + counts.get(school));
-        check("elements_and_arcane_hold_ten_spells_each", off.isEmpty(), off);
+            if (counts.getOrDefault(school, 0) < 10) off.add(school + "=" + counts.get(school));
+        check("elements_and_arcane_hold_at_least_ten_spells_each", off.isEmpty(), off);
         var crit = caster.getAttribute(ModAttributes.SPELL_CRIT);
         var noCrit = ModItems.id("selftest_tenth_shelf_no_crit");
         crit.addOrReplacePermanentModifier(new AttributeModifier(noCrit, -1, AttributeModifier.Operation.ADD_VALUE));

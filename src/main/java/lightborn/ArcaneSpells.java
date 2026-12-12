@@ -144,6 +144,48 @@ public final class ArcaneSpells {
         return true;
     }
 
+    /**
+     * Arcane Bolt's own shapes (2026-12-12, visuals first: it was a violet dust line): a faceted violet crystal dart
+     * (`arcane_dart`) spinning about its flight line, hidden within 3 blocks of the caster's eyes; where it strikes,
+     * a rune circle (`arcane_glyph`) flashes open facing the way it flew and fades.
+     */
+    /** Spawned at zero size: an unposed model draws full size at the caster's face for its first tick. */
+    static Display.ItemDisplay dartDisplay(ServerLevel level, Vec3 at) {
+        var d = SpellKit.effectItem(level, at, net.minecraft.world.item.Items.AMETHYST_SHARD, "arcane_dart");
+        if (d != null) {
+            d.setBrightnessOverride(new net.minecraft.util.Brightness(15, 15));
+            SpellKit.poseItem(d, new org.joml.Quaternionf(), 0, 0, 0);
+        }
+        return d;
+    }
+
+    static void dartFly(Spells.Projectile pr) {
+        if (pr.model == null) return;
+        Vec3 dir = pr.vel.normalize();
+        boolean near = pr.pos.distanceTo(pr.owner.getEyePosition()) < 3;
+        SpellKit.span(pr.model, pr.pos, pr.pos.add(dir.scale(near ? .01 : 3.2)), near ? 0 : 2.2f, pr.age * .7f);
+    }
+
+    static void runeBurst(ServerLevel level, Spells.Projectile pr, Vec3 at) {
+        if (at.distanceTo(pr.owner.getEyePosition()) < 3) return;
+        var glyph = SpellKit.effectItem(level, at, net.minecraft.world.item.Items.AMETHYST_SHARD, "arcane_glyph");
+        if (glyph == null) return;
+        glyph.setBrightnessOverride(new net.minecraft.util.Brightness(15, 15));
+        Vec3 d = pr.vel.normalize();
+        float yaw = (float) Math.atan2(-d.x, -d.z), pitch = (float) Math.asin(d.y);
+        float roll = level.getRandom().nextFloat() * 6.28f;
+        SpellKit.poseItem(glyph, new org.joml.Quaternionf().rotationYXZ(yaw, pitch, roll), .4f, .4f, .02f);
+        Scheduler.later(
+                1,
+                () -> SpellKit.poseItem(
+                        glyph, new org.joml.Quaternionf().rotationYXZ(yaw, pitch, roll + .6f), 4f, 4f, .02f));
+        Scheduler.later(
+                6,
+                () -> SpellKit.poseItem(
+                        glyph, new org.joml.Quaternionf().rotationYXZ(yaw, pitch, roll + 1.4f), 5f, 5f, .02f));
+        SpellKit.dropLater(glyph, 10);
+    }
+
     private static boolean sixthArcaneCast() {
         var cast = CastContext.current();
         if (cast == null || cast.replay() || cast.tome().isEmpty()) return false;

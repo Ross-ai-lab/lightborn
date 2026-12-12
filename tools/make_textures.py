@@ -60,9 +60,41 @@ def gradient_map(img, ramp, handle=None, keep_handle=False):
     return out
 
 
+def bleed(img):
+    """Gives every fully clear pixel the colour of its nearest visible neighbours, keeping it clear. Mipmaps blend a
+    texture with its clear pixels at a distance, and clear black turned thin gold feathers olive and white slashes
+    grey from a few blocks away."""
+    w, h = img.size
+    px = list(img.getdata())
+    if all(p[3] for p in px) or not any(p[3] for p in px):
+        return img
+    known = [p[3] > 0 for p in px]
+    rgb = [p[:3] for p in px]
+    for _ in range(max(w, h)):
+        changed = []
+        for i in range(w * h):
+            if known[i]:
+                continue
+            x, y = i % w, i // w
+            near = [rgb[j] for j in (i - 1 if x else -1, i + 1 if x < w - 1 else -1, i - w if y else -1,
+                                     i + w if y < h - 1 else -1) if j >= 0 and known[j]]
+            if near:
+                changed.append((i, tuple(sum(c[k] for c in near) // len(near) for k in range(3))))
+        if not changed:
+            break
+        for i, c in changed:
+            rgb[i] = c
+            known[i] = True
+    out = Image.new("RGBA", (w, h))
+    out.putdata([rgb[i] + (px[i][3],) for i in range(w * h)])
+    return out
+
+
 def save(img, rel):
     path = ASSETS / rel
     path.parent.mkdir(parents=True, exist_ok=True)
+    if rel.startswith("textures/item/") and img.mode == "RGBA":
+        img = bleed(img)
     img.save(path)
 
 
@@ -499,6 +531,7 @@ TOMES = {
     "overflow": ((30, 30, 80), (120, 140, 255), (230, 235, 255), ['o.o.o', '.###.', 'o#o#o', '.###.', 'o.o.o']),
     "rimewyrm": ((20, 44, 70), (120, 205, 240), (240, 252, 255), ['.##..', '#..#.', '...#.', '..#..', '.#..#']),
     "astral_sigil": ((40, 20, 70), (190, 130, 255), (250, 235, 255), ['.###.', '#.#.#', '##o##', '#.#.#', '.###.']),
+    "phoenix_dive": ((80, 22, 10), (250, 120, 30), (255, 230, 120), ['#...#', '##o##', '.###.', '..#..', '.#.#.']),
     "ember_fusillade": ((82, 28, 35), (246, 110, 53), (255, 226, 141), ["..o..", ".#.#.", "o...o", ".#.#.", "....."]),
     "spark": ((35, 38, 85), (121, 154, 246), (220, 236, 255), [".#..#", "..#..", "#.o##", "...#.", ".#..#"]),
     "flame_wall": ((75, 32, 22), (255, 142, 61), (255, 223, 117), [".#.#.", "#####", "#o#o#", "#####", ".###."]),
@@ -1941,6 +1974,156 @@ def refill_models():
             slash.putpixel((x, y), (255, 255 if hot else int(200 + 50 * k), 235 if hot else int(90 + 100 * k), alpha))
     save(slash, "textures/item/brand_slash.png")
     item_model("brand_slash", "minecraft:item/generated")
+
+    # Arcane Bolt: a faceted violet crystal dart (a white-violet core in a violet shell turned 45 degrees), and a rune
+    # circle: two rings with six angular runes between them.
+    amethyst = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            k = ((x * 3 + y * 7) % 5) * 8
+            amethyst.putpixel((x, y), (int(150 + k), int(90 + k), 255, 215))
+    save(amethyst, "textures/item/arcane_shell.png")
+    glow = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            glow.putpixel((x, y), (240, 225, 255, 255))
+    save(glow, "textures/item/arcane_core.png")
+    model("arcane_dart", {"core": "lightborn:item/arcane_core", "sheath": "lightborn:item/arcane_shell"}, [
+        ([6.8, 1, 6.8], [9.2, 15, 9.2], "core"),
+        ([5, 3.5, 5], [11, 12.5, 11], "sheath", tilt(8, 8, 8, 45, "y")),
+        ([6.4, 0, 6.4], [9.6, 16, 9.6], "sheath", tilt(8, 8, 8, 45, "y"))])
+    rune = Image.new("RGBA", (96, 96))
+    for y in range(96):
+        for x in range(96):
+            dx, dy = (x - 47.5) / 46, (y - 47.5) / 46
+            r, a = math.hypot(dx, dy), math.atan2(dy, dx)
+            seg = (a + math.pi) / (math.pi / 3)
+            local = seg - math.floor(seg)
+            g = 0
+            if abs(r - .92) < .065 or abs(r - .6) < .055:
+                g = 1
+            elif .64 < r < .88 and (abs(local - .5) < .09 or abs((r - .64) / .24 - local) < .1):
+                g = .95
+            elif r < .17:
+                g = .9
+            elif r < .98:
+                g = .28 if r > .6 else .16
+            if g:
+                rune.putpixel((x, y), (int(150 + 90 * g), int(80 + 120 * g), 255, int(255 * g)))
+    save(rune, "textures/item/arcane_glyph.png")
+    item_model("arcane_glyph", "minecraft:item/generated")
+
+    # Spark: a ball of electric yellow, a spiky star of light round a white-hot core.
+    volt = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            k = ((x * 7 + y * 3) % 6) * 6
+            volt.putpixel((x, y), (255, int(225 + k), int(70 + k * 2), 200))
+    save(volt, "textures/item/spark_volt.png")
+    spikes = [([6, 6, 6], [10, 10, 10], "core")]
+    for axis in ("x", "z"):
+        for angle in (45, -45):
+            spikes.append(([7.2, 1, 7.2], [8.8, 15, 8.8], "sheath", tilt(8, 8, 8, angle, axis)))
+    spikes += [([7.2, 1, 7.2], [8.8, 15, 8.8], "sheath"), ([1, 7.2, 7.2], [15, 8.8, 8.8], "sheath"),
+               ([7.2, 7.2, 1], [8.8, 8.8, 15], "sheath")]
+    model("spark_orb", {"core": "lightborn:item/bolt_white", "sheath": "lightborn:item/spark_volt"}, spikes)
+
+    # Frost Bomb: a cluster of ice spires round a tall blue one, glowing tips; and the needles it bursts into.
+    frost = {"ice": "minecraft:block/packed_ice", "deep": "minecraft:block/blue_ice",
+             "eye": "minecraft:block/light_blue_concrete"}
+    model("frost_bomb_spire", frost, [
+        ([6.5, 0, 6.5], [9.5, 14, 9.5], "deep"), ([7.2, 14, 7.2], [8.8, 16, 8.8], "eye"),
+        ([3, 0, 6.5], [5.5, 9, 9], "ice", tilt(4.25, 0, 7.75, 22.5, "z")),
+        ([10.5, 0, 7], [13, 8, 9.5], "ice", tilt(11.75, 0, 8.25, -22.5, "z")),
+        ([7, 0, 2.5], [9.5, 10, 5], "deep", tilt(8.25, 0, 3.75, -22.5, "x")),
+        ([6.5, 0, 11], [9, 7, 13.5], "ice", tilt(7.75, 0, 12.25, 22.5, "x")),
+        ([3.6, 9, 7.2], [4.9, 10.5, 8.5], "eye", tilt(4.25, 0, 7.75, 22.5, "z")),
+        ([11.1, 8, 7.6], [12.4, 9.5, 8.9], "eye", tilt(11.75, 0, 8.25, -22.5, "z")),
+        ([7.6, 10, 3.1], [8.9, 11.5, 4.4], "eye", tilt(8.25, 0, 3.75, -22.5, "x"))])
+    model("frost_bomb_needle", frost, [
+        ([7, 0, 7], [9, 12, 9], "deep"), ([7.4, 12, 7.4], [8.6, 16, 8.6], "eye"),
+        ([6.5, 2, 6.5], [9.5, 6, 9.5], "ice", tilt(8, 4, 8, 45, "y"))])
+
+    # Boulder: a craggy rock of stone, cobble and mossy cobble lumps; and a heaved slab of broken ground.
+    rock = {"stone": "minecraft:block/stone", "cobble": "minecraft:block/cobblestone",
+            "moss": "minecraft:block/mossy_cobblestone", "dark": "minecraft:block/andesite"}
+    model("boulder_rock", rock, [
+        ([3, 3, 3], [13, 13, 13], "stone"), ([2, 5, 4], [6, 11, 12], "cobble"), ([10, 4, 5], [14, 12, 11], "dark"),
+        ([5, 11, 4], [12, 15, 11], "moss"), ([4, 1, 5], [11, 4, 12], "cobble"), ([6, 5, 1], [11, 11, 4], "dark"),
+        ([5, 4, 12], [10, 10, 15], "moss"), ([4, 8, 4], [9, 12, 9], "stone", tilt(6.5, 10, 6.5, 22.5, "y"))])
+    model("boulder_slab", {"top": "minecraft:block/grass_block_top", "dirt": "minecraft:block/dirt",
+                            "stone": "minecraft:block/stone"}, [
+        ([1, 0, 4], [15, 13, 12], "stone"), ([0, 13, 3], [16, 16, 13], "dirt"), ([2, 3, 3], [14, 10, 13], "dirt")])
+
+    # Cinderseed: a burning bud (magma husk, glowing shroomlight heart, closed flame sepals) and a fire petal.
+    cinder = {"husk": "minecraft:block/magma", "eye": "minecraft:block/shroomlight",
+              "flame": "minecraft:block/orange_concrete", "tip": "minecraft:block/yellow_concrete"}
+    model("cinder_bud", cinder, [
+        ([5, 3, 5], [11, 10, 11], "husk"), ([6, 10, 6], [10, 13, 10], "eye"),
+        ([4, 6, 7], [6, 14, 9], "flame", tilt(5, 6, 8, 22.5, "z")), ([10, 6, 7], [12, 14, 9], "flame", tilt(11, 6, 8, -22.5, "z")),
+        ([7, 6, 4], [9, 14, 6], "flame", tilt(8, 6, 5, -22.5, "x")), ([7, 6, 10], [9, 14, 12], "flame", tilt(8, 6, 11, 22.5, "x")),
+        ([7, 13, 7], [9, 16, 9], "tip"), ([7, 0, 7], [9, 3, 9], "husk")])
+    model("cinder_petal", {"flame": "minecraft:block/orange_concrete", "eye": "minecraft:block/shroomlight",
+                            "tip": "minecraft:block/yellow_concrete"}, [
+        ([5, 0, 7.5], [11, 9, 8.5], "flame"), ([6, 9, 7.5], [10, 13, 8.5], "tip"), ([7, 13, 7.5], [9, 16, 8.5], "tip"),
+        ([6.5, 1, 7], [9.5, 8, 9], "eye")])
+
+    # Phoenix Dive: a flame wing (root at the bottom, feathered tip at the top, gold to orange to red), a tail of
+    # flame streamers, a fire-feather burst ring, and the body (shroomlight heart in orange plumage, gold beak).
+    wing = Image.new("RGBA", (64, 64))
+    for y in range(64):
+        for x in range(64):
+            v = 1 - y / 63  # 0 at the root (bottom), 1 at the tip (top)
+            half = 30 * (1 - v) ** .6 * (.35 + .65 * math.sin(math.pi * min(1, v * 1.15 + .05)))
+            lead = 32 - half * .35
+            if not lead - half * .65 < x < lead + half:
+                continue
+            feather = math.sin((x - lead) * .45 + v * 9)
+            if v > .62 and feather < -.6:
+                continue
+            stops = [(0, (255, 252, 215)), (.3, (255, 215, 70)), (.6, (255, 140, 25)), (1, (235, 55, 20))]
+            for (v0, c0), (v1, c1) in zip(stops, stops[1:]):
+                if v0 <= v <= v1:
+                    f = (v - v0) / (v1 - v0)
+                    col = tuple(int(c0[i] + (c1[i] - c0[i]) * f) for i in range(3))
+            edge = abs(x - lead) / max(1, half)
+            if edge > .85:
+                col = tuple(min(255, int(c * 1.08)) for c in col)
+            wing.putpixel((x, y), col + (255 if v < .85 else 215,))
+    save(wing, "textures/item/phoenix_wing.png")
+    # A thin unshaded plate, not item/generated: a generated model is shaded by face direction, so a wing seen from
+    # below drew at half brightness, olive instead of gold.
+    model("phoenix_wing", {"core": "lightborn:item/phoenix_wing"}, [([0, 0, 7.9], [16, 16, 8.1], "core")])
+    tailimg = Image.new("RGBA", (32, 64))
+    for y in range(64):
+        for x in range(32):
+            v = 1 - y / 63
+            for k, off in enumerate((-8, 0, 8)):
+                cx = 16 + off * (1 + v) + math.sin(v * 6 + k) * 3
+                if abs(x - cx) < 3.2 * (1 - v * .7):
+                    tailimg.putpixel((x, y), (255, int(235 - 170 * v), int(120 - 100 * v), int(255 * (1 - .3 * v))))
+    save(tailimg, "textures/item/phoenix_tail.png")
+    model("phoenix_tail", {"core": "lightborn:item/phoenix_tail"}, [([0, 0, 7.9], [16, 16, 8.1], "core")])
+    burst = Image.new("RGBA", (96, 96))
+    for y in range(96):
+        for x in range(96):
+            dx, dy = (x - 47.5) / 46, (y - 47.5) / 46
+            r, a = math.hypot(dx, dy), math.atan2(dy, dx)
+            plume = max(0, math.cos(a * 9)) ** 3
+            edge = .55 + .4 * plume
+            if r > edge or r < .3 - .1 * plume:
+                continue
+            k = (r - .3) / .7
+            burst.putpixel((x, y), (255, int(240 - 130 * k), int(130 - 110 * k), 255))
+    save(burst, "textures/item/phoenix_burst.png")
+    item_model("phoenix_burst", "minecraft:item/generated")
+    plumage = {"sheath": "minecraft:block/orange_concrete", "core": "minecraft:block/shroomlight",
+               "eye": "minecraft:block/gold_block", "tip": "minecraft:block/red_concrete"}
+    model("phoenix_body", plumage, [
+        ([6, 6, 3], [10, 10, 11], "sheath"), ([5.5, 7, 4.5], [10.5, 9.5, 9.5], "core"),
+        ([6.5, 8, 11], [9.5, 11, 14], "sheath"), ([7.3, 8.6, 14], [8.7, 9.6, 16], "eye"),
+        ([7.5, 11, 11.5], [8.5, 14, 12.5], "tip", tilt(8, 11, 12, -22.5, "x")),
+        ([7, 5, 1], [9, 8, 3], "tip")])
 
     beam = Image.new("RGBA", (16, 16))
     for y in range(16):

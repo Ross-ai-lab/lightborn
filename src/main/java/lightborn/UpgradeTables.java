@@ -36,6 +36,7 @@ final class UpgradeTables {
     static Map<Spell, List<List<Upgrade>>> build() {
         arcane();
         fire();
+        phoenix();
         storm();
         frost();
         nature();
@@ -501,6 +502,21 @@ final class UpgradeTables {
                 perk("Frozen Coil", "Its prey is held fast in the coil, and the burst holds every monster 3 s."),
                 perk("Twin Wyrms", "A second, smaller wyrm hunts the nearest other monster, half as strong."),
                 perk("Glacial Heart", "The burst gives you Resistance I for 5 seconds."));
+    }
+
+    /** Fire's eleventh spell (2026-12-12): the table sits apart so the Fire list above stays as it was. */
+    private static void phoenix() {
+        spell(
+                Spell.PHOENIX_DIVE,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                u("Wider Burst", "The burst reaches 30% farther.", AREA, 0.3),
+                u("Farther Reach", "Dives 30% farther away.", REACH, 0.3),
+                perk("Searing Wings", "Monsters its wings sweep past take twice as much."),
+                perk("Rebirth Flame", "The burst heals you 4 health."),
+                perk("Wildfire", "Everything the burst strikes burns 8 seconds instead of 4."),
+                perk("Ember Rain", "A second, half-strength burst follows a second later."));
     }
 
     // ---------------------------------------------------------------- Nature
