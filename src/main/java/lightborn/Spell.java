@@ -1172,11 +1172,23 @@ public enum Spell {
             "minecraft:fire_charge",
             50,
             240,
-            8.0, // 2026-12-12: a new Fire spell, first draft before the real-fight bench
+            10.8, // 2026-12-12: a new Fire spell; 8.0 benched 0.87, 9.6 benched 0.96 then 0.80 (dive hits vary)
             4,
             true,
             "A phoenix of fire bursts up beside you, wheels overhead and dives where you look (30 blocks), searing "
                     + "every monster its wings sweep past, then bursts into a ring of fire striking all within 4 blocks.",
+            Kind.ATTACK),
+    PETAL_TEMPEST(
+            "Petal Tempest",
+            "minecraft:pink_petals",
+            50,
+            260,
+            6.0, // 2026-12-12: a new Nature spell; first draft 3.0 benched 0.51
+            4,
+            true,
+            "A cyclone of blade petals spins up where you look (24 blocks), 4 blocks round, cutting every monster inside "
+                    + "twice a second for 3 seconds and slowing it; then the petals burst outward, striking all within "
+                    + "5 blocks for double.",
             Kind.ATTACK),
     GUANYIN(
             "100-Type Guanyin Bodhisattva",

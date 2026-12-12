@@ -86,7 +86,8 @@ public final class SpellSchools {
                     RENEWAL,
                     PURIFY,
                     SINKHOLE,
-                    WORLDROOT -> School.NATURE;
+                    WORLDROOT,
+                    PETAL_TEMPEST -> School.NATURE;
             case MENDING_LIGHT,
                     SUNBEAM,
                     WISPS,

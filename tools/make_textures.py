@@ -532,6 +532,7 @@ TOMES = {
     "rimewyrm": ((20, 44, 70), (120, 205, 240), (240, 252, 255), ['.##..', '#..#.', '...#.', '..#..', '.#..#']),
     "astral_sigil": ((40, 20, 70), (190, 130, 255), (250, 235, 255), ['.###.', '#.#.#', '##o##', '#.#.#', '.###.']),
     "phoenix_dive": ((80, 22, 10), (250, 120, 30), (255, 230, 120), ['#...#', '##o##', '.###.', '..#..', '.#.#.']),
+    "petal_tempest": ((70, 22, 50), (240, 130, 190), (255, 225, 240), ['.#.#.', '#o#o#', '.#o#.', '#o#o#', '.#.#.']),
     "ember_fusillade": ((82, 28, 35), (246, 110, 53), (255, 226, 141), ["..o..", ".#.#.", "o...o", ".#.#.", "....."]),
     "spark": ((35, 38, 85), (121, 154, 246), (220, 236, 255), [".#..#", "..#..", "#.o##", "...#.", ".#..#"]),
     "flame_wall": ((75, 32, 22), (255, 142, 61), (255, 223, 117), [".#.#.", "#####", "#o#o#", "#####", ".###."]),
@@ -2124,6 +2125,35 @@ def refill_models():
         ([6.5, 8, 11], [9.5, 11, 14], "sheath"), ([7.3, 8.6, 14], [8.7, 9.6, 16], "eye"),
         ([7.5, 11, 11.5], [8.5, 14, 12.5], "tip", tilt(8, 11, 12, -22.5, "x")),
         ([7, 5, 1], [9, 8, 3], "tip")])
+
+    # Petal Tempest: a blade petal (a pink teardrop, white edge, deep rose vein; a thin unshaded plate so it stays
+    # bright from every side it turns to) and a pink wind swirl for the ground.
+    petal = Image.new("RGBA", (32, 32))
+    for y in range(32):
+        for x in range(32):
+            v = y / 31
+            half = 13 * math.sin(math.pi * v) ** .8 * (1 - .45 * v)
+            if abs(x - 15.5) > half:
+                continue
+            edge = abs(x - 15.5) / max(.5, half)
+            col = (255, 245, 250) if edge > .82 else (165, 40, 95) if edge < .12 and .15 < v < .85 else (
+                250, int(150 + 60 * edge), int(195 + 30 * edge))
+            petal.putpixel((x, y), col + (255,))
+    save(petal, "textures/item/petal_blade.png")
+    model("petal_blade", {"core": "lightborn:item/petal_blade"}, [([2, 0, 7.9], [14, 16, 8.1], "core")])
+    swirl = Image.new("RGBA", (96, 96))
+    for y in range(96):
+        for x in range(96):
+            dx, dy = (x - 47.5) / 46, (y - 47.5) / 46
+            r, a = math.hypot(dx, dy), math.atan2(dy, dx)
+            if r > 1 or r < .12:
+                continue
+            arm = (a * 3 / (2 * math.pi) + r * 1.6) % 1
+            g = max(0, 1 - abs(arm - .5) * 5) * (1 - r * .6)
+            if g > .08:
+                swirl.putpixel((x, y), (250, int(170 + 60 * g), int(210 + 30 * g), int(230 * g)))
+    save(swirl, "textures/item/petal_swirl.png")
+    item_model("petal_swirl", "minecraft:item/generated")
 
     beam = Image.new("RGBA", (16, 16))
     for y in range(16):

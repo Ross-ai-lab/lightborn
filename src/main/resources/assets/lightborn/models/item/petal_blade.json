@@ -1,0 +1,41 @@
+{
+  "textures": {
+    "core": "lightborn:item/petal_blade",
+    "particle": "#core"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        7.9
+      ],
+      "to": [
+        14,
+        16,
+        8.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#core"
+        },
+        "east": {
+          "texture": "#core"
+        },
+        "south": {
+          "texture": "#core"
+        },
+        "west": {
+          "texture": "#core"
+        },
+        "up": {
+          "texture": "#core"
+        },
+        "down": {
+          "texture": "#core"
+        }
+      },
+      "shade": false
+    }
+  ]
+}

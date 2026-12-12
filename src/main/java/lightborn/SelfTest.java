@@ -441,6 +441,7 @@ final class SelfTest {
         own.put(Spell.RIMEWYRM, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
         own.put(Spell.ASTRAL_SIGIL, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
         own.put(Spell.PHOENIX_DIVE, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
+        own.put(Spell.PETAL_TEMPEST, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
         own.put(Spell.EMBER_FUSILLADE, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT));
         own.put(Spell.POOR_MANS_ROSE, EnumSet.of(SpellUpgrades.Stat.AREA));
         own.put(Spell.GUANYIN, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));

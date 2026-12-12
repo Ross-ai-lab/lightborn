@@ -37,6 +37,7 @@ final class UpgradeTables {
         arcane();
         fire();
         phoenix();
+        petals();
         storm();
         frost();
         nature();
@@ -502,6 +503,21 @@ final class UpgradeTables {
                 perk("Frozen Coil", "Its prey is held fast in the coil, and the burst holds every monster 3 s."),
                 perk("Twin Wyrms", "A second, smaller wyrm hunts the nearest other monster, half as strong."),
                 perk("Glacial Heart", "The burst gives you Resistance I for 5 seconds."));
+    }
+
+    /** Nature's eleventh spell (2026-12-12), kept apart like Phoenix Dive's. */
+    private static void petals() {
+        spell(
+                Spell.PETAL_TEMPEST,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                u("Wider Cyclone", "The cyclone and its burst reach 30% farther.", AREA, 0.3),
+                u("Farther Reach", "Opens 30% farther away.", REACH, 0.3),
+                perk("Thorned Petals", "Monsters inside are held fast, not only slowed."),
+                perk("Pull of the Wind", "The cyclone draws monsters toward its heart."),
+                perk("Sap Drinker", "Each cut heals you 0.5 health."),
+                perk("Second Bloom", "The burst opens a second, smaller cyclone for 1.5 seconds."));
     }
 
     /** Fire's eleventh spell (2026-12-12): the table sits apart so the Fire list above stays as it was. */

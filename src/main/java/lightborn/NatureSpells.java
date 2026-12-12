@@ -101,6 +101,7 @@ public final class NatureSpells {
             case STONE_WALL -> stoneWall(level, p);
             case EARTHSHATTER -> earthshatter(level, p, dmg, SpellUpgrades.special(spell));
             case BOULDER -> boulder(level, p, dmg);
+            case PETAL_TEMPEST -> petalTempest(level, p, dmg);
             case CRYSTAL_SHELL -> crystalShell(level, p);
             case SINKHOLE -> sinkhole(level, p, dmg);
             case WORLDROOT -> worldroot(level, p, dmg);
@@ -118,6 +119,7 @@ public final class NatureSpells {
         tickWalls();
         tickShells();
         tickBoulders();
+        tickTempests();
     }
 
     static void clear() {
@@ -135,6 +137,8 @@ public final class NatureSpells {
         SHELLS.clear();
         BOULDERS.forEach(b -> SpellKit.drop(b.stone));
         BOULDERS.clear();
+        PETAL_STORMS.forEach(PetalStorm::drop);
+        PETAL_STORMS.clear();
     }
 
     /** How many of each effect are running, for the self-test. */
@@ -1678,6 +1682,173 @@ public final class NatureSpells {
         sound(level, p.position(), SoundEvents.STONE_BREAK, 1.2f, .6f);
         sound(level, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1f, .6f);
         return true;
+    }
+
+    // ---------------------------------------------------------------- Petal Tempest
+
+    /**
+     * A cyclone of forty blade petals (2026-12-12): each petal (`petal_blade`) circles the heart at its own height,
+     * radius and speed, climbing as it goes and dropping back to the ground when it reaches the top, tilted into the
+     * wind; a swirl of pink sweeps the ground beneath. At the end every petal flies straight out and the burst strikes.
+     */
+    static final List<PetalStorm> PETAL_STORMS = new ArrayList<>();
+
+    static final int PETAL_TICKS = 60, PETAL_COUNT = 40;
+
+    static final class PetalStorm {
+        final ServerPlayer owner;
+        final ServerLevel level;
+        final CastContext.Cast cast = CastContext.current();
+        final Vec3 heart;
+        final double dmg, radius, small;
+        final int life;
+        final List<Display.ItemDisplay> petals = new ArrayList<>();
+        final double[] phase = new double[PETAL_COUNT], lift = new double[PETAL_COUNT], ring = new double[PETAL_COUNT];
+        Display.ItemDisplay swirl;
+        int age;
+
+        PetalStorm(ServerPlayer owner, Vec3 heart, double dmg, double scale, int life) {
+            this.owner = owner;
+            this.level = owner.level();
+            this.heart = heart;
+            this.dmg = dmg;
+            this.life = life;
+            radius = SpellUpgrades.scale(Spell.PETAL_TEMPEST, AREA, 4) * scale;
+            small = scale;
+            var rng = level.getRandom();
+            for (int i = 0; i < PETAL_COUNT; i++) {
+                phase[i] = rng.nextDouble() * Math.PI * 2;
+                lift[i] = rng.nextDouble() * 4.5;
+                ring[i] = .35 + rng.nextDouble() * .75;
+                var petal = effectItem(level, heart, Items.PINK_PETALS, "petal_blade");
+                if (petal != null) poseItem(petal, new Quaternionf(), 0, 0, 0);
+                petals.add(petal);
+            }
+            swirl = effectItem(level, heart.add(0, .08, 0), Items.PINK_PETALS, "petal_swirl");
+        }
+
+        void drop() {
+            petals.forEach(SpellKit::drop);
+            SpellKit.drop(swirl);
+        }
+    }
+
+    static boolean petalTempest(ServerLevel level, ServerPlayer p, double dmg) {
+        double reach = SpellUpgrades.scale(Spell.PETAL_TEMPEST, REACH, 24);
+        LivingEntity t = Spells.lookTarget(p, reach);
+        Vec3 heart = t != null ? t.position() : groundAim(p, reach);
+        if (heart == null) {
+            say(p, "Look at the ground or a creature to raise the tempest");
+            return false;
+        }
+        PETAL_STORMS.add(new PetalStorm(p, heart, dmg, 1, PETAL_TICKS));
+        sound(level, heart, SoundEvents.CHERRY_LEAVES_BREAK, 1.6f, .7f);
+        sound(level, heart, SoundEvents.ELYTRA_FLYING, .5f, 1.6f);
+        return true;
+    }
+
+    static void tickTempests() {
+        var born = new ArrayList<PetalStorm>();
+        for (var it = PETAL_STORMS.iterator(); it.hasNext(); ) {
+            var s = it.next();
+            if (!s.owner.isAlive() || s.owner.level() != s.level) {
+                s.drop();
+                it.remove();
+                continue;
+            }
+            s.age++;
+            float grow = Math.min(1, s.age / 10f);
+            for (int i = 0; i < PETAL_COUNT; i++) {
+                var petal = s.petals.get(i);
+                if (petal == null) continue;
+                double a = s.phase[i] + s.age * (.32 + .1 * s.ring[i]) / s.ring[i];
+                double h = (s.lift[i] + s.age * .09) % (4.5 * s.small);
+                double r = s.radius * s.ring[i] * grow * (.75 + .25 * h / (4.5 * s.small));
+                Vec3 at = s.heart.add(Math.cos(a) * r, .3 + h, Math.sin(a) * r);
+                petal.setPos(at.x, at.y, at.z);
+                float size = (float) (.9 * s.small) * grow;
+                // Tangent to the circle, tipped into the wind.
+                poseItem(
+                        petal,
+                        new Quaternionf().rotationY((float) (-a)).rotateX(.6f).rotateZ(s.age * .4f + i),
+                        size,
+                        size,
+                        size);
+            }
+            if (s.swirl != null) {
+                float d = (float) (s.radius * 2.1) * grow;
+                poseItem(
+                        s.swirl,
+                        new Quaternionf().rotationX((float) (-Math.PI / 2)).rotateZ(s.age * .25f),
+                        d,
+                        d,
+                        .02f);
+            }
+            if (s.age % 3 == 0)
+                s.level.sendParticles(
+                        ParticleTypes.CHERRY_LEAVES,
+                        s.heart.x,
+                        s.heart.y + 1.5,
+                        s.heart.z,
+                        6,
+                        s.radius * .5,
+                        1.2,
+                        s.radius * .5,
+                        .02);
+            if (s.age % 10 == 0) cutInside(s);
+            if (s.age < s.life) continue;
+            s.drop();
+            it.remove();
+            petalBurst(s);
+            if (s.small >= 1 && SpellUpgrades.perk(s.owner, Spell.PETAL_TEMPEST, "Second Bloom"))
+                born.add(new PetalStorm(s.owner, s.heart, s.dmg * .5, .6, 30));
+        }
+        PETAL_STORMS.addAll(born);
+    }
+
+    private static void cutInside(PetalStorm s) {
+        boolean hold = SpellUpgrades.perk(s.owner, Spell.PETAL_TEMPEST, "Thorned Petals");
+        boolean pull = SpellUpgrades.perk(s.owner, Spell.PETAL_TEMPEST, "Pull of the Wind");
+        boolean sap = SpellUpgrades.perk(s.owner, Spell.PETAL_TEMPEST, "Sap Drinker");
+        for (var e : Perks.nearestMonsters(s.owner, null, s.heart, s.radius, 32)) {
+            Spells.hit(s.owner, e, s.dmg, Spell.PETAL_TEMPEST, s.cast);
+            e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 15, 1, false, true, true));
+            if (hold) Perks.root(e, s.owner, 12);
+            if (pull) {
+                Vec3 in = s.heart.subtract(e.position()).multiply(1, 0, 1);
+                if (in.lengthSqr() > .25)
+                    e.setDeltaMovement(e.getDeltaMovement().add(in.normalize().scale(.25)));
+            }
+            if (sap) s.owner.heal(.5f);
+        }
+    }
+
+    private static void petalBurst(PetalStorm s) {
+        double reach = s.radius * 1.25;
+        for (var e : Perks.nearestMonsters(s.owner, null, s.heart, reach, 32))
+            Spells.hit(s.owner, e, s.dmg * 2, Spell.PETAL_TEMPEST, s.cast);
+        var rng = s.level.getRandom();
+        for (int i = 0; i < 16; i++) {
+            double a = i * Math.PI / 8 + rng.nextDouble() * .3;
+            Vec3 from = s.heart.add(0, .8 + rng.nextDouble() * 2.5, 0);
+            Vec3 dir = new Vec3(Math.cos(a), .1, Math.sin(a));
+            var petal = effectItem(s.level, from, Items.PINK_PETALS, "petal_blade");
+            if (petal == null) continue;
+            for (int t = 0; t <= 7; t++) {
+                int tick = t;
+                Scheduler.later(tick, () -> {
+                    if (petal.isRemoved()) return;
+                    Vec3 at = from.add(dir.scale(reach * (1 - Math.pow(1 - tick / 7.0, 2))));
+                    petal.setPos(at.x, at.y, at.z);
+                    poseItem(petal, new Quaternionf().rotationY((float) (-a)).rotateZ(tick * .9f), 1.1f, 1.1f, 1.1f);
+                });
+            }
+            dropLater(petal, 8);
+        }
+        s.level.sendParticles(
+                ParticleTypes.CHERRY_LEAVES, s.heart.x, s.heart.y + 1.5, s.heart.z, 60, reach * .4, 1, reach * .4, .1);
+        sound(s.level, s.heart, SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, .7f);
+        sound(s.level, s.heart, SoundEvents.CHERRY_LEAVES_BREAK, 1.6f, 1.2f);
     }
 
     static void tickBoulders() {

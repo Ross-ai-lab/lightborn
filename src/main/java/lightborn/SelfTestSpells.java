@@ -538,6 +538,7 @@ final class SelfTestSpells {
             {60, 300}, // Rimewyrm (2026-12-11)
             {55, 260}, // Astral Sigil (2026-12-11)
             {50, 240}, // Phoenix Dive (2026-12-12)
+            {50, 260}, // Petal Tempest (2026-12-12)
             {0, 0} // 100-Type Guanyin Bodhisattva
         };
         boolean balance = Math.abs(Balance.MANA_REGEN_SHARE - .04) < 1e-9; // owner, 2026-11-30: 4% of Max Mana a second

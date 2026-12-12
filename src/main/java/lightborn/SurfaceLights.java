@@ -32,8 +32,45 @@ public final class SurfaceLights {
 
     private static final class State {
         final Map<Long, Boolean> sources = new ConcurrentHashMap<>();
+        // The same keys bucketed by chunk column, so a block change looks only at the sources near it. Walking every
+        // source on every change hung a bench tick past the watchdog's five minutes while it laid a stone floor
+        // (2026-12-12).
+        final Map<Long, Set<Long>> byChunk = new ConcurrentHashMap<>();
         final ArrayDeque<BlockPos> pending = new ArrayDeque<>();
         boolean night;
+
+        void put(long key, boolean exposed) {
+            sources.put(key, exposed);
+            byChunk.computeIfAbsent(
+                            column(BlockPos.getX(key) >> 4, BlockPos.getZ(key) >> 4),
+                            k -> ConcurrentHashMap.newKeySet())
+                    .add(key);
+        }
+
+        void remove(long key) {
+            sources.remove(key);
+            var bucket = byChunk.get(column(BlockPos.getX(key) >> 4, BlockPos.getZ(key) >> 4));
+            if (bucket != null) bucket.remove(key);
+        }
+
+        /** Every source key whose block lies inside the given block box (x and z, inclusive). */
+        List<Long> near(int minX, int maxX, int minZ, int maxZ) {
+            var out = new ArrayList<Long>();
+            for (int cx = minX >> 4; cx <= maxX >> 4; cx++)
+                for (int cz = minZ >> 4; cz <= maxZ >> 4; cz++) {
+                    var bucket = byChunk.get(column(cx, cz));
+                    if (bucket == null) continue;
+                    for (long key : bucket) {
+                        int x = BlockPos.getX(key), z = BlockPos.getZ(key);
+                        if (x >= minX && x <= maxX && z >= minZ && z <= maxZ) out.add(key);
+                    }
+                }
+            return out;
+        }
+    }
+
+    private static long column(int cx, int cz) {
+        return ((long) cx << 32) | (cz & 0xFFFFFFFFL);
     }
 
     private static State state(Level l) {
@@ -135,10 +172,14 @@ public final class SurfaceLights {
         if (!ordinary(block) || !(source.getLevel() instanceof Level level) || level.dimension() != Level.OVERWORLD)
             return false;
         var s = state(level);
-        boolean exposed = s.sources.computeIfAbsent(pos.asLong(), k -> {
+        Boolean known = s.sources.get(pos.asLong());
+        boolean exposed;
+        if (known != null) exposed = known;
+        else {
             var c = source.getChunkForLighting(pos.getX() >> 4, pos.getZ() >> 4);
-            return c != null && surface(source, c, pos);
-        });
+            exposed = c != null && surface(source, c, pos);
+            s.put(pos.asLong(), exposed);
+        }
         return exposed && night(level);
     }
 
@@ -150,19 +191,16 @@ public final class SurfaceLights {
         chunk.findBlockLightSources((pos, block) -> {
             if (ordinary(block)) {
                 var at = pos.immutable();
-                s.sources.put(at.asLong(), surface(chunk, at));
+                s.put(at.asLong(), surface(chunk, at));
                 s.pending.add(at);
             }
         });
         var p = chunk.getPos();
         int minX = p.x() << 4, minZ = p.z() << 4;
-        for (long key : s.sources.keySet()) {
+        for (long key : s.near(minX - WALL_RANGE, minX + 15 + WALL_RANGE, minZ - WALL_RANGE, minZ + 15 + WALL_RANGE)) {
             int x = BlockPos.getX(key), z = BlockPos.getZ(key);
             if (x >= minX && x < minX + 16 && z >= minZ && z < minZ + 16) continue;
-            if (x >= minX - WALL_RANGE
-                    && x < minX + 16 + WALL_RANGE
-                    && z >= minZ - WALL_RANGE
-                    && z < minZ + 16 + WALL_RANGE) refresh(level.getChunkSource(), s, key);
+            refresh(level.getChunkSource(), s, key);
         }
     }
 
@@ -170,21 +208,21 @@ public final class SurfaceLights {
         var s = STATES.get(level);
         if (s == null) return;
         var p = chunk.getPos();
-        s.sources.keySet().removeIf(k -> (BlockPos.getX(k) >> 4) == p.x() && (BlockPos.getZ(k) >> 4) == p.z());
+        var bucket = s.byChunk.remove(column(p.x(), p.z()));
+        if (bucket != null) bucket.forEach(s.sources::remove);
     }
     /** Roof and wall edits can change the shelter of any nearby emitter. */
     public static void changed(LevelChunk chunk, BlockPos pos, BlockState now, BlockState old) {
         var level = chunk.getLevel();
         if (level.dimension() != Level.OVERWORLD) return;
         var s = state(level);
-        if (ordinary(now)) s.sources.put(pos.asLong(), surface(chunk, pos));
-        else if (old != null && ordinary(old)) s.sources.remove(pos.asLong());
+        if (ordinary(now)) s.put(pos.asLong(), surface(chunk, pos));
+        else if (old != null && ordinary(old)) s.remove(pos.asLong());
         boolean coveredBefore = old != null && covers(chunk, pos, old);
         if (coveredBefore == covers(chunk, pos, now) && naturalTerrain(old) == naturalTerrain(now)) return;
-        for (long key : s.sources.keySet())
-            if (Math.abs(BlockPos.getX(key) - pos.getX()) <= WALL_RANGE
-                    && Math.abs(BlockPos.getZ(key) - pos.getZ()) <= WALL_RANGE
-                    && BlockPos.getY(key) <= pos.getY() + 1) refresh(level.getChunkSource(), s, key);
+        for (long key : s.near(
+                pos.getX() - WALL_RANGE, pos.getX() + WALL_RANGE, pos.getZ() - WALL_RANGE, pos.getZ() + WALL_RANGE))
+            if (BlockPos.getY(key) <= pos.getY() + 1) refresh(level.getChunkSource(), s, key);
     }
 
     private static void refresh(LightChunkGetter source, State s, long key) {

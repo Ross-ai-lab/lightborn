@@ -132,6 +132,7 @@ SPELLS = {
     "rimewyrm": (5, ['blue_ice', 'packed_ice', 'prismarine_crystals', 'dragon_breath']),
     "astral_sigil": (4, ['amethyst_block', 'lapis_block', 'glowstone', 'ender_eye']),
     "phoenix_dive": (4, ['blaze_rod', 'fire_charge', 'gold_ingot', 'feather']),
+    "petal_tempest": (4, ['pink_petals', 'cherry_sapling', 'iron_sword', 'phantom_membrane']),
     "worldroot": (5, ['mangrove_roots', 'rooted_dirt', 'oak_log', 'bone_meal']),
     "ember_fusillade": (3, ["fire_charge", "blaze_powder", "blaze_rod"]),
     "spark": (2, ["lightning_rod", "redstone", "copper_ingot"]),

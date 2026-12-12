@@ -1,7 +1,7 @@
 # Lightborn
 
 A Minecraft Java mod for **Minecraft 26.3 on Fabric** that turns survival into *Path of Exile 2, in Minecraft*:
-109 spells in eleven schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
+110 spells in eleven schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
 chasing; a Chest of Light that is both your home's ward and a collection book; and a chained Light Dragon with a story
 of his own.
 
@@ -721,7 +721,7 @@ Frost):
 | Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall, Ember Fusillade, Poor Man's Rose, Cinderseed, Phoenix Dive |
 | Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash, Orb of Storms, Spark, Thunderpeal, Stormcloud, Tidal Wave |
 | Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb, Frostbolt, Winter's Breath, Rimewyrm |
-| Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify, Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal, Sinkhole, Worldroot |
+| Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify, Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal, Sinkhole, Worldroot, Petal Tempest |
 | Light | `LightSpells` | Light, Incinerate, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Fire Infusion, Blade Ring, Ward, Light Bridge, Light Steed, 100-Type Guanyin Bodhisattva |
 | Chaos | `ChaosSpells` | Essence Drain, Contagion, Chain Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt, Bonestorm |
 | Travel | `TravelSpells` | Blink, Tether, Transpose, Moongate, Homeward, Jump, Comet Dash, Flying |
@@ -846,7 +846,7 @@ Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was 
 | 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Spirit Walk, Winter's Breath, Thunderpeal (24) |
 | 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Fire Infusion, Trap, Owl Sight, Moongate, Comet Dash, Cyclone, Spark, Frostbolt, Stormcloud (25) |
 | 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Jump, Book of Souls, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Ember Fusillade (25) |
-| 4 | Legendary | Gravity Well, Astral Sigil, Phoenix Dive, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose, Sinkhole, Cinderseed, Tidal Wave, Overflow (25) |
+| 4 | Legendary | Gravity Well, Astral Sigil, Phoenix Dive, Petal Tempest, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose, Sinkhole, Cinderseed, Tidal Wave, Overflow (25) |
 | 5 | Mythic | Comet, Rimewyrm, Flying, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form, 100-Type Guanyin Bodhisattva, Worldroot (12) |
 
 The **shop band** column in the tables below is the tier's band (`Spell.shopTier`).
@@ -1498,7 +1498,7 @@ Fire's eleventh spell (2026-12-12), made in the autopilot run after the visual a
 
 | Tome | Rarity | Cost | Cooldown | Damage and behavior |
 |---|---|---:|---:|---|
-| Phoenix Dive | Legendary | 50 | 12 s | A phoenix of fire (`phoenix_body`, two flapping `phoenix_wing` plates about 4 blocks across, a `phoenix_tail` of streamers) bursts up beside you, wheels round behind and overhead on a curve (16 ticks), then dives in a straight line to the monster or ground you look at (30 blocks, 12 ticks). Each monster within 2.5 blocks of its dive takes half its damage once and burns 4 s; where it lands it bursts in a ring of fire feathers (`phoenix_burst`): every monster within 4 blocks takes its full damage, 8 (first draft, before the bench), and burns 4 s. |
+| Phoenix Dive | Legendary | 50 | 12 s | A phoenix of fire (`phoenix_body`, two flapping `phoenix_wing` plates about 4 blocks across, a `phoenix_tail` of streamers) bursts up beside you, wheels round behind and overhead on a curve (16 ticks), then dives in a straight line to the monster or ground you look at (30 blocks, 12 ticks). Each monster within 2.5 blocks of its dive takes half its damage once and burns 4 s; where it lands it bursts in a ring of fire feathers (`phoenix_burst`): every monster within 4 blocks takes its full damage, 10.8 (set by the real-fight bench, 1.02; first draft 8; its dive hits vary, so readings swing about 0.15), and burns 4 s. |
 
 | Tome | Tier II | Tier III |
 |---|---|---|
@@ -1507,6 +1507,18 @@ Fire's eleventh spell (2026-12-12), made in the autopilot run after the visual a
 Display items are lit from above, so the phoenix overhead shows its dim underside (about 40% bright, olive instead of
 gold, noon or night): every tick its wings are traced with flame particles, which are always full-bright. The wings
 and tail are thin unshaded plates, not `item/generated`.
+
+### Petal Tempest
+
+Nature's eleventh spell (2026-12-12), from the blade-petal storms of anime swordsmen, in the same run as Phoenix Dive.
+
+| Tome | Rarity | Cost | Cooldown | Damage and behavior |
+|---|---|---:|---:|---|
+| Petal Tempest | Legendary | 50 | 13 s | A cyclone of forty blade petals (`petal_blade`, pink teardrops with a white edge and a rose vein) spins up where you look (24 blocks), 4 blocks round, over a pink wind swirl on the ground (`petal_swirl`). Each petal circles at its own radius and speed, climbing to 4.5 blocks and starting again at the bottom. Every half second for 3 s it cuts each monster inside for its damage, 6 (set by the real-fight bench, 0.97; first draft 3), and slows it; then sixteen petals fly straight out and every monster within 5 blocks takes double. |
+
+| Tome | Tier II | Tier III |
+|---|---|---|
+| Petal Tempest | 30% wider cyclone and burst · 30% farther · Thorned Petals holds, not only slows | Pull of the Wind draws monsters to the heart · Sap Drinker heals 0.5 a cut · Second Bloom opens a smaller cyclone for 1.5 s at half |
 
 ### Night Vision is scarce
 
