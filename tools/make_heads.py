@@ -18,6 +18,7 @@ BOSSES = {
     'brambleback': ('briar_ravager', 'the Briar King', (0, 0)),
     'asterion': ('', 'the Fallen Orrery', (0, 0)),
     'osskara': ('', 'the Walking Mausoleum', (0, 0)),
+    'rimeshell': ('', 'Rimeshell', (0, 0)),
 }
 if len(sys.argv) > 1:
     BOSSES = {name: BOSSES[name] for name in sys.argv[1:]}
@@ -56,15 +57,20 @@ PLAQUE = [plank([2, 2, 14], [14, 14, 16], 'oak'), plank([3, 3, 13.5], [13, 4, 14
 def ancient_crest(boss):
     """The orrery's lenses and the mausoleum's door each make their own eight-pixel crest."""
     warm = boss == 'asterion'
+    ice = boss == 'rimeshell'
     sheet = Image.new('RGBA', (32, 32))
-    bronze = (131, 92, 38, 255) if warm else (54, 73, 88, 255)
-    bright = (255, 231, 119, 255) if warm else (108, 249, 208, 255)
-    shade = (52, 37, 30, 255) if warm else (25, 33, 42, 255)
+    bronze = (131, 92, 38, 255) if warm else (66, 102, 122, 255) if ice else (54, 73, 88, 255)
+    bright = (255, 231, 119, 255) if warm else (210, 250, 255, 255) if ice else (108, 249, 208, 255)
+    shade = (52, 37, 30, 255) if warm else (22, 38, 52, 255) if ice else (25, 33, 42, 255)
     draw = ImageDraw.Draw(sheet)
     for x, y in ((0, 8), (8, 8), (16, 8), (24, 8), (8, 0), (16, 0)):
         draw.rectangle((x, y, x + 7, y + 7), fill=bronze)
         draw.rectangle((x + 1, y + 1, x + 6, y + 6), fill=shade)
-    if warm:
+    if ice:
+        # The shrine's crystal over a beak: a diamond above a small triangle.
+        draw.polygon([(12, 9), (14, 11), (12, 13), (10, 11)], fill=bright)
+        draw.polygon([(10, 14), (14, 14), (12, 15)], fill=(232, 226, 204, 255))
+    elif warm:
         draw.polygon([(11, 9), (13, 9), (15, 11), (15, 13),
                       (13, 15), (11, 15), (9, 13), (9, 11)], outline=bright)
         draw.rectangle((11, 11, 12, 13), fill=bright)

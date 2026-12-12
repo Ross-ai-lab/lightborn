@@ -1213,6 +1213,7 @@ EGGS = {
     "brambleback": ("ravager", [(26, 32, 18), (57, 77, 32), (114, 148, 54), (189, 206, 107), (246, 234, 184)]),
     "asterion": ("blaze", [(62, 22, 17), (129, 55, 24), (206, 121, 43), (255, 186, 73), (255, 248, 171)]),
     "osskara": ("shulker", [(20, 29, 38), (50, 74, 80), (96, 109, 117), (87, 201, 185), (195, 255, 223)]),
+    "rimeshell": ("turtle", [(18, 32, 46), (52, 92, 114), (120, 170, 190), (196, 236, 250), (250, 255, 255)]),
     "last_scribe": ("witch", [(25, 17, 44), (59, 37, 82), (110, 68, 147), (169, 115, 207), (233, 206, 252)]),
     "bound_dragon": ("ender_dragon", [(46, 37, 32), (95, 83, 68), (166, 149, 111), (226, 198, 125), (255, 248, 217)]),
 }
@@ -2154,6 +2155,12 @@ def refill_models():
                 swirl.putpixel((x, y), (250, int(170 + 60 * g), int(210 + 30 * g), int(230 * g)))
     save(swirl, "textures/item/petal_swirl.png")
     item_model("petal_swirl", "minecraft:item/generated")
+
+    # Rimeshell's icicle: a long tapering spike of packed and blue ice with a glowing frost core.
+    model("rimeshell_icicle", {"a": "minecraft:block/packed_ice", "b": "minecraft:block/blue_ice",
+                                 "core": "minecraft:block/light_blue_concrete"}, [
+        ([5, 8, 5], [11, 16, 11], "a"), ([6, 3, 6], [10, 8, 10], "b"), ([7, -1, 7], [9, 3, 9], "a"),
+        ([7.5, -4, 7.5], [8.5, -1, 8.5], "b"), ([7, 4, 7], [9, 14, 9], "core")])
 
     beam = Image.new("RGBA", (16, 16))
     for y in range(16):

@@ -286,7 +286,7 @@ final class SelfTestCleanse {
                 && Bosses.identity(briar).kind() == BossKind.BRAMBLEBACK
                 && retired == null
                 && !ModEntities.EGGS.containsKey("veyra")
-                && BossKind.ALL.size() == 5;
+                && BossKind.ALL.size() == 6;
         check(
                 "roaming_bosses_have_distinct_bodies_and_overworld_spacing",
                 bodies
@@ -309,7 +309,8 @@ final class SelfTestCleanse {
                 && orrery.getMaxHealth() >= 450
                 && mausoleum.getMaxHealth() >= 450
                 && BossHeads.BLOCKS.containsKey(BossKind.ASTERION)
-                && BossHeads.BLOCKS.containsKey(BossKind.OSSKARA);
+                && BossHeads.BLOCKS.containsKey(BossKind.OSSKARA)
+                && BossHeads.BLOCKS.containsKey(BossKind.RIMESHELL);
         check("ancient_roamers_have_boss_sized_bodies_and_trophies", ancientBodies, ancientBodies);
         if (orrery != null) {
             orrery.discard();
@@ -321,10 +322,16 @@ final class SelfTestCleanse {
         }
         Vec3 start = Vec3.atBottomCenterOf(at), end = start.add(8, 0, 0);
         var biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
-        var roamers =
-                List.of(Biomes.PLAINS, Biomes.SWAMP, Biomes.FOREST, Biomes.WINDSWEPT_HILLS, Biomes.DESERT).stream()
-                        .map(key -> RoamingBosses.profile(biomes.getOrThrow(key)))
-                        .toList();
+        var roamers = List.of(
+                        Biomes.PLAINS,
+                        Biomes.SWAMP,
+                        Biomes.FOREST,
+                        Biomes.WINDSWEPT_HILLS,
+                        Biomes.DESERT,
+                        Biomes.SNOWY_PLAINS)
+                .stream()
+                .map(key -> RoamingBosses.profile(biomes.getOrThrow(key)))
+                .toList();
         check("all_active_non_story_bosses_have_roaming_habitats", roamers.equals(BossKind.ALL), roamers);
         check(
                 "retired_bosses_have_no_spawn_eggs_or_named_summon",

@@ -288,5 +288,8 @@
   "item.lightborn.tome_rimewyrm": "Tome of Rimewyrm",
   "item.lightborn.tome_phoenix_dive": "Tome of Phoenix Dive",
   "item.lightborn.tome_petal_tempest": "Tome of Petal Tempest",
-  "item.lightborn.tome_astral_sigil": "Tome of Astral Sigil"
+  "item.lightborn.tome_astral_sigil": "Tome of Astral Sigil",
+  "entity.lightborn.rimeshell": "Rimeshell",
+  "item.lightborn.rimeshell_spawn_egg": "Rimeshell Spawn Egg",
+  "block.lightborn.rimeshell_head": "Mounted Head of Rimeshell"
 }

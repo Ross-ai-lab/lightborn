@@ -73,6 +73,7 @@ public final class ModEntities {
     public static EntityType<LightDragon> LIGHT_DRAGON;
     public static EntityType<BriarRavager> BRIAR_RAVAGER;
     public static EntityType<AncientBoss> FALLEN_ORRERY;
+    public static EntityType<AncientBoss> RIMESHELL;
     public static EntityType<AncientBoss> WALKING_MAUSOLEUM;
     public static EntityType<WardAura> WARD_AURA;
     public static EntityType<RadiantPulse.Wave> RADIANT_WAVE;
@@ -137,6 +138,7 @@ public final class ModEntities {
                         .build(dragonKey));
         BRIAR_RAVAGER = mob("briar_ravager", BriarRavager::new, BriarRavager::attributes, 1.95f, 2.2f, 1.6f);
         FALLEN_ORRERY = mob("fallen_orrery", AncientBoss::new, AncientBoss::attributes, 5.85f, 6.15f, 3.65f);
+        RIMESHELL = mob("rimeshell", AncientBoss::new, AncientBoss::attributes, 5.6f, 5.4f, 3.4f);
         WALKING_MAUSOLEUM = mob("walking_mausoleum", AncientBoss::new, AncientBoss::attributes, 5.55f, 6.05f, 3.85f);
         DARKNESS_ZOMBIE = zombie("darkness_zombie", DarknessZombie::new, Zombie::createAttributes, 1f);
         VAMPIRE_ZOMBIE = zombie("vampire_zombie", VampireZombie::new, Zombie::createAttributes, 1f);

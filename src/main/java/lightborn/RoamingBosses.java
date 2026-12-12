@@ -77,6 +77,12 @@ final class RoamingBosses {
 
     static BossKind profile(Holder<Biome> biome) {
         if (biome.is(Biomes.DESERT) || biome.is(BiomeTags.IS_BADLANDS)) return BossKind.OSSKARA;
+        // Rimeshell (2026-12-12) walks the open snow lands, which had sent every roamer to Zomboid before.
+        if (biome.is(Biomes.SNOWY_PLAINS)
+                || biome.is(Biomes.ICE_SPIKES)
+                || biome.is(Biomes.SNOWY_BEACH)
+                || biome.is(Biomes.FROZEN_RIVER)
+                || biome.is(Biomes.SNOWY_TAIGA)) return BossKind.RIMESHELL;
         if (biome.is(BiomeTags.IS_MOUNTAIN)
                 || biome.is(Biomes.WINDSWEPT_HILLS)
                 || biome.is(Biomes.WINDSWEPT_GRAVELLY_HILLS)) return BossKind.ASTERION;

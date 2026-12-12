@@ -2319,7 +2319,7 @@ receive a healing blessing. Every outcome grants Sparks. A claimed fountain stay
 
 ## 10. Bosses
 
-Lightborn has **seven bosses**. Five roam the Overworld, and two of those also headline Cleanses. The Last Scribe and
+Lightborn has **eight bosses**. Six roam the Overworld, and two of those also headline Cleanses. The Last Scribe and
 Bound Dragon appear in [the Dragon's tale](#orvane-the-last-scribe). Overworld bosses enrage at half health, move faster,
 and shorten the interval between abilities.
 
@@ -2332,7 +2332,7 @@ its name, boss bar, moves, phases, and loot. Test the egg by using it on open gr
 Keep boss names on the health bar to a short title, such as The Briar King or Walking Mausoleum.
 Every non-story boss must also roam the Overworld naturally.
 
-All seven have a spawn egg in the Lightborn Creative tab. The two story eggs run the Last Scribe and Bound Dragon
+All eight have a spawn egg in the Lightborn Creative tab. The two story eggs run the Last Scribe and Bound Dragon
 fights on open ground without changing journal progress or the Dragon's ending.
 
 | Boss | Body | Moves | Trophy |
@@ -2370,12 +2370,14 @@ Give Fallen Orrery and Walking Mausoleum seven blocks of room across and overhea
 | The Briar King | Forests, taigas and jungles | Step sideways out of the marked charge lane, circle away from persistent briar patches, and move behind him before his horn sweep. |
 | Fallen Orrery | Mountains and windswept hills | A six-block brass orrery spins around a luminous sun. Move outside its orbiting suns, get clear of the sweeping solar beam, or step inside the corona's safe center. |
 | Walking Mausoleum | Deserts and badlands | A six-legged stone tomb breathes turquoise fire and raises grave gates. The bell sends a square shock front with safe gaps at the corners. |
+| Rimeshell | Snowy plains, ice spikes, snowy beaches and taigas, frozen rivers | A glacier tortoise with a snowbound mountain and a frozen shrine on its shell. **Glacier Stomp**: a frost ring marks 7.5 blocks round it, then a wave of ice rolls out to the edge (9, slows); stand inside the wave's path only after it passes. **Icicle Barrage**: seven pale circles appear round you, one under your feet, and an icicle falls on each a second later (7, freezes). **Shell Slide**: two frost lines mark an 18-block lane, then it spins down the lane like a sled (9, knocks aside); step out of the lane. |
 
 Roamers look for loaded ground 56 to 80 blocks from Overworld players exploring the surface. A search has a one-in-three
 chance every 45 seconds, with 12 minutes before the next successful encounter per player. Sites stay outside wards
 and 256 blocks from a loaded boss. Roamers patrol between fights, keep their health through saves, and appear in
 daylight as well as at night. Their first defeat grants a mounted head and the standard named-boss rewards. Their
-surface encounters are separate from the Cleanse rotation, and a grudge can bring any of the five back for revenge.
+surface encounters are separate from the Cleanse rotation, and a grudge can bring any of the six back for revenge.
+Rimeshell (2026-12-12) has health 40 base (x14 as a roamer), the same as the other ancient bodies within a few points; its model is `RimeshellModel` on an atlas from `tools/make_rimeshell_art.py` (slate shell, frosted scutes, snow, glacier ice, a full-bright crystal and frost runes), and its icicles are the `rimeshell_icicle` display model. Its moves live in `RimeshellMoves`. Before it, every snow biome sent its roamer to Zomboid.
 Their mounts are built by `tools/make_heads.py`. Fallen Orrery and Walking Mausoleum use original articulated geometry in
 `AncientBossModel` and the materials atlas from `tools/make_ancient_boss_art.py`.
 

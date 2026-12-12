@@ -16,6 +16,7 @@ enum BossKind {
     BRAMBLEBACK("brambleback", "The Briar King", () -> ModEntities.BRIAR_RAVAGER),
     ASTERION("asterion", "Fallen Orrery", () -> ModEntities.FALLEN_ORRERY),
     OSSKARA("osskara", "Walking Mausoleum", () -> ModEntities.WALKING_MAUSOLEUM),
+    RIMESHELL("rimeshell", "Rimeshell", () -> ModEntities.RIMESHELL),
 
     // Decode old encounters so they can be retired without treating their mobs as another boss.
     VEXMORA("vexmora", "Bonecaller", null),
