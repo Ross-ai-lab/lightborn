@@ -30,6 +30,7 @@ BOSSES = {
     'harvest_wight': ('', 'the Harvest Wight', (0, 0)),
     'lightkeeper': ('', 'the Lightkeeper', (0, 0)),
     'skyray': ('', 'the Skyray', (0, 0)),
+    'terracotta_titan': ('', 'the Terracotta Titan', (0, 0)),
 }
 if len(sys.argv) > 1:
     BOSSES = {name: BOSSES[name] for name in sys.argv[1:]}
@@ -80,15 +81,22 @@ def ancient_crest(boss):
     wight = boss == 'harvest_wight'
     keeper = boss == 'lightkeeper'
     sky = boss == 'skyray'
+    titan = boss == 'terracotta_titan'
     sheet = Image.new('RGBA', (32, 32))
-    bronze = (120, 186, 232, 255) if sky else (246, 242, 232, 255) if keeper else (244, 150, 40, 255) if wight else (236, 240, 248, 255) if owl else (128, 96, 186, 255) if queen else (150, 150, 56, 255) if scarab else (236, 136, 58, 255) if fox else (78, 88, 80, 255) if lamp else (48, 58, 84, 255) if roc else (62, 34, 112, 255) if tide else (131, 92, 38, 255) if warm else (66, 102, 122, 255) if ice else (176, 116, 72, 255) if bloom else (54, 73, 88, 255)
-    bright = (255, 255, 255, 255) if sky else (255, 244, 180, 255) if keeper else (255, 236, 150, 255) if wight else (140, 230, 255, 255) if owl else (255, 220, 110, 255) if queen else (255, 230, 120, 255) if scarab else (255, 220, 90, 255) if fox else (180, 250, 255, 255) if lamp else (255, 240, 120, 255) if roc else (150, 255, 240, 255) if tide else (255, 231, 119, 255) if warm else (210, 250, 255, 255) if ice else (255, 190, 222, 255) if bloom else (108, 249, 208, 255)
-    shade = (40, 92, 150, 255) if sky else (140, 30, 30, 255) if keeper else (176, 84, 14, 255) if wight else (170, 180, 192, 255) if owl else (44, 32, 92, 255) if queen else (40, 30, 16, 255) if scarab else (168, 70, 26, 255) if fox else (10, 12, 12, 255) if lamp else (30, 32, 48, 255) if roc else (34, 70, 128, 255) if tide else (52, 37, 30, 255) if warm else (22, 38, 52, 255) if ice else (90, 56, 40, 255) if bloom else (25, 33, 42, 255)
+    bronze = (210, 122, 60, 255) if titan else (120, 186, 232, 255) if sky else (246, 242, 232, 255) if keeper else (244, 150, 40, 255) if wight else (236, 240, 248, 255) if owl else (128, 96, 186, 255) if queen else (150, 150, 56, 255) if scarab else (236, 136, 58, 255) if fox else (78, 88, 80, 255) if lamp else (48, 58, 84, 255) if roc else (62, 34, 112, 255) if tide else (131, 92, 38, 255) if warm else (66, 102, 122, 255) if ice else (176, 116, 72, 255) if bloom else (54, 73, 88, 255)
+    bright = (255, 220, 80, 255) if titan else (255, 255, 255, 255) if sky else (255, 244, 180, 255) if keeper else (255, 236, 150, 255) if wight else (140, 230, 255, 255) if owl else (255, 220, 110, 255) if queen else (255, 230, 120, 255) if scarab else (255, 220, 90, 255) if fox else (180, 250, 255, 255) if lamp else (255, 240, 120, 255) if roc else (150, 255, 240, 255) if tide else (255, 231, 119, 255) if warm else (210, 250, 255, 255) if ice else (255, 190, 222, 255) if bloom else (108, 249, 208, 255)
+    shade = (120, 50, 36, 255) if titan else (40, 92, 150, 255) if sky else (140, 30, 30, 255) if keeper else (176, 84, 14, 255) if wight else (170, 180, 192, 255) if owl else (44, 32, 92, 255) if queen else (40, 30, 16, 255) if scarab else (168, 70, 26, 255) if fox else (10, 12, 12, 255) if lamp else (30, 32, 48, 255) if roc else (34, 70, 128, 255) if tide else (52, 37, 30, 255) if warm else (22, 38, 52, 255) if ice else (90, 56, 40, 255) if bloom else (25, 33, 42, 255)
     draw = ImageDraw.Draw(sheet)
     for x, y in ((0, 8), (8, 8), (16, 8), (24, 8), (8, 0), (16, 0)):
         draw.rectangle((x, y, x + 7, y + 7), fill=bronze)
         draw.rectangle((x + 1, y + 1, x + 6, y + 6), fill=shade)
-    if sky:
+    if titan:
+        # A blue glazed mask with gold eyes under a yellow crown band.
+        draw.rectangle((8, 9, 15, 14), fill=(60, 110, 190, 255))
+        draw.rectangle((9, 11, 10, 11), fill=bright)
+        draw.rectangle((13, 11, 14, 11), fill=bright)
+        draw.rectangle((7, 7, 16, 7), fill=(226, 172, 74, 255))
+    elif sky:
         # Rows of cloud-white spots and two gold eyes.
         for x in (8, 11, 14):
             draw.point((x, 9), fill=bright)

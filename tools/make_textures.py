@@ -1216,6 +1216,7 @@ EGGS = {
     "asterion": ("blaze", [(62, 22, 17), (129, 55, 24), (206, 121, 43), (255, 186, 73), (255, 248, 171)]),
     "osskara": ("shulker", [(20, 29, 38), (50, 74, 80), (96, 109, 117), (87, 201, 185), (195, 255, 223)]),
     "rimeshell": ("turtle", [(18, 32, 46), (52, 92, 114), (120, 170, 190), (196, 236, 250), (250, 255, 255)]),
+    "terracotta_titan": ("iron_golem", [(70, 44, 30), (120, 50, 36), (210, 122, 60), (226, 172, 74), (255, 220, 80)]),
     "skyray": ("phantom", [(14, 30, 60), (40, 92, 150), (120, 186, 232), (220, 244, 255), (255, 255, 255)]),
     "lightkeeper": ("iron_golem", [(40, 20, 20), (140, 30, 30), (214, 70, 56), (246, 242, 232), (255, 250, 220)]),
     "harvest_wight": ("zombie", [(40, 24, 10), (120, 70, 20), (244, 150, 40), (246, 214, 120), (255, 246, 170)]),
@@ -2184,6 +2185,14 @@ def refill_models():
         ([7, 0, 3], [9, 11, 5], "root", tilt(8, 0, 4, 22.5, "x")),
         ([7, 0, 11], [9, 11, 13], "root", tilt(8, 0, 12, -22.5, "x")),
         ([4, 12, 4], [12, 16, 12], "leaf")])
+
+    # The Terracotta Titan's glazed shard: a jagged chunk of blue glazed terracotta.
+    model("glazed_shard", {"glaze": "minecraft:block/blue_glazed_terracotta",
+                           "clay": "minecraft:block/orange_terracotta"}, [
+        ([3, 3, 3], [13, 13, 13], "glaze"),
+        ([1, 6, 5], [4, 10, 11], "clay"),
+        ([12, 5, 4], [15, 9, 9], "glaze"),
+        ([5, 12, 6], [11, 15, 10], "clay")])
 
     # The Harvest Wight's straw effigy: a hay body on a stick with a carved pumpkin head.
     model("straw_effigy", {"hay": "minecraft:block/hay_block_side", "head": "minecraft:block/jack_o_lantern",

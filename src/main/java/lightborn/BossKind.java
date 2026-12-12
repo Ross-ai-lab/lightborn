@@ -28,6 +28,7 @@ enum BossKind {
     HARVEST_WIGHT("harvest_wight", "The Harvest Wight", () -> ModEntities.HARVEST_WIGHT),
     LIGHTKEEPER("lightkeeper", "The Lightkeeper", () -> ModEntities.LIGHTKEEPER),
     SKYRAY("skyray", "The Skyray", () -> ModEntities.SKYRAY),
+    TERRACOTTA_TITAN("terracotta_titan", "The Terracotta Titan", () -> ModEntities.TERRACOTTA_TITAN),
 
     // Decode old encounters so they can be retired without treating their mobs as another boss.
     VEXMORA("vexmora", "Bonecaller", null),

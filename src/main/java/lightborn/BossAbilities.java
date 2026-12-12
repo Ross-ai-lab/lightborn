@@ -49,6 +49,7 @@ final class BossAbilities {
             case HARVEST_WIGHT -> HarvestWightMoves.cast(move, level, boss, target);
             case LIGHTKEEPER -> LightkeeperMoves.cast(move, level, boss, target);
             case SKYRAY -> SkyrayMoves.cast(move, level, boss, target);
+            case TERRACOTTA_TITAN -> TerracottaTitanMoves.cast(move, level, boss, target);
             default -> {} // Retired fights are discarded before they can act.
         }
     }

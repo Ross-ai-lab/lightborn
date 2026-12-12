@@ -157,6 +157,8 @@ final class RoamingBosses {
                 || biome.is(Biomes.WINDSWEPT_GRAVELLY_HILLS)
                 || biome.is(Biomes.WINDSWEPT_FOREST)
                 || biome.is(Biomes.STONY_PEAKS)) out.add(BossKind.SKYRAY);
+        if (biome.is(BiomeTags.IS_BADLANDS) || biome.is(Biomes.SAVANNA_PLATEAU) || biome.is(Biomes.WINDSWEPT_SAVANNA))
+            out.add(BossKind.TERRACOTTA_TITAN);
         if (out.isEmpty()) out.add(BossKind.GORATH);
         return List.copyOf(out);
     }
