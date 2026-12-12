@@ -117,6 +117,7 @@
   {"id": "lightborn:keeper_hound", "name": "Keeper's Hound", "health": 46, "armor": 0, "hit": 6, "power": 0, "does": "tracks Spark Ore miners through the Hollow", "guards": []},
   {"id": "lightborn:briar_ravager", "name": "The Briar King", "health": 62, "armor": 0, "hit": 7.5, "power": 0, "does": "charges and covers the ground in briars", "guards": []},
   {"id": "lightborn:fallen_orrery", "name": "Fallen Orrery", "health": 96, "armor": 0, "hit": 9, "power": 0, "does": "enormous celestial machine", "guards": []},
+  {"id": "lightborn:bloom_stag", "name": "The Bloom Stag", "health": 96, "armor": 0, "hit": 9, "power": 0, "does": "great stag whose antlers are a flowering cherry tree", "guards": []},
   {"id": "lightborn:rimeshell", "name": "Rimeshell", "health": 96, "armor": 0, "hit": 9, "power": 0, "does": "glacier tortoise carrying a frozen shrine", "guards": []},
   {"id": "lightborn:walking_mausoleum", "name": "Walking Mausoleum", "health": 96, "armor": 0, "hit": 9, "power": 0, "does": "vast six-legged stone tomb", "guards": []},
   {"id": "minecraft:giant", "name": "Giant", "health": 100, "armor": 0, "hit": 0, "power": 0, "does": "an unfinished vanilla mob: no AI, never attacks", "guards": []},

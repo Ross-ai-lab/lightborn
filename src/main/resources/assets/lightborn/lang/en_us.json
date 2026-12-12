@@ -293,5 +293,8 @@
   "item.lightborn.rimeshell_spawn_egg": "Rimeshell Spawn Egg",
   "block.lightborn.rimeshell_head": "Mounted Head of Rimeshell",
   "entity.lightborn.lantern_moth": "Lantern Moth",
-  "item.lightborn.lantern_moth_spawn_egg": "Lantern Moth Spawn Egg"
+  "item.lightborn.lantern_moth_spawn_egg": "Lantern Moth Spawn Egg",
+  "block.lightborn.bloom_stag_head": "Mounted Head of the Bloom Stag",
+  "entity.lightborn.bloom_stag": "The Bloom Stag",
+  "item.lightborn.bloom_stag_spawn_egg": "Bloom Stag Spawn Egg"
 }

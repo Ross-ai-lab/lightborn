@@ -219,6 +219,7 @@ public final class Bosses {
             case ASTERION -> 34;
             case OSSKARA -> 38;
             case RIMESHELL -> 40;
+            case BLOOM_STAG -> 36;
             default -> 0;
         };
         if (health > 0) {
@@ -227,7 +228,7 @@ public final class Bosses {
         Monsters.setRank(mob, MonsterInfo.BOSS);
         double extraScale = switch (encounter.kind) {
             case MAELIS -> Balance.WEAVER_BOSS_SCALE_BONUS;
-            case ASTERION, OSSKARA, RIMESHELL -> 0;
+            case ASTERION, OSSKARA, RIMESHELL, BLOOM_STAG -> 0;
             case BRAMBLEBACK -> .55;
             default -> 1;
         };

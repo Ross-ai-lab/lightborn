@@ -19,6 +19,7 @@ BOSSES = {
     'asterion': ('', 'the Fallen Orrery', (0, 0)),
     'osskara': ('', 'the Walking Mausoleum', (0, 0)),
     'rimeshell': ('', 'Rimeshell', (0, 0)),
+    'bloom_stag': ('', 'the Bloom Stag', (0, 0)),
 }
 if len(sys.argv) > 1:
     BOSSES = {name: BOSSES[name] for name in sys.argv[1:]}
@@ -58,15 +59,21 @@ def ancient_crest(boss):
     """The orrery's lenses and the mausoleum's door each make their own eight-pixel crest."""
     warm = boss == 'asterion'
     ice = boss == 'rimeshell'
+    bloom = boss == 'bloom_stag'
     sheet = Image.new('RGBA', (32, 32))
-    bronze = (131, 92, 38, 255) if warm else (66, 102, 122, 255) if ice else (54, 73, 88, 255)
-    bright = (255, 231, 119, 255) if warm else (210, 250, 255, 255) if ice else (108, 249, 208, 255)
-    shade = (52, 37, 30, 255) if warm else (22, 38, 52, 255) if ice else (25, 33, 42, 255)
+    bronze = (131, 92, 38, 255) if warm else (66, 102, 122, 255) if ice else (176, 116, 72, 255) if bloom else (54, 73, 88, 255)
+    bright = (255, 231, 119, 255) if warm else (210, 250, 255, 255) if ice else (255, 190, 222, 255) if bloom else (108, 249, 208, 255)
+    shade = (52, 37, 30, 255) if warm else (22, 38, 52, 255) if ice else (90, 56, 40, 255) if bloom else (25, 33, 42, 255)
     draw = ImageDraw.Draw(sheet)
     for x, y in ((0, 8), (8, 8), (16, 8), (24, 8), (8, 0), (16, 0)):
         draw.rectangle((x, y, x + 7, y + 7), fill=bronze)
         draw.rectangle((x + 1, y + 1, x + 6, y + 6), fill=shade)
-    if ice:
+    if bloom:
+        # Two blossoms on antler tips over a cream muzzle.
+        draw.rectangle((9, 9, 10, 10), fill=bright)
+        draw.rectangle((13, 9, 14, 10), fill=bright)
+        draw.rectangle((11, 13, 12, 15), fill=(246, 234, 214, 255))
+    elif ice:
         # The shrine's crystal over a beak: a diamond above a small triangle.
         draw.polygon([(12, 9), (14, 11), (12, 13), (10, 11)], fill=bright)
         draw.polygon([(10, 14), (14, 14), (12, 15)], fill=(232, 226, 204, 255))

@@ -38,6 +38,7 @@ final class BossAbilities {
             case BRAMBLEBACK -> RoamingBossMoves.cast(move, level, boss, target);
             case ASTERION, OSSKARA -> AncientBossMoves.cast(kind, move, level, boss, target);
             case RIMESHELL -> RimeshellMoves.cast(move, level, boss, target);
+            case BLOOM_STAG -> BloomStagMoves.cast(move, level, boss, target);
             default -> {} // Retired fights are discarded before they can act.
         }
     }

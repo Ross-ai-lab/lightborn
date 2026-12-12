@@ -112,6 +112,8 @@ public class LightbornClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.WALKING_MAUSOLEUM, ctx -> new AncientBossRenderer(ctx, false));
         ModelLayerRegistry.registerModelLayer(RimeshellModel.LAYER, RimeshellModel::layer);
         EntityRendererRegistry.register(ModEntities.RIMESHELL, RimeshellRenderer::new);
+        ModelLayerRegistry.registerModelLayer(BloomStagModel.LAYER, BloomStagModel::layer);
+        EntityRendererRegistry.register(ModEntities.BLOOM_STAG, BloomStagRenderer::new);
         EntityRendererRegistry.register(
                 ModEntities.WEAVER_SPIDER, ctx -> new MonsterKindRenderers.SpiderKind(ctx, "weaver_spider"));
         EntityRendererRegistry.register(

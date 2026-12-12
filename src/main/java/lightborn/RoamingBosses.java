@@ -77,6 +77,13 @@ final class RoamingBosses {
 
     static BossKind profile(Holder<Biome> biome) {
         if (biome.is(Biomes.DESERT) || biome.is(BiomeTags.IS_BADLANDS)) return BossKind.OSSKARA;
+        // The Bloom Stag (2026-12-12) walks the flowering and grassy lands; meadows and cherry groves are also tagged
+        // as mountains, so this comes first.
+        if (biome.is(Biomes.CHERRY_GROVE)
+                || biome.is(Biomes.MEADOW)
+                || biome.is(Biomes.FLOWER_FOREST)
+                || biome.is(Biomes.SUNFLOWER_PLAINS)
+                || biome.is(BiomeTags.IS_SAVANNA)) return BossKind.BLOOM_STAG;
         // Rimeshell (2026-12-12) walks the open snow lands, which had sent every roamer to Zomboid before.
         if (biome.is(Biomes.SNOWY_PLAINS)
                 || biome.is(Biomes.ICE_SPIKES)

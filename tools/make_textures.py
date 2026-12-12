@@ -1215,6 +1215,7 @@ EGGS = {
     "asterion": ("blaze", [(62, 22, 17), (129, 55, 24), (206, 121, 43), (255, 186, 73), (255, 248, 171)]),
     "osskara": ("shulker", [(20, 29, 38), (50, 74, 80), (96, 109, 117), (87, 201, 185), (195, 255, 223)]),
     "rimeshell": ("turtle", [(18, 32, 46), (52, 92, 114), (120, 170, 190), (196, 236, 250), (250, 255, 255)]),
+    "bloom_stag": ("goat", [(70, 40, 30), (150, 96, 58), (214, 162, 112), (255, 160, 200), (255, 236, 246)]),
     "last_scribe": ("witch", [(25, 17, 44), (59, 37, 82), (110, 68, 147), (169, 115, 207), (233, 206, 252)]),
     "bound_dragon": ("ender_dragon", [(46, 37, 32), (95, 83, 68), (166, 149, 111), (226, 198, 125), (255, 248, 217)]),
 }
@@ -2162,6 +2163,16 @@ def refill_models():
                                  "core": "minecraft:block/light_blue_concrete"}, [
         ([5, 8, 5], [11, 16, 11], "a"), ([6, 3, 6], [10, 8, 10], "b"), ([7, -1, 7], [9, 3, 9], "a"),
         ([7.5, -4, 7.5], [8.5, -1, 8.5], "b"), ([7, 4, 7], [9, 14, 9], "core")])
+
+    # The Bloom Stag's root: a fan of tilted mangrove-root spikes with a cherry-leaf crown, bursting from the ground.
+    model("bloom_root", {"root": "minecraft:block/mangrove_roots_side", "bark": "minecraft:block/cherry_log",
+                           "leaf": "minecraft:block/cherry_leaves"}, [
+        ([6, 0, 6], [10, 16, 10], "bark"),
+        ([3, 0, 7], [5, 12, 9], "root", tilt(4, 0, 8, -22.5, "z")),
+        ([11, 0, 7], [13, 12, 9], "root", tilt(12, 0, 8, 22.5, "z")),
+        ([7, 0, 3], [9, 11, 5], "root", tilt(8, 0, 4, 22.5, "x")),
+        ([7, 0, 11], [9, 11, 13], "root", tilt(8, 0, 12, -22.5, "x")),
+        ([4, 12, 4], [12, 16, 12], "leaf")])
 
     beam = Image.new("RGBA", (16, 16))
     for y in range(16):

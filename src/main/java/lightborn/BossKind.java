@@ -17,6 +17,7 @@ enum BossKind {
     ASTERION("asterion", "Fallen Orrery", () -> ModEntities.FALLEN_ORRERY),
     OSSKARA("osskara", "Walking Mausoleum", () -> ModEntities.WALKING_MAUSOLEUM),
     RIMESHELL("rimeshell", "Rimeshell", () -> ModEntities.RIMESHELL),
+    BLOOM_STAG("bloom_stag", "The Bloom Stag", () -> ModEntities.BLOOM_STAG),
 
     // Decode old encounters so they can be retired without treating their mobs as another boss.
     VEXMORA("vexmora", "Bonecaller", null),
