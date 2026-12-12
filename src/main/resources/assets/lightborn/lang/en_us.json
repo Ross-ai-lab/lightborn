@@ -296,5 +296,7 @@
   "item.lightborn.lantern_moth_spawn_egg": "Lantern Moth Spawn Egg",
   "block.lightborn.bloom_stag_head": "Mounted Head of the Bloom Stag",
   "entity.lightborn.bloom_stag": "The Bloom Stag",
-  "item.lightborn.bloom_stag_spawn_egg": "Bloom Stag Spawn Egg"
+  "item.lightborn.bloom_stag_spawn_egg": "Bloom Stag Spawn Egg",
+  "entity.lightborn.shade_stalker": "Shade Stalker",
+  "item.lightborn.shade_stalker_spawn_egg": "Shade Stalker Spawn Egg"
 }

@@ -64,6 +64,7 @@ public final class ModEntities {
     public static EntityType<BatZombie> BAT_ZOMBIE;
 
     public static EntityType<LanternMoth> LANTERN_MOTH;
+    public static EntityType<ShadeStalker> SHADE_STALKER;
     /** Never spawns on its own: raised by the Spirit Wolves tome. */
     public static EntityType<SpiritWolf> SPIRIT_WOLF;
 
@@ -141,6 +142,7 @@ public final class ModEntities {
                         .build(dragonKey));
         BRIAR_RAVAGER = mob("briar_ravager", BriarRavager::new, BriarRavager::attributes, 1.95f, 2.2f, 1.6f);
         FALLEN_ORRERY = mob("fallen_orrery", AncientBoss::new, AncientBoss::attributes, 5.85f, 6.15f, 3.65f);
+        SHADE_STALKER = mob("shade_stalker", ShadeStalker::new, ShadeStalker::createAttributes, .8f, 2.9f, 2.6f);
         RIMESHELL = mob("rimeshell", AncientBoss::new, AncientBoss::attributes, 5.6f, 5.4f, 3.4f);
         BLOOM_STAG = mob("bloom_stag", AncientBoss::new, AncientBoss::attributes, 3.4f, 5.2f, 4.6f);
         WALKING_MAUSOLEUM = mob("walking_mausoleum", AncientBoss::new, AncientBoss::attributes, 5.55f, 6.05f, 3.85f);
@@ -272,6 +274,7 @@ public final class ModEntities {
         egg("drowned_captain", DROWNED_CAPTAIN);
         egg("bat_zombie", BAT_ZOMBIE);
         egg("lantern_moth", LANTERN_MOTH);
+        egg("shade_stalker", SHADE_STALKER);
         for (BossKind kind : BossKind.ALL) {
             EGGS.put(
                     kind.id,
@@ -293,6 +296,7 @@ public final class ModEntities {
         BiomeModifications.addSpawn(zombieBiomes, MobCategory.MONSTER, DARKNESS_ZOMBIE, 95, 2, 4);
         BiomeModifications.addSpawn(zombieBiomes, MobCategory.MONSTER, VAMPIRE_ZOMBIE, 60, 1, 3);
         BiomeModifications.addSpawn(zombieBiomes, MobCategory.MONSTER, GIANT_ZOMBIE, 35, 1, 1);
+        BiomeModifications.addSpawn(zombieBiomes, MobCategory.MONSTER, SHADE_STALKER, 22, 1, 2);
         // Bat zombies ask for the Overworld everywhere, but their own spawn rule keeps them to dark caves below y 40.
         BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, BAT_ZOMBIE, 30, 1, 3);
         // Lantern moths (2026-12-12) ask for the Overworld everywhere; their own rule keeps them to the open night sky.

@@ -666,7 +666,7 @@ final class SelfTestPhaseSix {
             }
         check(
                 "regional_and_legacy_ingredient_tables",
-                tables && ingredientMobs.size() == 27,
+                tables && ingredientMobs.size() == 28,
                 ingredientMobs.size() + " ingredient mob eggs, tables " + tables);
     }
 

@@ -57,6 +57,7 @@
   {"id": "minecraft:camel_husk", "name": "Camel Husk", "health": 32, "armor": 0, "hit": 0, "power": 0, "does": "a mount; no attack", "guards": []},
   {"id": "minecraft:zombie_nautilus", "name": "Zombie Nautilus", "health": 15, "armor": 0, "hit": 3, "power": 0, "does": "a sea mount", "guards": []},
   {"id": "lightborn:bat_zombie", "name": "Bat Zombie", "health": 12, "armor": 0, "hit": 3, "power": 0, "does": "caves; flutters, dives, bites; burns by day", "guards": []},
+  {"id": "lightborn:shade_stalker", "name": "Shade Stalker", "health": 26, "armor": 0, "hit": 5, "power": 0, "does": "fast in the dark, its claws lay Darkness; burns and backs away in light 8+", "guards": []},
   {"id": "lightborn:lantern_moth", "name": "Lantern Moth", "health": 14, "armor": 0, "hit": 3, "power": 0, "does": "open night sky; drawn to light; circles, dives, its bite eats 8 mana; fades at dawn", "guards": []},
   {"id": "mutantmonsters:endersoul_clone", "name": "Endersoul Clone", "health": 1, "armor": 0, "hit": 1, "power": 0, "does": "the Mutant Enderman's fleeting clone", "guards": []},
   {"id": "frycmobvariants:explorer", "name": "Explorer", "health": 20, "armor": 2, "hit": 3, "power": 0, "does": "zombie variant", "guards": ["desert"]},

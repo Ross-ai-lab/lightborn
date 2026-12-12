@@ -139,6 +139,7 @@ public class VisualTest implements FabricClientGameTest {
             "zombies",
             "monster_kinds",
             "lantern_moth",
+            "shade_stalker",
             "giants",
             "cage",
             "taunt",
@@ -1117,6 +1118,29 @@ public class VisualTest implements FabricClientGameTest {
                 ctx.getInput().lookAt(-90f, -6f);
                 ctx.waitTicks(5);
                 ctx.takeScreenshot("lightborn_zombies");
+            }
+
+            if (scene("shade_stalker")) {
+                // Shade Stalker (2026-12-12): two shades in the dark ahead, one at a torch's edge.
+                fresh(ctx, sp, 18000, true);
+                sp.getServer().runOnServer(server -> {
+                    ServerPlayer p = player(server);
+                    ServerLevel level = p.level();
+                    for (int i = 0; i < 2; i++) {
+                        var m = ModEntities.SHADE_STALKER.create(level, EntitySpawnReason.COMMAND);
+                        m.snapTo(p.getX() + 5 + i * 2, p.getY(), p.getZ() - 1.5 + i * 3, 90f, 0f);
+                        m.setYHeadRot(90f);
+                        m.setYBodyRot(90f);
+                        m.setNoAi(true);
+                        m.addTag("lightborn_lineup");
+                        level.addFreshEntity(m);
+                    }
+                });
+                ctx.waitTicks(20);
+                sp.getServer().runCommand("title @a clear");
+                ctx.getInput().lookAt(-90f, -10f);
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("lightborn_shade_stalker");
             }
 
             if (scene("lantern_moth")) {

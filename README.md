@@ -2155,6 +2155,18 @@ vanilla body's ingredient drops.
 | Deep Stalker Spider | Overworld caves below Y 0 | Invisible, including its eyes, until a player comes within six blocks |
 | Drowned Captain | Oceans | Always carries a trident; a successful hit pulls its victim toward it |
 
+### Shade Stalker
+
+A shadow of the open night (2026-12-12) whose fight turns on light, the game's core idea: a gaunt figure two and a
+half blocks tall, near-black with a violet sheen, crooked bone horns, a hollow face with two pale eyes, arms that hang
+to its knees in bone claws, and a cloak of tatters (own model `ShadeStalkerModel`, atlas from
+`tools/make_shade_art.py`; the eyes are full-bright). It spawns at night wherever zombies do (weight 22, one or two).
+
+- **In the dark** (block light under 8 at its feet) it moves with Speed I and its claws lay Darkness for 4 s.
+- **In the light** (block light 8 or more) it slows, burns for 2 damage every half second, smokes, and backs away
+  from its prey; its claws carry no Darkness there. Torches, lanterns, a lit base and light spells win the fight.
+- Health 26, hit 5. It bursts into smoke and ink when it dies (0 to 2 ink sacs).
+
 ### Lantern Moth
 
 A night flier of the open sky (2026-12-12), built to the game's light-against-dark theme: a moth as wide as a door,
