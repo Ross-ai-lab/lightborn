@@ -18,6 +18,9 @@ enum BossKind {
     OSSKARA("osskara", "Walking Mausoleum", () -> ModEntities.WALKING_MAUSOLEUM),
     RIMESHELL("rimeshell", "Rimeshell", () -> ModEntities.RIMESHELL),
     BLOOM_STAG("bloom_stag", "The Bloom Stag", () -> ModEntities.BLOOM_STAG),
+    TIDEBELL("tidebell", "The Tidebell", () -> ModEntities.TIDEBELL),
+    STORMCREST("stormcrest_roc", "The Stormcrest Roc", () -> ModEntities.STORMCREST_ROC),
+    LAMPLIGHTER("lamplighter", "The Lamplighter", () -> ModEntities.LAMPLIGHTER),
 
     // Decode old encounters so they can be retired without treating their mobs as another boss.
     VEXMORA("vexmora", "Bonecaller", null),

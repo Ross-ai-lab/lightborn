@@ -2516,7 +2516,14 @@ public class VisualTest implements FabricClientGameTest {
             }
 
             if (scene("ancient_bosses")) {
-                for (String kind : List.of("asterion", "osskara", "rimeshell", "bloom_stag")) {
+                for (String kind : List.of(
+                        "asterion",
+                        "osskara",
+                        "rimeshell",
+                        "bloom_stag",
+                        "tidebell",
+                        "stormcrest_roc",
+                        "lamplighter")) {
                     fresh(ctx, sp, 12000, false);
                     boolean spawned = sp.getServer().computeOnServer(server -> {
                         var p = player(server);

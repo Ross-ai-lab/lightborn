@@ -1,6 +1,8 @@
 package lightborn;
 
 import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
@@ -72,32 +74,63 @@ final class RoamingBosses {
     }
 
     static BossKind profile(ServerLevel level, BlockPos feet) {
-        return profile(level.getBiome(feet));
+        var options = candidates(level.getBiome(feet));
+        return options.get(level.getRandom().nextInt(options.size()));
     }
 
-    static BossKind profile(Holder<Biome> biome) {
-        if (biome.is(Biomes.DESERT) || biome.is(BiomeTags.IS_BADLANDS)) return BossKind.OSSKARA;
-        // The Bloom Stag (2026-12-12) walks the flowering and grassy lands; meadows and cherry groves are also tagged
-        // as mountains, so this comes first.
-        if (biome.is(Biomes.CHERRY_GROVE)
-                || biome.is(Biomes.MEADOW)
-                || biome.is(Biomes.FLOWER_FOREST)
-                || biome.is(Biomes.SUNFLOWER_PLAINS)
-                || biome.is(BiomeTags.IS_SAVANNA)) return BossKind.BLOOM_STAG;
-        // Rimeshell (2026-12-12) walks the open snow lands, which had sent every roamer to Zomboid before.
-        if (biome.is(Biomes.SNOWY_PLAINS)
+    /**
+     * Every roaming boss that walks this biome. Most lands send two or three, and a wild encounter picks one at random
+     * (owner, 2026-12-12: "not just 1 per biome"). Each boss keeps a home it fits: the Tidebell the shores and wetlands,
+     * Rimeshell the snow, the Bloom Stag the flowering lands, the Orrery open high and dry ground under the stars.
+     */
+    static List<BossKind> candidates(Holder<Biome> biome) {
+        boolean snowy = biome.is(Biomes.SNOWY_PLAINS)
                 || biome.is(Biomes.ICE_SPIKES)
                 || biome.is(Biomes.SNOWY_BEACH)
                 || biome.is(Biomes.FROZEN_RIVER)
-                || biome.is(Biomes.SNOWY_TAIGA)) return BossKind.RIMESHELL;
-        if (biome.is(BiomeTags.IS_MOUNTAIN)
+                || biome.is(Biomes.SNOWY_TAIGA)
+                || biome.is(Biomes.SNOWY_SLOPES)
+                || biome.is(Biomes.GROVE)
+                || biome.is(Biomes.FROZEN_PEAKS)
+                || biome.is(Biomes.JAGGED_PEAKS);
+        boolean shore = biome.is(BiomeTags.IS_BEACH)
+                || biome.is(Biomes.STONY_SHORE)
+                || biome.is(BiomeTags.IS_RIVER)
+                || biome.is(BiomeTags.IS_OCEAN)
+                || biome.is(Biomes.MUSHROOM_FIELDS);
+        boolean blooming = biome.is(Biomes.CHERRY_GROVE)
+                || biome.is(Biomes.MEADOW)
+                || biome.is(Biomes.FLOWER_FOREST)
+                || biome.is(Biomes.SUNFLOWER_PLAINS)
+                || biome.is(Biomes.PLAINS)
+                || biome.is(BiomeTags.IS_SAVANNA);
+        boolean dry = biome.is(Biomes.DESERT) || biome.is(BiomeTags.IS_BADLANDS);
+        boolean high = biome.is(BiomeTags.IS_MOUNTAIN)
                 || biome.is(Biomes.WINDSWEPT_HILLS)
-                || biome.is(Biomes.WINDSWEPT_GRAVELLY_HILLS)) return BossKind.ASTERION;
-        if (biome.is(Biomes.DARK_FOREST) || biome.is(Biomes.SWAMP) || biome.is(Biomes.MANGROVE_SWAMP))
-            return BossKind.MAELIS;
-        if (biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_JUNGLE))
-            return BossKind.BRAMBLEBACK;
-        return BossKind.GORATH;
+                || biome.is(Biomes.WINDSWEPT_GRAVELLY_HILLS)
+                || biome.is(Biomes.WINDSWEPT_FOREST);
+        boolean gloom = biome.is(Biomes.DARK_FOREST)
+                || biome.is(Biomes.PALE_GARDEN)
+                || biome.is(Biomes.SWAMP)
+                || biome.is(Biomes.MANGROVE_SWAMP);
+        boolean wood = biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_JUNGLE);
+        boolean plain = biome.is(Biomes.PLAINS) || biome.is(Biomes.SUNFLOWER_PLAINS) || biome.is(BiomeTags.IS_SAVANNA);
+        var out = new ArrayList<BossKind>();
+        if (!snowy && !dry && !shore && (plain || wood || high || gloom)) out.add(BossKind.GORATH);
+        if (gloom || biome.is(BiomeTags.IS_JUNGLE)) out.add(BossKind.MAELIS);
+        if (wood && !snowy && !gloom) out.add(BossKind.BRAMBLEBACK);
+        if (high || dry || biome.is(Biomes.SNOWY_PLAINS) || biome.is(Biomes.ICE_SPIKES)) out.add(BossKind.ASTERION);
+        if (dry) out.add(BossKind.OSSKARA);
+        if (snowy) out.add(BossKind.RIMESHELL);
+        if (blooming) out.add(BossKind.BLOOM_STAG);
+        if (shore || biome.is(Biomes.SWAMP) || biome.is(Biomes.MANGROVE_SWAMP)) out.add(BossKind.TIDEBELL);
+        if (high
+                || biome.is(BiomeTags.IS_BEACH) && !biome.is(Biomes.SNOWY_BEACH)
+                || biome.is(Biomes.STONY_SHORE)
+                || biome.is(BiomeTags.IS_SAVANNA)) out.add(BossKind.STORMCREST);
+        if (gloom || biome.is(BiomeTags.IS_TAIGA)) out.add(BossKind.LAMPLIGHTER);
+        if (out.isEmpty()) out.add(BossKind.GORATH);
+        return List.copyOf(out);
     }
 
     static Mob spawn(ServerLevel level, BlockPos feet) {

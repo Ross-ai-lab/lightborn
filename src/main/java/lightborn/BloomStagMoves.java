@@ -173,9 +173,13 @@ final class BloomStagMoves {
     }
 
     static boolean inCone(Vec3 at, Vec3 from, Vec3 dir) {
+        return inCone(at, from, dir, TOSS_RANGE, TOSS_HALF_ANGLE);
+    }
+
+    static boolean inCone(Vec3 at, Vec3 from, Vec3 dir, double range, double halfAngle) {
         Vec3 to = at.subtract(from).multiply(1, 0, 1);
         double d = to.length();
-        if (d > TOSS_RANGE || d < .01) return d < .01;
-        return Math.acos(Math.max(-1, Math.min(1, to.normalize().dot(dir)))) <= TOSS_HALF_ANGLE;
+        if (d > range || d < .01) return d < .01;
+        return Math.acos(Math.max(-1, Math.min(1, to.normalize().dot(dir)))) <= halfAngle;
     }
 }

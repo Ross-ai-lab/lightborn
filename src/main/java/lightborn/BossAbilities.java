@@ -39,6 +39,9 @@ final class BossAbilities {
             case ASTERION, OSSKARA -> AncientBossMoves.cast(kind, move, level, boss, target);
             case RIMESHELL -> RimeshellMoves.cast(move, level, boss, target);
             case BLOOM_STAG -> BloomStagMoves.cast(move, level, boss, target);
+            case TIDEBELL -> TidebellMoves.cast(move, level, boss, target);
+            case STORMCREST -> StormcrestMoves.cast(move, level, boss, target);
+            case LAMPLIGHTER -> LamplighterMoves.cast(move, level, boss, target);
             default -> {} // Retired fights are discarded before they can act.
         }
     }

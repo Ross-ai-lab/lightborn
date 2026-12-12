@@ -20,6 +20,9 @@ BOSSES = {
     'osskara': ('', 'the Walking Mausoleum', (0, 0)),
     'rimeshell': ('', 'Rimeshell', (0, 0)),
     'bloom_stag': ('', 'the Bloom Stag', (0, 0)),
+    'tidebell': ('', 'the Tidebell', (0, 0)),
+    'stormcrest_roc': ('', 'the Stormcrest Roc', (0, 0)),
+    'lamplighter': ('', 'the Lamplighter', (0, 0)),
 }
 if len(sys.argv) > 1:
     BOSSES = {name: BOSSES[name] for name in sys.argv[1:]}
@@ -60,15 +63,34 @@ def ancient_crest(boss):
     warm = boss == 'asterion'
     ice = boss == 'rimeshell'
     bloom = boss == 'bloom_stag'
+    tide = boss == 'tidebell'
+    roc = boss == 'stormcrest_roc'
+    lamp = boss == 'lamplighter'
     sheet = Image.new('RGBA', (32, 32))
-    bronze = (131, 92, 38, 255) if warm else (66, 102, 122, 255) if ice else (176, 116, 72, 255) if bloom else (54, 73, 88, 255)
-    bright = (255, 231, 119, 255) if warm else (210, 250, 255, 255) if ice else (255, 190, 222, 255) if bloom else (108, 249, 208, 255)
-    shade = (52, 37, 30, 255) if warm else (22, 38, 52, 255) if ice else (90, 56, 40, 255) if bloom else (25, 33, 42, 255)
+    bronze = (78, 88, 80, 255) if lamp else (48, 58, 84, 255) if roc else (62, 34, 112, 255) if tide else (131, 92, 38, 255) if warm else (66, 102, 122, 255) if ice else (176, 116, 72, 255) if bloom else (54, 73, 88, 255)
+    bright = (180, 250, 255, 255) if lamp else (255, 240, 120, 255) if roc else (150, 255, 240, 255) if tide else (255, 231, 119, 255) if warm else (210, 250, 255, 255) if ice else (255, 190, 222, 255) if bloom else (108, 249, 208, 255)
+    shade = (10, 12, 12, 255) if lamp else (30, 32, 48, 255) if roc else (34, 70, 128, 255) if tide else (52, 37, 30, 255) if warm else (22, 38, 52, 255) if ice else (90, 56, 40, 255) if bloom else (25, 33, 42, 255)
     draw = ImageDraw.Draw(sheet)
     for x, y in ((0, 8), (8, 8), (16, 8), (24, 8), (8, 0), (16, 0)):
         draw.rectangle((x, y, x + 7, y + 7), fill=bronze)
         draw.rectangle((x + 1, y + 1, x + 6, y + 6), fill=shade)
-    if bloom:
+    if lamp:
+        # Two pale eyes in a dark hood, and a small blue lantern below.
+        draw.rectangle((10, 10, 10, 10), fill=bright)
+        draw.rectangle((13, 10, 13, 10), fill=bright)
+        draw.rectangle((11, 13, 12, 15), fill=(90, 220, 255, 255))
+    elif roc:
+        # A hooked gold beak under a lightning-forked crest.
+        draw.line([(13, 8), (11, 10), (13, 11), (11, 13)], fill=bright)
+        draw.rectangle((10, 13, 13, 14), fill=(250, 206, 96, 255))
+        draw.point((10, 15), fill=(250, 206, 96, 255))
+    elif tide:
+        # A bell over hanging tentacles, its heart lit.
+        draw.rectangle((9, 9, 14, 11), fill=(110, 190, 226, 255))
+        draw.rectangle((11, 11, 12, 12), fill=(255, 150, 220, 255))
+        for x in (9, 11, 13, 14):
+            draw.line([(x, 12), (x, 15)], fill=bright)
+    elif bloom:
         # Two blossoms on antler tips over a cream muzzle.
         draw.rectangle((9, 9, 10, 10), fill=bright)
         draw.rectangle((13, 9, 14, 10), fill=bright)

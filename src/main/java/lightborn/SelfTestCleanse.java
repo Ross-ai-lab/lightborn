@@ -286,7 +286,7 @@ final class SelfTestCleanse {
                 && Bosses.identity(briar).kind() == BossKind.BRAMBLEBACK
                 && retired == null
                 && !ModEntities.EGGS.containsKey("veyra")
-                && BossKind.ALL.size() == 7;
+                && BossKind.ALL.size() == 10;
         check(
                 "roaming_bosses_have_distinct_bodies_and_overworld_spacing",
                 bodies
@@ -311,7 +311,10 @@ final class SelfTestCleanse {
                 && BossHeads.BLOCKS.containsKey(BossKind.ASTERION)
                 && BossHeads.BLOCKS.containsKey(BossKind.OSSKARA)
                 && BossHeads.BLOCKS.containsKey(BossKind.RIMESHELL)
-                && BossHeads.BLOCKS.containsKey(BossKind.BLOOM_STAG);
+                && BossHeads.BLOCKS.containsKey(BossKind.BLOOM_STAG)
+                && BossHeads.BLOCKS.containsKey(BossKind.TIDEBELL)
+                && BossHeads.BLOCKS.containsKey(BossKind.STORMCREST)
+                && BossHeads.BLOCKS.containsKey(BossKind.LAMPLIGHTER);
         check("ancient_roamers_have_boss_sized_bodies_and_trophies", ancientBodies, ancientBodies);
         if (orrery != null) {
             orrery.discard();
@@ -323,18 +326,26 @@ final class SelfTestCleanse {
         }
         Vec3 start = Vec3.atBottomCenterOf(at), end = start.add(8, 0, 0);
         var biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
-        var roamers = List.of(
+        var habitats = List.of(
                         Biomes.PLAINS,
                         Biomes.SWAMP,
                         Biomes.FOREST,
                         Biomes.WINDSWEPT_HILLS,
                         Biomes.DESERT,
                         Biomes.SNOWY_PLAINS,
-                        Biomes.CHERRY_GROVE)
+                        Biomes.CHERRY_GROVE,
+                        Biomes.BEACH,
+                        Biomes.DARK_FOREST)
                 .stream()
-                .map(key -> RoamingBosses.profile(biomes.getOrThrow(key)))
+                .map(key -> RoamingBosses.candidates(biomes.getOrThrow(key)))
                 .toList();
-        check("all_active_non_story_bosses_have_roaming_habitats", roamers.equals(BossKind.ALL), roamers);
+        var roamers = new java.util.HashSet<BossKind>();
+        habitats.forEach(roamers::addAll);
+        check(
+                "all_active_non_story_bosses_have_roaming_habitats_several_per_biome",
+                roamers.equals(new java.util.HashSet<>(BossKind.ALL))
+                        && habitats.stream().allMatch(list -> list.size() >= 2),
+                habitats);
         check(
                 "retired_bosses_have_no_spawn_eggs_or_named_summon",
                 BossKind.RETIRED_IDS.stream().noneMatch(ModEntities.EGGS::containsKey)

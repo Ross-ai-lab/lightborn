@@ -1216,6 +1216,9 @@ EGGS = {
     "asterion": ("blaze", [(62, 22, 17), (129, 55, 24), (206, 121, 43), (255, 186, 73), (255, 248, 171)]),
     "osskara": ("shulker", [(20, 29, 38), (50, 74, 80), (96, 109, 117), (87, 201, 185), (195, 255, 223)]),
     "rimeshell": ("turtle", [(18, 32, 46), (52, 92, 114), (120, 170, 190), (196, 236, 250), (250, 255, 255)]),
+    "lamplighter": ("witch", [(10, 12, 12), (34, 38, 40), (78, 88, 80), (90, 220, 255), (236, 255, 255)]),
+    "stormcrest_roc": ("parrot", [(20, 22, 34), (48, 58, 84), (118, 132, 164), (255, 220, 90), (255, 250, 220)]),
+    "tidebell": ("glow_squid", [(20, 26, 70), (52, 60, 140), (110, 120, 220), (120, 240, 232), (236, 255, 255)]),
     "bloom_stag": ("goat", [(70, 40, 30), (150, 96, 58), (214, 162, 112), (255, 160, 200), (255, 236, 246)]),
     "last_scribe": ("witch", [(25, 17, 44), (59, 37, 82), (110, 68, 147), (169, 115, 207), (233, 206, 252)]),
     "bound_dragon": ("ender_dragon", [(46, 37, 32), (95, 83, 68), (166, 149, 111), (226, 198, 125), (255, 248, 217)]),
@@ -2174,6 +2177,33 @@ def refill_models():
         ([7, 0, 3], [9, 11, 5], "root", tilt(8, 0, 4, 22.5, "x")),
         ([7, 0, 11], [9, 11, 13], "root", tilt(8, 0, 12, -22.5, "x")),
         ([4, 12, 4], [12, 16, 12], "leaf")])
+
+    # The Lamplighter's wisp: a small black-iron lantern round a pale blue flame.
+    model("wisp_lantern", {"iron": "minecraft:block/polished_blackstone", "flame": "minecraft:block/sea_lantern"}, [
+        ([5, 3, 5], [11, 11, 11], "flame"),
+        ([4, 11, 4], [12, 13, 12], "iron"), ([4, 2, 4], [12, 3, 12], "iron"),
+        ([4, 3, 4], [5, 11, 5], "iron"), ([11, 3, 4], [12, 11, 5], "iron"),
+        ([4, 3, 11], [5, 11, 12], "iron"), ([11, 3, 11], [12, 11, 12], "iron"),
+        ([7, 13, 7], [9, 16, 9], "iron")])
+
+    # The Stormcrest Roc's storm feather: a bone quill with a slate vane and a lit lightning streak.
+    model("storm_feather", {"shaft": "minecraft:block/bone_block_side", "vane": "minecraft:block/gray_concrete",
+                            "bolt": "minecraft:block/yellow_concrete", "tip": "minecraft:block/white_concrete"}, [
+        ([7.5, 0, 7.5], [8.5, 16, 8.5], "shaft"),
+        ([5, 4, 7.7], [11, 14, 8.3], "vane"),
+        ([6, 14, 7.7], [10, 16, 8.3], "vane"),
+        ([7.6, 6, 7.5], [8.4, 15, 8.5], "bolt"),
+        ([7.25, 0, 7.25], [8.75, 2, 8.75], "tip")])
+
+    # The Tidebell's stinging orb: a sea-lantern heart in a prismarine cage with four fins.
+    model("tide_orb", {"core": "minecraft:block/sea_lantern", "cage": "minecraft:block/prismarine_bricks",
+                       "fin": "minecraft:block/purpur_block"}, [
+        ([4, 4, 4], [12, 12, 12], "core"),
+        ([3, 3, 3], [5, 13, 5], "cage"), ([11, 3, 3], [13, 13, 5], "cage"),
+        ([3, 3, 11], [5, 13, 13], "cage"), ([11, 3, 11], [13, 13, 13], "cage"),
+        ([5, 12, 5], [11, 13, 11], "cage"), ([5, 3, 5], [11, 4, 11], "cage"),
+        ([7, 13, 7], [9, 16, 9], "fin"), ([7, 0, 7], [9, 3, 9], "fin"),
+        ([0, 7, 7], [3, 9, 9], "fin"), ([13, 7, 7], [16, 9, 9], "fin")])
 
     # The Fallen Star's core: a white-gold heart with eight burning spikes, unshaded so it glows at night.
     star_tex = {"core": "minecraft:block/pearlescent_froglight_side", "eye": "minecraft:block/ochre_froglight_side"}
