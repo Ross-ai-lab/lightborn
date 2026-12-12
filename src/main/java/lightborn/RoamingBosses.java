@@ -148,6 +148,10 @@ final class RoamingBosses {
                 || biome.is(Biomes.FOREST)
                 || biome.is(Biomes.BIRCH_FOREST)
                 || biome.is(Biomes.OLD_GROWTH_BIRCH_FOREST)) out.add(BossKind.HARVEST_WIGHT);
+        if (biome.is(BiomeTags.IS_BEACH) && !biome.is(Biomes.SNOWY_BEACH)
+                || biome.is(Biomes.STONY_SHORE)
+                || biome.is(BiomeTags.IS_OCEAN)
+                || biome.is(Biomes.MUSHROOM_FIELDS)) out.add(BossKind.LIGHTKEEPER);
         if (out.isEmpty()) out.add(BossKind.GORATH);
         return List.copyOf(out);
     }

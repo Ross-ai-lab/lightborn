@@ -119,6 +119,7 @@
   {"id": "lightborn:briar_ravager", "name": "The Briar King", "health": 62, "armor": 0, "hit": 7.5, "power": 0, "does": "charges and covers the ground in briars", "guards": []},
   {"id": "lightborn:fallen_orrery", "name": "Fallen Orrery", "health": 96, "armor": 0, "hit": 9, "power": 0, "does": "enormous celestial machine", "guards": []},
   {"id": "lightborn:bloom_stag", "name": "The Bloom Stag", "health": 96, "armor": 0, "hit": 9, "power": 0, "does": "great stag whose antlers are a flowering cherry tree", "guards": []},
+  {"id": "lightborn:lightkeeper", "name": "The Lightkeeper", "health": 96, "armor": 0, "hit": 9, "power": 0, "does": "a lighthouse that walked out of the sea; outrun its searchlight", "guards": []},
   {"id": "lightborn:harvest_wight", "name": "The Harvest Wight", "health": 96, "armor": 0, "hit": 9, "power": 0, "does": "scarecrow with a lit pumpkin head, a scythe and crows", "guards": []},
   {"id": "lightborn:hoarfrost_owl", "name": "The Hoarfrost Owl", "health": 96, "armor": 0, "hit": 9, "power": 0, "does": "snowy owl with icicle ear-tufts that sweeps a frost beam round", "guards": []},
   {"id": "lightborn:moth_queen", "name": "The Moth Queen", "health": 96, "armor": 0, "hit": 9, "power": 0, "does": "mother of the Lantern Moths; do not meet her gaze", "guards": []},
