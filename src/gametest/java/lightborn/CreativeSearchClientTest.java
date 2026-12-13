@@ -99,7 +99,12 @@ public final class CreativeSearchClientTest implements FabricClientGameTest {
                         found.add(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath());
                     var missing = new java.util.ArrayList<String>();
                     for (String egg : new String[] {
-                        "tidebell_spawn_egg", "canopy_serpent_spawn_egg", "gorath_spawn_egg", "warden_spawn_egg"
+                        "tidebell_spawn_egg",
+                        "canopy_serpent_spawn_egg",
+                        "gorath_spawn_egg",
+                        "warden_spawn_egg",
+                        "ender_dragon_spawn_egg",
+                        "wither_spawn_egg"
                     }) if (!found.contains(egg)) missing.add(egg);
                     return missing.isEmpty() ? null : "found " + found.size() + ", missing " + missing;
                 });

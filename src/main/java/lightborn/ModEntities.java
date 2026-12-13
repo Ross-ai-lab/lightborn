@@ -316,6 +316,19 @@ public final class ModEntities {
                             new Item.Properties()));
         }
 
+        // Vanilla leaves the Ender Dragon and Wither eggs out of creative, so creative search for "boss" could not
+        // list them (owner, 2026-12-13: every boss under "boss"). They join the spawn-egg tab beside their neighbours.
+        net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents.modifyOutputEvent(
+                        net.minecraft.world.item.CreativeModeTabs.SPAWN_EGGS)
+                .register(out -> {
+                    out.insertAfter(
+                            net.minecraft.world.item.Items.ELDER_GUARDIAN_SPAWN_EGG,
+                            net.minecraft.world.item.Items.ENDER_DRAGON_SPAWN_EGG);
+                    out.insertAfter(
+                            net.minecraft.world.item.Items.WITCH_SPAWN_EGG,
+                            net.minecraft.world.item.Items.WITHER_SPAWN_EGG);
+                });
+
         var zombieBiomes = BiomeSelectors.spawnsOneOf(EntityTypes.ZOMBIE);
         BiomeModifications.addSpawn(zombieBiomes, MobCategory.MONSTER, DARKNESS_ZOMBIE, 95, 2, 4);
         BiomeModifications.addSpawn(zombieBiomes, MobCategory.MONSTER, VAMPIRE_ZOMBIE, 60, 1, 3);

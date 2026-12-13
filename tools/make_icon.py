@@ -1,15 +1,16 @@
 """Draws the Lightborn icon: a pixel-art home with lit windows, safe under the ward's bright gold dome on a dark night
 sky (owner, 2026-11-18: a home inside a ward; darker sky, brighter yellow-gold ward).
 
-Writes tools/lightborn-<hash>.ico (desktop shortcut, every Windows size), removes older ones, points the Desktop's
-Lightborn.lnk at it, and writes the mod's icon.png (mod list). The hash is in the name because Windows caches a
-shortcut's icon by file path: new pixels under an old name keep showing the old picture. Run from anywhere:
+Writes tools/lightborn-<hash>.ico (every Windows size, for any shortcut made to Play Lightborn.cmd), removes older
+ones, and writes the mod's icon.png (mod list). The hash is in the name because Windows caches a shortcut's icon by
+file path: new pixels under an old name keep showing the old picture. The owner deleted the Desktop shortcut this
+tool used to repoint (2026-12-13); launch shortcuts belong in the project folder, never on the Desktop. Run from
+anywhere:
     python tools/make_icon.py
 """
 import hashlib
 import io
 import math
-import subprocess
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -131,11 +132,6 @@ def main():
     ico.write_bytes(buf.getvalue())
     art.resize((128, 128), Image.LANCZOS).save(ROOT / "src/main/resources/assets/lightborn/icon.png")
     art.resize((512, 512), Image.LANCZOS).save(ROOT / ".preview/lightborn-icon-512.png")
-    link = Path.home() / "Desktop/Lightborn.lnk"
-    if link.exists():
-        ps = (f"$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{link}');"
-              f"$s.IconLocation='{ico},0';$s.Save();ie4uinit.exe -show")
-        subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True)
     print("ok", ico.name)
 
 

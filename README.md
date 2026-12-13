@@ -610,6 +610,8 @@ There are no levels and no experience (owner, 2026-11-16). A character grows onl
 A burst mage, plus defence, farming and mining. Every spell keeps its own fun, varied identity, and the per-spell
 numbers in the tables below are the owner's retunes.
 
+### Spell visuals
+
 **This mod gives you the true feeling of playing a MAGE in Minecraft, and spell visuals come first, above everything
 else in the mod** (owner, 2026-12-11). Every spell is effect heavy: you see the magic happen, big and unmistakable,
 never only hear it. A spell whose whole show is a few pixels around or inside a monster is a failure, allowed only as a
@@ -709,7 +711,7 @@ palms. Every spell is built and judged by these rules:
   every 4 ticks. Its verdict: Ember Fusillade, Comet Dash and a fully poured Incinerate are fine; Frost Bomb, Boulder
   and Cinderseed were rebuilt (above). In it, Bear Form's and Blaze Form's frames come out dark.
   The test client lags 2 to 3 ticks behind the server, so photograph a short-lived shape at least 3 ticks after it
-  spawns (Arcane Bolt's rune needs tick 10 of the cast).
+  spawns.
   The helpers are `SpellKit.poseFromBase` (a model growing up out of a point), `SpellKit.span` (a model stretched
   from one point to another, for bolts) and `SpellKit.effectBlock` (a real block as a display). A pose sent with
   interpolation duration 0 never reaches the client, so the helpers use at least 1. Item-model element angles take
@@ -724,6 +726,17 @@ palms. Every spell is built and judged by these rules:
   recreation of someone's named character or look.
 - **Judge it in a screenshot.** Every new or rebuilt spell gets a shot in the VisualTest scene `new_spells`, looked at
   before it ships: if the frame does not read as that spell at a glance, it is not done.
+
+**Always look at Path of Exile 2 gameplay screenshots before designing a Lightborn spell or revising its effects.**
+Use screenshots of the specific spell when it has a counterpart. Review footage for the buildup, trajectory,
+persistent area effects, and impact. Translate those cues into original Minecraft artwork and effects.
+
+The cast and impact frames used for this pass are in the skill previews for
+[Bonestorm](https://poe2db.tw/us/Bonestorm), [Orb of Storms](https://poe2db.tw/us/Orb_of_Storms),
+[Eye of Winter](https://poe2db.tw/us/Eye_of_Winter), [Frost Bomb](https://poe2db.tw/us/Frost_Bomb), [Incinerate](https://poe2db.tw/us/Incinerate),
+[Spark](https://poe2db.tw/us/Spark), [Frostbolt](https://poe2db.tw/us/Frostbolt), and [Ember Fusillade](https://poe2db.tw/us/Ember_Fusillade).
+
+### Schools and code layout
 
 **Code layout: one class per school** (owner, 2026-11-23: the shelves "look chaotic"; code only, nothing in play
 changed). The shelves below are the batches the spells were commissioned in; the code is grouped by theme instead.
@@ -758,6 +771,8 @@ METEOR, WELLSPRING and SIPHON, so tomes in saved worlds still load. Helpers seve
 dispatched from their school: Radiant Pulse, Treasure Thread, Flying (`StaffFlight`), Cage, Taunt, Workbench, the
 Book of Souls (`Souls`) and Eclipse (`BossTrophies`). The casting engine (mana, cooldowns, hits, projectiles) stays in
 `Spells`.
+
+### Casting: tomes, staffs and the Spellstone
 
 **Every spell lives in a tome.** Hold the tome in the off hand and a staff in the main hand, then right-click
 (holding the button repeats most spells). Jump and Bonestorm charge while held and cast on release or
@@ -802,6 +817,22 @@ in the Chest of Light, Ender Chest, Spellstones, bundles or shulkers. A boss tri
 What drops is set
 by the spell's tier (below).
 
+### Mana, damage and tooltips
+
+Mana 100, plus the staff's own Max Mana and its rarity line ([Loot](#7-loot)), regen 4% of Max Mana a second before Mana Regeneration bonuses (owner, 2026-11-30: as in Path of Exile 2, so any bar refills in 25 s, and a bigger staff bar refills faster too; it was a flat 5.6 a second, a full starting bar in about 18 s). In creative mode the bar is always full (owner, 2026-11-18). The bar sits above the hearts.
+Natural recharge reaches exactly the maximum, never a near-full float, and full and empty endpoints save exactly, so
+Homeward can spend its full 100 after ordinary regeneration. Dying and respawning restore mana to the current
+maximum. The Simple Staff adds no mana, so a new character starts at exactly 100. Damage = base x 0.5
+(`Balance.SPELL_DAMAGE`) x Spell Power, can crit (5% base, x3; owner, 2026-11-17: weapons crit the same way,
+see the weapon crits in [Light gear](#light-gear-the-dragons-gifts)). Spell damage is
+magic: it ignores armour. Every spell, area ones included, hits any creature (monsters and animals alike) except
+players, villagers, armour stands, tamed pets and your own thralls. Spell hits ignore the hurt cooldown, so
+two spells landing together both count in full (26.3 keeps it in `LivingEntity.damageCooldownTime`; `Spells.hit`
+clears it). A tome's tooltip shows the damage the viewing player would deal right now (Spell Power with the
+held staff, the tome's upgrades), before crits. Its first line names the spell's rarity in its colour and its school ("Rare Fire spell"; owner,
+2026-11-22, the school added 2026-12-13). Tome tooltips wrap at 40 characters, because vanilla never wraps item tooltip
+lines and long descriptions ran off the screen at a large GUI scale.
+
 ### Tome recipes
 
 Two rules (owner, 2026-11-18), held by the self-test (`tome_recipes_fill_nine_by_tier`):
@@ -822,40 +853,12 @@ Two rules (owner, 2026-11-18), held by the self-test (`tome_recipes_fill_nine_by
 charges, Ice Nova blue ice and 2 snowballs, Homeward a compass, an ender pearl and any bed, the Book of Souls 2 soul
 sand and a bone, Comet 2 magma blocks, a blaze rod and a fire charge, and so on).
 
-Mana 100, plus the staff's own Max Mana and its rarity line ([Loot](#7-loot)), regen 4% of Max Mana a second before Mana Regeneration bonuses (owner, 2026-11-30: as in Path of Exile 2, so any bar refills in 25 s, and a bigger staff bar refills faster too; it was a flat 5.6 a second, a full starting bar in about 18 s). In creative mode the bar is always full (owner, 2026-11-18). The bar sits above the hearts.
-Natural recharge reaches exactly the maximum, never a near-full float, and full and empty endpoints save exactly, so
-Homeward can spend its full 100 after ordinary regeneration. Dying and respawning restore mana to the current
-maximum. The Simple Staff adds no mana, so a new character starts at exactly 100. Damage = base x 0.5
-(`Balance.SPELL_DAMAGE`) x Spell Power, can crit (5% base, x3; owner, 2026-11-17: weapons crit the same way,
-see the weapon crits in [Light gear](#light-gear-the-dragons-gifts)). Spell damage is
-magic: it ignores armour. Every spell, area ones included, hits any creature (monsters and animals alike) except
-players, villagers, armour stands, tamed pets and your own thralls. Spell hits ignore the hurt cooldown, so
-two spells landing together both count in full (26.3 keeps it in `LivingEntity.damageCooldownTime`; `Spells.hit`
-clears it). A tome's tooltip shows the damage the viewing player would deal right now (Spell Power with the
-held staff, the tome's upgrades), before crits. Its first line names the spell's rarity in its colour and its school ("Rare Fire spell"; owner,
-2026-11-22, the school added 2026-12-13). Tome tooltips wrap at 40 characters, because vanilla never wraps item tooltip
-lines and long descriptions ran off the screen at a large GUI scale.
-
-**Creative search needs its index fed by hand** (owner, 2026-12-13: every search came back empty). Minecraft fills the
-creative search index only when the creative screen itself rebuilds the tabs, and the Collection catalogue
-(`Collection.build`) has already built them by the time the screen opens, so the screen saw nothing to rebuild and
-searched an empty index. `LightbornClient` feeds the index from the built search tab when the creative screen opens,
-once per connection. `CreativeSearchClientTest` builds the tabs first the same way, then searches "light" and
-"essence drain". "light" alone proves little: the index also matches item IDs, and every Lightborn ID starts with
-`lightborn:`. Renamed spells keep their old item ID but are searched by their shown name: Banish is Smite, Chain
-Lightning is Arc, Siphon is Essence Drain (the owner's empty searches on 2026-12-13 used the old names too). Every boss
-egg carries the grey line "One of the game's bosses" (`BossEgg.BOSS_LINE`), so "boss" and "bosses" list them all
-(owner, 2026-12-13); vanilla's Ender Dragon, Wither, Warden and Elder Guardian eggs get the same line from
-`LightbornClient`'s tooltip hook, added before its worker-thread guard because the index is built on that worker. The
-line must hold the whole word "bosses": the index matches a query as a piece of a line, so "boss" alone would not
-answer "bosses". The test searches both words.
-
 ### Spell tiers
 
 Every spell has a **power tier, 1 to 5** (owner, 2026-11-18): how strong it is in play, not only its damage. Flying is
 tier 5 because it does what the End's wings do in an ordinary game. **Players never see the number: a tier is shown as
 its rarity** on [the one ladder](#the-rarity-ladder) (Basic, Uncommon, Rare, Legendary, Mythic), in the tome's name
-colour and its first tooltip line ("Legendary spell"). The tier decides how a tome is found:
+colour and its first tooltip line ("Legendary Nature spell"). The tier decides how a tome is found:
 
 - **Drop weight by tier:** 12, 8, 5, 3, 2 for one spell of tier 1 to 5, so each tier is rarer than the one below.
 - **A monster drops only spells up to its own tier** (its Book of Souls tier; a kind the book does not list is tier 1;
@@ -1398,17 +1401,6 @@ Fire Infusion adds, and it and Warden Form read 0.
 dealt double, Dawnbreak 1.5 times and set them alight). Radiant Pulse's Searing Light perk now sets every monster in
 sight alight, not just the undead. Two undead rules stay on purpose: Doom's Poison curse gives the undead Wither
 instead, since poison cannot touch them (parity, not a bonus), and Sunfire Edge is a sword gear perk, not a spell.
-
-### Spell visual references
-
-**Always look at Path of Exile 2 gameplay screenshots before designing a Lightborn spell or revising its effects.**
-Use screenshots of the specific spell when it has a counterpart. Review footage for the buildup, trajectory,
-persistent area effects, and impact. Translate those cues into original Minecraft artwork and effects.
-
-The cast and impact frames used for this pass are in the skill previews for
-[Bonestorm](https://poe2db.tw/us/Bonestorm), [Orb of Storms](https://poe2db.tw/us/Orb_of_Storms),
-[Eye of Winter](https://poe2db.tw/us/Eye_of_Winter), [Frost Bomb](https://poe2db.tw/us/Frost_Bomb), [Incinerate](https://poe2db.tw/us/Incinerate),
-[Spark](https://poe2db.tw/us/Spark), [Frostbolt](https://poe2db.tw/us/Frostbolt), and [Ember Fusillade](https://poe2db.tw/us/Ember_Fusillade).
 
 ### Poor Man's Rose
 
@@ -3010,6 +3002,23 @@ print `LIGHTBORN SELFTEST PASS`. When the companion lock changed, also run `py -
 fetch`: the build's own fetch is cache-only, so only this one adds and retires companion jars in `Game\mods`. The owner
 plays with `Play Lightborn.cmd`. Admin commands (cheats on):
 `/lightborn roll [count]` (rolled gear of any material, ignoring mined ore), `/lightborn boss`.
+
+### Creative search
+
+Creative search needs its index fed by hand (owner, 2026-12-13: every search came back empty). Minecraft fills the
+creative search index only when the creative screen itself rebuilds the tabs, and the Collection catalogue
+(`Collection.build`) has already built them by the time the screen opens, so the screen saw nothing to rebuild and
+searched an empty index. `LightbornClient` feeds the index from the built search tab when the creative screen opens,
+once per connection. `CreativeSearchClientTest` builds the tabs first the same way, then searches "light" and
+"essence drain". "light" alone proves little: the index also matches item IDs, and every Lightborn ID starts with
+`lightborn:`. Renamed spells keep their old item ID but are searched by their shown name: Banish is Smite, Chain
+Lightning is Arc, Siphon is Essence Drain (the owner's empty searches on 2026-12-13 used the old names too). Every boss
+egg carries the grey line "One of the game's bosses" (`BossEgg.BOSS_LINE`), so "boss" and "bosses" list them all
+(owner, 2026-12-13); vanilla's Ender Dragon, Wither, Warden and Elder Guardian eggs get the same line from
+`LightbornClient`'s tooltip hook (vanilla leaves the Ender Dragon and Wither eggs out of creative, so `ModEntities`
+adds them to the spawn-egg tab), added before its worker-thread guard because the index is built on that worker. The
+line must hold the whole word "bosses": the index matches a query as a piece of a line, so "boss" alone would not
+answer "bosses". The test searches both words.
 
 ### Testing rules
 
