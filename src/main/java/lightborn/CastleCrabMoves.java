@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -46,28 +47,54 @@ public final class CastleCrabMoves {
     /** Ticks from the claw's swing to its blow: the middle of its 30-tick strike on screen (CastleCrabRenderer). */
     private static final int SWING_LEAD = 15;
 
+    /**
+     * Its next move, chosen by where its quarry stands: it turns too slowly to swing round onto you (owner,
+     * 2026-12-13), so its claw and brine strike ahead of it, its rush goes to the side, and behind it you face the
+     * tremor and the castle's cannons. On its back you are bucked off; beneath it, slammed.
+     */
     static void cast(int move, ServerLevel level, Mob boss, ServerPlayer target) {
         if (!(boss instanceof CastleCrab crab)) return;
+        if (WorldBossBodies.under(target) == crab) {
+            shakeOff(level, crab);
+            return;
+        }
         if (flat(target.position().subtract(crab.position())).length() < 12) {
             bellySlam(level, crab);
             return;
         }
+        double off = Math.abs(offAngle(crab, target.position()));
+        switch (move % 5) {
+            case 0 -> {
+                if (off <= 50) clawSlam(level, crab, target);
+                else if (off <= 130) sidelong(level, crab, target);
+                else tremor(level, crab);
+            }
+            case 1 -> cannons(level, crab, target);
+            case 2 -> tremor(level, crab);
+            case 3 -> {
+                if (off <= 50) brine(level, crab, target);
+                else cannons(level, crab, target);
+            }
+            default -> {
+                if (off >= 40 && off <= 140) sidelong(level, crab, target);
+                else if (off < 40) clawSlam(level, crab, target);
+                else tremor(level, crab);
+            }
+        }
+    }
+
+    /** Fires one of its moves by number (5 the Belly Slam, 6 the Siege, 7 the Shake-off), for tests and photos. */
+    public static void castFor(int move, ServerLevel level, Mob boss, ServerPlayer target) {
+        if (!(boss instanceof CastleCrab crab)) return;
         switch (move) {
             case 0 -> clawSlam(level, crab, target);
             case 1 -> cannons(level, crab, target);
             case 2 -> tremor(level, crab);
             case 3 -> brine(level, crab, target);
-            default -> sidelong(level, crab, target);
-        }
-    }
-
-    /** Fires one of its moves (5 is the Belly Slam, 6 the Siege), for the photo scenes. */
-    public static void castFor(int move, ServerLevel level, Mob boss, ServerPlayer target) {
-        if (!(boss instanceof CastleCrab crab)) return;
-        switch (move) {
+            case 4 -> sidelong(level, crab, target);
             case 5 -> bellySlam(level, crab);
             case 6 -> siege(level, crab, target);
-            default -> cast(move, level, crab, target);
+            default -> shakeOff(level, crab);
         }
     }
 
@@ -86,12 +113,19 @@ public final class CastleCrabMoves {
         later(level, crab, Math.max(1, hit - SWING_LEAD), () -> crab.swingForAttack(InteractionHand.MAIN_HAND));
     }
 
-    private static void face(CastleCrab crab, Vec3 toward) {
-        Vec3 d = dir(toward.subtract(crab.position()));
-        float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
-        crab.setYRot(yaw);
-        crab.setYBodyRot(yaw);
-        crab.setYHeadRot(yaw);
+    /** Degrees from its facing round to {@code at}: 0 dead ahead, 180 behind, negative to one side. */
+    private static double offAngle(CastleCrab crab, Vec3 at) {
+        Vec3 d = dir(at.subtract(crab.position()));
+        return Mth.wrapDegrees(Math.toDegrees(Math.atan2(-d.x, d.z)) - crab.getYRot());
+    }
+
+    /** Most a strike ahead of it reaches round off its facing, in degrees: its claw cannot swing far to the side. */
+    private static final double REACH_ROUND = 25;
+
+    /** The way a strike ahead of it goes: along its facing, leaning toward {@code at} by at most 25 degrees. */
+    private static Vec3 aim(CastleCrab crab, Vec3 at) {
+        double off = Mth.clamp(offAngle(crab, at), -REACH_ROUND, REACH_ROUND);
+        return dir(Vec3.directionFromRotation(0, (float) (crab.getYRot() + off)));
     }
 
     private static void play(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
@@ -146,8 +180,7 @@ public final class CastleCrabMoves {
      */
     private static void clawSlam(ServerLevel level, CastleCrab crab, ServerPlayer target) {
         crab.brace(50);
-        face(crab, target.position());
-        Vec3 along = dir(target.position().subtract(crab.position()));
+        Vec3 along = aim(crab, target.position());
         Vec3 start = ground(level, crab.position().add(along.scale(10)));
         double length = 30, half = 3.5;
         play(level, crab.position(), SoundEvents.RAVAGER_ROAR, 4f, .45f);
@@ -267,8 +300,7 @@ public final class CastleCrabMoves {
      */
     private static void brine(ServerLevel level, CastleCrab crab, ServerPlayer target) {
         crab.brace(64);
-        face(crab, target.position());
-        Vec3 along = dir(target.position().subtract(crab.position()));
+        Vec3 along = aim(crab, target.position());
         Vec3 mouth = crab.position().add(along.scale(12)).add(0, 8, 0);
         Vec3 origin = ground(level, crab.position().add(along.scale(12)));
         double length = 32, spread = Math.toRadians(22), base = Math.atan2(along.z, along.x);
@@ -329,21 +361,66 @@ public final class CastleCrabMoves {
             later(level, crab, t, () -> outline(level, start, side, length + 8, half, WARN));
         Set<UUID> struck = new HashSet<>();
         later(level, crab, 30, () -> {
-            crab.rush(side.scale(1), 26);
+            crab.rush(side.scale(.5), 52);
             play(level, crab.position(), SoundEvents.RAVAGER_STEP, 5f, .3f);
         });
-        for (int t = 30; t <= 56; t++) {
+        for (int t = 30; t <= 82; t++) {
             int tick = t;
             later(level, crab, t, () -> {
                 Vec3 c = crab.position();
                 level.sendParticles(SAND, c.x, c.y + .5, c.z, 30, 12, .3, 12, .2);
                 if (tick % 4 == 0) play(level, c, SoundEvents.RAVAGER_STEP, 4f, .4f);
                 area(level, c, half + 1, p -> {
-                    if (Math.abs(p.getY() - c.y) > CastleCrab.HEIGHT || !struck.add(p.getUUID())) return;
+                    if (Math.abs(p.getY() - c.y) > 22 || !struck.add(p.getUUID())) return;
                     if (hit(level, crab, p, 16)) push(p, side, 1.2, .7);
                 });
             });
         }
+    }
+
+    /**
+     * Shake-off, when a player who angered it stands on its back (owner, 2026-12-13: it must "still attack you if
+     * you're high up ... on his castle"): stone dust sifts from the castle and a red ring runs round its shell for a
+     * second and a half while it shudders; then it bucks, and everyone on its back is struck and thrown off.
+     */
+    static void shakeOff(ServerLevel level, CastleCrab crab) {
+        crab.brace(40);
+        Vec3 c = crab.position();
+        play(level, c, SoundEvents.RAVAGER_ROAR, 5f, .3f);
+        for (ServerPlayer p : crab.riders(level))
+            p.sendOverlayMessage(net.minecraft.network.chat.Component.literal(
+                            "The Castle Crab shudders. It is about to buck you off!")
+                    .withStyle(net.minecraft.ChatFormatting.RED));
+        for (int t = 0; t < 30; t += 2) {
+            int tick = t;
+            later(level, crab, t, () -> {
+                Vec3 at = crab.position();
+                Bosses.ring(level, at.add(0, 21.3, 0), 15, WARN, 70);
+                var rng = level.getRandom();
+                for (int k = 0; k < 6; k++)
+                    level.sendParticles(
+                            STONE,
+                            at.x + (rng.nextDouble() - .5) * 26,
+                            at.y + 22 + rng.nextDouble() * 16,
+                            at.z + (rng.nextDouble() - .5) * 26,
+                            4,
+                            .6,
+                            .4,
+                            .6,
+                            .05);
+                if (tick % 6 == 0) play(level, at, SoundEvents.RAVAGER_STEP, 4f, .3f);
+            });
+        }
+        blowAt(level, crab, 30);
+        later(level, crab, 30, () -> {
+            Vec3 at = crab.position();
+            level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y + 22, at.z, 3, 8, 2, 8, 0);
+            level.sendParticles(STONE, at.x, at.y + 24, at.z, 160, 10, 6, 10, .3);
+            play(level, at, SoundEvents.GENERIC_EXPLODE.value(), 5f, .4f);
+            play(level, at, SoundEvents.ANVIL_LAND, 4f, .35f);
+            for (ServerPlayer p : crab.riders(level))
+                if (hit(level, crab, p, 8)) push(p, dir(p.position().subtract(at)), 2.2, 1);
+        });
     }
 
     // ---------------------------------------------------------------- beneath it, and the break-in
@@ -381,7 +458,6 @@ public final class CastleCrabMoves {
      */
     static void siege(ServerLevel level, CastleCrab crab, ServerPlayer quarry) {
         crab.brace(46);
-        face(crab, quarry.position());
         Vec3 c = quarry.position();
         BlockPos feet = quarry.blockPosition();
         play(level, crab.position(), SoundEvents.RAVAGER_ROAR, 5f, .35f);

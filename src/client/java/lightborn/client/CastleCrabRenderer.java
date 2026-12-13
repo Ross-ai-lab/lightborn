@@ -56,7 +56,7 @@ public final class CastleCrabRenderer extends BossRenderer<CastleCrab, CastleCra
 
     @Override
     protected AABB getBoundingBoxForCulling(CastleCrab crab, float partial) {
-        // Its legs reach 30 blocks out from its middle and its flag 55 blocks up.
-        return crab.getBoundingBox().inflate(14, 0, 14).expandTowards(0, 34, 0);
+        // Its legs reach 30 blocks out from its middle and its flag 56 blocks up (its hitbox stops at 40).
+        return crab.getBoundingBox().inflate(14, 0, 14).expandTowards(0, 16, 0);
     }
 }

@@ -8,6 +8,9 @@ import json
 import sys
 from PIL import Image, ImageDraw
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import world_boss_glow  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 A = ROOT / 'src/main/resources/assets/lightborn'
 D = ROOT / 'src/main/resources/data/lightborn'
@@ -34,6 +37,8 @@ BOSSES = {
     'canopy_serpent': ('', 'the Canopy Serpent', (0, 0)),
     'castle_crab': ('', 'the Castle Crab', (0, 0)),
 }
+# World bosses' heads shimmer and glow full-bright (world_boss_glow).
+WORLD = {'castle_crab'}
 if len(sys.argv) > 1:
     BOSSES = {name: BOSSES[name] for name in sys.argv[1:]}
 
@@ -228,13 +233,19 @@ def mounted_face(boss, skin, ox, oy):
 
 
 for boss, (skin, name, (ox, oy)) in BOSSES.items():
-    mounted_face(boss, skin, ox, oy).save(A / f'textures/block/{boss}_head.png')
+    face_png = A / f'textures/block/{boss}_head.png'
+    face_img = mounted_face(boss, skin, ox, oy)
+    if boss in WORLD:
+        world_boss_glow.shimmer(face_img).save(face_png)
+        world_boss_glow.mcmeta(face_png)
+    else:
+        face_img.save(face_png)
     block = f'{boss}_head'
     model = {'parent': 'minecraft:block/block',
              'textures': {'head': f'lightborn:block/{block}', 'oak': 'minecraft:block/oak_planks',
                           'ivory': 'minecraft:block/quartz_block_side', 'teal': 'minecraft:block/cyan_concrete',
                           'particle': 'minecraft:block/oak_planks'},
-             'elements': PLAQUE + [HEAD],
+             'elements': PLAQUE + [dict(HEAD, light_emission=15) if boss in WORLD else HEAD],
              'display': {'gui': {'rotation': [20, 200, 0], 'translation': [0, 0, 0], 'scale': [.8, .8, .8]},
                          'fixed': {'rotation': [0, 180, 0], 'scale': [.8, .8, .8]}}}
     write(A, f'models/block/{block}.json', model)

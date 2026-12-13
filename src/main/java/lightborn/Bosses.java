@@ -447,7 +447,9 @@ public final class Bosses {
             engaged = true;
         }
         boolean blind = range.getModifier(UNSEEN) != null;
-        double unseen = mob instanceof CastleCrab ? Balance.WORLD_BOSS_UNSEEN_SIGHT : Balance.BOSS_UNSEEN_SIGHT;
+        // A world boss picks no fight until struck, so it needs its full sight to find whoever struck it.
+        if (mob instanceof WorldBossBodies.Body) engaged = true;
+        double unseen = Balance.BOSS_UNSEEN_SIGHT;
         if (engaged && blind) range.removeModifier(UNSEEN);
         else if (!engaged && !blind)
             range.addPermanentModifier(

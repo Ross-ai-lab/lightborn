@@ -2,6 +2,7 @@ package lightborn;
 
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.ChatFormatting;
@@ -16,6 +17,8 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
@@ -126,5 +129,51 @@ final class WorldBosses {
         String[] names = {"south", "south-west", "west", "north-west", "north", "north-east", "east", "south-east"};
         double deg = Math.toDegrees(Math.atan2(-dx, dz));
         return names[Math.floorMod((int) Math.round(deg / 45), 8)];
+    }
+
+    /**
+     * A world boss's reward (owner, 2026-12-13: "always drops 1 mythic staff and 1 mythic spell and 1 mythic gear -
+     * nothing else", then "also head and [XP] and also 64 sparks"): a Mythic staff, a Mythic piece of gear (a weapon
+     * or armour) and a Mythic tome (a tier 5 spell, one its slayer lacks if any is left), each under a Mythic beam; 64
+     * Sparks; its mounted head on the slayer's first kill of it. Its XP orbs fall as any mob's do. No shard, legendary
+     * trophy, boss loot roll or other tome.
+     */
+    static List<ItemStack> reward(ServerLevel level, LivingEntity dead, BossKind kind, ServerPlayer killer) {
+        var random = level.getRandom();
+        dead.spawnAtLocation(level, new ItemStack(ModItems.SPARK, Balance.WORLD_BOSS_SPARKS));
+        ModItems.Tier tier = killer == null ? null : OreTiers.pick(random, killer, OreTiers.BOSS);
+        if (tier == null) tier = ModItems.Tier.values()[0];
+        ModItems.Kind[] gear = {
+            ModItems.Kind.SWORD,
+            ModItems.Kind.AXE,
+            ModItems.Kind.HELMET,
+            ModItems.Kind.CHESTPLATE,
+            ModItems.Kind.LEGGINGS,
+            ModItems.Kind.BOOTS
+        };
+        var mythic = LootRoller.Rarity.MYTHIC;
+        List<ItemStack> drops = List.of(
+                LootRoller.roll(random, mythic, tier, ModItems.Kind.STAFF),
+                LootRoller.roll(random, mythic, tier, gear[random.nextInt(gear.length)]),
+                TomeItem.mythic(random, killer));
+        for (ItemStack stack : drops) {
+            if (stack.isEmpty()) continue;
+            LootBeams.onDrop(dead.spawnAtLocation(level, stack), mythic);
+            if (killer != null)
+                killer.sendSystemMessage(Component.literal("\u2726 " + mythic.label + " drop: ")
+                        .withStyle(mythic.color)
+                        .append(stack.getOrDefault(
+                                net.minecraft.core.component.DataComponents.CUSTOM_NAME, stack.getHoverName())));
+        }
+        if (killer != null) {
+            var history = killer.getAttachedOrElse(ModData.BOSS_KILLS, List.<BossKind>of());
+            if (!history.contains(kind)) {
+                BossHeads.dropFirstKillHead(dead, kind, level, killer);
+                var updated = new java.util.ArrayList<>(history);
+                updated.add(kind);
+                killer.setAttached(ModData.BOSS_KILLS, List.copyOf(updated));
+            }
+        }
+        return drops;
     }
 }

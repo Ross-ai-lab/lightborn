@@ -256,6 +256,13 @@ public class TomeItem extends Item {
         return ItemStack.EMPTY;
     }
 
+    /** A tier 5 (Mythic) tome: one {@code player} lacks if any is left, else any (a world boss's reward). */
+    static ItemStack mythic(RandomSource random, ServerPlayer player) {
+        var fresh = rollUnowned(random, 5, true, ownedSpells(player));
+        var spell = fresh.isEmpty() ? null : spellOf(fresh);
+        return spell != null && spell.tier == 5 ? fresh : rollTier(random, 5);
+    }
+
     /** Restrict the weighted chest roll to tomes the opener does not own. */
     record Unowned(Spell spell) implements LootItemCondition {
         static final MapCodec<Unowned> CODEC =

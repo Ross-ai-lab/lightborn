@@ -1235,10 +1235,22 @@ EGGS = {
 }
 
 
+# World bosses' eggs shimmer like their mounted heads (world_boss_glow).
+WORLD_EGGS = {"castle_crab"}
+
+
 def spawn_eggs(zf):
     for name, (base, ramp) in EGGS.items():
         src = read(zf, f"assets/minecraft/textures/item/{base}_spawn_egg.png")
-        save(gradient_map(src, ramp), f"textures/item/{name}_spawn_egg.png")
+        egg = gradient_map(src, ramp)
+        if name in WORLD_EGGS:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import world_boss_glow
+
+            save(world_boss_glow.shimmer(egg), f"textures/item/{name}_spawn_egg.png")
+            world_boss_glow.mcmeta(ASSETS / f"textures/item/{name}_spawn_egg.png")
+        else:
+            save(egg, f"textures/item/{name}_spawn_egg.png")
         item_model(f"{name}_spawn_egg", "minecraft:item/generated")
 
 

@@ -308,7 +308,7 @@ public final class ModEntities {
                     ModItems.register(
                             kind.id + "_spawn_egg",
                             properties -> new BossEgg(properties, kind),
-                            new Item.Properties()));
+                            BossHeads.glint(new Item.Properties(), kind.world())));
         }
         for (StoryBosses.Kind kind : StoryBosses.Kind.values()) {
             EGGS.put(

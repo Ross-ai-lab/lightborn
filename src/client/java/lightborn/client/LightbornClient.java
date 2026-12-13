@@ -303,6 +303,10 @@ public class LightbornClient implements ClientModInitializer {
 
         // The Spellstone's keys go first, before the game reads Q, R and V for themselves.
         ClientTickEvents.START_CLIENT_TICK.register(SpellstoneView::tick);
+        // A player standing on a world boss rides its steps and turns; a leg walking into one eases it aside.
+        ClientTickEvents.START_CLIENT_TICK.register(c -> {
+            if (c.player != null && !c.isPaused()) lightborn.WorldBossBodies.ride(c.player);
+        });
         net.minecraft.client.gui.screens.MenuScreens.register(lightborn.Spellstone.MENU, SpellstoneView.Screen::new);
         net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback.EVENT.register(
                 data -> data instanceof lightborn.Spellstone.Slots s ? new SpellstoneView.Tooltip(s.tomes()) : null);

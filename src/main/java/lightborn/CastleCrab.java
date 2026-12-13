@@ -1,6 +1,7 @@
 package lightborn;
 
 import com.mojang.serialization.Codec;
+import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
@@ -17,16 +18,16 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -38,10 +39,18 @@ import net.minecraft.world.phys.Vec3;
  * nothing rebuilds); the mobGriefing rule turns that off, as it does for the Wither. When its quarry hides out of its
  * sight or under a roof, it breaks in ({@link CastleCrabMoves#siege}).
  */
-public final class CastleCrab extends Monster {
-    static final float WIDTH = 34, HEIGHT = 22;
-    /** Most it turns in a tick, in degrees: a body this heavy swings round slowly. */
-    static final float TURN = 1.6f;
+public final class CastleCrab extends Monster implements WorldBossBodies.Body {
+    /** Its hitbox reaches up through the castle, so a player standing on it can still strike it. */
+    static final float WIDTH = 34, HEIGHT = 40;
+    /**
+     * Most it turns in a tick, in degrees (owner, 2026-12-13: world bosses are slow to walk and slow to turn; it
+     * "turns as snappy as any other mob"): a quarter turn takes it about six seconds.
+     */
+    static final float TURN = .8f;
+    /** Its walking speed in blocks a tick, half what it first had (owner, 2026-12-13). */
+    static final double SPEED = .085;
+    /** Ticks a player who has angered it may stand on its back before it bucks them off, and its rest between. */
+    static final int RIDDEN_TICKS = 40, SHAKE_REST = 160;
     /** The radius and height of the space its body sweeps, crushing what is built or grown there, and a pass's cap. */
     static final int CRUSH_RADIUS = 17, CRUSH_HEIGHT = 22, CRUSH_PER_PASS = 400;
     /** It stops walking this close to its quarry and fights from where it stands. */
@@ -61,7 +70,8 @@ public final class CastleCrab extends Monster {
             AttachmentRegistry.create(ModItems.id("castle_crab_arrived"), b -> b.persistent(Codec.LONG));
 
     private double heading = Double.NaN;
-    private int idle, hidden, siegeRest, stepSound, brace, rushTicks;
+    private int idle, hidden, siegeRest, stepSound, brace, rushTicks, ridden, shakeRest, bodyTick;
+    private List<AABB> body = List.of();
     private Vec3 lastCrush, rush = Vec3.ZERO;
 
     /** Stands still for a move's wind-up. */
@@ -93,17 +103,123 @@ public final class CastleCrab extends Monster {
     public static AttributeSupplier.Builder attributes() {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, Balance.WORLD_BOSS_HEALTH)
-                .add(Attributes.MOVEMENT_SPEED, .17)
+                .add(Attributes.MOVEMENT_SPEED, SPEED)
                 .add(Attributes.ATTACK_DAMAGE, 14)
-                .add(Attributes.FOLLOW_RANGE, 72)
+                .add(Attributes.FOLLOW_RANGE, 96)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Attributes.ARMOR, 10);
     }
 
+    /**
+     * World bosses are peaceful until struck (owner, 2026-12-13: "they will not attack you unless you attack them
+     * first"): it only ever takes as its quarry whoever hurt it.
+     */
     @Override
     protected void registerGoals() {
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    /** Whether it would pick a fight on sight (the self-test holds it to never). */
+    boolean picksFights() {
+        return targetSelector.getAvailableGoals().stream()
+                .anyMatch(g -> g.getGoal()
+                        instanceof net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<?>);
+    }
+
+    /** Its body always faces where it is turned; vanilla would swing it round after its head within a second. */
+    @Override
+    protected BodyRotationControl createBodyControl() {
+        return new BodyRotationControl(this) {
+            @Override
+            public void clientTick() {
+                yBodyRot = getYRot();
+                yHeadRot = getYRot();
+            }
+        };
+    }
+
+    // ---------------------------------------------------------------- a solid body (WorldBossBodies)
+
+    /**
+     * Its body as boxes, in model blocks (x to its left, z toward its tail, as CastleCrabModel draws it; heights up from
+     * its feet): {x, z, bottom, top, width}. The shell, the curtain wall, the gatehouse, four towers, the keep and its
+     * spire, the two claws, and each leg's shin and foot, so its legs block the way and its back can be stood on.
+     */
+    private static final float[][] BODY = body();
+
+    private static float[][] body() {
+        var parts = new java.util.ArrayList<float[]>();
+        for (int sx : new int[] {-1, 1})
+            for (int sz : new int[] {-1, 1}) {
+                parts.add(new float[] {sx * 6.5f, sz * 6, 10, 21, 13});
+                parts.add(new float[] {sx * 5.5f, sz < 0 ? -2.5f : 4.5f, 21, 29, 11});
+                parts.add(new float[] {sx * 10, sz < 0 ? -7 : 9, 21, 35, 6});
+            }
+        parts.add(new float[] {0, -7.5f, 21, 32, 6});
+        parts.add(new float[] {0, 1.5f, 21, 37, 11.5f});
+        parts.add(new float[] {0, 1.5f, 37, 45, 6});
+        parts.add(new float[] {0, 1.5f, 45, 50, 3.5f});
+        parts.add(new float[] {-9, -28, 5, 13, 6});
+        parts.add(new float[] {9, -33, 3, 13.5f, 8});
+        float[] legZ = {-6, -1.5f, 3, 7.5f}, fan = {.45f, .15f, -.15f, -.45f};
+        for (int side : new int[] {-1, 1})
+            for (int k = 0; k < 4; k++) {
+                float dx = side * Mth.cos(fan[k]), dz = -Mth.sin(fan[k]);
+                parts.add(new float[] {side * 14.5f + dx * 11, legZ[k] + dz * 11, 8, 19.5f, 2.5f});
+                parts.add(new float[] {side * 14.5f + dx * 13.6f, legZ[k] + dz * 13.6f, 0, 8, 2.5f});
+            }
+        return parts.toArray(float[][]::new);
+    }
+
+    /** Its body's boxes for a pose: feet at (x, y, z), turned {@code yaw} degrees. */
+    static List<AABB> layout(double x, double y, double z, float yaw) {
+        double a = Math.toRadians(yaw), cos = Math.cos(a), sin = Math.sin(a);
+        var boxes = new java.util.ArrayList<AABB>(BODY.length);
+        for (float[] p : BODY) {
+            double lx = p[0], lz = -p[1];
+            double cx = x + lx * cos - lz * sin, cz = z + lx * sin + lz * cos, h = p[4] / 2;
+            boxes.add(new AABB(cx - h, y + p[2], cz - h, cx + h, y + p[3], cz + h));
+        }
+        return List.copyOf(boxes);
+    }
+
+    @Override
+    public List<AABB> bodyBoxes() {
+        return body;
+    }
+
+    @Override
+    public Vec3 carried(Vec3 point) {
+        double d = Math.toRadians(Mth.wrapDegrees(getYRot() - yRotO)), cos = Math.cos(d), sin = Math.sin(d);
+        double rx = point.x - xo, rz = point.z - zo;
+        return new Vec3(getX() + rx * cos - rz * sin, point.y + getY() - yo, getZ() + rx * sin + rz * cos);
+    }
+
+    @Override
+    public int bodyTick() {
+        return bodyTick;
+    }
+
+    @Override
+    public Entity self() {
+        return this;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (isRemoved()) return;
+        body = isAlive() ? layout(getX(), getY(), getZ(), getYRot()) : List.of();
+        bodyTick = tickCount;
+        WorldBossBodies.tracked(this);
+    }
+
+    /** Players standing on its back. */
+    List<ServerPlayer> riders(ServerLevel level) {
+        var on = new java.util.ArrayList<ServerPlayer>();
+        for (ServerPlayer p : level.players())
+            if (p.distanceToSqr(this) < 80 * 80 && WorldBossBodies.under(p) == this) on.add(p);
+        return on;
     }
 
     // ---------------------------------------------------------------- a body too big for vanilla movement
@@ -161,6 +277,15 @@ public final class CastleCrab extends Monster {
         if (getAttached(ARRIVED) == null) setAttached(ARRIVED, level.getGameTime());
         stride(level);
         if (siegeRest > 0) siegeRest--;
+        if (shakeRest > 0) shakeRest--;
+        // Once angered it bucks off whoever stands on its back; until then they may ride it in peace.
+        if (getTarget() != null && brace == 0 && !riders(level).isEmpty()) {
+            if (++ridden >= RIDDEN_TICKS && shakeRest == 0) {
+                CastleCrabMoves.shakeOff(level, this);
+                shakeRest = SHAKE_REST;
+                ridden = 0;
+            }
+        } else ridden = 0;
         if (getTarget() instanceof ServerPlayer quarry && quarry.isAlive() && distanceTo(quarry) < 72) {
             hidden = hiding(level, quarry) ? hidden + 1 : 0;
             if (hidden >= HIDDEN_TICKS && siegeRest == 0) {
@@ -173,7 +298,7 @@ public final class CastleCrab extends Monster {
 
     /** Out of its sight, or under a roof: the quarry it must break in to reach. */
     private boolean hiding(ServerLevel level, ServerPlayer quarry) {
-        if (!Hordes.huntable(quarry)) return false;
+        if (!Hordes.huntable(quarry) || WorldBossBodies.under(quarry) == this) return false;
         int roof = level.getHeight(Heightmap.Types.MOTION_BLOCKING, quarry.getBlockX(), quarry.getBlockZ());
         return roof > quarry.getEyeY() + 1 || !hasLineOfSight(quarry);
     }

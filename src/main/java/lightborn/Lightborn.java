@@ -395,6 +395,17 @@ public class Lightborn implements ModInitializer {
         if (killer != null) Souls.killed(killer, dead);
         if (info != null && info.rank() == MonsterInfo.BOSS) {
             if (dead instanceof Mob mob) Bosses.untrack(mob);
+            var slain = Bosses.identity(dead);
+            if (slain != null && slain.kind().world()) {
+                // World bosses drop their own reward and nothing else (WorldBosses.reward).
+                WorldBosses.reward(level, dead, slain.kind(), killer);
+                if (killer != null) {
+                    double heal = killer.getAttributeValue(ModAttributes.LIFE_ON_KILL);
+                    if (heal > 0) killer.heal((float) heal);
+                    LightGearPerks.onKill(killer);
+                }
+                return;
+            }
             if (level.getRandom().nextDouble() < Balance.BOSS_SHARD_CHANCE)
                 dead.spawnAtLocation(level, new ItemStack(ModItems.DARK_SHARD));
             var identity = Bosses.identity(dead);

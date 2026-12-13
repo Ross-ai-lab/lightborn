@@ -2389,7 +2389,7 @@ photographs one falling and one landed.
 ## 10. Bosses
 
 Lightborn has **twenty-two bosses**. Nineteen roam the Overworld, and two of those also headline Cleanses. One more,
-the Castle Crab, is a [world boss](#world-boss-the-castle-crab) that comes ashore as a rare event. The Last Scribe and
+the Castle Crab, is a [world boss](#world-bosses) that comes ashore as a rare event. The Last Scribe and
 Bound Dragon appear in [the Dragon's tale](#orvane-the-last-scribe). Overworld bosses enrage at half health, move faster,
 and shorten the interval between abilities.
 
@@ -2409,8 +2409,8 @@ Every non-story boss must also roam the Overworld naturally; the world boss arri
   from 60 blocks "right off the bat" (follow range 28 plus the boss rank's 32). `Bosses.sight` holds its follow range,
   which is also the range it picks a target in, at 8 until it targets a player, whether it saw them up close or was
   struck from afar. From then on it is engaged for good (tag `lightborn_boss_engaged`) and sees as far as before.
-  A Cleanse's bosses are engaged from the start, since they were sent for you. The world boss sees 32 blocks before
-  its first fight (`Balance.WORLD_BOSS_UNSEEN_SIGHT`).
+  A Cleanse's bosses are engaged from the start, since they were sent for you. World bosses never start half-blind:
+  they pick no fights at all ([World bosses](#world-bosses)), so they keep their full sight to find whoever struck them.
 - **Every attack has a visual.** A player must see what hits them and where: never an invisible "everyone within so
   many blocks is struck". Rings, lanes, arcs and shapes on the ground before the hit, and the blow itself shown when it
   lands. Judge it in the Minecraft client, as with spells. Met since 1.0.51: an audit of every area hit in the move
@@ -2551,42 +2551,89 @@ not be hit. The VisualTest scene `serpent` photographs it still and slithering.
 Their mounts are built by `tools/make_heads.py`. Fallen Orrery and Walking Mausoleum use original articulated geometry in
 `AncientBossModel` and the materials atlas from `tools/make_ancient_boss_art.py`.
 
-### World boss: the Castle Crab
+### World bosses
 
-The owner asked for a world boss "5 times or like maybe even 10 times bigger than a current boss" that still moves,
-never gets stuck, and breaks blocks to reach a player who hides (2026-12-13). He picked about 50 blocks, a castle crab,
-crushing for real with nothing rebuilt, and a rare roaming event plus a spawn egg. The Castle Crab is a colossal hermit
-crab wearing a ruined castle: `CastleCrab` (a plain `Monster`, not an `AncientBoss`), `BossKind.CASTLE_CRAB`
-(`world()` is true). It has 300 base health (`Balance.WORLD_BOSS_HEALTH`, times the boss rank's 14; `Monsters.overflow`
-covers the 1024 health cap), armour 10, a 34 by 22 block hitbox, and stands about 55 blocks to the tip of its flag.
+A world boss is five to ten times a boss's size and comes to the player as a rare event (owner, 2026-12-13: "5 times
+or like maybe even 10 times bigger than a current boss"). The Castle Crab is the first. **Every world boss must pass
+these rules** (owner, 2026-12-13), and `SelfTestWorldBoss` checks each one:
 
-- **It walks itself, so it cannot get stuck.** Vanilla pathfinding finds no gap wide enough for a 34-block body and
-  freezes it, so the crab has no physics, no gravity and an empty `travel`, and `stride` moves it each tick. It walks
-  straight at a target within 96 blocks and stops 13 away (`REACH`). With no target it ambles round where it came
-  ashore (56-block leash), standing a while between ambles. Its height follows the natural ground
-  (`CastleCrab.natural`: dirt, sand, stone, terracotta, ores, snow, ice, clay and the like) at its centre and four points
-  10 blocks out, skipping trees, buildings and water. It rises at most .35 and drops .5 a block a tick, so it climbs
-  hills and wades rivers. It turns 1.6 degrees a tick and sidles, walking at its goal whichever way its claws face.
-- **It crushes what it walks through, for good.** Each block it moves, it breaks whatever is built or grown in a
-  17-block disc from its feet to 22 up (`crush`, at most 400 blocks a pass), with no drops (a container still spills).
-  It never breaks natural ground, unbreakable blocks or Wither-proof blocks while walking. Turning the `mobGriefing`
-  gamerule off stops all its block breaking, as it does for the Wither.
-- **It breaks in where you hide.** When its target stays out of its sight or under a roof for 2 seconds, it uses Siege
-  (`CastleCrabMoves.siege`). A red ring and a red shaft from the sky mark you, with a chat warning, for 2 seconds. Then it
-  breaks a shaft down to you, natural ground included: about 3.5 blocks round you, 2.5 higher up, up to 32 blocks tall,
-  keeping the floor under you (10 damage). It then waits 11 seconds before it can do it again.
-- **Moves** (`CastleCrabMoves`): one every 6 seconds (4 enraged) while its target is within 56 blocks
-  (`Balance.WORLD_BOSS_MOVE_RANGE`), each drawn on the ground before it lands. Within 12 blocks it uses the Belly Slam.
+- **It walks itself and never gets stuck.** Vanilla pathfinding finds no gap wide enough for a body this size and
+  freezes it, so a world boss has no physics or gravity, an empty `travel`, and moves itself each tick, its height
+  following the natural ground under it with trees, buildings and water skipped. What is built or grown in its way it
+  crushes for good, without drops (the `mobGriefing` gamerule off stops all its block breaking, as for the Wither).
+  When its quarry hides out of sight or under a roof, it breaks in to them.
+- **It is slow to walk and slow to turn** (owner: it "turns as snappy as any other mob"; "world bosses should be slow
+  both in movement and rotation"). It never snaps round to face a player: it turns a capped number of degrees a tick,
+  its body always faces where it is turned (`createBodyControl`, since vanilla swings a body round after its head), and
+  its attacks strike where it faces, so where you stand round it decides what it can do to you.
+- **It is peaceful until struck** (owner: "they will not attack you unless you attack them first"). It has no
+  attack-on-sight goal, only `HurtByTargetGoal`, so it wanders and crushes but takes as its quarry only whoever hurt
+  it, and forgets them once they leave its sight or range. It never starts half-blind (`Bosses.sight` treats it as
+  engaged), and its follow range matches its chase, so an arrow from far off still brings it round.
+- **It is solid** (owner: "you can't just pass through them ... its legs would block you ... you can jump on top of
+  him on his castle and you would not fall down"). It lays its body out as boxes each tick (`WorldBossBodies.Body`),
+  and `WorldBossCollisionMixin` adds the ones in reach to `Entity.collide`, so players, mobs and dropped items walk
+  into its legs and stand on its back; the space under its belly stays open. The boxes are not entities of their own:
+  Minecraft only looks for colliding entities within two blocks of a mover, so a 13-block body piece would leave holes
+  to fall through. The client carries its own player along on a world boss it stands on, through its steps and turns
+  (`WorldBossBodies.ride`, at the start of each client tick), and eases a player aside when a leg walks into them. Its
+  hitbox reaches up into its body, so a player on its back can still strike it. Getting up there is the player's
+  work: pillar up, fly or pearl.
+- **It still fights a player on its back** (owner: it must "still attack you if you're high up ... on his castle").
+  Once angered, it bucks off whoever has stood on it for 2 seconds (its Shake-off), and its moves treat a rider first.
+- **It drops three Mythics and its own reward, nothing else** (owner: "always drops 1 mythic staff and 1 mythic spell
+  and 1 mythic gear - nothing else", then "also head and [XP] and also 64 sparks"). `WorldBosses.reward`: a Mythic
+  staff, a Mythic weapon or armour piece (the material from the slayer's mined ore, as boss drops are), a Mythic tome
+  (a tier 5 spell the slayer lacks if any is left, `TomeItem.mythic`), each under a Mythic beam with the chat line; 64
+  Sparks (`Balance.WORLD_BOSS_SPARKS`); its mounted head on the slayer's first kill of it; its XP orbs. No shard,
+  legendary trophy, boss loot roll or tome roll (`Lightborn.onDeath` returns after the reward).
+- **Its head and egg shine** (owner: they "should glow and have visual animations" like the staffs and the
+  Spellstone). Both items glint (`BossHeads.glint`), and both textures shimmer: `tools/world_boss_glow.py` turns the
+  sprite into a 32-frame strip, 2 ticks a frame, interpolated, where a gold-white band sweeps across it corner to
+  corner and rests while its brightest pixels breathe. `make_heads.py` and `make_textures.py` apply it to the bosses in
+  their `WORLD` and `WORLD_EGGS` sets. A mounted head also gives light 12, draws its face full-bright in the dark (the
+  head element's `light_emission` 15) and sheds end-rod motes and glow sparks (`Head.animateTick`).
+- **It comes as an event, not a hunt or a roamer.** `WorldBosses` brings it ashore (below); the Dragon never names it
+  for a hunt (`DragonFavours.tonight` leaves world bosses out), a Cleanse never sends it, and it has no roaming lands.
+  Like every boss it has a spawn egg, a mounted head, a Book of Souls page and a boss bar (seen from 128 blocks,
+  `Balance.WORLD_BOSS_BAR_RANGE`).
+
+#### The Castle Crab
+
+The owner picked about 50 blocks, a castle crab, crushing for real with nothing rebuilt, and a rare roaming event plus
+a spawn egg. It is a colossal hermit crab wearing a ruined castle: `CastleCrab` (a plain `Monster`, not an
+`AncientBoss`), `BossKind.CASTLE_CRAB` (`world()` is true). It has 300 base health (`Balance.WORLD_BOSS_HEALTH`,
+times the boss rank's 14; `Monsters.overflow` covers the 1024 health cap), armour 10, a 34 by 40 block hitbox, and
+stands about 56 blocks to the tip of its flag.
+
+- **Pace.** It walks .085 blocks a tick (`CastleCrab.SPEED`, about .1 with the boss rank's bonus; half its first
+  pace) and turns .8 degrees a tick (`TURN`, a quarter turn in about six seconds). It walks straight at its quarry
+  within 96 blocks, whichever way its claws face, and stops 13 away (`REACH`). With no quarry it ambles round where it
+  came ashore (56-block leash), standing a while between ambles. Its height follows the natural ground
+  (`CastleCrab.natural`: dirt, sand, stone, terracotta, ores, snow, ice, clay and the like) at its centre and four
+  points 10 blocks out, rising at most .35 and dropping .5 a block a tick.
+- **Crushing.** Each block it moves, it breaks whatever is built or grown in a 17-block disc from its feet to 22 up
+  (`crush`, at most 400 blocks a pass). It never breaks natural ground, unbreakable or Wither-proof blocks while
+  walking.
+- **Its body** (`CastleCrab.BODY`, in model blocks): four shell boxes (10 to 21 up), the curtain wall's walk (to 29),
+  the gatehouse (32), four towers (35), the keep (37) and its spire (45, then 50), each claw's hand, and each leg's
+  shin and foot. A player can stand on the shell, the wall walk, the towers, the keep roof or the spire.
+- **Moves** (`CastleCrabMoves`): one every 6 seconds (4 enraged) while its quarry is within 56 blocks
+  (`Balance.WORLD_BOSS_MOVE_RANGE`), each drawn on the ground first. It picks by where you stand: on its back, the
+  Shake-off; within 12 blocks, the Belly Slam; ahead of it (within 50 degrees), the Claw Slam and the Brine Torrent;
+  to its side, the Sidelong Rush; behind it, the Tremor and the Cannon Volley. Its claw and brine strike along its
+  facing, leaning at most 25 degrees toward you (`aim`).
 
 | Move | What you see first | Hit |
 |---|---|---|
-| Claw Slam | A lane 7 wide and 30 long from its front; the great claw comes down along it at tick 34 and smashes what is built there | 14, throws you up |
+| Claw Slam | A lane 7 wide and 30 long ahead of it; the great claw comes down along it at tick 34 and smashes what is built there | 14, throws you up |
 | Cannon Volley | Six circles round you; blackstone cannonballs arc from the castle and burst, breaking blocks 2 round | 10 each |
 | Tremor | Three shock rings roll out along the ground from 12 to 36 blocks | 9 |
-| Brine Torrent | A cone 32 long and 22 degrees each side; it sprays for 2 seconds | 3 every half second, slows, pushes |
-| Sidelong Rush | A lane as wide as its body to the side you are on; it scuttles 26 blocks down it, crushing all the way | 16 |
+| Brine Torrent | A cone 32 long and 22 degrees each side, ahead of it; it sprays for 2 seconds | 3 every half second, slows, pushes |
+| Sidelong Rush | A lane as wide as its body to the side you are on; it scuttles 26 blocks down it over 2.6 seconds, crushing all the way | 16 |
 | Belly Slam | A ring of 13 under its body; it drops after 30 ticks | 16 |
-| Siege | A red ring and a shaft of red light over you | 10 |
+| Siege | A red ring and a shaft of red light over you, when you hide 2 seconds; then it breaks a shaft down to you, natural ground included, keeping your floor | 10 |
+| Shake-off | Stone dust sifts from the castle and a red ring runs round its shell for 1.5 seconds, with a warning over your hotbar; then it bucks | 8, throws you off |
 
 - **How it arrives** (`WorldBosses`, checked every 10 seconds, never on Peaceful). The first check sets the next
   arrival 4 to 7 days ahead. When it is due, it picks a random player who has beaten 3 kinds of boss, is on the ground
@@ -2594,22 +2641,24 @@ covers the 1024 health cap), armour 10, a 34 by 22 block hitbox, and stands abou
   preferring a beach. A spot is rejected if the water is deeper than 6, a Light Ward is within 96 or any player is
   within 100. Gold chat says "The ground trembles. The Castle Crab has come ashore N blocks to the <direction>" and a
   raid horn sounds from that way. With no spot found it retries a minute later; while one is already out, a day later.
-  Then the next arrival is set 4 to 7 days on.
-- **How it leaves.** Once it has been out two days, 5 minutes with no target sends it back into the sea (despawned,
+- **How it leaves.** Once it has been out two days, 5 minutes with no quarry sends it back into the sea (despawned,
   with a chat line). It never despawns any other way.
-- **Not a hunt or a roamer.** The Dragon never names it (`DragonFavours.tonight` leaves world bosses out), a Cleanse
-  never sends it, and it has no roaming lands. It has a spawn egg, a mounted head and a Book of Souls page like the rest.
 - **Model.** `CastleCrabModel` is built in blocks times `K` (4 model pixels a block) and `CastleCrabRenderer` scales it
   by 4, so the 2048 by 768 atlas from `tools/make_castle_crab_art.py` paints four texels a block: two-block castle
   bricks, slates, coral shell, barnacles, kelp. The glow layer holds the castle windows and the eyes, so at night it is
   a lit castle walking in the dark. Eight legs step in two sets of four; the right claw is the great crusher (1.3
   times) and strikes over 30 ticks (`strikeTicks()`). `BossRenderer` is generic over the entity (`<E extends Mob, M>`)
   for this one, since every other boss is an `AncientBoss`.
-- **Tests.** `SelfTestWorldBoss` builds a stone causeway at y 230 and checks it arrives, walks at a survival quarry,
-  climbs a stone ridge, crushes a plank wall and a log but not the stone, breaks into a roofed hut, and plays all seven
-  moves without a crash. The VisualTest scene `castle_crab` photographs it whole, from below, mid Claw Slam and walking.
-- **Trade-offs.** Its hitbox is one 34 by 22 box, so a player under it hits it whichever way they face, and its legs
-  beyond the box cannot be hit. Its atlas is 2.2 MB of the mod's download.
+- **Tests.** `SelfTestWorldBoss` builds a stone causeway at y 230. It checks the crab arrives whatever stands round it,
+  has no quarry until struck and then turns on its attacker, walks no faster than its speed and turns no faster than
+  `TURN`, climbs a stone ridge, crushes a plank wall and a log but not the stone, holds a dropped stone on its keep
+  roof 37 up, can be stood on and walked under, breaks into a roofed hut, drops its three Mythics, 64 Sparks and its
+  head, glows (head light, glints), and plays all eight moves without a crash. The VisualTest scene `castle_crab`
+  photographs it whole, from below, mid Claw Slam, walking, and from its wall walk (the rig renders 5 chunks, so its
+  cameras stay within 80 blocks).
+- **Trade-offs.** Its body boxes are squares that move with it but do not turn, so its outline is blocky at a slant;
+  they follow its body, not each leg's stride or the claw's swing. Its legs and claws block you but cannot be struck:
+  only its hitbox takes hits, 34 by 40 round its middle. Its atlas is 2.2 MB of the mod's download.
 
 ## 11. The Light Dragon
 

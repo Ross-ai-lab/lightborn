@@ -47,16 +47,18 @@ public final class BossHeads {
 
     static void init() {
         for (BossKind kind : BossKind.ALL) {
-            var block = registerHead(id(kind));
+            var block = registerHead(id(kind), kind.world());
             BLOCKS.put(kind, block);
             String lore = "Trophy of " + kind.title + ".";
             ModItems.register(
                     id(kind),
                     p -> new BlockItem(block, p),
-                    new Item.Properties()
-                            .useBlockDescriptionPrefix()
-                            .rarity(Rarity.EPIC)
-                            .fireResistant()
+                    glint(
+                                    new Item.Properties()
+                                            .useBlockDescriptionPrefix()
+                                            .rarity(Rarity.EPIC)
+                                            .fireResistant(),
+                                    kind.world())
                             .component(
                                     DataComponents.LORE,
                                     new ItemLore(List.of(Component.literal(lore)
@@ -65,12 +67,22 @@ public final class BossHeads {
         }
     }
 
-    private static Block registerHead(String id) {
+    /**
+     * World bosses' heads and eggs shine (owner, 2026-12-13: they "should glow and have visual animations" like the
+     * staffs and the Spellstone): the item glints, the texture shimmers (tools/make_heads.py, make_textures.py) and a
+     * mounted head lights the room, glows full-bright in the dark and sheds motes of light.
+     */
+    static Item.Properties glint(Item.Properties props, boolean world) {
+        return world ? props.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true) : props;
+    }
+
+    private static Block registerHead(String id, boolean world) {
         var key = ResourceKey.create(Registries.BLOCK, ModItems.id(id));
         var props = BlockBehaviour.Properties.of()
                 .setId(key)
                 .strength(1.2f)
                 .sound(SoundType.WOOD)
+                .lightLevel(s -> world ? 12 : 0)
                 .noOcclusion();
         return Registry.register(BuiltInRegistries.BLOCK, key, new Head(props));
     }
@@ -119,6 +131,38 @@ public final class BossHeads {
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter l, BlockPos p, CollisionContext c) {
             return SHAPES.get(state.getValue(FACING));
+        }
+
+        /** A world boss's head sheds motes of light and now and then a glint (it is the only head that shines). */
+        @Override
+        public void animateTick(
+                BlockState state,
+                net.minecraft.world.level.Level level,
+                BlockPos pos,
+                net.minecraft.util.RandomSource random) {
+            if (state.getLightEmission() == 0) return;
+            Direction out = state.getValue(FACING);
+            double x = pos.getX() + .5 + out.getStepX() * -.1,
+                    y = pos.getY() + .5,
+                    z = pos.getZ() + .5 + out.getStepZ() * -.1;
+            for (int i = 0; i < 2; i++)
+                level.addParticle(
+                        net.minecraft.core.particles.ParticleTypes.END_ROD,
+                        x + (random.nextDouble() - .5) * .7,
+                        y + (random.nextDouble() - .5) * .7,
+                        z + (random.nextDouble() - .5) * .7,
+                        (random.nextDouble() - .5) * .01,
+                        .012 + random.nextDouble() * .01,
+                        (random.nextDouble() - .5) * .01);
+            if (random.nextInt(5) == 0)
+                level.addParticle(
+                        net.minecraft.core.particles.ParticleTypes.GLOW,
+                        x + (random.nextDouble() - .5) * .5,
+                        y + (random.nextDouble() - .5) * .5,
+                        z + (random.nextDouble() - .5) * .5,
+                        0,
+                        .02,
+                        0);
         }
     }
 }

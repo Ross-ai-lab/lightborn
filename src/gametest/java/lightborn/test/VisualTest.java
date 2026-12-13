@@ -2692,7 +2692,7 @@ public class VisualTest implements FabricClientGameTest {
                                                             .defaultBlockState());
                     look(server, o, -50, 26, 20, 0, 6, 50);
                 });
-                for (int t = 0; t < 90; t += 2) {
+                for (int t = 0; t < 180; t += 2) {
                     sp.getServer().runOnServer(server -> {
                         var p = player(server);
                         p.level()
@@ -2705,6 +2705,32 @@ public class VisualTest implements FabricClientGameTest {
                     ctx.waitTicks(2);
                 }
                 ctx.takeScreenshot("lightborn_crab_walks_through_huts");
+                // World bosses are solid (2026-12-13): the camera stands on the keep's roof; if it fell through, the
+                // shot is taken from the ground.
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    CastleCrab.class,
+                                    p.getBoundingBox().inflate(160),
+                                    c -> c.entityTags().contains("lightborn_visual_crab"))
+                            .forEach(c -> {
+                                c.setTarget(null);
+                                // The front curtain wall's walk, beside the gatehouse, looking out over its claws.
+                                double turn = Math.toRadians(c.getYRot());
+                                p.teleportTo(
+                                        p.level(),
+                                        c.getX() + 6 * Math.cos(turn) - 6 * Math.sin(turn),
+                                        c.getY() + 29.2,
+                                        c.getZ() + 6 * Math.sin(turn) + 6 * Math.cos(turn),
+                                        Set.of(),
+                                        c.getYRot(),
+                                        22f,
+                                        false);
+                            });
+                });
+                ctx.waitTicks(30);
+                ctx.takeScreenshot("lightborn_crab_on_castle");
                 sp.getServer().runOnServer(server -> {
                     var p = player(server);
                     p.level()
