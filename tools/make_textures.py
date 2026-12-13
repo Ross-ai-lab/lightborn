@@ -528,7 +528,7 @@ TOMES = {
     "sinkhole": ((48, 34, 22), (130, 96, 60), (214, 180, 120), ['#####', '#...#', '#.o.#', '#...#', '#####']),
     "worldroot": ((34, 46, 26), (110, 150, 70), (220, 240, 160), ['..#..', '.###.', '..#..', '.#.#.', '#...#']),
     "cinderseed": ((70, 24, 20), (240, 110, 40), (255, 225, 140), ['..#..', '.#o#.', '#ooo#', '.#o#.', '..#..']),
-    "overflow": ((30, 30, 80), (120, 140, 255), (230, 235, 255), ['o.o.o', '.###.', 'o#o#o', '.###.', 'o.o.o']),
+    "runic_orbit": ((40, 22, 72), (170, 120, 255), (245, 235, 255), ['.o#o.', 'o...o', '#.#.#', 'o...o', '.o#o.']),
     "rimewyrm": ((20, 44, 70), (120, 205, 240), (240, 252, 255), ['.##..', '#..#.', '...#.', '..#..', '.#..#']),
     "astral_sigil": ((40, 20, 70), (190, 130, 255), (250, 235, 255), ['.###.', '#.#.#', '##o##', '#.#.#', '.###.']),
     "phoenix_dive": ((80, 22, 10), (250, 120, 30), (255, 230, 120), ['#...#', '##o##', '.###.', '..#..', '.#.#.']),
@@ -1992,43 +1992,10 @@ def refill_models():
     save(slash, "textures/item/brand_slash.png")
     item_model("brand_slash", "minecraft:item/generated")
 
-    # Arcane Bolt: a faceted violet crystal dart (a white-violet core in a violet shell turned 45 degrees), and a rune
-    # circle: two rings with six angular runes between them.
-    amethyst = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            k = ((x * 3 + y * 7) % 5) * 8
-            amethyst.putpixel((x, y), (int(150 + k), int(90 + k), 255, 215))
-    save(amethyst, "textures/item/arcane_shell.png")
-    glow = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            glow.putpixel((x, y), (240, 225, 255, 255))
-    save(glow, "textures/item/arcane_core.png")
-    model("arcane_dart", {"core": "lightborn:item/arcane_core", "sheath": "lightborn:item/arcane_shell"}, [
-        ([6.8, 1, 6.8], [9.2, 15, 9.2], "core"),
-        ([5, 3.5, 5], [11, 12.5, 11], "sheath", tilt(8, 8, 8, 45, "y")),
-        ([6.4, 0, 6.4], [9.6, 16, 9.6], "sheath", tilt(8, 8, 8, 45, "y"))])
-    rune = Image.new("RGBA", (96, 96))
-    for y in range(96):
-        for x in range(96):
-            dx, dy = (x - 47.5) / 46, (y - 47.5) / 46
-            r, a = math.hypot(dx, dy), math.atan2(dy, dx)
-            seg = (a + math.pi) / (math.pi / 3)
-            local = seg - math.floor(seg)
-            g = 0
-            if abs(r - .92) < .065 or abs(r - .6) < .055:
-                g = 1
-            elif .64 < r < .88 and (abs(local - .5) < .09 or abs((r - .64) / .24 - local) < .1):
-                g = .95
-            elif r < .17:
-                g = .9
-            elif r < .98:
-                g = .28 if r > .6 else .16
-            if g:
-                rune.putpixel((x, y), (int(150 + 90 * g), int(80 + 120 * g), 255, int(255 * g)))
-    save(rune, "textures/item/arcane_glyph.png")
-    item_model("arcane_glyph", "minecraft:item/generated")
+    # Runic Orbit: a small rune-orb, an amethyst core inside a turned shell of violet glass.
+    model("runic_orb", {"core": "minecraft:block/amethyst_block", "shell": "minecraft:block/purple_stained_glass"}, [
+        ([6, 6, 6], [10, 10, 10], "core"),
+        ([5, 5, 5], [11, 11, 11], "shell", tilt(8, 8, 8, 45, "y"))])
 
     # Spark: a ball of electric yellow, a spiky star of light round a white-hot core.
     volt = Image.new("RGBA", (16, 16))
@@ -2061,16 +2028,13 @@ def refill_models():
         ([7, 0, 7], [9, 12, 9], "deep"), ([7.4, 12, 7.4], [8.6, 16, 8.6], "eye"),
         ([6.5, 2, 6.5], [9.5, 6, 9.5], "ice", tilt(8, 4, 8, 45, "y"))])
 
-    # Boulder: a craggy rock of stone, cobble and mossy cobble lumps; and a heaved slab of broken ground.
+    # Boulder: a craggy rock of stone, cobble and mossy cobble lumps.
     rock = {"stone": "minecraft:block/stone", "cobble": "minecraft:block/cobblestone",
             "moss": "minecraft:block/mossy_cobblestone", "dark": "minecraft:block/andesite"}
     model("boulder_rock", rock, [
         ([3, 3, 3], [13, 13, 13], "stone"), ([2, 5, 4], [6, 11, 12], "cobble"), ([10, 4, 5], [14, 12, 11], "dark"),
         ([5, 11, 4], [12, 15, 11], "moss"), ([4, 1, 5], [11, 4, 12], "cobble"), ([6, 5, 1], [11, 11, 4], "dark"),
         ([5, 4, 12], [10, 10, 15], "moss"), ([4, 8, 4], [9, 12, 9], "stone", tilt(6.5, 10, 6.5, 22.5, "y"))])
-    model("boulder_slab", {"top": "minecraft:block/grass_block_top", "dirt": "minecraft:block/dirt",
-                            "stone": "minecraft:block/stone"}, [
-        ([1, 0, 4], [15, 13, 12], "stone"), ([0, 13, 3], [16, 16, 13], "dirt"), ([2, 3, 3], [14, 10, 13], "dirt")])
 
     # Cinderseed: a burning bud (magma husk, glowing shroomlight heart, closed flame sepals) and a fire petal.
     cinder = {"husk": "minecraft:block/magma", "eye": "minecraft:block/shroomlight",

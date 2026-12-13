@@ -61,7 +61,7 @@ import org.joml.Vector3f;
 
 /**
  * Arcane spells: pure spellcraft that bends force, time and casting itself. Arcane Bolt, Gravity Well, Trap,
- * Mirror Ward, Rewind, Twincast, Freedom and Time Stop.
+ * Mirror Ward, Rewind, Twincast, Freedom, Time Stop, Astral Sigil and Runic Orbit.
  */
 public final class ArcaneSpells {
     private ArcaneSpells() {}
@@ -79,7 +79,7 @@ public final class ArcaneSpells {
             case TWINCAST -> twincast(level, p);
             case WELLSPRING -> freedom(level, p);
             case TIME_STOP -> timeStop(level, p);
-            case OVERFLOW -> overflow(level, p, dmg);
+            case RUNIC_ORBIT -> runicOrbit(level, p, dmg);
             case ASTRAL_SIGIL -> astralSigil(level, p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not an arcane spell");
         };
@@ -95,6 +95,7 @@ public final class ArcaneSpells {
         tickFreedom();
         tickHeld();
         tickSigils();
+        tickOrbits();
     }
 
     static void clear() {
@@ -109,6 +110,8 @@ public final class ArcaneSpells {
         HELD.clear();
         SIGILS.forEach(Sigil::drop);
         SIGILS.clear();
+        ORBITS.forEach(Orbit::drop);
+        ORBITS.clear();
     }
 
     /** How many of each effect are running, for the self-test. */
@@ -121,6 +124,7 @@ public final class ArcaneSpells {
             case "twins" -> TWINS.size();
             case "freedoms" -> FREEDOMS.size();
             case "held" -> HELD.size();
+            case "orbits" -> ORBITS.size();
             default -> -1;
         };
     }
@@ -144,47 +148,8 @@ public final class ArcaneSpells {
         return true;
     }
 
-    /**
-     * Arcane Bolt's own shapes (2026-12-12, visuals first: it was a violet dust line): a faceted violet crystal dart
-     * (`arcane_dart`) spinning about its flight line, hidden within 3 blocks of the caster's eyes; where it strikes,
-     * a rune circle (`arcane_glyph`) flashes open facing the way it flew and fades.
-     */
-    /** Spawned at zero size: an unposed model draws full size at the caster's face for its first tick. */
-    static Display.ItemDisplay dartDisplay(ServerLevel level, Vec3 at) {
-        var d = SpellKit.effectItem(level, at, net.minecraft.world.item.Items.AMETHYST_SHARD, "arcane_dart");
-        if (d != null) {
-            d.setBrightnessOverride(new net.minecraft.util.Brightness(15, 15));
-            SpellKit.poseItem(d, new org.joml.Quaternionf(), 0, 0, 0);
-        }
-        return d;
-    }
-
-    static void dartFly(Spells.Projectile pr) {
-        if (pr.model == null) return;
-        Vec3 dir = pr.vel.normalize();
-        boolean near = pr.pos.distanceTo(pr.owner.getEyePosition()) < 3;
-        SpellKit.span(pr.model, pr.pos, pr.pos.add(dir.scale(near ? .01 : 3.2)), near ? 0 : 2.2f, pr.age * .7f);
-    }
-
-    static void runeBurst(ServerLevel level, Spells.Projectile pr, Vec3 at) {
-        if (at.distanceTo(pr.owner.getEyePosition()) < 3) return;
-        var glyph = SpellKit.effectItem(level, at, net.minecraft.world.item.Items.AMETHYST_SHARD, "arcane_glyph");
-        if (glyph == null) return;
-        glyph.setBrightnessOverride(new net.minecraft.util.Brightness(15, 15));
-        Vec3 d = pr.vel.normalize();
-        float yaw = (float) Math.atan2(-d.x, -d.z), pitch = (float) Math.asin(d.y);
-        float roll = level.getRandom().nextFloat() * 6.28f;
-        SpellKit.poseItem(glyph, new org.joml.Quaternionf().rotationYXZ(yaw, pitch, roll), .4f, .4f, .02f);
-        Scheduler.later(
-                1,
-                () -> SpellKit.poseItem(
-                        glyph, new org.joml.Quaternionf().rotationYXZ(yaw, pitch, roll + .6f), 4f, 4f, .02f));
-        Scheduler.later(
-                6,
-                () -> SpellKit.poseItem(
-                        glyph, new org.joml.Quaternionf().rotationYXZ(yaw, pitch, roll + 1.4f), 5f, 5f, .02f));
-        SpellKit.dropLater(glyph, 10);
-    }
+    // Arcane Bolt is a basic spell, so its look stays small (owner, 2026-12-13: the crystal dart and the rune circle
+    // were too big a show for its damage): the violet trail in flight and a small sparkle where it strikes.
 
     private static boolean sixthArcaneCast() {
         var cast = CastContext.current();
@@ -1365,52 +1330,147 @@ public final class ArcaneSpells {
         }
     }
 
-    // ---------------------------------------------------------------- Overflow (owner, 2026-12-11)
+    // ---------------------------------------------------------------- Runic Orbit (owner, 2026-12-13)
 
-    /** Overflow's blast is its damage once for every this much mana poured out. */
-    static final double OVERFLOW_PER = 50;
+    /** Runic Orbit took Overflow's place (owner, 2026-12-13: Overflow deleted, Arcane kept at ten spells). */
+    static final int ORBIT_TICKS = 200, ORBIT_ORBS = 3;
 
-    /** Pours out all the caster's mana in one blast where they look: the more mana, the harder it hits. */
-    static boolean overflow(ServerLevel level, ServerPlayer p, double dmg) {
-        Spell s = Spell.OVERFLOW;
-        double reach = SpellUpgrades.scale(s, SpellUpgrades.Stat.REACH, 24);
-        Vec3 aim = SpellKit.aimPoint(p, reach);
-        Vec3 at = aim != null ? aim : p.getEyePosition().add(p.getLookAngle().scale(reach * .5));
-        double spent = Progression.mana(p);
-        // An echo (Twincast) or a cast at no cost can arrive with the bar already poured out: nothing to blast with.
-        if (spent < 1) {
-            SpellKit.say(p, "No mana left to pour out");
-            return false;
+    static final double ORBIT_RADIUS = 2.4, ORBIT_TOUCH = 1.3, ORBIT_SEEK = 6;
+    private static final DustParticleOptions ORBIT_TRAIL = new DustParticleOptions(0xB98CFF, .9f);
+
+    private static final class Orbit {
+        final ServerPlayer owner;
+        final ServerLevel level;
+        final CastContext.Cast cast = CastContext.current();
+        final double dmg;
+        final int life;
+        final boolean seek, burst, wake, siphon;
+        /** One display per orb (null once spent or if it failed to spawn); spent marks the orbs already used. */
+        final List<Display.ItemDisplay> orbs = new ArrayList<>();
+
+        final boolean[] spent;
+        int age;
+
+        Orbit(ServerPlayer owner, double dmg, int count) {
+            this.owner = owner;
+            this.level = owner.level();
+            this.dmg = dmg;
+            Spell s = Spell.RUNIC_ORBIT;
+            life = SpellUpgrades.scaleInt(s, DURATION, ORBIT_TICKS);
+            seek = SpellUpgrades.perk(owner, s, "Seeking Orbs");
+            burst = SpellUpgrades.perk(owner, s, "Orb Burst");
+            wake = SpellUpgrades.perk(owner, s, "Arcane Wake");
+            siphon = SpellUpgrades.perk(owner, s, "Siphoning Orbs");
+            spent = new boolean[count];
         }
-        Progression.setMana(p, 0);
-        double r = SpellUpgrades.scale(s, SpellUpgrades.Stat.AREA, 5);
-        double power = dmg * spent / OVERFLOW_PER;
-        var cast = CastContext.current();
-        int struck = blast(level, p, at, r, power, SpellUpgrades.perk(p, s, "Arcane Wake"), cast);
-        if (SpellUpgrades.perk(p, s, "Echoing Blast"))
-            Scheduler.later(20, () -> {
-                if (p.isAlive()) blast(level, p, at, r, power * .5, false, cast);
-            });
-        double back = (SpellUpgrades.perk(p, s, "Reservoir") ? 20 : 0)
-                + (SpellUpgrades.perk(p, s, "Siphoning Blast") ? 3 * struck : 0);
-        if (back > 0) Scheduler.later(1, () -> Perks.mana(p, back));
+
+        int left() {
+            int n = 0;
+            for (boolean b : spent) if (!b) n++;
+            return n;
+        }
+
+        void drop() {
+            orbs.forEach(SpellKit::drop);
+            orbs.clear();
+        }
+    }
+
+    static final List<Orbit> ORBITS = new ArrayList<>();
+
+    /**
+     * Small violet rune-orbs (`runic_orb`, half a block) circle the caster at waist height; each strikes the first
+     * monster that touches it and is spent. A basic-sized look for its damage: a spell's visuals grow with its damage.
+     */
+    static boolean runicOrbit(ServerLevel level, ServerPlayer p, double dmg) {
+        int count = SpellUpgrades.add(Spell.RUNIC_ORBIT, COUNT, ORBIT_ORBS);
+        var o = new Orbit(p, dmg, count);
+        for (int i = 0; i < count; i++) {
+            var d = SpellKit.effectItem(
+                    level, p.position().add(0, 1.1, 0), net.minecraft.world.item.Items.AMETHYST_SHARD, "runic_orb");
+            if (d != null) {
+                d.setBrightnessOverride(new net.minecraft.util.Brightness(15, 15));
+                SpellKit.poseItem(d, new org.joml.Quaternionf(), 0, 0, 0);
+            }
+            o.orbs.add(d);
+        }
+        ORBITS.add(o);
+        sound(level, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 1.4f);
+        sound(level, p.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.2f);
         return true;
     }
 
-    private static int blast(
-            ServerLevel level, ServerPlayer p, Vec3 at, double r, double power, boolean wake, CastContext.Cast cast) {
-        int struck = 0;
-        for (LivingEntity e : Perks.nearestMonsters(p, null, at, r, 32)) {
-            Spells.hit(p, e, power, Spell.OVERFLOW, cast);
-            SpellKit.throwFrom(e, at, .6, .25);
-            if (wake && e.isAlive()) e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), p);
-            struck++;
+    static Vec3 orbAt(Orbit o, int i) {
+        double a = o.age * .14 + i * Math.PI * 2 / o.spent.length;
+        return o.owner
+                .position()
+                .add(Math.cos(a) * ORBIT_RADIUS, 1.1 + Math.sin(o.age * .1 + i) * .15, Math.sin(a) * ORBIT_RADIUS);
+    }
+
+    private static void tickOrbits() {
+        for (Iterator<Orbit> it = ORBITS.iterator(); it.hasNext(); ) {
+            Orbit o = it.next();
+            o.age++;
+            if (!o.owner.isAlive() || o.owner.level() != o.level || o.age > o.life || o.left() == 0) {
+                o.drop();
+                it.remove();
+                continue;
+            }
+            for (int i = 0; i < o.spent.length; i++) {
+                if (o.spent[i]) continue;
+                Vec3 at = orbAt(o, i);
+                var d = o.orbs.get(i);
+                if (d != null) {
+                    d.setPos(at.x, at.y, at.z);
+                    float grow = Math.min(1, o.age / 5f) * .5f;
+                    SpellKit.poseItem(
+                            d, new org.joml.Quaternionf().rotationYXZ(o.age * .3f, o.age * .2f, 0), grow, grow, grow);
+                }
+                if (o.age % 2 == 0) o.level.sendParticles(ORBIT_TRAIL, at.x, at.y, at.z, 1, .03, .03, .03, 0);
+                LivingEntity target = null;
+                for (LivingEntity e : Perks.nearestMonsters(o.owner, null, at, o.seek ? ORBIT_SEEK : ORBIT_TOUCH, 1))
+                    target = e;
+                if (target == null) continue;
+                o.spent[i] = true;
+                o.orbs.set(i, null);
+                if (target.position().add(0, target.getBbHeight() * .5, 0).distanceTo(at) <= ORBIT_TOUCH + .5)
+                    orbStrike(o, target, d);
+                else seekOrb(o, target, d, at);
+            }
         }
-        level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + .5, at.z, 3, r * .2, r * .2, r * .2, 0);
-        level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + .5, at.z, 80, r * .3, r * .3, r * .3, .35);
-        level.sendParticles(ParticleTypes.WITCH, at.x, at.y + .5, at.z, 60, r * .35, r * .35, r * .35, .1);
-        SpellKit.sound(level, at, SoundEvents.BEACON_DEACTIVATE, 1.5f, .6f);
-        SpellKit.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), .8f, 1.2f);
-        return struck;
+    }
+
+    /** Seeking Orbs: the orb flies at a monster within 6 blocks over a quarter second, then strikes. */
+    private static void seekOrb(Orbit o, LivingEntity target, Display.ItemDisplay d, Vec3 from) {
+        for (int t = 1; t <= 5; t++) {
+            int tick = t;
+            Scheduler.later(tick, () -> {
+                Vec3 to = target.position().add(0, target.getBbHeight() * .5, 0);
+                Vec3 at = from.lerp(to, tick / 5.0);
+                if (d != null && !d.isRemoved()) d.setPos(at.x, at.y, at.z);
+                o.level.sendParticles(ORBIT_TRAIL, at.x, at.y, at.z, 2, .03, .03, .03, 0);
+                if (tick == 5) {
+                    if (target.isAlive() && o.owner.isAlive()) orbStrike(o, target, d);
+                    else SpellKit.drop(d);
+                }
+            });
+        }
+    }
+
+    private static void orbStrike(Orbit o, LivingEntity target, Display.ItemDisplay d) {
+        SpellKit.drop(d);
+        Vec3 at = target.position().add(0, target.getBbHeight() * .5, 0);
+        Spells.hit(o.owner, target, o.dmg, Spell.RUNIC_ORBIT, o.cast);
+        if (o.wake && target.isAlive()) target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), o.owner);
+        int struck = 1;
+        if (o.burst)
+            for (LivingEntity e : Perks.nearestMonsters(o.owner, target, target.position(), 2, 32)) {
+                Spells.hit(o.owner, e, o.dmg * .5, Spell.RUNIC_ORBIT, o.cast);
+                struck++;
+            }
+        if (o.siphon) Perks.mana(o.owner, 3 * struck);
+        o.level.sendParticles(new DustParticleOptions(0xD4B8FF, 1.2f), at.x, at.y, at.z, 12, .2, .2, .2, .04);
+        o.level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 4, .1, .1, .1, .04);
+        sound(o.level, at, SoundEvents.AMETHYST_CLUSTER_BREAK, .8f, 1.5f);
     }
 }

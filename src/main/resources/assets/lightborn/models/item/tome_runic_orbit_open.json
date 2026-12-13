@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "lightborn:item/tome_overflow_open"
+    "layer0": "lightborn:item/tome_runic_orbit_open"
   },
   "display": {
     "thirdperson_righthand": {

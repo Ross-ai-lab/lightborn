@@ -86,7 +86,11 @@ public class TomeItem extends Item {
             TooltipDisplay display,
             Consumer<Component> out,
             TooltipFlag flag) {
-        out.accept(Component.literal(spell.rarity().label + " spell").withStyle(spell.rarity().color));
+        // The school rides on the rarity line (owner, 2026-12-13: "mark which school of spell it is").
+        String school = SpellSchools.school(spell).name();
+        school = school.charAt(0) + school.substring(1).toLowerCase(java.util.Locale.ROOT);
+        out.accept(Component.literal(spell.rarity().label + " " + school + " spell")
+                .withStyle(spell.rarity().color));
         for (String line : wrap(spell.description))
             out.accept(Component.literal(line).withStyle(ChatFormatting.DARK_AQUA));
         if (spell.baseDamage > 0) {
@@ -129,6 +133,7 @@ public class TomeItem extends Item {
                                         case FLAME_WALL -> " each second inside the wall";
                                         case POOR_MANS_ROSE -> " at the center of the blast";
                                         case GUANYIN -> " per palm";
+                                        case RUNIC_ORBIT -> " per orb";
                                         default -> "";
                                     })
                             .withStyle(ChatFormatting.RED);

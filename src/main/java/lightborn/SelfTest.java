@@ -437,7 +437,7 @@ final class SelfTest {
         own.put(Spell.SINKHOLE, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.DURATION));
         own.put(Spell.WORLDROOT, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
         own.put(Spell.CINDERSEED, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT));
-        own.put(Spell.OVERFLOW, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
+        own.put(Spell.RUNIC_ORBIT, EnumSet.of(SpellUpgrades.Stat.COUNT, SpellUpgrades.Stat.DURATION));
         own.put(Spell.RIMEWYRM, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
         own.put(Spell.ASTRAL_SIGIL, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
         own.put(Spell.PHOENIX_DIVE, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));

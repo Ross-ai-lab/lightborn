@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "lightborn:item/tome_overflow"
+    "layer0": "lightborn:item/tome_runic_orbit"
   }
 }

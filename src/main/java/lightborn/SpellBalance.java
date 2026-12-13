@@ -199,7 +199,7 @@ final class SpellBalance {
         p(Spell.SINKHOLE, Aim.GROUND, 20, .15, "holds a patch 3 s, then crushes it");
         p(Spell.CINDERSEED, Aim.LOOK, 24, 0, "delayed burst that seeds its neighbours, three times over");
         p(Spell.TIDAL_WAVE, Aim.LOOK, 16, .1, "a wave that sweeps monsters away");
-        p(Spell.OVERFLOW, Aim.LOOK, 24, 0, "pours out all the mana: its damage once for every 50");
+        p(Spell.RUNIC_ORBIT, Aim.AROUND, 2.4, 0, "three orbs circle you, each strikes once");
         p(Spell.WORLDROOT, Aim.LOOK, 24, .1, "lifts and slams; the fall counts");
         // The refill (2026-12-11)
         p(Spell.RIMEWYRM, Aim.LOOK, 24, 0, "an ice serpent hits what it passes, then coils and bursts");

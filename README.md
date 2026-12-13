@@ -809,9 +809,18 @@ magic: it ignores armour. Every spell, area ones included, hits any creature (mo
 players, villagers, armour stands, tamed pets and your own thralls. Spell hits ignore the hurt cooldown, so
 two spells landing together both count in full (26.3 keeps it in `LivingEntity.damageCooldownTime`; `Spells.hit`
 clears it). A tome's tooltip shows the damage the viewing player would deal right now (Spell Power with the
-held staff, the tome's upgrades), before crits. Its first line names the spell's rarity in its colour ("Rare spell"; owner,
-2026-11-22). Tome tooltips wrap at 40 characters, because vanilla never wraps item tooltip
+held staff, the tome's upgrades), before crits. Its first line names the spell's rarity in its colour and its school ("Rare Fire spell"; owner,
+2026-11-22, the school added 2026-12-13). Tome tooltips wrap at 40 characters, because vanilla never wraps item tooltip
 lines and long descriptions ran off the screen at a large GUI scale.
+
+**Creative search needs its index fed by hand** (owner, 2026-12-13: every search came back empty). Minecraft fills the
+creative search index only when the creative screen itself rebuilds the tabs, and the Collection catalogue
+(`Collection.build`) has already built them by the time the screen opens, so the screen saw nothing to rebuild and
+searched an empty index. `LightbornClient` feeds the index from the built search tab when the creative screen opens,
+once per connection. `CreativeSearchClientTest` builds the tabs first the same way, then searches "light" and
+"essence drain". "light" alone proves little: the index also matches item IDs, and every Lightborn ID starts with
+`lightborn:`. Renamed spells keep their old item ID but are searched by their shown name: Banish is Smite, Chain
+Lightning is Arc, Siphon is Essence Drain (the owner's empty searches on 2026-12-13 used the old names too).
 
 ### Spell tiers
 

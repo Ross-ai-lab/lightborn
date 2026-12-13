@@ -1861,7 +1861,7 @@ public class VisualTest implements FabricClientGameTest {
                         new Shot(Spell.SINKHOLE, "sinkhole", 13f, 20, 3, 7),
                         new Shot(Spell.WORLDROOT, "worldroot", -5f, 7, 3, 9),
                         new Shot(Spell.CINDERSEED, "cinderseed", 0f, 61, 3, 8),
-                        new Shot(Spell.OVERFLOW, "overflow", 0f, 2, 3, 8),
+                        new Shot(Spell.RUNIC_ORBIT, "runic_orbit", 25f, 12, 3, 7),
                         new Shot(Spell.RIMEWYRM, "rimewyrm_flight", 0f, 9, 3, 12),
                         new Shot(Spell.RIMEWYRM, "rimewyrm_coil", 0f, 26, 3, 9),
                         new Shot(Spell.ASTRAL_SIGIL, "astral_sigil_gather", 8f, 14, 3, 10),

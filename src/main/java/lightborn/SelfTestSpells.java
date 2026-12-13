@@ -533,7 +533,7 @@ final class SelfTestSpells {
             {35, 160}, // Sinkhole
             {45, 200}, // Cinderseed
             {50, 240}, // Tidal Wave
-            {30, 300}, // Overflow
+            {30, 300}, // Runic Orbit (2026-12-13, in Overflow's place)
             {70, 400}, // Worldroot
             {60, 300}, // Rimewyrm (2026-12-11)
             {55, 260}, // Astral Sigil (2026-12-11)
@@ -1434,20 +1434,6 @@ final class SelfTestSpells {
         // Delayed tier III perks (owner, 2026-12-11): each adds a second strike a second later at its share.
         Object[] late = new Object[3];
         double[] before = new double[3];
-        // Overflow's Echoing Blast (first): a second blast at half.
-        at(294, () -> {
-            ready.run();
-            late[0] = dummy(EntityTypes.HUSK, 4, 0, false);
-            ok[0] = SpellTestKit.castPerk(Spell.OVERFLOW, "Echoing Blast");
-            before[0] = lostOf(late[0]);
-        });
-        at(320, () -> {
-            check(
-                    "overflow_echoing_blast_blasts_twice",
-                    ok[0] && before[0] > 0 && Math.abs(lostOf(late[0]) - 1.5 * before[0]) < .05 * before[0],
-                    "first " + before[0] + ", after the echo " + lostOf(late[0]));
-            sweep.run();
-        });
         // Sinkhole's Second Collapse (second): the ground closes again for 40% of the crush.
         at(324, () -> {
             ready.run();

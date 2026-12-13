@@ -53,7 +53,7 @@ public final class SpellSchools {
                     TWINCAST,
                     WELLSPRING,
                     TIME_STOP,
-                    OVERFLOW,
+                    RUNIC_ORBIT,
                     ASTRAL_SIGIL -> School.ARCANE;
             case FIREBALL, METEOR, EMBERWALK, FLAME_WALL, EMBER_FUSILLADE, POOR_MANS_ROSE, CINDERSEED, PHOENIX_DIVE ->
                 School.FIRE;

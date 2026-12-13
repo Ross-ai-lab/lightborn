@@ -38,6 +38,9 @@ import net.minecraft.resources.Identifier;
 
 /** Client side: the story keys, chest screens and the HUD. Spells need no keys: they cast from the off-hand tome on right-click. */
 public class LightbornClient implements ClientModInitializer {
+    /** The search index fed for this connection (see the creative-screen hook in {@link #onInitializeClient}). */
+    private static Object searchFedFor;
+
     public static boolean spiritScoping(Object player) {
         var game = Minecraft.getInstance();
         return player == game.player
@@ -199,6 +202,21 @@ public class LightbornClient implements ClientModInitializer {
         });
         ClientPlayNetworking.registerGlobalReceiver(LightShop.Show.TYPE, (payload, ctx) -> {
             if (ctx.client().gui.screen() instanceof CollectionScreen screen) screen.receiveShop(payload);
+        });
+        // Lightborn's catalogue (Collection.build) fills the creative tabs before the creative screen first opens, so
+        // the screen finds nothing to rebuild and never feeds its search index: every search came back empty (owner,
+        // 2026-12-13: "why is search not working"). Feed the index once per connection from the tabs already built;
+        // when the screen does rebuild the tabs itself, it feeds the index as usual.
+        net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.BEFORE_INIT.register((client, screen, w, h) -> {
+            if (!(screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen)) return;
+            var connection = client.getConnection();
+            if (connection == null || searchFedFor == connection.searchTrees()) return;
+            var items = java.util.List.copyOf(
+                    net.minecraft.world.item.CreativeModeTabs.searchTab().getDisplayItems());
+            if (items.isEmpty()) return;
+            connection.searchTrees().updateCreativeTooltips(connection.registryAccess(), items);
+            connection.searchTrees().updateCreativeTags(items);
+            searchFedFor = connection.searchTrees();
         });
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
             var mc = Minecraft.getInstance();

@@ -128,7 +128,7 @@ SPELLS = {
     "sinkhole": (4, ['coarse_dirt', 'mud', 'iron_shovel', 'rooted_dirt']),
     "cinderseed": (4, ['blaze_powder', 'torchflower_seeds', 'fire_charge', 'magma_cream']),
     "tidal_wave": (4, ['heart_of_the_sea', 'prismarine_shard', 'prismarine_crystals', 'water_bucket']),
-    "overflow": (4, ['experience_bottle', 'lapis_block', 'amethyst_shard', 'glowstone']),
+    "runic_orbit": (4, ['amethyst_shard', 'amethyst_shard', 'lapis_block', 'ender_pearl']),
     "rimewyrm": (5, ['blue_ice', 'packed_ice', 'prismarine_crystals', 'dragon_breath']),
     "astral_sigil": (4, ['amethyst_block', 'lapis_block', 'glowstone', 'ender_eye']),
     "phoenix_dive": (4, ['blaze_rod', 'fire_charge', 'gold_ingot', 'feather']),

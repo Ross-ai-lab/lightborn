@@ -12,13 +12,13 @@
         ],
         "model": {
           "type": "minecraft:model",
-          "model": "lightborn:item/tome_overflow_open"
+          "model": "lightborn:item/tome_runic_orbit_open"
         }
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "lightborn:item/tome_overflow"
+      "model": "lightborn:item/tome_runic_orbit"
     }
   }
 }

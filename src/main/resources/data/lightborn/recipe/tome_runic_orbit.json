@@ -7,13 +7,13 @@
     "minecraft:gold_ingot",
     "minecraft:diamond",
     "minecraft:diamond",
-    "minecraft:experience_bottle",
-    "minecraft:lapis_block",
     "minecraft:amethyst_shard",
-    "minecraft:glowstone"
+    "minecraft:amethyst_shard",
+    "minecraft:lapis_block",
+    "minecraft:ender_pearl"
   ],
   "result": {
-    "id": "lightborn:tome_overflow",
+    "id": "lightborn:tome_runic_orbit",
     "count": 1
   }
 }

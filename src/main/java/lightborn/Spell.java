@@ -1097,8 +1097,8 @@ public enum Spell {
             12.5, // owner, 2026-12-11: the tenth shelf, set by the real-fight bench (first draft 7.0)
             4,
             true,
-            "The ground where you look (up to 20 blocks) gives way 3.5 blocks round: monsters in it sink and are "
-                    + "held for 3 seconds, then crushed as it closes.",
+            "The ground where you look (up to 20 blocks) gives way 3.5 blocks round: monsters in it, and any that "
+                    + "walk in, sink and are held, then crushed as it closes after 3 seconds.",
             Kind.ATTACK),
     CINDERSEED(
             "Cinderseed",
@@ -1122,16 +1122,17 @@ public enum Spell {
             "A wall of water 7 blocks wide rolls 16 blocks along your gaze, striking every creature once, "
                     + "sweeping it along and putting out its fire.",
             Kind.ATTACK),
-    OVERFLOW(
-            "Overflow",
-            "minecraft:experience_bottle",
+    RUNIC_ORBIT(
+            "Runic Orbit",
+            "minecraft:amethyst_shard",
             30,
             300,
-            20.5, // owner, 2026-12-11: the tenth shelf, set by the real-fight bench (first draft 10.0)
+            13.0, // 2026-12-13, first draft in Overflow's place: three orbs of 6.5 in play, about Overflow's 20.5 from
+            // a full bar
             4,
             true,
-            "Pour out all your mana in one blast 5 blocks round where you look. The more mana you have, the "
-                    + "harder it hits: full damage for every 50 mana.",
+            "Three violet rune-orbs circle you for 10 seconds. Each strikes the first monster that touches it, "
+                    + "then is spent.",
             Kind.ATTACK),
     WORLDROOT(
             "Worldroot",

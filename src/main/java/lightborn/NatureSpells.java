@@ -751,6 +751,9 @@ public final class NatureSpells {
         Display.ItemDisplay pit;
 
         final List<Display.BlockDisplay> rim = new ArrayList<>();
+        /** Every monster the pit has taken, at the cast or walking in later (owner, 2026-12-13). */
+        final java.util.Set<java.util.UUID> caught = new java.util.HashSet<>();
+
         int age;
 
         Sink(ServerPlayer owner, Vec3 at, double dmg) {
@@ -774,10 +777,7 @@ public final class NatureSpells {
             return false;
         }
         var sink = new Sink(p, at, dmg);
-        for (LivingEntity e : Perks.nearestMonsters(p, null, at, sink.r, 32)) {
-            Spells.hit(p, e, dmg * .25, Spell.SINKHOLE);
-            if (e.isAlive()) Perks.root(e, p, sink.hold + 5);
-        }
+        swallow(sink);
         openPit(level, sink);
         SINKS.add(sink);
         SpellKit.sound(level, at, SoundEvents.ROOTED_DIRT_BREAK, 1.2f, .5f);
@@ -790,14 +790,34 @@ public final class NatureSpells {
             Sink k = it.next();
             k.age++;
             crumble(k);
-            if (k.quicksand && k.age % 10 == 0)
-                for (LivingEntity e : Perks.nearestMonsters(k.owner, null, k.at, k.r, 32))
-                    Perks.root(e, k.owner, k.hold - k.age + 5);
+            // Monsters that walk in after it opens sink too (owner, 2026-12-13).
+            if (k.age % 5 == 0 && k.age < k.hold) swallow(k);
+            if (k.quicksand && k.age % 5 == 0 && k.age < k.hold) drag(k);
             if (k.age < k.hold) continue;
             crush(k, 1);
             slamShut(k);
             if (k.again) Scheduler.later(20, () -> crush(k, .4));
             it.remove();
+        }
+    }
+
+    /** Each monster in the pit not yet taken: the fall's quarter hit, then held until the crush. */
+    private static void swallow(Sink k) {
+        for (LivingEntity e : Perks.nearestMonsters(k.owner, null, k.at, k.r, 32)) {
+            if (!k.caught.add(e.getUUID())) continue;
+            Spells.hit(k.owner, e, k.dmg * .25, Spell.SINKHOLE, k.cast);
+            if (e.isAlive()) Perks.root(e, k.owner, k.hold - k.age + 5);
+        }
+    }
+
+    /** Hungry Earth: monsters within 3 blocks of the rim are dragged toward the pit. */
+    private static void drag(Sink k) {
+        for (LivingEntity e : Perks.nearestMonsters(k.owner, null, k.at, k.r + 3, 32)) {
+            if (k.caught.contains(e.getUUID())) continue;
+            Vec3 in = k.at.subtract(e.position()).multiply(1, 0, 1);
+            if (in.lengthSqr() < .01) continue;
+            e.setDeltaMovement(in.normalize().scale(.45).add(0, .05, 0));
+            e.needsSync = true;
         }
     }
 
@@ -1915,24 +1935,12 @@ public final class NatureSpells {
     }
 
     /**
-     * Where the boulder lands the ground breaks: nine slabs of rock heave up round the impact, tilted outward, and sink
-     * back over a second and a half; four chunks of the boulder bounce away.
+     * Where the boulder lands it breaks: four chunks of it bounce away. No slabs of ground heave up (owner,
+     * 2026-12-13: nine slabs were too big a show for its damage; a spell's visuals grow with its damage).
      */
-    private static void craterSlabs(ServerLevel level, Vec3 at, double radius) {
+    private static void breakRock(ServerLevel level, Vec3 at) {
         var rng = level.getRandom();
         Vec3 ground = new Vec3(at.x, Math.floor(at.y + .01), at.z);
-        for (int i = 0; i < 9; i++) {
-            double a = i * Math.PI * 2 / 9 + rng.nextDouble() * .3, r = radius * (.45 + rng.nextDouble() * .35);
-            Vec3 foot = ground.add(Math.cos(a) * r, -.4, Math.sin(a) * r);
-            var slab = SpellKit.effectItem(level, foot, Items.COBBLESTONE, "boulder_slab");
-            if (slab == null) continue;
-            float tall = 1.4f + rng.nextFloat() * 1.2f, wide = 1.3f + rng.nextFloat() * .6f;
-            var tilt = new Quaternionf().rotationY((float) (-a + Math.PI / 2)).rotateX(.45f + rng.nextFloat() * .3f);
-            SpellKit.poseFromBase(slab, tilt, wide * .5f, .2f, 1);
-            Scheduler.later(1, () -> SpellKit.poseFromBase(slab, tilt, wide, tall, 3));
-            Scheduler.later(24, () -> SpellKit.poseFromBase(slab, tilt, wide, .05f, 8));
-            SpellKit.dropLater(slab, 33);
-        }
         for (int i = 0; i < 4; i++) {
             Vec3 dir = new Vec3(rng.nextDouble() - .5, .9 + rng.nextDouble() * .6, rng.nextDouble() - .5).normalize();
             var chunk = SpellKit.effectItem(level, ground.add(0, .6, 0), Items.COBBLESTONE, "boulder_rock");
@@ -1952,7 +1960,7 @@ public final class NatureSpells {
     }
 
     private static void smash(Boulder b, Vec3 at, double dmg, double radius) {
-        craterSlabs(b.level, at, radius);
+        breakRock(b.level, at);
         StoryGlow.near(b.level, at.add(0, .5, 0), 13, 6);
         b.level.sendParticles(
                 new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COBBLESTONE.defaultBlockState()),

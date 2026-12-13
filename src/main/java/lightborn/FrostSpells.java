@@ -365,9 +365,10 @@ public final class FrostSpells {
                 // shivers harder as the burst nears (2026-12-12, visuals first: the old crystal hid behind monsters).
                 double lift = Math.min(1, b.age / 11.0);
                 int sincePulse = b.age % (FROST_BOMB_TICKS / 4);
-                float swell = sincePulse < 4 ? .25f * (4 - sincePulse) / 4f : 0;
+                float swell = sincePulse < 4 ? .08f * (4 - sincePulse) / 4f : 0;
                 float shiver = b.age > FROST_BOMB_TICKS - 20 ? (float) Math.sin(b.age * 2.7) * .06f : 0;
-                float width = (float) (.4 + lift * 1.9) + swell, height = (float) (.4 + lift * 2.8) + swell;
+                // One block tall when grown (owner, 2026-12-13: it stood about 3 blocks, too big for its damage).
+                float width = (float) (.25 + lift * .75) + swell, height = (float) (.25 + lift * .75) + swell;
                 poseFromBase(
                         b.core, new Quaternionf().rotateY(b.age * .02f + shiver).rotateX(shiver), width, height, 2);
             }
@@ -393,7 +394,7 @@ public final class FrostSpells {
     /** The burst: twelve ice needles blast out of the spire in every direction, spinning, and break off. */
     private static void frostBombNeedles(FrostBomb b) {
         var rng = b.level.getRandom();
-        Vec3 heart = b.at.add(0, 1.2, 0);
+        Vec3 heart = b.at.add(0, .6, 0);
         for (int i = 0; i < 12; i++) {
             double a = i * Math.PI / 6 + rng.nextDouble() * .4, up = .15 + rng.nextDouble() * .55;
             Vec3 dir = new Vec3(Math.cos(a), up, Math.sin(a)).normalize();

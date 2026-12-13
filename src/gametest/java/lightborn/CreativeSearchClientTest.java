@@ -41,6 +41,10 @@ public final class CreativeSearchClientTest implements FabricClientGameTest {
                 return built == 0 ? "no Lightborn items" : null;
             });
             if (broken != null) throw new AssertionError("A tooltip throws, so creative search would crash: " + broken);
+            // Lightborn's catalogue builds the creative tabs before the creative screen ever opens (owner, 2026-12-13:
+            // every search came back empty). Do exactly that here, so the screen finds nothing left to rebuild.
+            ctx.runOnClient(mc -> net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(
+                    mc.level.enabledFeatures(), false, mc.getConnection().registryAccess()));
 
             ctx.getInput().pressKey(InputConstants.KEY_E);
             ctx.waitTicks(10);
@@ -71,6 +75,18 @@ public final class CreativeSearchClientTest implements FabricClientGameTest {
             });
             ctx.takeScreenshot("creative_search_light");
             if (result != null) throw new AssertionError("Creative search for \"light\" failed: " + result);
+            // A spell by its shown name: the tome must be found (owner, 2026-12-13: searches found nothing).
+            for (int i = 0; i < 5; i++) ctx.getInput().pressKey(InputConstants.KEY_BACKSPACE);
+            ctx.getInput().typeChars("essence drain");
+            ctx.waitTicks(40);
+            String tome = ctx.computeOnClient(mc -> {
+                if (!(mc.gui.screen() instanceof CreativeModeInventoryScreen screen)) return "no creative screen";
+                for (ItemStack stack : screen.getMenu().items)
+                    if (BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().equals("tome_siphon")) return null;
+                return "results=" + screen.getMenu().items.size() + ", no Tome of Essence Drain";
+            });
+            ctx.takeScreenshot("creative_search_essence_drain");
+            if (tome != null) throw new AssertionError("Creative search for \"essence drain\" failed: " + tome);
             System.out.println("LIGHTBORN CREATIVE SEARCH PASS");
         }
     }

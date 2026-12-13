@@ -9,7 +9,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 /**
  * The tenth shelf's spells (owner, 2026-12-11: Winter's Breath, Shatter, Thunderpeal, Stormcloud, Tidal Wave,
- * Sinkhole, Worldroot, Cinderseed, Unmake, Overflow), each cast for real by the test player on the spell field, facing
+ * Sinkhole, Worldroot, Cinderseed, Unmake, and Runic Orbit in Overflow's place), each cast for real by the test player on the spell field, facing
  * east. Crits are off throughout, so hits can be held to their sums.
  */
 final class SelfTestTenthShelf {
@@ -40,7 +40,7 @@ final class SelfTestTenthShelf {
             sinkhole();
             worldroot();
             cinderseed();
-            overflow();
+            runicOrbit();
             perks();
         } finally {
             crit.removeModifier(noCrit);
@@ -107,15 +107,28 @@ final class SelfTestTenthShelf {
         faceFresh();
         lookDown(6);
         var target = tough(6, 0);
+        var walker = tough(14, 0);
         boolean cast = cast(Spell.SINKHOLE);
         float first = lost(target);
         boolean held = target.hasEffect(MobEffects.SLOWNESS)
                 && target.getEffect(MobEffects.SLOWNESS).getAmplifier() >= 6;
-        for (int tick = 0; tick < 60; tick++) NatureSpells.tickSinks();
+        boolean walkerSpared = lost(walker) == 0;
+        for (int tick = 0; tick < 20; tick++) NatureSpells.tickSinks();
+        // Owner, 2026-12-13: a monster that walks in after the pit opens sinks too.
+        walker.setPos(target.getX() + .8, target.getY(), target.getZ());
+        for (int tick = 0; tick < 6; tick++) NatureSpells.tickSinks();
+        boolean walkerHeld = lost(walker) > 0
+                && walker.hasEffect(MobEffects.SLOWNESS)
+                && walker.getEffect(MobEffects.SLOWNESS).getAmplifier() >= 6;
+        for (int tick = 0; tick < 34; tick++) NatureSpells.tickSinks();
         check(
                 "sinkhole_holds_then_crushes",
                 cast && first > 0 && held && lost(target) > first * 4 && NatureSpells.SINKS.isEmpty(),
                 first + " as it opened, " + lost(target) + " once closed, held " + held);
+        check(
+                "sinkhole_swallows_monsters_that_walk_in",
+                cast && walkerSpared && walkerHeld && lost(walker) > first * 4,
+                "spared at first " + walkerSpared + ", held after walking in " + walkerHeld + ", lost " + lost(walker));
         clean();
     }
 
@@ -172,32 +185,41 @@ final class SelfTestTenthShelf {
                 lost(soaked) + " (a strike " + strike + ")");
         clean();
 
-        // Overflow's Arcane Wake (tier III, second): struck monsters are slowed.
+        // Runic Orbit's Arcane Wake (tier III, third): struck monsters are slowed.
         faceFresh();
-        var woken = tough(4, 0);
-        cast = castPerk(Spell.OVERFLOW, "Arcane Wake");
+        var woken = tough(2.4, 0);
+        cast = castPerk(Spell.RUNIC_ORBIT, "Arcane Wake");
+        for (int tick = 0; tick < 40 && ArcaneSpells.live("orbits") > 0; tick++) tickOrbits();
         check(
-                "overflow_arcane_wake_slows",
+                "runic_orbit_arcane_wake_slows",
                 cast && lost(woken) > 0 && woken.hasEffect(MobEffects.SLOWNESS),
                 lost(woken));
         clean();
     }
 
-    private static void overflow() {
+    private static void tickOrbits() {
+        ArcaneSpells.tick(SelfTest.level.getServer());
+    }
+
+    private static void runicOrbit() {
         faceFresh();
-        var target = tough(6, 0);
-        boolean cast = cast(Spell.OVERFLOW);
-        double expected =
-                Spells.damage(caster, Spell.OVERFLOW) * Progression.maxMana(caster) / ArcaneSpells.OVERFLOW_PER;
+        // A monster stands on the orbit's path: the first orb to reach it strikes and is spent, the others keep
+        // circling, and each strikes it in turn as it comes round; with all three spent the orbit ends.
+        var target = tough(2.4, 0);
+        boolean cast = cast(Spell.RUNIC_ORBIT);
+        double orb = Spells.damage(caster, Spell.RUNIC_ORBIT);
+        for (int tick = 0; tick < 4; tick++) tickOrbits();
+        float one = lost(target);
+        boolean circling = ArcaneSpells.live("orbits") == 1;
         check(
-                "overflow_pours_out_all_mana",
-                cast && Progression.mana(caster) < 1 && Math.abs(lost(target) - expected) < .05,
-                lost(target) + " (expected " + expected + "), mana left " + Progression.mana(caster));
-        // A Twincast echo arrives with the bar already empty: no blast, no harm.
-        Progression.setMana(caster, 0);
-        float before = lost(target);
-        boolean refused = !ArcaneSpells.overflow(SelfTest.level, caster, 10);
-        check("overflow_refuses_an_empty_bar", refused && lost(target) == before, refused);
+                "runic_orbit_strikes_what_touches_it",
+                cast && Math.abs(one - orb) < .05 && circling,
+                one + " (an orb " + orb + "), still circling " + circling);
+        for (int tick = 0; tick < 80; tick++) tickOrbits();
+        check(
+                "runic_orbit_spends_every_orb_then_ends",
+                Math.abs(lost(target) - 3 * orb) < .1 && ArcaneSpells.live("orbits") == 0,
+                lost(target) + " (three orbs " + 3 * orb + "), orbits left " + ArcaneSpells.live("orbits"));
         clean();
     }
 }

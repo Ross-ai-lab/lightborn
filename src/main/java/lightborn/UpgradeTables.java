@@ -166,16 +166,16 @@ final class UpgradeTables {
                 perk("Shattered Hour", "When time runs on, every held monster is struck for 10."),
                 perk("Frozen Bosses", "Bosses are held too, for half as long."));
         spell(
-                Spell.OVERFLOW,
-                u("More Power", "+20% to the blast.", POWER, .20),
+                Spell.RUNIC_ORBIT,
+                u("More Power", "+20% to each orb.", POWER, .20),
                 u("Less Mana", "Costs 25% less mana.", COST, -.25),
                 u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
-                u("Wider Blast", "The blast reaches 30% farther.", AREA, 0.3),
-                u("Farther Reach", "Reaches 30% farther.", REACH, 0.3),
-                perk("Reservoir", "Leaves you 20 mana."),
-                perk("Echoing Blast", "A second blast follows a second later at half."),
+                u("One More Orb", "Four orbs circle you, not three.", COUNT, 1),
+                u("Longer Orbit", "The orbs circle 50% longer.", DURATION, .50),
+                perk("Seeking Orbs", "An orb flies at a monster within 6 blocks."),
+                perk("Orb Burst", "Each orb also strikes monsters within 2 blocks of its target for half."),
                 perk("Arcane Wake", "Struck monsters are slowed for 3 seconds."),
-                perk("Siphoning Blast", "Each monster struck gives you 3 mana back."));
+                perk("Siphoning Orbs", "Each monster an orb strikes gives you 3 mana back."));
         spell(
                 Spell.ASTRAL_SIGIL,
                 u("More Damage", "+20% damage.", POWER, .20),
@@ -656,7 +656,7 @@ final class UpgradeTables {
                 u("Wider Sinkhole", "The ground gives way 30% wider.", AREA, 0.3),
                 u("Longer Hold", "Holds monsters 50% longer before it closes.", DURATION, 0.5),
                 perk("Grasping Earth", "The crush holds survivors 2 more seconds."),
-                perk("Hungry Earth", "Monsters that walk in later are swallowed too."),
+                perk("Hungry Earth", "Monsters within 3 blocks of the rim are dragged in."),
                 perk("Second Collapse", "The ground closes again a second later for 40%."),
                 perk("Mudslide", "Crushed monsters are slowed for 3 seconds."));
         spell(
