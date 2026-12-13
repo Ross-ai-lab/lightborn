@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** The Harvest Wight's body, with its lit pumpkin face, scythe edge and crows' eyes drawn full-bright through the eyes layer. */
-public final class HarvestWightRenderer extends BossRenderer<HarvestWightModel> {
+public final class HarvestWightRenderer extends BossRenderer<AncientBoss, HarvestWightModel> {
     private static final Identifier SKIN = MonsterKindRenderers.tex("harvest_wight_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("harvest_wight_glow");
 

@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** The Hoarfrost Owl's body, with its eyes and icicle tufts drawn full-bright through the eyes layer. */
-public final class HoarfrostOwlRenderer extends BossRenderer<HoarfrostOwlModel> {
+public final class HoarfrostOwlRenderer extends BossRenderer<AncientBoss, HoarfrostOwlModel> {
     private static final Identifier SKIN = MonsterKindRenderers.tex("hoarfrost_owl_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("hoarfrost_owl_glow");
 

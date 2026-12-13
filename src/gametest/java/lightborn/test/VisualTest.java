@@ -11,6 +11,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lightborn.BossPatterns;
 import lightborn.Bosses;
+import lightborn.CastleCrab;
+import lightborn.CastleCrabMoves;
 import lightborn.Collection;
 import lightborn.DragonStory;
 import lightborn.ExpansionClientTest;
@@ -176,6 +178,7 @@ public class VisualTest implements FabricClientGameTest {
             "ancient_bosses",
             "serpent",
             "boss_moves",
+            "castle_crab",
             "boss_eggs",
             "boss",
             "encounter",
@@ -2630,6 +2633,87 @@ public class VisualTest implements FabricClientGameTest {
                     });
                     ctx.waitTicks(5);
                 }
+            }
+
+            // The world boss (2026-12-13): the Castle Crab whole from 68 blocks (the rig sees 80), from below, its claw
+            // raised over the
+            // Claw Slam's lane and landing, then walking through a row of plank huts. -Shots castle_crab.
+            if (scene("castle_crab")) {
+                fresh(ctx, sp, 6000, false);
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.getAbilities().invulnerable = true;
+                    p.onUpdateAbilities();
+                    var crab = Bosses.spawnNamed(p.level(), o.offset(0, 0, 70), "castle_crab");
+                    if (crab == null) return;
+                    crab.addTag("lightborn_visual_crab");
+                    crab.setYRot(180f);
+                    crab.setYHeadRot(180f);
+                    crab.yBodyRot = 180f;
+                    look(server, o, -20, 14, 6, 0, 22, 70);
+                });
+                ctx.waitTicks(30);
+                ctx.takeScreenshot("lightborn_crab_whole");
+                sp.getServer().runOnServer(server -> look(server, BlockPos.containing(field), 20, 2, 38, 0, 22, 66));
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("lightborn_crab_below");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.teleportTo(p.level(), o.getX() + .5, o.getY(), o.getZ() + 26.5, Set.of(), 0f, 0f, false);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    CastleCrab.class,
+                                    p.getBoundingBox().inflate(120),
+                                    c -> c.entityTags().contains("lightborn_visual_crab"))
+                            .forEach(c -> CastleCrabMoves.castFor(0, p.level(), c, p));
+                    look(server, o, -52, 34, 34, 0, 8, 52);
+                });
+                ctx.waitTicks(27);
+                ctx.takeScreenshot("lightborn_crab_slam_raised");
+                ctx.waitTicks(9);
+                ctx.takeScreenshot("lightborn_crab_slam_lands");
+                ctx.waitTicks(40);
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    var level = p.level();
+                    for (int x = -18; x <= 18; x += 6)
+                        for (int dx = 0; dx < 3; dx++)
+                            for (int dz = 0; dz < 3; dz++)
+                                for (int dy = 0; dy < 4; dy++)
+                                    level.setBlockAndUpdate(
+                                            o.offset(x + dx, dy, 44 + dz),
+                                            dy == 3
+                                                    ? net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS
+                                                            .defaultBlockState()
+                                                    : net.minecraft.world.level.block.Blocks.OAK_PLANKS
+                                                            .defaultBlockState());
+                    look(server, o, -50, 26, 20, 0, 6, 50);
+                });
+                for (int t = 0; t < 90; t += 2) {
+                    sp.getServer().runOnServer(server -> {
+                        var p = player(server);
+                        p.level()
+                                .getEntitiesOfClass(
+                                        CastleCrab.class,
+                                        p.getBoundingBox().inflate(160),
+                                        c -> c.entityTags().contains("lightborn_visual_crab"))
+                                .forEach(c -> c.setTarget(p));
+                    });
+                    ctx.waitTicks(2);
+                }
+                ctx.takeScreenshot("lightborn_crab_walks_through_huts");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    CastleCrab.class,
+                                    p.getBoundingBox().inflate(160),
+                                    c -> c.entityTags().contains("lightborn_visual_crab"))
+                            .forEach(net.minecraft.world.entity.Entity::discard);
+                });
             }
 
             if (scene("serpent")) {

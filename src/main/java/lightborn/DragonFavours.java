@@ -239,8 +239,10 @@ public final class DragonFavours {
         var held = p.getAttached(ERRAND);
         if (held != null && (held.night == night || (held.kind == HUNT && !held.paid))) return held;
         var slain = p.getAttachedOrElse(ModData.BOSS_KILLS, List.<BossKind>of());
-        var open = BossKind.ALL.stream().filter(k -> !slain.contains(k)).toList();
-        var pool = open.isEmpty() ? BossKind.ALL : open;
+        // A world boss is a rare world event, not something the Dragon can send you to find.
+        var roamers = BossKind.ALL.stream().filter(k -> !k.world()).toList();
+        var open = roamers.stream().filter(k -> !slain.contains(k)).toList();
+        var pool = open.isEmpty() ? roamers : open;
         var random = RandomSource.create(night * 31 + p.getUUID().getLeastSignificantBits());
         return new Errand(night, HUNT, pool.get(random.nextInt(pool.size())).id, 1, 0, false);
     }

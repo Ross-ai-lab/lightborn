@@ -27,7 +27,8 @@ final class BossAbilities {
         int move = Math.floorMod(step, MOVES);
         if (BossPatterns.cast(kind, move, level, boss, target)) return;
         // The older moves land a second or so after they are cast; the boss throws itself into the cast.
-        boss.swingForAttack(net.minecraft.world.InteractionHand.MAIN_HAND);
+        // A world boss times its own blows (CastleCrabMoves).
+        if (!kind.world()) boss.swingForAttack(net.minecraft.world.InteractionHand.MAIN_HAND);
         switch (kind) {
             case GORATH -> {
                 if (move == 0) slam(level, boss, 5.5, Balance.GORATH_SLAM_HIT, 20);
@@ -57,6 +58,7 @@ final class BossAbilities {
             case SKYRAY -> SkyrayMoves.cast(move, level, boss, target);
             case TERRACOTTA_TITAN -> TerracottaTitanMoves.cast(move, level, boss, target);
             case CANOPY_SERPENT -> CanopySerpentMoves.cast(move, level, boss, target);
+            case CASTLE_CRAB -> CastleCrabMoves.cast(move, level, boss, target);
             default -> {} // Retired fights are discarded before they can act.
         }
     }

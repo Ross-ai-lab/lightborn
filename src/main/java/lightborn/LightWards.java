@@ -395,6 +395,19 @@ public final class LightWards {
         return "The ward widens to " + Balance.WARD_RADII[tier + 1] + " blocks.";
     }
 
+    /** Whether {@code pos} is inside any ward or within {@code margin} blocks of one. */
+    static boolean near(ServerLevel level, BlockPos pos, int margin) {
+        var chests = level.getAttached(ModData.LIGHT_WARDS);
+        if (chests == null) return false;
+        var owners = level.getAttachedOrElse(ModData.LIGHT_WARD_OWNERS, Map.<String, Owner>of());
+        for (BlockPos chest : chests) {
+            var owner = owners.get(key(chest));
+            int radius = (owner == null ? Balance.LIGHT_WARD_RADIUS : owner.radius) + margin;
+            if (chest.distSqr(pos) <= (double) radius * radius) return true;
+        }
+        return false;
+    }
+
     static boolean covers(ServerLevel level, BlockPos pos) {
         var chests = level.getAttached(ModData.LIGHT_WARDS);
         return chests != null && covers(chests, level.getAttachedOrElse(ModData.LIGHT_WARD_OWNERS, Map.of()), pos);

@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** The Skyray's body, with its cloud spots, eyes and tail barb drawn full-bright through the eyes layer. */
-public final class SkyrayRenderer extends BossRenderer<SkyrayModel> {
+public final class SkyrayRenderer extends BossRenderer<AncientBoss, SkyrayModel> {
     private static final Identifier SKIN = MonsterKindRenderers.tex("skyray_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("skyray_glow");
 

@@ -32,6 +32,7 @@ BOSSES = {
     'skyray': ('', 'the Skyray', (0, 0)),
     'terracotta_titan': ('', 'the Terracotta Titan', (0, 0)),
     'canopy_serpent': ('', 'the Canopy Serpent', (0, 0)),
+    'castle_crab': ('', 'the Castle Crab', (0, 0)),
 }
 if len(sys.argv) > 1:
     BOSSES = {name: BOSSES[name] for name in sys.argv[1:]}
@@ -84,15 +85,28 @@ def ancient_crest(boss):
     sky = boss == 'skyray'
     titan = boss == 'terracotta_titan'
     serpent = boss == 'canopy_serpent'
+    crab = boss == 'castle_crab'
     sheet = Image.new('RGBA', (32, 32))
-    bronze = (70, 176, 98, 255) if serpent else (210, 122, 60, 255) if titan else (120, 186, 232, 255) if sky else (246, 242, 232, 255) if keeper else (244, 150, 40, 255) if wight else (236, 240, 248, 255) if owl else (128, 96, 186, 255) if queen else (150, 150, 56, 255) if scarab else (236, 136, 58, 255) if fox else (78, 88, 80, 255) if lamp else (48, 58, 84, 255) if roc else (62, 34, 112, 255) if tide else (131, 92, 38, 255) if warm else (66, 102, 122, 255) if ice else (176, 116, 72, 255) if bloom else (54, 73, 88, 255)
-    bright = (160, 255, 110, 255) if serpent else (255, 220, 80, 255) if titan else (255, 255, 255, 255) if sky else (255, 244, 180, 255) if keeper else (255, 236, 150, 255) if wight else (140, 230, 255, 255) if owl else (255, 220, 110, 255) if queen else (255, 230, 120, 255) if scarab else (255, 220, 90, 255) if fox else (180, 250, 255, 255) if lamp else (255, 240, 120, 255) if roc else (150, 255, 240, 255) if tide else (255, 231, 119, 255) if warm else (210, 250, 255, 255) if ice else (255, 190, 222, 255) if bloom else (108, 249, 208, 255)
-    shade = (20, 92, 54, 255) if serpent else (120, 50, 36, 255) if titan else (40, 92, 150, 255) if sky else (140, 30, 30, 255) if keeper else (176, 84, 14, 255) if wight else (170, 180, 192, 255) if owl else (44, 32, 92, 255) if queen else (40, 30, 16, 255) if scarab else (168, 70, 26, 255) if fox else (10, 12, 12, 255) if lamp else (30, 32, 48, 255) if roc else (34, 70, 128, 255) if tide else (52, 37, 30, 255) if warm else (22, 38, 52, 255) if ice else (90, 56, 40, 255) if bloom else (25, 33, 42, 255)
+    bronze = (214, 86, 58, 255) if crab else (70, 176, 98, 255) if serpent else (210, 122, 60, 255) if titan else (120, 186, 232, 255) if sky else (246, 242, 232, 255) if keeper else (244, 150, 40, 255) if wight else (236, 240, 248, 255) if owl else (128, 96, 186, 255) if queen else (150, 150, 56, 255) if scarab else (236, 136, 58, 255) if fox else (78, 88, 80, 255) if lamp else (48, 58, 84, 255) if roc else (62, 34, 112, 255) if tide else (131, 92, 38, 255) if warm else (66, 102, 122, 255) if ice else (176, 116, 72, 255) if bloom else (54, 73, 88, 255)
+    bright = (255, 196, 60, 255) if crab else (160, 255, 110, 255) if serpent else (255, 220, 80, 255) if titan else (255, 255, 255, 255) if sky else (255, 244, 180, 255) if keeper else (255, 236, 150, 255) if wight else (140, 230, 255, 255) if owl else (255, 220, 110, 255) if queen else (255, 230, 120, 255) if scarab else (255, 220, 90, 255) if fox else (180, 250, 255, 255) if lamp else (255, 240, 120, 255) if roc else (150, 255, 240, 255) if tide else (255, 231, 119, 255) if warm else (210, 250, 255, 255) if ice else (255, 190, 222, 255) if bloom else (108, 249, 208, 255)
+    shade = (126, 38, 28, 255) if crab else (20, 92, 54, 255) if serpent else (120, 50, 36, 255) if titan else (40, 92, 150, 255) if sky else (140, 30, 30, 255) if keeper else (176, 84, 14, 255) if wight else (170, 180, 192, 255) if owl else (44, 32, 92, 255) if queen else (40, 30, 16, 255) if scarab else (168, 70, 26, 255) if fox else (10, 12, 12, 255) if lamp else (30, 32, 48, 255) if roc else (34, 70, 128, 255) if tide else (52, 37, 30, 255) if warm else (22, 38, 52, 255) if ice else (90, 56, 40, 255) if bloom else (25, 33, 42, 255)
     draw = ImageDraw.Draw(sheet)
     for x, y in ((0, 8), (8, 8), (16, 8), (24, 8), (8, 0), (16, 0)):
         draw.rectangle((x, y, x + 7, y + 7), fill=bronze)
         draw.rectangle((x + 1, y + 1, x + 6, y + 6), fill=shade)
-    if serpent:
+    if crab:
+        # Two amber eyes on stalks over a dark maw, a little grey keep with a red flag on its brow.
+        draw.rectangle((9, 9, 9, 11), fill=(70, 24, 20, 255))
+        draw.rectangle((14, 9, 14, 11), fill=(70, 24, 20, 255))
+        draw.rectangle((8, 8, 10, 9), fill=bright)
+        draw.rectangle((13, 8, 15, 9), fill=bright)
+        draw.rectangle((10, 13, 13, 14), fill=(40, 14, 12, 255))
+        draw.rectangle((10, 2, 13, 6), fill=(150, 150, 156, 255))
+        draw.point((10, 1), fill=(150, 150, 156, 255))
+        draw.point((13, 1), fill=(150, 150, 156, 255))
+        draw.point((11, 4), fill=(255, 200, 90, 255))
+        draw.rectangle((12, 0, 13, 0), fill=(196, 34, 44, 255))
+    elif serpent:
         # Venom-green eye slashes under a scarlet, gold and blue crest.
         draw.rectangle((8, 11, 10, 11), fill=bright)
         draw.rectangle((13, 11, 15, 11), fill=bright)

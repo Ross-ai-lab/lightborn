@@ -220,6 +220,17 @@ public final class Balance {
     public static final int HUNT_SPARKS = 10;
     /** Blocks a wild boss sees before it first notices a player (owner, 2026-12-13: "easy to avoid them"). */
     public static final double BOSS_UNSEEN_SIGHT = 8;
+    /**
+     * The world boss (owner, 2026-12-13: a boss "10 times bigger", about 50 blocks tall). Base health before the boss
+     * rank's x14, how far it notices you before its first fight (its body alone is 34 blocks across), how far it
+     * fights from, and how far its health bar shows.
+     */
+    public static final double WORLD_BOSS_HEALTH = 300,
+            WORLD_BOSS_UNSEEN_SIGHT = 32,
+            WORLD_BOSS_MOVE_RANGE = 56,
+            WORLD_BOSS_BAR_RANGE = 128;
+    /** Game days between world boss events, and how many boss kinds a player must have beaten to meet one. */
+    public static final int WORLD_BOSS_MIN_DAYS = 4, WORLD_BOSS_MAX_DAYS = 7, WORLD_BOSS_KILLS_NEEDED = 3;
     /** Every boss pays the first; a named boss (one with a trophy) adds the second on top. */
     public static final int BOSS_SPARKS = 3, NAMED_BOSS_SPARKS = 5;
     /** A Cleanse still running at dawn pays this to each fighter in it. */

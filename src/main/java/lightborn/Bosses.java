@@ -91,6 +91,11 @@ public final class Bosses {
         }
     }
 
+    /** Whether a world boss is out and loaded anywhere. */
+    static boolean worldBossOut() {
+        return BOSSES.values().stream().anyMatch(s -> s.encounter.kind.world() && s.mob.isAlive());
+    }
+
     public static int liveCount() {
         return BOSSES.size();
     }
@@ -232,6 +237,7 @@ public final class Bosses {
             case SKYRAY -> 34;
             case TERRACOTTA_TITAN -> 42;
             case CANOPY_SERPENT -> 36;
+            case CASTLE_CRAB -> Balance.WORLD_BOSS_HEALTH;
             default -> 0;
         };
         if (health > 0) {
@@ -255,7 +261,8 @@ public final class Bosses {
                     LIGHTKEEPER,
                     SKYRAY,
                     TERRACOTTA_TITAN,
-                    CANOPY_SERPENT -> 0;
+                    CANOPY_SERPENT,
+                    CASTLE_CRAB -> 0;
             case BRAMBLEBACK -> .55;
             default -> 1;
         };
@@ -332,6 +339,9 @@ public final class Bosses {
         if (mob == null) return null;
         mob.setPos(at);
         promote(mob, encounter);
+        // A world boss walks through whatever stands in its way, so trees and water round it never stop it arriving.
+        if (encounter.kind.world())
+            return level.getWorldBorder().isWithinBounds(mob.blockPosition()) ? mob : discard(mob);
         if (level.getBlockCollisions(mob, mob.getBoundingBox()).iterator().hasNext()
                 || level.containsAnyLiquid(mob.getBoundingBox())
                 || !level.getWorldBorder().isWithinBounds(mob.blockPosition())) {
@@ -339,6 +349,11 @@ public final class Bosses {
             return null;
         }
         return mob;
+    }
+
+    private static Mob discard(Mob mob) {
+        mob.discard();
+        return null;
     }
 
     static void track(Mob mob) {
@@ -432,10 +447,11 @@ public final class Bosses {
             engaged = true;
         }
         boolean blind = range.getModifier(UNSEEN) != null;
+        double unseen = mob instanceof CastleCrab ? Balance.WORLD_BOSS_UNSEEN_SIGHT : Balance.BOSS_UNSEEN_SIGHT;
         if (engaged && blind) range.removeModifier(UNSEEN);
         else if (!engaged && !blind)
-            range.addPermanentModifier(new AttributeModifier(
-                    UNSEEN, Balance.BOSS_UNSEEN_SIGHT - range.getValue(), AttributeModifier.Operation.ADD_VALUE));
+            range.addPermanentModifier(
+                    new AttributeModifier(UNSEEN, unseen - range.getValue(), AttributeModifier.Operation.ADD_VALUE));
     }
 
     static void tick(MinecraftServer server) {
@@ -450,19 +466,25 @@ public final class Bosses {
             s.bar.setProgress(mob.getHealth() / mob.getMaxHealth());
             if (Scheduler.now() % 10 == 0) {
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-                    if (p.level() == level && p.distanceTo(mob) < Balance.BOSS_BAR_RANGE) s.bar.addPlayer(p);
+                    if (p.level() == level
+                            && p.distanceTo(mob)
+                                    < (s.encounter.kind.world()
+                                            ? Balance.WORLD_BOSS_BAR_RANGE
+                                            : Balance.BOSS_BAR_RANGE)) s.bar.addPlayer(p);
                     else s.bar.removePlayer(p);
                 }
             }
             if (!enraged(mob) && mob.getHealth() <= mob.getMaxHealth() * Balance.BOSS_ENRAGE_HEALTH) enrage(level, s);
             if (!mob.entityTags().contains(Hordes.HUNTER_TAG)
+                    && !s.encounter.kind.world()
                     && mob.getTarget() == null
                     && mob.getNavigation().isDone()
                     && Scheduler.now() % 100 == Math.floorMod(mob.getId(), 100)) RoamingBosses.patrol(level, mob);
             if (mob.getTarget() instanceof ServerPlayer target
                     && target.isAlive()
                     && !BossTrophies.concealed(target)
-                    && target.distanceTo(mob) < Balance.BOSS_MOVE_RANGE
+                    && target.distanceTo(mob)
+                            < (s.encounter.kind.world() ? Balance.WORLD_BOSS_MOVE_RANGE : Balance.BOSS_MOVE_RANGE)
                     && Scheduler.now() >= s.nextAbility) {
                 BossAbilities.cast(s.encounter.kind, s.move++, level, mob, target);
                 s.nextAbility =

@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** The Terracotta Titan's body, with its gold veins and eyes drawn full-bright through the eyes layer. */
-public final class TerracottaTitanRenderer extends BossRenderer<TerracottaTitanModel> {
+public final class TerracottaTitanRenderer extends BossRenderer<AncientBoss, TerracottaTitanModel> {
     private static final Identifier SKIN = MonsterKindRenderers.tex("terracotta_titan_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("terracotta_titan_glow");
 

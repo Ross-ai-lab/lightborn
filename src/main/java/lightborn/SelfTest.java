@@ -806,7 +806,12 @@ final class SelfTest {
                             base.offset(440, 0, 20),
                             "phase6_arena_ready",
                             release -> SelfTestPhaseSix.run(level, base.offset(400, 0, 0), release),
-                            done));
+                            () -> SelfTestSpells.withTestArena(
+                                    base.offset(540, 0, -60),
+                                    base.offset(690, 0, 60),
+                                    "world_boss_arena_ready",
+                                    release -> SelfTestWorldBoss.run(level, base.offset(600, 0, 0), release),
+                                    done)));
                 });
     }
 

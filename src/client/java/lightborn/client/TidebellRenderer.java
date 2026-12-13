@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** The Tidebell's body, with its heart, eye-spots, ruffles and bell veins drawn full-bright through the eyes layer. */
-public final class TidebellRenderer extends BossRenderer<TidebellModel> {
+public final class TidebellRenderer extends BossRenderer<AncientBoss, TidebellModel> {
     private static final Identifier SKIN = MonsterKindRenderers.tex("tidebell_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("tidebell_glow");
 

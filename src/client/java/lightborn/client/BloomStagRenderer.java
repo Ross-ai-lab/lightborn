@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** The Bloom Stag's body, with its blossom hearts and eyes drawn full-bright through the eyes layer. */
-public final class BloomStagRenderer extends BossRenderer<BloomStagModel> {
+public final class BloomStagRenderer extends BossRenderer<AncientBoss, BloomStagModel> {
     private static final Identifier SKIN = MonsterKindRenderers.tex("bloom_stag_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("bloom_stag_glow");
 

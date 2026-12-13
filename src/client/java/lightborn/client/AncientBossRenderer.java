@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
-public final class AncientBossRenderer extends BossRenderer<AncientBossModel> {
+public final class AncientBossRenderer extends BossRenderer<AncientBoss, AncientBossModel> {
     private static final Identifier MATERIALS = MonsterKindRenderers.tex("ancient_boss_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("ancient_boss_glow");
 

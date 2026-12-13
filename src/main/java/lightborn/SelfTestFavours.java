@@ -59,7 +59,7 @@ final class SelfTestFavours {
         // The 48 night kinds (owner, 2026-11-18) and every other monster in the game (2026-11-20).
         check(
                 "souls_every_monster_paged",
-                Souls.NIGHT_PAGES.size() == 48 && Souls.PAGES.size() == 147,
+                Souls.NIGHT_PAGES.size() == 48 && Souls.PAGES.size() == 148,
                 Souls.NIGHT_PAGES.size() + "+" + (Souls.PAGES.size() - Souls.NIGHT_PAGES.size()));
         // Every monster has a page and so a tier (owner, 2026-11-20: "all must be tiered").
         var untiered = new java.util.ArrayList<String>();
@@ -76,7 +76,7 @@ final class SelfTestFavours {
         for (var page : Souls.PAGES) perTier[page.weight()]++;
         check(
                 "souls_five_tiers",
-                perTier[1] == 63 && perTier[2] == 40 && perTier[3] == 16 && perTier[4] == 19 && perTier[5] == 9,
+                perTier[1] == 63 && perTier[2] == 40 && perTier[3] == 16 && perTier[4] == 19 && perTier[5] == 10,
                 java.util.Arrays.toString(perTier));
         var full = new Souls.Spirits(
                 java.util.Map.of("lightborn:giant_zombie", 1, "minecraft:zombie", 1, "minecraft:enderman", 1),
@@ -88,8 +88,8 @@ final class SelfTestFavours {
                         && full.fitted().ranks().size() == 3,
                 full.fitted());
         check(
-                "nineteen_current_mounted_heads",
-                BossHeads.BLOCKS.size() == 19
+                "twenty_current_mounted_heads",
+                BossHeads.BLOCKS.size() == 20
                         && BossHeads.BLOCKS.values().stream().allMatch(b -> BossHeads.isHead(b.defaultBlockState())),
                 BossHeads.BLOCKS.size());
     }
@@ -145,14 +145,16 @@ final class SelfTestFavours {
         var d = ModEntities.LIGHT_DRAGON.create(level, EntitySpawnReason.COMMAND);
         p.removeAttached(DragonFavours.ERRAND);
         // Errands are boss hunts only (owner, 2026-12-13), and never for a boss already slain while others remain.
-        p.setAttached(ModData.BOSS_KILLS, List.copyOf(BossKind.ALL.subList(0, BossKind.ALL.size() - 1)));
+        // The world boss is never a hunt: it comes ashore on its own.
+        var hunts = BossKind.ALL.stream().filter(k -> !k.world()).toList();
+        p.setAttached(ModData.BOSS_KILLS, List.copyOf(hunts.subList(0, hunts.size() - 1)));
         var first = DragonFavours.tonight(p);
         var named = DragonFavours.boss(first);
         check(
                 "errand_is_a_hunt_for_an_unslain_boss",
                 first.equals(DragonFavours.tonight(p))
                         && first.kind() == DragonFavours.HUNT
-                        && named == BossKind.ALL.getLast()
+                        && named == hunts.getLast()
                         && DragonFavours.describe(p, first).contains(named.title)
                         && DragonFavours.describe(p, first).contains("roams"),
                 DragonFavours.describe(p, first));
@@ -233,6 +235,8 @@ final class SelfTestFavours {
         int before = Scheduler.failures, cast = 0;
         for (int i = 0; i < BossKind.ALL.size(); i++) {
             var kind = BossKind.ALL.get(i);
+            // The world boss plays its moves in its own arena (SelfTestWorldBoss); here it would crush the others'.
+            if (kind.world()) continue;
             var at = from.offset(-120 + (i % 10) * 24, 0, -160 - (i / 10) * 28);
             var boss = Bosses.spawn(level, at, Bosses.Encounter.normal(kind));
             if (boss == null) continue;

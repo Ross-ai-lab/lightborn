@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** The Stormcrest Roc's body, with its lightning streaks and eyes drawn full-bright through the eyes layer. */
-public final class StormcrestRenderer extends BossRenderer<StormcrestModel> {
+public final class StormcrestRenderer extends BossRenderer<AncientBoss, StormcrestModel> {
     private static final Identifier SKIN = MonsterKindRenderers.tex("stormcrest_roc_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("stormcrest_roc_glow");
 

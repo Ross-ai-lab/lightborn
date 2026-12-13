@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** The Canopy Serpent's body, with its venom-green eyes and stripes drawn full-bright through the eyes layer. */
-public final class CanopySerpentRenderer extends BossRenderer<CanopySerpentModel> {
+public final class CanopySerpentRenderer extends BossRenderer<AncientBoss, CanopySerpentModel> {
     private static final Identifier SKIN = MonsterKindRenderers.tex("canopy_serpent_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("canopy_serpent_glow");
 

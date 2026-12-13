@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** The Sun Scarab's body, with its sun disc, rays, glyphs and eyes drawn full-bright through the eyes layer. */
-public final class SunScarabRenderer extends BossRenderer<SunScarabModel> {
+public final class SunScarabRenderer extends BossRenderer<AncientBoss, SunScarabModel> {
     private static final Identifier SKIN = MonsterKindRenderers.tex("sun_scarab_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("sun_scarab_glow");
 

@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** The Foxfire's body, with its tail flames, markings and eyes drawn full-bright through the eyes layer. */
-public final class FoxfireRenderer extends BossRenderer<FoxfireModel> {
+public final class FoxfireRenderer extends BossRenderer<AncientBoss, FoxfireModel> {
     private static final Identifier SKIN = MonsterKindRenderers.tex("foxfire_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("foxfire_glow");
 

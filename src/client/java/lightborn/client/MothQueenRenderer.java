@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** The Moth Queen's body, with her wing eye-spots and eyes drawn full-bright through the eyes layer. */
-public final class MothQueenRenderer extends BossRenderer<MothQueenModel> {
+public final class MothQueenRenderer extends BossRenderer<AncientBoss, MothQueenModel> {
     private static final Identifier SKIN = MonsterKindRenderers.tex("moth_queen_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("moth_queen_glow");
 

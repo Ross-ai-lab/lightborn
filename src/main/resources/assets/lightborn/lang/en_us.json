@@ -290,6 +290,8 @@
   "item.lightborn.tome_petal_tempest": "Tome of Petal Tempest",
   "item.lightborn.tome_astral_sigil": "Tome of Astral Sigil",
   "entity.lightborn.canopy_serpent": "The Canopy Serpent",
+  "entity.lightborn.castle_crab": "The Castle Crab",
+  "item.lightborn.castle_crab_spawn_egg": "Castle Crab Spawn Egg",
   "item.lightborn.canopy_serpent_spawn_egg": "Canopy Serpent Spawn Egg",
   "block.lightborn.canopy_serpent_head": "Mounted Head of the Canopy Serpent",
   "entity.lightborn.terracotta_titan": "The Terracotta Titan",
@@ -334,5 +336,6 @@
   "entity.lightborn.bloom_stag": "The Bloom Stag",
   "item.lightborn.bloom_stag_spawn_egg": "Bloom Stag Spawn Egg",
   "entity.lightborn.shade_stalker": "Shade Stalker",
-  "item.lightborn.shade_stalker_spawn_egg": "Shade Stalker Spawn Egg"
+  "item.lightborn.shade_stalker_spawn_egg": "Shade Stalker Spawn Egg",
+  "block.lightborn.castle_crab_head": "Mounted Head of the Castle Crab"
 }

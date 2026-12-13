@@ -90,6 +90,7 @@ public final class ModEntities {
     public static EntityType<AncientBoss> SKYRAY;
     public static EntityType<AncientBoss> TERRACOTTA_TITAN;
     public static EntityType<AncientBoss> CANOPY_SERPENT;
+    public static EntityType<CastleCrab> CASTLE_CRAB;
     public static EntityType<AncientBoss> WALKING_MAUSOLEUM;
     public static EntityType<WardAura> WARD_AURA;
     public static EntityType<RadiantPulse.Wave> RADIANT_WAVE;
@@ -169,6 +170,8 @@ public final class ModEntities {
         SKYRAY = mob("skyray", AncientBoss::new, AncientBoss::attributes, 4f, 4.4f, 3.6f);
         TERRACOTTA_TITAN = mob("terracotta_titan", AncientBoss::new, AncientBoss::attributes, 3f, 6.4f, 5.4f);
         CANOPY_SERPENT = mob("canopy_serpent", AncientBoss::new, AncientBoss::attributes, 3.2f, 5.6f, 5f);
+        CASTLE_CRAB =
+                colossus("castle_crab", CastleCrab::new, CastleCrab::attributes, CastleCrab.WIDTH, CastleCrab.HEIGHT);
         WALKING_MAUSOLEUM = mob("walking_mausoleum", AncientBoss::new, AncientBoss::attributes, 5.55f, 6.05f, 3.85f);
         DARKNESS_ZOMBIE = zombie("darkness_zombie", DarknessZombie::new, Zombie::createAttributes, 1f);
         VAMPIRE_ZOMBIE = zombie("vampire_zombie", VampireZombie::new, Zombie::createAttributes, 1f);
@@ -413,6 +416,30 @@ public final class ModEntities {
     }
 
     /** A ground monster with a vanilla monster's spawn rules. */
+    /**
+     * A world boss's type: tracked from as far as the server shows anything (a 50-block body is seen from afar), sent
+     * every other tick so its slow stride stays smooth, and immune to fire. It never spawns naturally (WorldBosses).
+     */
+    private static <T extends Monster> EntityType<T> colossus(
+            String name,
+            EntityType.EntityFactory<T> factory,
+            Supplier<AttributeSupplier.Builder> attributes,
+            float width,
+            float height) {
+        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, ModItems.id(name));
+        return Registry.register(
+                BuiltInRegistries.ENTITY_TYPE,
+                key,
+                FabricEntityType.Builder.<T>createMob(
+                                factory, MobCategory.MONSTER, b -> b.defaultAttributes(attributes))
+                        .sized(width, height)
+                        .eyeHeight(height * .86f)
+                        .clientTrackingRange(16)
+                        .updateInterval(2)
+                        .fireImmune()
+                        .build(key));
+    }
+
     private static <T extends Monster> EntityType<T> mob(
             String name,
             EntityType.EntityFactory<T> factory,

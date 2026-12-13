@@ -2388,7 +2388,8 @@ photographs one falling and one landed.
 
 ## 10. Bosses
 
-Lightborn has **twenty-one bosses**. Nineteen roam the Overworld, and two of those also headline Cleanses. The Last Scribe and
+Lightborn has **twenty-two bosses**. Nineteen roam the Overworld, and two of those also headline Cleanses. One more,
+the Castle Crab, is a [world boss](#world-boss-the-castle-crab) that comes ashore as a rare event. The Last Scribe and
 Bound Dragon appear in [the Dragon's tale](#orvane-the-last-scribe). Overworld bosses enrage at half health, move faster,
 and shorten the interval between abilities.
 
@@ -2399,7 +2400,7 @@ mob fails the model requirement. Check its silhouette, size, and attack cues in 
 Every new boss must ship with its own Creative spawn egg for testing. The egg must summon the full encounter with
 its name, boss bar, moves, phases, and loot. Test the egg by using it on open ground.
 Keep boss names on the health bar to a short title, such as The Briar King or Walking Mausoleum.
-Every non-story boss must also roam the Overworld naturally.
+Every non-story boss must also roam the Overworld naturally; the world boss arrives by its own event instead.
 
 **Three more rules every boss must pass** (owner, 2026-12-13):
 
@@ -2408,7 +2409,8 @@ Every non-story boss must also roam the Overworld naturally.
   from 60 blocks "right off the bat" (follow range 28 plus the boss rank's 32). `Bosses.sight` holds its follow range,
   which is also the range it picks a target in, at 8 until it targets a player, whether it saw them up close or was
   struck from afar. From then on it is engaged for good (tag `lightborn_boss_engaged`) and sees as far as before.
-  A Cleanse's bosses are engaged from the start, since they were sent for you.
+  A Cleanse's bosses are engaged from the start, since they were sent for you. The world boss sees 32 blocks before
+  its first fight (`Balance.WORLD_BOSS_UNSEEN_SIGHT`).
 - **Every attack has a visual.** A player must see what hits them and where: never an invisible "everyone within so
   many blocks is struck". Rings, lanes, arcs and shapes on the ground before the hit, and the blow itself shown when it
   lands. Judge it in the Minecraft client, as with spells. Met since 1.0.51: an audit of every area hit in the move
@@ -2549,6 +2551,66 @@ not be hit. The VisualTest scene `serpent` photographs it still and slithering.
 Their mounts are built by `tools/make_heads.py`. Fallen Orrery and Walking Mausoleum use original articulated geometry in
 `AncientBossModel` and the materials atlas from `tools/make_ancient_boss_art.py`.
 
+### World boss: the Castle Crab
+
+The owner asked for a world boss "5 times or like maybe even 10 times bigger than a current boss" that still moves,
+never gets stuck, and breaks blocks to reach a player who hides (2026-12-13). He picked about 50 blocks, a castle crab,
+crushing for real with nothing rebuilt, and a rare roaming event plus a spawn egg. The Castle Crab is a colossal hermit
+crab wearing a ruined castle: `CastleCrab` (a plain `Monster`, not an `AncientBoss`), `BossKind.CASTLE_CRAB`
+(`world()` is true). It has 300 base health (`Balance.WORLD_BOSS_HEALTH`, times the boss rank's 14; `Monsters.overflow`
+covers the 1024 health cap), armour 10, a 34 by 22 block hitbox, and stands about 55 blocks to the tip of its flag.
+
+- **It walks itself, so it cannot get stuck.** Vanilla pathfinding finds no gap wide enough for a 34-block body and
+  freezes it, so the crab has no physics, no gravity and an empty `travel`, and `stride` moves it each tick. It walks
+  straight at a target within 96 blocks and stops 13 away (`REACH`). With no target it ambles round where it came
+  ashore (56-block leash), standing a while between ambles. Its height follows the natural ground
+  (`CastleCrab.natural`: dirt, sand, stone, terracotta, ores, snow, ice, clay and the like) at its centre and four points
+  10 blocks out, skipping trees, buildings and water. It rises at most .35 and drops .5 a block a tick, so it climbs
+  hills and wades rivers. It turns 1.6 degrees a tick and sidles, walking at its goal whichever way its claws face.
+- **It crushes what it walks through, for good.** Each block it moves, it breaks whatever is built or grown in a
+  17-block disc from its feet to 22 up (`crush`, at most 400 blocks a pass), with no drops (a container still spills).
+  It never breaks natural ground, unbreakable blocks or Wither-proof blocks while walking. Turning the `mobGriefing`
+  gamerule off stops all its block breaking, as it does for the Wither.
+- **It breaks in where you hide.** When its target stays out of its sight or under a roof for 2 seconds, it uses Siege
+  (`CastleCrabMoves.siege`). A red ring and a red shaft from the sky mark you, with a chat warning, for 2 seconds. Then it
+  breaks a shaft down to you, natural ground included: about 3.5 blocks round you, 2.5 higher up, up to 32 blocks tall,
+  keeping the floor under you (10 damage). It then waits 11 seconds before it can do it again.
+- **Moves** (`CastleCrabMoves`): one every 6 seconds (4 enraged) while its target is within 56 blocks
+  (`Balance.WORLD_BOSS_MOVE_RANGE`), each drawn on the ground before it lands. Within 12 blocks it uses the Belly Slam.
+
+| Move | What you see first | Hit |
+|---|---|---|
+| Claw Slam | A lane 7 wide and 30 long from its front; the great claw comes down along it at tick 34 and smashes what is built there | 14, throws you up |
+| Cannon Volley | Six circles round you; blackstone cannonballs arc from the castle and burst, breaking blocks 2 round | 10 each |
+| Tremor | Three shock rings roll out along the ground from 12 to 36 blocks | 9 |
+| Brine Torrent | A cone 32 long and 22 degrees each side; it sprays for 2 seconds | 3 every half second, slows, pushes |
+| Sidelong Rush | A lane as wide as its body to the side you are on; it scuttles 26 blocks down it, crushing all the way | 16 |
+| Belly Slam | A ring of 13 under its body; it drops after 30 ticks | 16 |
+| Siege | A red ring and a shaft of red light over you | 10 |
+
+- **How it arrives** (`WorldBosses`, checked every 10 seconds, never on Peaceful). The first check sets the next
+  arrival 4 to 7 days ahead. When it is due, it picks a random player who has beaten 3 kinds of boss, is on the ground
+  and is not in a ward fight. It lands 110 to 176 blocks from them (the view distance less 24, within that range),
+  preferring a beach. A spot is rejected if the water is deeper than 6, a Light Ward is within 96 or any player is
+  within 100. Gold chat says "The ground trembles. The Castle Crab has come ashore N blocks to the <direction>" and a
+  raid horn sounds from that way. With no spot found it retries a minute later; while one is already out, a day later.
+  Then the next arrival is set 4 to 7 days on.
+- **How it leaves.** Once it has been out two days, 5 minutes with no target sends it back into the sea (despawned,
+  with a chat line). It never despawns any other way.
+- **Not a hunt or a roamer.** The Dragon never names it (`DragonFavours.tonight` leaves world bosses out), a Cleanse
+  never sends it, and it has no roaming lands. It has a spawn egg, a mounted head and a Book of Souls page like the rest.
+- **Model.** `CastleCrabModel` is built in blocks times `K` (4 model pixels a block) and `CastleCrabRenderer` scales it
+  by 4, so the 2048 by 768 atlas from `tools/make_castle_crab_art.py` paints four texels a block: two-block castle
+  bricks, slates, coral shell, barnacles, kelp. The glow layer holds the castle windows and the eyes, so at night it is
+  a lit castle walking in the dark. Eight legs step in two sets of four; the right claw is the great crusher (1.3
+  times) and strikes over 30 ticks (`strikeTicks()`). `BossRenderer` is generic over the entity (`<E extends Mob, M>`)
+  for this one, since every other boss is an `AncientBoss`.
+- **Tests.** `SelfTestWorldBoss` builds a stone causeway at y 230 and checks it arrives, walks at a survival quarry,
+  climbs a stone ridge, crushes a plank wall and a log but not the stone, breaks into a roofed hut, and plays all seven
+  moves without a crash. The VisualTest scene `castle_crab` photographs it whole, from below, mid Claw Slam and walking.
+- **Trade-offs.** Its hitbox is one 34 by 22 box, so a player under it hits it whichever way they face, and its legs
+  beyond the box cannot be hit. Its atlas is 2.2 MB of the mod's download.
+
 ## 11. The Light Dragon
 
 ### His echo at night
@@ -2626,7 +2688,7 @@ disposition directly.
 
 Alongside the Big Quest, once the player is acquainted (stage 2+), his errand is always a boss hunt (owner,
 2026-12-13: errands are "only about finding and defeating these bosses"; before that he asked for 3 to 12 of a
-light-themed material, and before that "slay so many"). He names one roaming boss the player has not slain yet (any
+light-themed material, and before that "slay so many"). He names one roaming boss (never the world boss) the player has not slain yet (any
 once all are), rolled from the night and the player so re-asking never rerolls, and says where it roams (up to four of
 its lands, read from the same rule that places it, `RoamingBosses.candidates`). An accepted hunt does not expire at
 dawn, because a boss is not found in one night; while it is open, a roaming encounter in one of its lands brings that
@@ -3120,6 +3182,9 @@ Written after a batch where client tests took two hours, failing one stale line 
 - **Small changes get a focused check** (owner, 2026-12-03). For isolated fixes, use the relevant build check or
   one directly affected test scene. Skip the full server suite, unrelated client tests, and spell bench for small
   changes. Reserve broad runs for changes that affect several systems or when the owner asks for them.
+- **A dummy a mob must chase plays in survival.** In 26.3 a mob's `getTarget()` drops creative and spectator
+  players, so `setTarget` on a creative FakePlayer leaves the mob with no target and the test fails for no visible
+  reason. Keep it outside the boss's move range, or set it back to creative before the moves, so it is not hit.
 - **A check that needs no game window goes in the headless self-test** (`SelfTest*.java`): prices, dialogue choices,
   drop odds, ward radius, landing search, item data. A client test is only for
   what needs a real client: rendering, screens, input, camera, sync to the client.

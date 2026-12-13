@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** The Lamplighter's body, with its lantern flames, candles and eyes drawn full-bright through the eyes layer. */
-public final class LamplighterRenderer extends BossRenderer<LamplighterModel> {
+public final class LamplighterRenderer extends BossRenderer<AncientBoss, LamplighterModel> {
     private static final Identifier SKIN = MonsterKindRenderers.tex("lamplighter_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("lamplighter_glow");
 

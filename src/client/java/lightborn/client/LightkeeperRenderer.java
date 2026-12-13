@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** The Lightkeeper's body, with its lens and lit panes drawn full-bright through the eyes layer. */
-public final class LightkeeperRenderer extends BossRenderer<LightkeeperModel> {
+public final class LightkeeperRenderer extends BossRenderer<AncientBoss, LightkeeperModel> {
     private static final Identifier SKIN = MonsterKindRenderers.tex("lightkeeper_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("lightkeeper_glow");
 

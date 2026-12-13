@@ -286,7 +286,7 @@ final class SelfTestCleanse {
                 && Bosses.identity(briar).kind() == BossKind.BRAMBLEBACK
                 && retired == null
                 && !ModEntities.EGGS.containsKey("veyra")
-                && BossKind.ALL.size() == 19;
+                && BossKind.ALL.size() == 20;
         check(
                 "roaming_bosses_have_distinct_bodies_and_overworld_spacing",
                 bodies
@@ -355,7 +355,8 @@ final class SelfTestCleanse {
         habitats.forEach(roamers::addAll);
         check(
                 "all_active_non_story_bosses_have_roaming_habitats_several_per_biome",
-                roamers.equals(new java.util.HashSet<>(BossKind.ALL))
+                roamers.equals(new java.util.HashSet<>(
+                                BossKind.ALL.stream().filter(k -> !k.world()).toList()))
                         && habitats.stream().allMatch(list -> list.size() >= 2),
                 habitats);
         check(
