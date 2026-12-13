@@ -3000,7 +3000,11 @@ The build version was reset to 1.0.0. Subsequent updates increment only the patc
 Build and run the relevant check below, then run `tools\deploy.ps1`. For a full server run, `tools\build.ps1` must
 print `LIGHTBORN SELFTEST PASS`. When the companion lock changed, also run `py -3.14 -I tools\companion_mods.py
 fetch`: the build's own fetch is cache-only, so only this one adds and retires companion jars in `Game\mods`. The owner
-plays with `Play Lightborn.cmd`. Admin commands (cheats on):
+plays with `Play Lightborn.cmd`. **Publishing** (when the owner asks to publish): push, then
+`gh release create v<version> build/libs/lightborn-<version>.jar --latest` with short player-facing notes, because
+Install and play sends players to the newest release (2026-12-13: the latest was 1.0.12 while the game was at 1.0.49;
+the 1.1.0 and 1.2.0 releases predate the version reset and are older than every 1.0.x from 1.0.3 on).
+Admin commands (cheats on):
 `/lightborn roll [count]` (rolled gear of any material, ignoring mined ore), `/lightborn boss`.
 
 ### Creative search
