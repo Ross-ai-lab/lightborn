@@ -37,9 +37,22 @@ final class CanopySerpentMoves {
         }
     }
 
+    /** It holds still for a move: no creeping or turning on the spot while it is slowed (that read as jitter). */
     private static void brace(Mob boss, int ticks) {
         boss.getNavigation().stop();
         boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 8, false, false));
+        if (boss.level() instanceof ServerLevel level)
+            for (int t = 1; t < ticks; t++)
+                later(level, boss, t, () -> boss.getNavigation().stop());
+    }
+
+    /** Turns its heading toward {@code yaw} by at most {@code step} degrees, body and all. */
+    private static void turnToward(Mob boss, float yaw, float step) {
+        float now = boss.getYRot();
+        float next = now + net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(yaw - now), -step, step);
+        boss.setYRot(next);
+        boss.setYBodyRot(next);
+        boss.setYHeadRot(next);
     }
 
     /** Venom Spit: three green circles round you; venom arcs onto each and pools there for three seconds. */
@@ -126,6 +139,9 @@ final class CanopySerpentMoves {
                 delta.lengthSqr() < .01 ? boss.getLookAngle().multiply(1, 0, 1).normalize() : delta.normalize();
         Vec3 to = from.add(dir.scale(STRIKE_RANGE)), side = new Vec3(-dir.z, 0, dir.x).scale(STRIKE_WIDTH);
         sound(level, from, SoundEvents.CREEPER_PRIMED);
+        // It swings round to face down the lane while the lane is drawn, then strikes head first along it.
+        float laneYaw = (float) (Math.atan2(-dir.x, dir.z) * 180 / Math.PI);
+        for (int t = 1; t <= 24; t++) later(level, boss, t, () -> turnToward(boss, laneYaw, 9));
         for (int t = 0; t < 24; t += 4)
             later(level, boss, t + 1, () -> {
                 SpellKit.line(level, from.add(side).add(0, .15, 0), to.add(side).add(0, .15, 0), VENOM, .5);
@@ -145,6 +161,7 @@ final class CanopySerpentMoves {
                 var ground = SpellKit.standing(level, at);
                 double y = ground != null ? ground.getY() : at.y;
                 boss.setPos(at.x, y, at.z);
+                turnToward(boss, laneYaw, 180);
                 boss.setDeltaMovement(Vec3.ZERO);
                 boss.fallDistance = 0;
                 level.sendParticles(VENOM, at.x, y + 1, at.z, 10, 1, .5, 1, 0);

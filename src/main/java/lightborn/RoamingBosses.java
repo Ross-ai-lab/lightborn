@@ -55,7 +55,7 @@ final class RoamingBosses {
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
                 BlockPos feet = column.atY(y);
                 if (Math.abs(y - p.getY()) > 22 || !validSite(level, feet)) continue;
-                if (spawn(level, feet) != null) {
+                if (spawn(level, feet, p) != null) {
                     p.setAttached(NEXT_SEARCH, now + FOUND_COOLDOWN);
                     break;
                 }
@@ -169,6 +169,19 @@ final class RoamingBosses {
 
     static Mob spawn(ServerLevel level, BlockPos feet) {
         return Bosses.spawn(level, feet, Bosses.Encounter.normal(profile(level, feet)));
+    }
+
+    /**
+     * An encounter found near {@code finder}: the boss the Dragon sent them to hunt, when this land is one it roams,
+     * so going where it lives is how it is found (owner, 2026-12-13: errands are "finding and defeating" bosses).
+     */
+    static Mob spawn(ServerLevel level, BlockPos feet, net.minecraft.server.level.ServerPlayer finder) {
+        return Bosses.spawn(level, feet, Bosses.Encounter.normal(profileFor(level, feet, finder)));
+    }
+
+    static BossKind profileFor(ServerLevel level, BlockPos feet, net.minecraft.server.level.ServerPlayer finder) {
+        BossKind wanted = finder == null ? null : DragonFavours.hunted(finder);
+        return wanted != null && candidates(level.getBiome(feet)).contains(wanted) ? wanted : profile(level, feet);
     }
 
     /** Prefer walkable ground around the boss while its combat AI is idle. */

@@ -173,6 +173,7 @@ public class VisualTest implements FabricClientGameTest {
             "spirit_wolves",
             "roaming_bosses",
             "ancient_bosses",
+            "serpent",
             "boss_eggs",
             "boss",
             "encounter",
@@ -2579,6 +2580,49 @@ public class VisualTest implements FabricClientGameTest {
                                 .forEach(Mob::discard);
                     });
                 }
+            }
+
+            // The Canopy Serpent rebuilt (2026-12-13: it spun, jittered and slid about in a coil): side-on and still,
+            // then
+            // slithering round toward the player with its own AI. -Shots serpent.
+            if (scene("serpent")) {
+                fresh(ctx, sp, 6000, false);
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var boss =
+                            Bosses.spawnNamed(p.level(), BlockPos.containing(field.add(11, 0, -2)), "canopy_serpent");
+                    if (boss == null) return;
+                    boss.addTag("lightborn_visual_serpent");
+                    boss.setYRot(0f);
+                    boss.setYHeadRot(0f);
+                    boss.yBodyRot = 0f;
+                    boss.getNavigation().stop();
+                });
+                ctx.getInput().lookAt(-112f, -4f);
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("lightborn_serpent_still");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    Mob.class,
+                                    p.getBoundingBox().inflate(40),
+                                    mob -> mob.entityTags().contains("lightborn_visual_serpent"))
+                            .forEach(mob -> mob.setTarget(p));
+                });
+                ctx.waitTicks(25);
+                ctx.takeScreenshot("lightborn_serpent_moving_a");
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("lightborn_serpent_moving_b");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    Mob.class,
+                                    p.getBoundingBox().inflate(40),
+                                    mob -> mob.entityTags().contains("lightborn_visual_serpent"))
+                            .forEach(Mob::discard);
+                });
             }
 
             if (scene("roaming_bosses")) {

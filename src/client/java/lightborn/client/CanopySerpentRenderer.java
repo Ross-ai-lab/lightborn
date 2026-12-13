@@ -37,7 +37,7 @@ public final class CanopySerpentRenderer extends MobRenderer<AncientBoss, Living
 
     @Override
     protected AABB getBoundingBoxForCulling(AncientBoss boss, float partial) {
-        // The coils and the swaying crest reach past the hitbox.
-        return boss.getBoundingBox().inflate(1.5, 1.5, 1.5);
+        // The body trails about six blocks behind the hitbox, and the crest sways past its top.
+        return boss.getBoundingBox().inflate(6.5, 1.5, 6.5);
     }
 }

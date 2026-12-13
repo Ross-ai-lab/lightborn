@@ -216,6 +216,10 @@ public final class Balance {
 
     // Sparks, the Light's own currency: the Chest of Light's shop takes nothing else, and villagers never pay them.
     public static final int QUEST_SPARKS = 8, ERRAND_SPARKS = 3, RETURN_GIFT_SPARKS = 2;
+    /** A Dragon's boss hunt pays this on top of the boss's own rewards (owner, 2026-12-13: errands are hunts). */
+    public static final int HUNT_SPARKS = 10;
+    /** Blocks a wild boss sees before it first notices a player (owner, 2026-12-13: "easy to avoid them"). */
+    public static final double BOSS_UNSEEN_SIGHT = 8;
     /** Every boss pays the first; a named boss (one with a trophy) adds the second on top. */
     public static final int BOSS_SPARKS = 3, NAMED_BOSS_SPARKS = 5;
     /** A Cleanse still running at dawn pays this to each fighter in it. */

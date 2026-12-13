@@ -408,6 +408,36 @@ public final class Bosses {
                 : amount;
     }
 
+    /** A wild boss that has noticed a player once: from then on it sees as far as it ever did. */
+    static final String ENGAGED_TAG = "lightborn_boss_engaged";
+
+    private static final net.minecraft.resources.Identifier UNSEEN = ModItems.id("boss_unseen");
+
+    /**
+     * Wild bosses see poorly until they first notice you (owner, 2026-12-13: they spotted players "from very far away
+     * right off the bat", and should be easy to avoid). Until then their follow range, which is also the range they
+     * pick a target in, is {@link Balance#BOSS_UNSEEN_SIGHT} blocks, and most need a clear line of sight. Once one
+     * targets a player, whether it saw them up close or was struck from afar, it is engaged for good and its full range
+     * returns. A Cleanse's hunters are engaged from the start: they were sent for you.
+     */
+    static void sight(Mob mob) {
+        var range = mob.getAttribute(Attributes.FOLLOW_RANGE);
+        if (range == null) return;
+        boolean engaged = mob.entityTags().contains(ENGAGED_TAG);
+        if (!engaged
+                && (mob.entityTags().contains(Hordes.HUNTER_TAG)
+                        || mob.getTarget() instanceof net.minecraft.world.entity.player.Player
+                        || mob.getLastHurtByMob() instanceof net.minecraft.world.entity.player.Player)) {
+            mob.addTag(ENGAGED_TAG);
+            engaged = true;
+        }
+        boolean blind = range.getModifier(UNSEEN) != null;
+        if (engaged && blind) range.removeModifier(UNSEEN);
+        else if (!engaged && !blind)
+            range.addPermanentModifier(new AttributeModifier(
+                    UNSEEN, Balance.BOSS_UNSEEN_SIGHT - range.getValue(), AttributeModifier.Operation.ADD_VALUE));
+    }
+
     static void tick(MinecraftServer server) {
         for (State s : List.copyOf(BOSSES.values())) {
             Mob mob = s.mob;
@@ -416,6 +446,7 @@ public final class Bosses {
                 continue;
             }
             if (!(mob.level() instanceof ServerLevel level)) continue;
+            sight(mob);
             s.bar.setProgress(mob.getHealth() / mob.getMaxHealth());
             if (Scheduler.now() % 10 == 0) {
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) {

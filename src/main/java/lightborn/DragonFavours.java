@@ -24,8 +24,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * The small things between chapters: one gift a night (sneak-use the Dragon with an item in hand) and one nightly
- * errand, both paid partly in warmth. Enough warmth moves his disposition one step; the Big Quest's disposition is
+ * The small things between chapters: one gift a night (sneak-use the Dragon with an item in hand) and one boss
+ * hunt at a time, both paid partly in warmth. Enough warmth moves his disposition one step; the Big Quest's disposition is
  * never changed while its task is underway (stages 4 to 6).
  */
 public final class DragonFavours {
@@ -44,7 +44,8 @@ public final class DragonFavours {
 
     static final AttachmentType<Long> GIFT_NIGHT = DragonStory.saved("dragon_gift_night", Codec.LONG);
 
-    // kind: 0 slay any monsters, 1 zombies, 2 skeletons, 3 spiders, 4 bring items.
+    // kind: 5 find and defeat a roaming boss (the only kind offered now); 0 to 4 (slay so many, bring items) are
+    // older saves' errands.
     public record Errand(long night, int kind, String item, int need, int progress, boolean paid) {
         static final Codec<Errand> CODEC = RecordCodecBuilder.create(i -> i.group(
                         Codec.LONG.fieldOf("night").forGetter(Errand::night),
@@ -57,10 +58,6 @@ public final class DragonFavours {
 
         Errand progress(int n) {
             return new Errand(night, kind, item, need, Math.min(need, n), paid);
-        }
-
-        Errand settle() {
-            return new Errand(night, kind, item, need, need, true);
         }
 
         boolean done() {
@@ -226,37 +223,76 @@ public final class DragonFavours {
 
     // ---- Nightly errands ----
 
-    static final List<Item> FETCH = List.of(
-            Items.GLOWSTONE_DUST,
-            Items.AMETHYST_SHARD,
-            Items.GOLD_INGOT,
-            Items.HONEYCOMB,
-            Items.GLOW_BERRIES,
-            Items.LAPIS_LAZULI,
-            Items.REDSTONE,
-            Items.STRING);
-    static final int[] FETCH_COUNT = {8, 6, 3, 4, 8, 10, 12, 8};
+    /** kind 5: find and defeat one roaming boss, named by its id in {@code item}. */
+    static final int HUNT = 5, FETCH_KIND = 4;
+
     static final String[] PREY = {"monsters", "zombies", "skeletons", "spiders"};
 
-    /** Tonight's errand for this player, rolled once from the night and the player so re-asking never rerolls. */
+    /**
+     * Tonight's errand for this player, rolled once from the night and the player so re-asking never rerolls. Errands
+     * are boss hunts only (owner, 2026-12-13: "only about finding and defeating these bosses"): one roaming boss the
+     * player has not yet slain, or any once all are. An accepted hunt outlasts the night until it is done or given up,
+     * because a boss is not found in one night. Kinds 0 to 4 (slay so many, fetch) stay readable for older saves.
+     */
     static Errand tonight(ServerPlayer p) {
         long night = DragonStory.night(p);
         var held = p.getAttached(ERRAND);
-        if (held != null && held.night == night) return held;
-        // Fetch errands only: no "slay so many" errands (owner, 2026-11-23). Kinds 0 to 3 stay readable for a save
-        // that holds one from before.
+        if (held != null && (held.night == night || (held.kind == HUNT && !held.paid))) return held;
+        var slain = p.getAttachedOrElse(ModData.BOSS_KILLS, List.<BossKind>of());
+        var open = BossKind.ALL.stream().filter(k -> !slain.contains(k)).toList();
+        var pool = open.isEmpty() ? BossKind.ALL : open;
         var random = RandomSource.create(night * 31 + p.getUUID().getLeastSignificantBits());
-        int i = random.nextInt(FETCH.size());
-        return new Errand(night, 4, BuiltInRegistries.ITEM.getKey(FETCH.get(i)).toString(), FETCH_COUNT[i], 0, false);
+        return new Errand(night, HUNT, pool.get(random.nextInt(pool.size())).id, 1, 0, false);
     }
 
     static boolean accepted(ServerPlayer p) {
         var e = p.getAttached(ERRAND);
-        return e != null && e.night == DragonStory.night(p);
+        return e != null && (e.night == DragonStory.night(p) || (e.kind == HUNT && !e.paid));
     }
 
-    static String describe(Errand e) {
-        return e.kind == 4
+    /** The boss an accepted, unfinished hunt asks for, or null: roaming encounters near the player favour it. */
+    static BossKind hunted(ServerPlayer p) {
+        if (!accepted(p)) return null;
+        var e = p.getAttached(ERRAND);
+        return e.kind == HUNT && !e.paid && !e.done() ? boss(e) : null;
+    }
+
+    static BossKind boss(Errand e) {
+        return BossKind.ALL.stream()
+                .filter(k -> k.id.equals(e.item))
+                .findFirst()
+                .orElse(null);
+    }
+
+    /** Up to four of the lands a boss roams, named in English, from the same rule that places it. */
+    static String where(ServerPlayer p, BossKind kind) {
+        var names = new java.util.ArrayList<String>();
+        p.level()
+                .registryAccess()
+                .lookupOrThrow(net.minecraft.core.registries.Registries.BIOME)
+                .listElements()
+                .filter(b -> RoamingBosses.candidates(b).contains(kind))
+                .forEach(b -> names.add(net.minecraft.network.chat.Component.translatable(
+                                b.key().identifier().toLanguageKey("biome"))
+                        .getString()
+                        .toLowerCase(java.util.Locale.ROOT)));
+        if (names.isEmpty()) return "";
+        java.util.Collections.sort(names);
+        var shown = names.subList(0, Math.min(4, names.size()));
+        String list = shown.size() == 1
+                ? shown.getFirst()
+                : String.join(", ", shown.subList(0, shown.size() - 1)) + " and " + shown.getLast();
+        return " It roams the " + list + (names.size() > 4 ? ", and other lands like them" : "") + ".";
+    }
+
+    static String describe(ServerPlayer p, Errand e) {
+        if (e.kind == HUNT) {
+            var kind = boss(e);
+            return kind == null
+                    ? "Find and defeat the boss I named."
+                    : "Find " + kind.title + " and defeat it." + where(p, kind);
+        }
+        return e.kind == FETCH_KIND
                 ? "Bring me " + e.need + " "
                         + new ItemStack(e.wanted()).getHoverName().getString() + " before dawn."
                 : "Slay " + e.need + " " + PREY[e.kind] + " before dawn.";
@@ -268,6 +304,10 @@ public final class DragonFavours {
             case 1 -> dead instanceof Zombie;
             case 2 -> dead instanceof AbstractSkeleton;
             case 3 -> dead instanceof Spider;
+            case HUNT -> {
+                var identity = Bosses.identity(dead);
+                yield identity != null && identity.kind().id.equals(e.item);
+            }
             default -> false;
         };
     }
@@ -276,12 +316,12 @@ public final class DragonFavours {
     static void onMonsterKill(ServerPlayer p, LivingEntity dead) {
         if (!accepted(p)) return;
         var e = p.getAttached(ERRAND);
-        if (e.paid || e.kind == 4 || e.done() || !counts(e, dead)) return;
+        if (e.paid || e.kind == FETCH_KIND || e.done() || !counts(e, dead)) return;
         e = e.progress(e.progress + 1);
         p.setAttached(ERRAND, e);
         if (e.done())
             p.sendOverlayMessage(
-                    net.minecraft.network.chat.Component.literal("The Dragon's errand is done. Tell him before dawn."));
+                    net.minecraft.network.chat.Component.literal("The Dragon's errand is done. Tell him at night."));
     }
 
     static int carried(ServerPlayer p, Item item) {
@@ -294,25 +334,29 @@ public final class DragonFavours {
     }
 
     static boolean ready(ServerPlayer p, Errand e) {
-        return e.kind == 4 ? carried(p, e.wanted()) >= e.need : e.done();
+        return e.kind == FETCH_KIND ? carried(p, e.wanted()) >= e.need : e.done();
     }
 
-    static final int ASK = 40, ACCEPT = 41, REPORT = 42;
+    static final int ASK = 40, ACCEPT = 41, REPORT = 42, GIVE_UP = 43;
 
     /** The errand branch of the Dragon's menu; null when the action is not an errand action. */
     static DragonTalk.Reply respond(ServerPlayer p, LightDragon d, int action) {
-        if (action != ASK && action != ACCEPT && action != REPORT) return null;
+        if (action != ASK && action != ACCEPT && action != REPORT && action != GIVE_UP) return null;
         if (action == ACCEPT && !accepted(p)) p.setAttached(ERRAND, tonight(p));
         var e = tonight(p);
         if (!accepted(p))
             return DragonTalk.page(
                     d,
-                    "Something small, if you've time tonight. " + describe(e) + " I'll pay in Sparks.",
-                    DragonTalk.c("I'll do it.", ACCEPT),
+                    "There's a hunt, if you're willing. " + describe(p, e) + " I'll pay in Sparks.",
+                    DragonTalk.c("I'll hunt it.", ACCEPT),
                     DragonTalk.c("Not tonight.", 0));
-        if (e.paid) return DragonTalk.say(p, d, "That's tonight's errand done. There'll be another tomorrow.");
+        if (e.paid) return DragonTalk.say(p, d, "That's tonight's errand settled. There'll be another tomorrow.");
+        if (action == GIVE_UP && e.kind == HUNT && !e.done()) {
+            p.setAttached(ERRAND, new Errand(DragonStory.night(p), e.kind, e.item, e.need, e.progress, true));
+            return DragonTalk.say(p, d, "Some things don't want to be found. I'll think of another hunt tomorrow.");
+        }
         if (action == REPORT && ready(p, e)) {
-            if (e.kind == 4) {
+            if (e.kind == FETCH_KIND) {
                 int left = e.need;
                 for (int i = 0; i < p.getInventory().getContainerSize() && left > 0; i++) {
                     var s = p.getInventory().getItem(i);
@@ -322,20 +366,27 @@ public final class DragonFavours {
                     left -= used;
                 }
             }
-            p.setAttached(ERRAND, e.settle());
-            int pay = Balance.ERRAND_SPARKS;
+            p.setAttached(ERRAND, new Errand(DragonStory.night(p), e.kind, e.item, e.need, e.need, true));
+            int pay = e.kind == HUNT ? Balance.HUNT_SPARKS : Balance.ERRAND_SPARKS;
             DragonTalk.give(p, new ItemStack(ModItems.SPARK, pay));
             p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, .5f, 1.3f);
             return DragonTalk.say(
                     p,
                     d,
-                    "Done, and done well. " + pay + " Sparks, as promised." + warm(p, 2)
+                    (e.kind == HUNT ? "You found it and you beat it. " : "Done, and done well. ") + pay
+                            + " Sparks, as promised." + warm(p, e.kind == HUNT ? 3 : 2)
                             + " Come back tomorrow night; there's always something.");
         }
-        String status = e.kind == 4
+        if (e.kind == HUNT)
+            return DragonTalk.page(
+                    d,
+                    describe(p, e) + " Go where it roams and keep your eyes open; it will not come looking for you.",
+                    DragonTalk.c("I'll keep looking.", 0),
+                    DragonTalk.c("I can't find it. Another hunt?", GIVE_UP));
+        String status = e.kind == FETCH_KIND
                 ? "You carry " + Math.min(e.need, carried(p, e.wanted())) + " of " + e.need + "."
                 : "You have slain " + e.progress + " of " + e.need + ".";
-        return DragonTalk.say(p, d, describe(e) + " " + status);
+        return DragonTalk.say(p, d, describe(p, e) + " " + status);
     }
 
     /** The menu line for tonight's errand, or null when he has none to give yet. */
@@ -346,6 +397,6 @@ public final class DragonFavours {
         if (e.paid) return null;
         return ready(p, e)
                 ? DragonTalk.c("Your errand's done.", REPORT)
-                : DragonTalk.c("How's tonight's errand going?", ASK);
+                : DragonTalk.c(e.kind == HUNT ? "About that hunt..." : "How's tonight's errand going?", ASK);
     }
 }

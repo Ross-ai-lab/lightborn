@@ -144,28 +144,117 @@ final class SelfTestFavours {
     private static void testErrands(FakePlayer p, List<Entity> spawned) {
         var d = ModEntities.LIGHT_DRAGON.create(level, EntitySpawnReason.COMMAND);
         p.removeAttached(DragonFavours.ERRAND);
+        // Errands are boss hunts only (owner, 2026-12-13), and never for a boss already slain while others remain.
+        p.setAttached(ModData.BOSS_KILLS, List.copyOf(BossKind.ALL.subList(0, BossKind.ALL.size() - 1)));
         var first = DragonFavours.tonight(p);
+        var named = DragonFavours.boss(first);
         check(
-                "errand_rolled_once_a_night",
+                "errand_is_a_hunt_for_an_unslain_boss",
                 first.equals(DragonFavours.tonight(p))
-                        && first.kind() == 4
-                        && !DragonFavours.describe(first).isEmpty(),
-                DragonFavours.describe(first));
+                        && first.kind() == DragonFavours.HUNT
+                        && named == BossKind.ALL.getLast()
+                        && DragonFavours.describe(p, first).contains(named.title)
+                        && DragonFavours.describe(p, first).contains("roams"),
+                DragonFavours.describe(p, first));
+        p.removeAttached(ModData.BOSS_KILLS);
         var offer = DragonFavours.respond(p, d, DragonFavours.ASK);
         boolean offered = !DragonFavours.accepted(p)
                 && offer.choices().stream().anyMatch(c -> c.action() == DragonFavours.ACCEPT);
         DragonFavours.respond(p, d, DragonFavours.ACCEPT);
         check("errand_offered_then_accepted", offered && DragonFavours.accepted(p), null);
+        // An accepted hunt outlasts the night, and roaming encounters in its lands bring that boss.
         long night = DragonStory.night(p);
-        p.setAttached(DragonFavours.ERRAND, new DragonFavours.Errand(night, 4, "minecraft:gold_ingot", 3, 0, false));
+        var serpent = BossKind.CANOPY_SERPENT;
+        p.setAttached(
+                DragonFavours.ERRAND, new DragonFavours.Errand(night - 3, DragonFavours.HUNT, serpent.id, 1, 0, false));
+        var jungle = level.registryAccess()
+                .lookupOrThrow(net.minecraft.core.registries.Registries.BIOME)
+                .getOrThrow(net.minecraft.world.level.biome.Biomes.JUNGLE);
+        boolean lasts = DragonFavours.accepted(p) && DragonFavours.hunted(p) == serpent;
+        boolean roams = RoamingBosses.candidates(jungle).contains(serpent);
+        check("errand_hunt_outlasts_the_night", lasts && roams, lasts + "/" + roams);
+        // Only its own boss counts; a kill of it finishes the hunt, and reporting pays.
+        var wrong = ModEntities.TIDEBELL.create(level, EntitySpawnReason.COMMAND);
+        wrong.setAttached(ModData.BOSS_IDENTITY, Bosses.Encounter.normal(BossKind.TIDEBELL));
+        DragonFavours.onMonsterKill(p, wrong);
+        boolean ignored = !p.getAttached(DragonFavours.ERRAND).done();
+        var right = ModEntities.CANOPY_SERPENT.create(level, EntitySpawnReason.COMMAND);
+        right.setAttached(ModData.BOSS_IDENTITY, Bosses.Encounter.normal(serpent));
+        DragonFavours.onMonsterKill(p, right);
+        boolean done = p.getAttached(DragonFavours.ERRAND).done();
+        DragonFavours.respond(p, d, DragonFavours.REPORT);
+        boolean paid = p.getAttached(DragonFavours.ERRAND).paid()
+                && DragonFavours.carried(p, ModItems.SPARK) >= Balance.HUNT_SPARKS
+                && DragonFavours.hunted(p) == null;
+        check("errand_hunt_counts_its_boss_and_pays", ignored && done && paid, ignored + "/" + done + "/" + paid);
+        wrong.discard();
+        right.discard();
+        // A hunt can be given up; the next comes the night after.
+        p.getInventory().clearContent();
+        p.setAttached(
+                DragonFavours.ERRAND, new DragonFavours.Errand(night - 1, DragonFavours.HUNT, serpent.id, 1, 0, false));
+        DragonFavours.respond(p, d, DragonFavours.GIVE_UP);
+        var given = p.getAttached(DragonFavours.ERRAND);
+        check(
+                "errand_hunt_can_be_given_up",
+                given.paid() && given.night() == night && DragonFavours.hunted(p) == null,
+                given);
+        // A fetch errand from an older save still pays.
+        p.setAttached(
+                DragonFavours.ERRAND,
+                new DragonFavours.Errand(night, DragonFavours.FETCH_KIND, "minecraft:gold_ingot", 3, 0, false));
         p.getInventory().add(new ItemStack(Items.GOLD_INGOT, 5));
         DragonFavours.respond(p, d, DragonFavours.REPORT);
         check(
-                "errand_fetch_takes_items_and_pays",
+                "errand_old_fetch_still_pays",
                 DragonFavours.carried(p, Items.GOLD_INGOT) == 2 && DragonFavours.carried(p, ModItems.SPARK) >= 3,
                 DragonFavours.carried(p, Items.GOLD_INGOT));
         p.getInventory().clearContent();
+        p.removeAttached(DragonFavours.ERRAND);
         d.discard();
+        testBossSight(p, spawned);
+    }
+
+    /** Wild bosses see 8 blocks until they first notice a player, then their full range (owner, 2026-12-13). */
+    private static void testBossSight(FakePlayer p, List<Entity> spawned) {
+        var boss = ModEntities.CANOPY_SERPENT.create(level, EntitySpawnReason.COMMAND);
+        boss.setPos(p.position().add(30, 0, 0));
+        Bosses.promote(boss, Bosses.Encounter.normal(BossKind.CANOPY_SERPENT));
+        level.addFreshEntity(boss);
+        spawned.add(boss);
+        var range = boss.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+        double full = range.getValue();
+        Bosses.sight(boss);
+        double unseen = range.getValue();
+        boss.setTarget(p);
+        Bosses.sight(boss);
+        double engaged = range.getValue();
+        boss.setTarget(null);
+        Bosses.sight(boss);
+        check(
+                "wild_boss_sees_little_until_it_notices_you",
+                Math.abs(unseen - Balance.BOSS_UNSEEN_SIGHT) < .01
+                        && Math.abs(engaged - full) < .01
+                        && Math.abs(range.getValue() - full) < .01
+                        && boss.entityTags().contains(Bosses.ENGAGED_TAG),
+                full + " -> " + unseen + " -> " + engaged + " -> " + range.getValue());
+        var hunter = ModEntities.CANOPY_SERPENT.create(level, EntitySpawnReason.COMMAND);
+        hunter.setPos(p.position().add(-30, 0, 0));
+        Bosses.promote(hunter, Bosses.Encounter.normal(BossKind.CANOPY_SERPENT));
+        // Tagged after it joins the level, as Cleanse.add does: a hunter tag already on a loading mob is a stray's and
+        // is taken off (Cleanse.onLoad).
+        level.addFreshEntity(hunter);
+        hunter.addTag(Hordes.HUNTER_TAG);
+        spawned.add(hunter);
+        Bosses.sight(hunter);
+        check(
+                "cleanse_boss_sees_in_full",
+                hunter.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE)
+                                .getValue()
+                        > Balance.BOSS_UNSEEN_SIGHT + 1,
+                null);
+        boss.discard();
+        hunter.discard();
     }
 
     private static void testMoons() {

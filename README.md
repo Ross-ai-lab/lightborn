@@ -23,7 +23,7 @@ of his own.
   come looking for you.
 - **Collect everything.** The Chest of Light keeps a collection of every item, monster spirit and trophy you find,
   with set bonuses, a daily shop and a travel map.
-- **The Dragon.** A Light Dragon lies chained under the world. He visits at night, talks, sends you on errands and
+- **The Dragon.** A Light Dragon lies chained under the world. He visits at night, talks, sends you to hunt bosses and on
   quests, and his tale ends in a choice.
 
 ## Install and play
@@ -436,7 +436,7 @@ spends them (`VillagerSparksMixin`, rewriting offers as they are read, so old vi
 | Source | Sparks |
 |---|---|
 | The Dragon's Big Quest, once | 8 (Neutral and Guarded quests add 12 more) |
-| A nightly errand | 3 |
+| The Dragon's boss hunt (errand) | 10 |
 | A gift's return gift (sometimes) | 2 |
 | First gift of each kind to the collection | 1 |
 | Any boss / a named boss | 3 / 8 |
@@ -2401,6 +2401,20 @@ its name, boss bar, moves, phases, and loot. Test the egg by using it on open gr
 Keep boss names on the health bar to a short title, such as The Briar King or Walking Mausoleum.
 Every non-story boss must also roam the Overworld naturally.
 
+**Three more rules every boss must pass** (owner, 2026-12-13):
+
+- **Poor sight until it first notices you, so a boss is easy to avoid.** Before its first fight a wild boss sees only
+  8 blocks (`Balance.BOSS_UNSEEN_SIGHT`), and most bodies need a clear line of sight too; they used to spot players
+  from 60 blocks "right off the bat" (follow range 28 plus the boss rank's 32). `Bosses.sight` holds its follow range,
+  which is also the range it picks a target in, at 8 until it targets a player, whether it saw them up close or was
+  struck from afar. From then on it is engaged for good (tag `lightborn_boss_engaged`) and sees as far as before.
+  A Cleanse's bosses are engaged from the start, since they were sent for you.
+- **Every attack has a visual.** A player must see what hits them and where: never an invisible "everyone within so
+  many blocks is struck". Rings, lanes, arcs and shapes on the ground before the hit, and the blow itself shown when it
+  lands. Judge it in the Minecraft client, as with spells.
+- **At least five moves.** Every boss has five or more distinct attacks (variations count only when they play
+  differently). Today most have three, so every boss fails this and the previous rule: see the to-do list.
+
 All twenty-one have a spawn egg in the Lightborn Creative tab. The two story eggs run the Last Scribe and Bound Dragon
 fights on open ground without changing journal progress or the Dragon's ending.
 
@@ -2452,11 +2466,13 @@ Give Fallen Orrery and Walking Mausoleum seven blocks of room across and overhea
 | The Lightkeeper | Beaches, stony shores, ocean islands, mushroom fields | A lighthouse seven blocks tall that walked out of the sea: a white tower banded red, crusted with barnacles and weed, a brass gallery with an iron rail, and a lantern room whose lens turns behind lit panes; stone arms and two pillar legs. **Searchlight**: a beam from its lantern lights a circle that follows you for four and a half seconds, slower than a sprint; stay in it a second and a half and you are struck and dazzled (8, blinds), so keep running. **Foghorn**: a grey ring marks 9 blocks; a horn blast hurls everyone inside away (6, nausea). **Flare Mortar**: five red circles round you; flares arc from the lantern and burst on each (7, burns). |
 | The Skyray | Mountains, peaks, windswept hills and forests | A manta of the high winds, eight blocks from wingtip to wingtip, gliding above the ground: a sky-blue back with rows of lit cloud-white spots (more under its belly), two forward head fins, gold eyes, and a long rippling whip tail ending in a lit barb. **Downdraft**: four white circles round you; the wind slams down on each (7, slows, pins you down). **Crosswind**: two lanes are drawn across the ground either side of you; gales blow down both and throw whoever is in them far to the side (7), so stand between them. **Static Glide**: a pale lane runs toward you; it glides the length of it and its wake crackles there for two seconds (4 every half second). |
 | The Terracotta Titan | Badlands, savanna plateaus, windswept savanna | A clay statue six blocks tall built in the canyon's own strata: bands of red, orange, yellow, white and brown, lit gold veins cracking across chest and fists, a glazed blue-and-white mask with gold eyes under a stepped crown, and loose slabs orbiting its shoulders. **Strata Quake**: three bands are drawn round it (red inside, orange, yellow outside); the ground heaves in each in turn from the inside out (7, throws you up), so step inward once your band has broken. **Shard Rain**: six blue circles round you; glazed shards drop from the sky onto each (7, slows). **Gold Rush**: five gold lanes fan out toward you; gold bursts out of the ground along each from root to tip (8). |
-| The Canopy Serpent | Jungles, sparse and bamboo jungles, mangrove swamps | A feathered serpent reared five blocks up out of three stacked emerald coils: a gold-plated belly up its neck, scarlet and blue feather ruffs, a broad head with lit venom-green eye slashes and ivory fangs, and a fanned crest of scarlet, gold and blue feathers that rattles open. **Venom Spit**: three green circles round you; venom arcs onto each and pools there for three seconds (6, then 3 a second, poisons). **Constrict**: a scarlet band is drawn round it; its coils whip out and crush the band (8, slows), so stand close or stand clear. **Strike**: a green lane runs from it to you; it lunges the length of the lane fangs first (9, poisons). |
+| The Canopy Serpent | Jungles, sparse and bamboo jungles, mangrove swamps | A feathered cobra reared five blocks up, its long body lying along the ground behind it (rebuilt 2026-12-13, below): a gold-plated belly up its neck, scarlet and blue feather ruffs, a hood of feathers, a broad head with lit venom-green eye slashes and ivory fangs, and a fanned crest of scarlet, gold and blue feathers that rattles open. **Venom Spit**: three green circles round you; venom arcs onto each and pools there for three seconds (6, then 3 a second, poisons). **Constrict**: a scarlet band is drawn round it; its coils whip out and crush the band (8, slows), so stand close or stand clear. **Strike**: a green lane runs from it to you; it swings round to face down it, then lunges the length of the lane fangs first (9, poisons). |
 
 **Several bosses per biome** (owner, 2026-12-12: "not just 1 per biome"). Each boss has a set of homes that fits it, and most lands are home to two or three; a wild encounter picks one of them at random (`RoamingBosses.candidates`). A swamp can send Zomboid, the Weaver, the Tidebell or the Lamplighter; a taiga Zomboid, the Briar King, the Lamplighter or the Foxfire. The self-test checks that every roamer has a home and that each sampled biome (plains, swamp, forest, windswept hills, desert, snowy plains, cherry grove, beach, dark forest, taiga, jungle) has at least two.
 
-Roamers look for loaded ground 56 to 80 blocks from Overworld players exploring the surface. A search has a one-in-three
+Roamers look for loaded ground 56 to 80 blocks from Overworld players exploring the surface. When the player has
+accepted the Dragon's hunt for a boss and this land is one it roams, the encounter is that boss
+(`RoamingBosses.profileFor`), so going where it lives is how it is found. A search has a one-in-three
 chance every 45 seconds, with 12 minutes before the next successful encounter per player. Sites stay outside wards
 and 256 blocks from a loaded boss. Roamers patrol between fights, keep their health through saves, and appear in
 daylight as well as at night. Their first defeat grants a mounted head and the standard named-boss rewards. Their
@@ -2464,6 +2480,17 @@ surface encounters are separate from the Cleanse rotation, and a grudge can brin
 Rimeshell (2026-12-12) has health 40 base (x14 as a roamer), the same as the other ancient bodies within a few points; its model is `RimeshellModel` on an atlas from `tools/make_rimeshell_art.py` (slate shell, frosted scutes, snow, glacier ice, a full-bright crystal and frost runes), and its icicles are the `rimeshell_icicle` display model. Its moves live in `RimeshellMoves`. Before it, every snow biome sent its roamer to Zomboid.
 The Bloom Stag (2026-12-12) has health 36 base; model `BloomStagModel`, atlas from `tools/make_bloom_stag_art.py` (fawn hide with dapples, cherry bark, blossom clouds, full-bright blossom hearts and eyes), roots the `bloom_root` display model, moves in `BloomStagMoves`. Meadows and cherry groves are tagged as mountains too, so its biome check runs before the Fallen Orrery's. Before it, savannas, meadows, cherry groves and flower fields sent their roamer to Zomboid or the Orrery.
 The Tidebell (2026-12-12) has health 38 base and a 3.6 by 7.4 block body; model `TidebellModel` (eight two-jointed legs stepping in two sets of four, a breathing bell that swells and narrows, swaying oral arms and threads), atlas from `tools/make_tidebell_art.py` (its glow layer holds only the bell veins and leg dots plus the heart, eye-spots and ruffles), orbs the `tide_orb` display model, moves in `TidebellMoves`. The Stormcrest Roc (2026-12-12) has health 36 base and a 2.8 by 5.6 body; model `StormcrestModel` (heron-like head thrust on each step, half-raised wings, a five-plume thundercloud crest), atlas from `tools/make_stormcrest_art.py`, feathers the `storm_feather` display, moves in `StormcrestMoves`; its bolts are vanilla lightning set visual-only so the damage is the roc's own and nothing catches fire. The Lamplighter (2026-12-12) has health 34 base and a 2.2 by 6.2 body; model `LamplighterModel` (a gliding robe with a trailing hem, the lantern hanging plumb from the crook's hook and swinging), atlas from `tools/make_lamplighter_art.py`, wisps the `wisp_lantern` display, moves in `LamplighterMoves`. The Foxfire (2026-12-12) has health 32 base and a 2.6 by 3.6 body; model `FoxfireModel` (nine three-segment tails curling up in a fan, rippling one after another), atlas from `tools/make_foxfire_art.py`, moves in `FoxfireMoves`; its pounce moves the boss itself along a 14-tick arc with `setPos`, capped at 16 blocks. The Sun Scarab (2026-12-12) has health 36 base and a 3.2 by 4.8 body; model `SunScarabModel` (six legs in two tripods, a turning sun disc held on two horns), atlas from `tools/make_sun_scarab_art.py`, display models `sun_fragment` and `sand_scarab`, moves in `SunScarabMoves`. The Moth Queen (2026-12-12) has health 32 base and a 2.6 by 5.2 body; model `MothQueenModel` (wings as plates facing forward, so their eye-spots face the player, opening and closing as she breathes), atlas from `tools/make_moth_queen_art.py`, moves in `MothQueenMoves`; her gaze counts a player as facing her when the look vector's dot with the direction to her eyes is above 0.55. The Hoarfrost Owl (2026-12-12) has health 36 base and a 2.8 by 5 body; model `HoarfrostOwlModel` (a waddling egg-shaped body, a head that follows its gaze and now and then swivels far round on its own), atlas from `tools/make_hoarfrost_owl_art.py`, moves in `HoarfrostOwlMoves`; the Frost Stare turns the boss itself through the full circle in 60 ticks and hits each player once, when the beam's direction is within about 10 degrees of them. The Harvest Wight (2026-12-12) has health 34 base and a 2.4 by 6.2 body; model `HarvestWightModel` (a lurching stiff-legged walk, a scythe in the right hand, two perched crows that peck), atlas from `tools/make_harvest_wight_art.py`, effigies the `straw_effigy` display, moves in `HarvestWightMoves`. The Lightkeeper (2026-12-12) has health 40 base and a 3.2 by 7.4 body; model `LightkeeperModel` (a rocking stomp, the lens turning all the time), atlas from `tools/make_lightkeeper_art.py`, moves in `LightkeeperMoves`; the searchlight moves 0.17 blocks a tick toward its target and strikes after 30 ticks of exposure, then counts again. The Skyray (2026-12-12) has health 34 base and a 4 by 4.4 body; model `SkyrayModel` (nose tilted down so its back faces a player on the ground, wings beating in a wave from root to tip, six tail segments rippling), atlas from `tools/make_skyray_art.py`, moves in `SkyrayMoves`, which reuses `RoamingBossMoves.inLane` for the wake. The Terracotta Titan (2026-12-12) has health 42 base and a 3 by 6.4 body; model `TerracottaTitanModel` (a grinding stomp, slabs circling the shoulders), atlas from `tools/make_terracotta_titan_art.py`, shards the `glazed_shard` display, moves in `TerracottaTitanMoves`. In 26.3 the dyed and glazed blocks are `ColorCollection`s: `Blocks.GLAZED_TERRACOTTA.pick(DyeColor.BLUE)`, not `BLUE_GLAZED_TERRACOTTA`. The Canopy Serpent (2026-12-12) has health 36 base and a 3.2 by 5.6 body; model `CanopySerpentModel` (a six-segment neck in an S with a cobra's sway running up it, head drawn at 1.35 scale, crest flaring), atlas from `tools/make_canopy_serpent_art.py`, moves in `CanopySerpentMoves`. `SoundEvents.CAT_HISS` is gone in 26.3 (cat sounds are per variant); the Strike uses `CREEPER_PRIMED` for its hiss.
+**The Canopy Serpent was rebuilt** (owner, 2026-12-13: it "spins and jitters", the model "looks bad", and it
+moved while sitting in a coil). Its first body was three square coil rings that turned on the spot and glided over
+the ground. `CanopySerpentModel` is now a thick curve rising into a six-segment neck bent back then forward like a
+cobra's, a feather hood and the old crested head at 1.6 times, and a body of nine tapering segments lying about six
+blocks along the ground behind it, finned scarlet and blue, ending in a gold feather tip. Each segment has a second box
+turned 45 degrees so it reads round. A wave runs down the body with the ground it covers (`walkAnimationPos`), so it
+slithers; at rest the wave slows to breathing. The spinning came from vanilla's walking turn, up to 90 degrees a tick
+toward each path node, which whipped the body round: `AncientBoss` gives the serpent a move control that turns at most
+7 degrees a tick (`SERPENT_TURN`) and a 45-degree head turn, its moves stop its pathing for their whole brace, and its
+Strike turns it down the lane before the lunge. The hitbox still covers only the reared front; the body behind it can
+not be hit. The VisualTest scene `serpent` photographs it still and slithering.
 Their mounts are built by `tools/make_heads.py`. Fallen Orrery and Walking Mausoleum use original articulated geometry in
 `AncientBossModel` and the materials atlas from `tools/make_ancient_boss_art.py`.
 
@@ -2534,17 +2561,24 @@ prismarine crystals, sunflowers and torchflowers; dislikes rotten flesh, spider 
 bones, gunpowder and wither roses. A gift sometimes earns a small return gift (loved 60%, liked 30%, plain 10%):
 a golden apple, 2 Sparks, glowstone dust, amethyst shards or bottles o' enchanting.
 
-**Warmth, shown as hearts.** Gifts (loved +3, liked +2, plain +1, disliked -2) and errands (+2) move a warmth score in
+**Warmth, shown as hearts.** Gifts (loved +3, liked +2, plain +1, disliked -2) and boss hunts (+3) move a warmth score in
 half-hearts, from -6 to +10. The dialogue window shows five hearts, withered when negative, with a tooltip. Five full
 hearts warm his disposition one step (guarded → neutral → friendly); three withered hearts cool it one step.
 Disposition never shifts this way while the Big Quest's task is underway (stages 4 to 6). Chapter answers still set
 disposition directly.
 
-### Nightly errands
+### Nightly errands: boss hunts
 
-Alongside the Big Quest, once the player is acquainted (stage 2+), he offers one small errand a night, rolled from
-the night and the player so re-asking never rerolls: bring 3 to 12 of a light-themed material (owner, 2026-11-23: no
-"slay so many" errands). It expires at dawn. Reporting it pays 3 Sparks and +2 warmth.
+Alongside the Big Quest, once the player is acquainted (stage 2+), his errand is always a boss hunt (owner,
+2026-12-13: errands are "only about finding and defeating these bosses"; before that he asked for 3 to 12 of a
+light-themed material, and before that "slay so many"). He names one roaming boss the player has not slain yet (any
+once all are), rolled from the night and the player so re-asking never rerolls, and says where it roams (up to four of
+its lands, read from the same rule that places it, `RoamingBosses.candidates`). An accepted hunt does not expire at
+dawn, because a boss is not found in one night; while it is open, a roaming encounter in one of its lands brings that
+boss. Only the credited kill of that very boss counts. Reporting it pays 10 Sparks (`Balance.HUNT_SPARKS`, on top of
+the boss's own rewards) and +3 warmth, and the next hunt comes the night after. "I can't find it. Another hunt?" gives
+it up without pay, and a new one comes the next night. Fetch and slay errands in older saves still pay as before
+(`DragonFavours`, kinds 0 to 4; a hunt is kind 5).
 
 ## 12. The Dragon's Tale
 
@@ -3078,6 +3112,13 @@ Written after a batch where client tests took two hours, failing one stale line 
 ## 19. Later: the owner's to-do list
 
 Work the owner has chosen to do later; take an item off when it is done.
+
+- **Every boss attack gets a visual** (owner, 2026-12-13). No boss may strike with an invisible "everyone within so
+  many blocks" hit: each attack shows where it will land before it lands and shows the blow when it does (the rule is
+  in [Bosses](#10-bosses)). Audit all nineteen roamers' moves (`*Moves.java`, `BossAbilities`) in the client and add
+  a shape or drawn warning to each that lacks one.
+- **Every boss gets at least five moves** (owner, 2026-12-13). Most have three today. Give each boss two or more new
+  attacks built from its own body and theme, each with its own visual, and check all of them in the client.
 
 - **A perk pass: each school gets a signature flavour** (owner, 2026-12-11). Perks are growing faster than their
   variety. Four tier III perks are one idea, "it strikes again a second later at half" (Thunderpeal's Rolling
