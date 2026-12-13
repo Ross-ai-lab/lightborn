@@ -8,7 +8,6 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -18,7 +17,7 @@ import net.minecraft.resources.Identifier;
  * two stumpy pillar legs carry it. The lens turns all the time. Atlas: 1280 by 256, eight 320 by 128 tiles from
  * tools/make_lightkeeper_art.py.
  */
-public final class LightkeeperModel extends EntityModel<LivingEntityRenderState> {
+public final class LightkeeperModel extends EntityModel<BossRenderState> {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(Identifier.fromNamespaceAndPath("lightborn", "lightkeeper"), "main");
 
@@ -110,7 +109,7 @@ public final class LightkeeperModel extends EntityModel<LivingEntityRenderState>
     }
 
     @Override
-    public void setupAnim(LivingEntityRenderState state) {
+    public void setupAnim(BossRenderState state) {
         super.setupAnim(state);
         float time = state.ageInTicks;
         float gait = state.walkAnimationPos * .45f, stride = Math.min(1f, state.walkAnimationSpeed);
@@ -124,5 +123,13 @@ public final class LightkeeperModel extends EntityModel<LivingEntityRenderState>
         armR.xRot = step * stride * .3f;
         // The lens turns, sweeping its twin beams round.
         lens.yRot = time * .08f;
+        // A strike: both stone arms heave up over the gallery and hammer down together in front of the tower.
+        if (state.strike > 0) {
+            armL.xRot += state.arc(-2.6f, -.2f);
+            armR.xRot += state.arc(-2.6f, -.2f);
+            armL.zRot += state.arc(.25f, -.1f);
+            armR.zRot += state.arc(-.25f, .1f);
+            tower.xRot += state.arc(-.08f, .14f);
+        }
     }
 }

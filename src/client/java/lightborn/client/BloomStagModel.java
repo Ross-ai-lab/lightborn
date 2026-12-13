@@ -8,7 +8,6 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -17,7 +16,7 @@ import net.minecraft.resources.Identifier;
  * nods with the stride and the blossoms sway. Atlas: 1280 by 256, eight 320 by 128 tiles from
  * tools/make_bloom_stag_art.py.
  */
-public final class BloomStagModel extends EntityModel<LivingEntityRenderState> {
+public final class BloomStagModel extends EntityModel<BossRenderState> {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(Identifier.fromNamespaceAndPath("lightborn", "bloom_stag"), "main");
 
@@ -116,7 +115,7 @@ public final class BloomStagModel extends EntityModel<LivingEntityRenderState> {
     }
 
     @Override
-    public void setupAnim(LivingEntityRenderState state) {
+    public void setupAnim(BossRenderState state) {
         super.setupAnim(state);
         float time = state.ageInTicks;
         float gait = state.walkAnimationPos * .6f, stride = Math.min(1f, state.walkAnimationSpeed);

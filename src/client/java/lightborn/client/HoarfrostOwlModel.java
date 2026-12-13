@@ -8,7 +8,6 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -17,7 +16,7 @@ import net.minecraft.resources.Identifier;
  * primaries, a short fanned tail and feathered legs with dark talons. It waddles, and its head turns on its own now and
  * then, as owls' do. Atlas: 1280 by 256, eight 320 by 128 tiles from tools/make_hoarfrost_owl_art.py.
  */
-public final class HoarfrostOwlModel extends EntityModel<LivingEntityRenderState> {
+public final class HoarfrostOwlModel extends EntityModel<BossRenderState> {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(Identifier.fromNamespaceAndPath("lightborn", "hoarfrost_owl"), "main");
 
@@ -98,7 +97,7 @@ public final class HoarfrostOwlModel extends EntityModel<LivingEntityRenderState
     }
 
     @Override
-    public void setupAnim(LivingEntityRenderState state) {
+    public void setupAnim(BossRenderState state) {
         super.setupAnim(state);
         float time = state.ageInTicks;
         float gait = state.walkAnimationPos * .6f, stride = Math.min(1f, state.walkAnimationSpeed);

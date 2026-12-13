@@ -8,7 +8,6 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -22,7 +21,7 @@ import net.minecraft.resources.Identifier;
  * so it slithers rather than slides; at rest the wave slows to breathing. The neck sways like a cobra's and the crest
  * flares. Atlas: 1280 by 256, eight 320 by 128 tiles from tools/make_canopy_serpent_art.py.
  */
-public final class CanopySerpentModel extends EntityModel<LivingEntityRenderState> {
+public final class CanopySerpentModel extends EntityModel<BossRenderState> {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(Identifier.fromNamespaceAndPath("lightborn", "canopy_serpent"), "main");
 
@@ -182,7 +181,7 @@ public final class CanopySerpentModel extends EntityModel<LivingEntityRenderStat
     }
 
     @Override
-    public void setupAnim(LivingEntityRenderState state) {
+    public void setupAnim(BossRenderState state) {
         super.setupAnim(state);
         float time = state.ageInTicks;
         float stride = Math.min(1f, state.walkAnimationSpeed);
@@ -203,5 +202,12 @@ public final class CanopySerpentModel extends EntityModel<LivingEntityRenderStat
         head.xScale = head.yScale = head.zScale = 1.6f;
         // The crest rattles open and half-closes.
         crest.xRot = -.5f + (float) Math.sin(time * .09f) * .12f;
+        // A strike: the neck coils back into an S, then whips forward and down, the head snapping in at the end.
+        if (state.strike > 0) {
+            for (int i = 0; i < NECK; i++)
+                neck[i].xRot += state.arc(i < NECK / 2 ? -.12f : .16f, i < NECK / 2 ? .2f : .12f);
+            head.xRot += state.arc(-.35f, .5f);
+            crest.xRot += state.arc(-.4f, 0);
+        }
     }
 }

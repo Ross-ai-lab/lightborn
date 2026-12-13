@@ -8,11 +8,10 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
 
 /** Two original articulated silhouettes on a shared materials atlas. */
-public final class AncientBossModel extends EntityModel<LivingEntityRenderState> {
+public final class AncientBossModel extends EntityModel<BossRenderState> {
     public static final ModelLayerLocation ORRERY =
             new ModelLayerLocation(Identifier.fromNamespaceAndPath("lightborn", "fallen_orrery"), "main");
     public static final ModelLayerLocation MAUSOLEUM =
@@ -141,7 +140,7 @@ public final class AncientBossModel extends EntityModel<LivingEntityRenderState>
     }
 
     @Override
-    public void setupAnim(LivingEntityRenderState state) {
+    public void setupAnim(BossRenderState state) {
         super.setupAnim(state);
         float time = state.ageInTicks;
         if (orrery) {

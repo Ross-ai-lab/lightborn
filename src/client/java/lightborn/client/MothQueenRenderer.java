@@ -2,22 +2,20 @@ package lightborn.client;
 
 import lightborn.AncientBoss;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** The Moth Queen's body, with her wing eye-spots and eyes drawn full-bright through the eyes layer. */
-public final class MothQueenRenderer extends MobRenderer<AncientBoss, LivingEntityRenderState, MothQueenModel> {
+public final class MothQueenRenderer extends BossRenderer<MothQueenModel> {
     private static final Identifier SKIN = MonsterKindRenderers.tex("moth_queen_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("moth_queen_glow");
 
     public MothQueenRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new MothQueenModel(ctx.bakeLayer(MothQueenModel.LAYER)), 2f);
-        addLayer(new EyesLayer<LivingEntityRenderState, MothQueenModel>(this) {
+        addLayer(new EyesLayer<BossRenderState, MothQueenModel>(this) {
             @Override
             public RenderType renderType() {
                 return RenderTypes.eyes(GLOW);
@@ -26,12 +24,12 @@ public final class MothQueenRenderer extends MobRenderer<AncientBoss, LivingEnti
     }
 
     @Override
-    public LivingEntityRenderState createRenderState() {
-        return new LivingEntityRenderState();
+    public BossRenderState createRenderState() {
+        return new BossRenderState();
     }
 
     @Override
-    public Identifier getTextureLocation(LivingEntityRenderState state) {
+    public Identifier getTextureLocation(BossRenderState state) {
         return SKIN;
     }
 

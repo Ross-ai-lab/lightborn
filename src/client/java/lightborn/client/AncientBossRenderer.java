@@ -2,15 +2,13 @@ package lightborn.client;
 
 import lightborn.AncientBoss;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
-public final class AncientBossRenderer extends MobRenderer<AncientBoss, LivingEntityRenderState, AncientBossModel> {
+public final class AncientBossRenderer extends BossRenderer<AncientBossModel> {
     private static final Identifier MATERIALS = MonsterKindRenderers.tex("ancient_boss_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("ancient_boss_glow");
 
@@ -20,7 +18,7 @@ public final class AncientBossRenderer extends MobRenderer<AncientBoss, LivingEn
                 new AncientBossModel(
                         ctx.bakeLayer(orrery ? AncientBossModel.ORRERY : AncientBossModel.MAUSOLEUM), orrery),
                 orrery ? 2.25f : 2.7f);
-        addLayer(new EyesLayer<LivingEntityRenderState, AncientBossModel>(this) {
+        addLayer(new EyesLayer<BossRenderState, AncientBossModel>(this) {
             @Override
             public RenderType renderType() {
                 return RenderTypes.eyes(GLOW);
@@ -29,12 +27,12 @@ public final class AncientBossRenderer extends MobRenderer<AncientBoss, LivingEn
     }
 
     @Override
-    public LivingEntityRenderState createRenderState() {
-        return new LivingEntityRenderState();
+    public BossRenderState createRenderState() {
+        return new BossRenderState();
     }
 
     @Override
-    public Identifier getTextureLocation(LivingEntityRenderState state) {
+    public Identifier getTextureLocation(BossRenderState state) {
         return MATERIALS;
     }
 

@@ -8,7 +8,6 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -17,7 +16,7 @@ import net.minecraft.resources.Identifier;
  * long neck sways and the head dips as it walks. Units are model pixels (16 a block); the atlas is 1280 by 256 in
  * eight 320 by 128 tiles painted by tools/make_rimeshell_art.py.
  */
-public final class RimeshellModel extends EntityModel<LivingEntityRenderState> {
+public final class RimeshellModel extends EntityModel<BossRenderState> {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(Identifier.fromNamespaceAndPath("lightborn", "rimeshell"), "main");
 
@@ -139,7 +138,7 @@ public final class RimeshellModel extends EntityModel<LivingEntityRenderState> {
     }
 
     @Override
-    public void setupAnim(LivingEntityRenderState state) {
+    public void setupAnim(BossRenderState state) {
         super.setupAnim(state);
         float time = state.ageInTicks;
         float gait = state.walkAnimationPos * .55f, stride = Math.min(.9f, state.walkAnimationSpeed);

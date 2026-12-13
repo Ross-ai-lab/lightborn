@@ -8,7 +8,6 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -18,7 +17,7 @@ import net.minecraft.resources.Identifier;
  * glides, the robe hem swaying, and the lantern swings on its hook. Atlas: 1280 by 256, eight 320 by 128 tiles from
  * tools/make_lamplighter_art.py.
  */
-public final class LamplighterModel extends EntityModel<LivingEntityRenderState> {
+public final class LamplighterModel extends EntityModel<BossRenderState> {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(Identifier.fromNamespaceAndPath("lightborn", "lamplighter"), "main");
 
@@ -120,7 +119,7 @@ public final class LamplighterModel extends EntityModel<LivingEntityRenderState>
     }
 
     @Override
-    public void setupAnim(LivingEntityRenderState state) {
+    public void setupAnim(BossRenderState state) {
         super.setupAnim(state);
         float time = state.ageInTicks;
         float gait = state.walkAnimationPos * .4f, stride = Math.min(1f, state.walkAnimationSpeed);
@@ -136,5 +135,14 @@ public final class LamplighterModel extends EntityModel<LivingEntityRenderState>
         lantern.xRot = (float) Math.sin(time * .09f + gait) * .18f;
         lantern.zRot = (float) Math.cos(time * .07f) * .12f;
         for (int i = 0; i < 3; i++) charms[i].xRot = -.12f + (float) Math.sin(time * .1f + i * 1.4f) * .2f;
+        // A strike: the crook is raised high, then brought down and forward so the lantern swings through the blow;
+        // the hood bows into it and the empty hand reaches out.
+        if (state.strike > 0) {
+            armR.xRot += state.arc(-2.3f, .5f);
+            armR.zRot += state.arc(.2f, -.3f);
+            lantern.xRot += state.arc(.9f, -1.1f);
+            armL.xRot += state.arc(-.6f, -1.2f);
+            hood.xRot += state.arc(-.2f, .35f);
+        }
     }
 }

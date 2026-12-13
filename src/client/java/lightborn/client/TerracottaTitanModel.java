@@ -8,7 +8,6 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -18,7 +17,7 @@ import net.minecraft.resources.Identifier;
  * arms end in heavy fists, and loose slabs orbit its shoulders. It walks with a grinding, deliberate stomp. Atlas: 1280
  * by 256, eight 320 by 128 tiles from tools/make_terracotta_titan_art.py.
  */
-public final class TerracottaTitanModel extends EntityModel<LivingEntityRenderState> {
+public final class TerracottaTitanModel extends EntityModel<BossRenderState> {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(Identifier.fromNamespaceAndPath("lightborn", "terracotta_titan"), "main");
 
@@ -109,7 +108,7 @@ public final class TerracottaTitanModel extends EntityModel<LivingEntityRenderSt
     }
 
     @Override
-    public void setupAnim(LivingEntityRenderState state) {
+    public void setupAnim(BossRenderState state) {
         super.setupAnim(state);
         float time = state.ageInTicks;
         float gait = state.walkAnimationPos * .4f, stride = Math.min(1f, state.walkAnimationSpeed);
@@ -124,5 +123,13 @@ public final class TerracottaTitanModel extends EntityModel<LivingEntityRenderSt
         head.xRot = state.xRot * ((float) Math.PI / 180f) * .5f;
         slabs.yRot = time * .05f;
         slabs.y += (float) Math.sin(time * .1f) * 1.5f;
+        // A strike: the right fist draws back past the hip as the body winds, then drives a straight punch forward
+        // with the whole torso turning behind it, the left fist pulled back to guard.
+        if (state.strike > 0) {
+            armR.xRot += state.arc(.6f, -1.8f);
+            armL.xRot += state.arc(-.5f, .5f);
+            body.yRot += state.arc(.45f, -.4f);
+            head.yRot += state.arc(-.2f, .2f);
+        }
     }
 }

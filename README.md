@@ -2411,9 +2411,64 @@ Every non-story boss must also roam the Overworld naturally.
   A Cleanse's bosses are engaged from the start, since they were sent for you.
 - **Every attack has a visual.** A player must see what hits them and where: never an invisible "everyone within so
   many blocks is struck". Rings, lanes, arcs and shapes on the ground before the hit, and the blow itself shown when it
-  lands. Judge it in the Minecraft client, as with spells.
+  lands. Judge it in the Minecraft client, as with spells. Met since 1.0.51: an audit of every area hit in the move
+  code found each one drawn before and when it lands (Zomboid's boulder gained a landing burst), and every boss now
+  moves its body into each attack (below).
 - **At least five moves.** Every boss has five or more distinct attacks (variations count only when they play
-  differently). Today most have three, so every boss fails this and the previous rule: see the to-do list.
+  differently). Met since 1.0.51: each boss cycles five moves, its first three plus two from `BossPatterns` (Zomboid,
+  which had two, gets three). The self-test checks the count (`every_boss_has_five_moves`) and plays every new move to
+  the end (`every_new_boss_move_plays_out_without_a_crash`).
+
+### The fourth and fifth moves
+
+`BossPatterns` holds eight attack shapes, each drawn on the ground before it hits and shown when it lands, and dresses
+them in each boss's own two colours, material (the blocks that burst up or fall), sounds and move names. Each boss
+takes two shapes its first three moves don't already use. The boss swings into every blow, timed so the blow lands as
+the hit does. The longest takes 65 ticks, inside the 120-tick (80 enraged) gap between moves.
+
+| Shape | What you see | How to dodge | Hit |
+|---|---|---|---|
+| Rings | It rears; three rings of its material roll out from it one after another, 2 to 13 blocks | Jump each ring as it passes | 6 a ring, on the ground only |
+| Meteor | A circle under you with a ring shrinking inside it as a countdown; a block of its material falls from 20 up | Leave the circle | 9, throws you up |
+| Chase | Seven spots marked one after another from it toward wherever you are now, each erupting 10 ticks later | Keep moving sideways | 5, once |
+| Vortex | A spinning ring opens round you and drags you toward its marked heart for two seconds; the heart bursts | Run outward against the pull | 9 at the heart |
+| Spokes | Four lines out from it, 11 long; they turn a quarter round it over two seconds | Stand between two and turn with them | 6 |
+| Cleave | A half-moon drawn 6.5 blocks across its front; its weapon or arms come down through all of it | Get behind it or out of reach | 9, knocks you away |
+| Mines | Seven small circles round you (one under you) go off one after another | Step to a spent circle | 6, once |
+| Leap | A circle under you; it springs in a high arc onto it and its material bursts out in a ring | Leave the circle | 8, knocks you away |
+
+| Boss | New moves |
+|---|---|
+| Zomboid | Quake Leap (leap), Ground Rings (rings), Fissure (chase) |
+| The Weaver | Web Spokes (spokes), Egg Sacs (mines) |
+| The Briar King | Bramble Run (chase), Thorn Seeds (mines) |
+| Fallen Orrery | Falling Star (meteor), Gravity Rings (rings) |
+| Walking Mausoleum | Grave Hands (chase), Falling Tombstone (meteor) |
+| Rimeshell | Frost Whirl (vortex), Glacier Spines (spokes) |
+| The Bloom Stag | Stag Leap (leap), Blossom Rings (rings) |
+| The Tidebell | Undertow (vortex), Geyser Trail (chase) |
+| The Stormcrest Roc | Talon Drop (leap), Lightning Wheel (spokes) |
+| The Lamplighter | Soul Drain (vortex), Candle Wake (mines) |
+| The Foxfire | Foxfire Trail (chase), Will-o'-Wisps (mines) |
+| The Sun Scarab | Sunfall (meteor), Heat Rings (rings) |
+| The Moth Queen | Dust Motes (mines), Wing Beams (spokes) |
+| The Hoarfrost Owl | Hailstone (meteor), Snow Whirl (vortex) |
+| The Harvest Wight | Reaping Arc (cleave), Scythe Wheel (spokes) |
+| The Lightkeeper | Hammer Fists (cleave), Lighthouse Beams (spokes) |
+| The Skyray | Wind Rings (rings), Static Charges (mines) |
+| The Terracotta Titan | Titan Punch (cleave), Earthquake Leap (leap) |
+| The Canopy Serpent | Venom Bloom (mines), Rattle Rings (rings) |
+
+**Every boss moves when it attacks** (owner, 2026-12-13: the Harvest Wight held a scythe it never used, and bosses
+looked static). The server swings the boss as each move is cast, as each new move's blow lands and on every melee hit;
+`BossRenderer` (the shared renderer of the sixteen bosses with bodies of their own; Zomboid, the Weaver and the
+Briar King wear vanilla-shaped bodies and keep vanilla's attack motion) stretches vanilla's six-tick swing into a
+16-tick strike in `BossRenderState.strike`: the whole body rears 8 degrees through the wind-up, then lunges 14 degrees
+and a quarter block forward. Armed bosses swing their arms too, through `BossRenderState.arc(raised, follow)`: the
+Harvest Wight reaps with its scythe over its shoulder and across, the Lamplighter brings its lantern crook down, the
+Lightkeeper hammers both stone arms down together, and the Terracotta Titan throws a straight punch. The Canopy
+Serpent strikes with its neck instead (its renderer's `lean()` is 0, since tilting the whole body would lift its tail).
+A new boss with arms or a weapon gets the same: read `state.strike` in its model's `setupAnim`.
 
 All twenty-one have a spawn egg in the Lightborn Creative tab. The two story eggs run the Last Scribe and Bound Dragon
 fights on open ground without changing journal progress or the Dragon's ending.
@@ -3112,13 +3167,6 @@ Written after a batch where client tests took two hours, failing one stale line 
 ## 19. Later: the owner's to-do list
 
 Work the owner has chosen to do later; take an item off when it is done.
-
-- **Every boss attack gets a visual** (owner, 2026-12-13). No boss may strike with an invisible "everyone within so
-  many blocks" hit: each attack shows where it will land before it lands and shows the blow when it does (the rule is
-  in [Bosses](#10-bosses)). Audit all nineteen roamers' moves (`*Moves.java`, `BossAbilities`) in the client and add
-  a shape or drawn warning to each that lacks one.
-- **Every boss gets at least five moves** (owner, 2026-12-13). Most have three today. Give each boss two or more new
-  attacks built from its own body and theme, each with its own visual, and check all of them in the client.
 
 - **A perk pass: each school gets a signature flavour** (owner, 2026-12-11). Perks are growing faster than their
   variety. Four tier III perks are one idea, "it strikes again a second later at half" (Thunderpeal's Rolling

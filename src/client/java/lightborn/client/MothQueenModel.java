@@ -8,7 +8,6 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -17,7 +16,7 @@ import net.minecraft.resources.Identifier;
  * the hindwings a smaller one; a white fur collar, feathery gold antennae and violet glowing eyes. The wings open and
  * close slowly as she breathes. Atlas: 1280 by 256, eight 320 by 128 tiles from tools/make_moth_queen_art.py.
  */
-public final class MothQueenModel extends EntityModel<LivingEntityRenderState> {
+public final class MothQueenModel extends EntityModel<BossRenderState> {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(Identifier.fromNamespaceAndPath("lightborn", "moth_queen"), "main");
 
@@ -113,7 +112,7 @@ public final class MothQueenModel extends EntityModel<LivingEntityRenderState> {
     }
 
     @Override
-    public void setupAnim(LivingEntityRenderState state) {
+    public void setupAnim(BossRenderState state) {
         super.setupAnim(state);
         float time = state.ageInTicks;
         float gait = state.walkAnimationPos * .8f, stride = Math.min(1f, state.walkAnimationSpeed);

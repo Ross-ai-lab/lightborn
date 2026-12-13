@@ -20,8 +20,14 @@ import net.minecraft.world.phys.Vec3;
 final class BossAbilities {
     private BossAbilities() {}
 
+    /** Every boss cycles five moves (owner, 2026-12-13: at least five); the new ones live in {@link BossPatterns}. */
+    static final int MOVES = 5;
+
     static void cast(BossKind kind, int step, ServerLevel level, Mob boss, ServerPlayer target) {
-        int move = Math.floorMod(step, kind == BossKind.GORATH ? 2 : 3);
+        int move = Math.floorMod(step, MOVES);
+        if (BossPatterns.cast(kind, move, level, boss, target)) return;
+        // The older moves land a second or so after they are cast; the boss throws itself into the cast.
+        boss.swingForAttack(net.minecraft.world.InteractionHand.MAIN_HAND);
         switch (kind) {
             case GORATH -> {
                 if (move == 0) slam(level, boss, 5.5, Balance.GORATH_SLAM_HIT, 20);
@@ -87,6 +93,11 @@ final class BossAbilities {
             FireSpells.thrownRock(level, boss.getEyePosition(), at, Balance.BOULDER_FLIGHT, () -> {
                 if (!boss.isAlive() || boss.level() != level) return;
                 sound(level, at, SoundEvents.STONE_BREAK);
+                var stone = new net.minecraft.core.particles.BlockParticleOption(
+                        ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState());
+                level.sendParticles(stone, at.x, at.y + .4, at.z, 40, 1.2, .3, 1.2, .2);
+                level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + .4, at.z, 2, .6, .1, .6, 0);
+                Bosses.ring(level, at.add(0, .2, 0), Balance.BOULDER_RADIUS, dust, 36);
                 area(level, at, Balance.BOULDER_RADIUS, p -> hit(level, boss, p, Balance.BOULDER_HIT));
             });
         });

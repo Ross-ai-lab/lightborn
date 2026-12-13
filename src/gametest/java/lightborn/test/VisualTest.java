@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import lightborn.BossPatterns;
 import lightborn.Bosses;
 import lightborn.Collection;
 import lightborn.DragonStory;
@@ -174,6 +175,7 @@ public class VisualTest implements FabricClientGameTest {
             "roaming_bosses",
             "ancient_bosses",
             "serpent",
+            "boss_moves",
             "boss_eggs",
             "boss",
             "encounter",
@@ -2582,9 +2584,54 @@ public class VisualTest implements FabricClientGameTest {
                 }
             }
 
-            // The Canopy Serpent rebuilt (2026-12-13: it spun, jittered and slid about in a coil): side-on and still,
-            // then
-            // slithering round toward the player with its own AI. -Shots serpent.
+            // The Canopy Serpent rebuilt (2026-12-13: it spun, jittered and slid about in a coil): side-on and
+            // still, then slithering round toward the player with its own AI. -Shots serpent.
+            // The new boss moves (2026-12-13: five moves each, every attack shown), one of each of the eight shapes,
+            // caught mid-attack from above and behind where the player stood. -Shots boss_moves.
+            if (scene("boss_moves")) {
+                fresh(ctx, sp, 6000, false);
+                String[][] moves = {
+                    {"harvest_wight", "3", "21", "reaping_arc"},
+                    {"rimeshell", "3", "26", "frost_whirl"},
+                    {"sun_scarab", "3", "30", "sunfall"},
+                    {"lightkeeper", "4", "36", "lighthouse_beams"},
+                    {"asterion", "4", "30", "gravity_rings"},
+                    {"brambleback", "3", "34", "bramble_run"},
+                    {"moth_queen", "3", "24", "dust_motes"},
+                    {"terracotta_titan", "4", "22", "earthquake_leap"}
+                };
+                for (String[] m : moves) {
+                    sp.getServer().runOnServer(server -> {
+                        var p = player(server);
+                        var o = BlockPos.containing(field);
+                        var boss = Bosses.spawnNamed(p.level(), o.offset(0, 0, 9), m[0]);
+                        if (boss == null) return;
+                        boss.addTag("lightborn_visual_moves");
+                        boss.setNoAi(true);
+                        boss.setYRot(180f);
+                        boss.setYHeadRot(180f);
+                        boss.yBodyRot = 180f;
+                        p.setGameMode(GameType.SPECTATOR);
+                        p.teleportTo(p.level(), o.getX() + .5, o.getY(), o.getZ() + 2.5, Set.of(), 0f, 0f, false);
+                        BossPatterns.castFor(m[0], Integer.parseInt(m[1]), p.level(), boss, p);
+                        look(server, o, 0, 9, -9, 0, 0, 5);
+                    });
+                    ctx.waitTicks(Integer.parseInt(m[2]));
+                    ctx.takeScreenshot("lightborn_move_" + m[3]);
+                    ctx.waitTicks(50);
+                    sp.getServer().runOnServer(server -> {
+                        var p = player(server);
+                        p.level()
+                                .getEntitiesOfClass(
+                                        Mob.class,
+                                        p.getBoundingBox().inflate(60),
+                                        mob -> mob.entityTags().contains("lightborn_visual_moves"))
+                                .forEach(Mob::discard);
+                    });
+                    ctx.waitTicks(5);
+                }
+            }
+
             if (scene("serpent")) {
                 fresh(ctx, sp, 6000, false);
                 sp.getServer().runOnServer(server -> {

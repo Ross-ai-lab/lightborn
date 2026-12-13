@@ -213,6 +213,45 @@ final class SelfTestFavours {
         p.removeAttached(DragonFavours.ERRAND);
         d.discard();
         testBossSight(p, spawned);
+        testBossMoves(p.blockPosition());
+    }
+
+    /**
+     * Every boss has at least five moves, and every new move (BossPatterns) plays out to the end without a crash
+     * (owner, 2026-12-13). The bosses stand well away from the other tests and are cleared once the moves are over.
+     */
+    private static void testBossMoves(BlockPos from) {
+        var missing = new ArrayList<String>();
+        for (var kind : BossKind.ALL)
+            if (BossPatterns.firstNew(kind) + BossPatterns.names(kind).size() < BossAbilities.MOVES)
+                missing.add(kind.id);
+        check("every_boss_has_five_moves", missing.isEmpty(), missing);
+        var target = FakePlayer.get(
+                level, new GameProfile(UUID.fromString("6e4d2a1f-5c8b-4d66-8b62-3f1f8cad7b22"), "BossMoveTarget"));
+        target.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        var bosses = new ArrayList<net.minecraft.world.entity.Mob>();
+        int before = Scheduler.failures, cast = 0;
+        for (int i = 0; i < BossKind.ALL.size(); i++) {
+            var kind = BossKind.ALL.get(i);
+            var at = from.offset(-120 + (i % 10) * 24, 0, -160 - (i / 10) * 28);
+            var boss = Bosses.spawn(level, at, Bosses.Encounter.normal(kind));
+            if (boss == null) continue;
+            bosses.add(boss);
+            target.setPos(Vec3.atBottomCenterOf(at.offset(6, 0, 3)));
+            for (int move = BossPatterns.firstNew(kind); move < BossAbilities.MOVES; move++)
+                if (BossPatterns.cast(kind, move, level, boss, target)) cast++;
+        }
+        int expected = BossKind.ALL.stream()
+                .mapToInt(k -> BossAbilities.MOVES - BossPatterns.firstNew(k))
+                .sum();
+        int casts = cast;
+        SelfTest.at(90, () -> {
+            check(
+                    "every_new_boss_move_plays_out_without_a_crash",
+                    casts == expected && Scheduler.failures == before,
+                    casts + "/" + expected + " cast, " + (Scheduler.failures - before) + " crashed");
+            bosses.forEach(net.minecraft.world.entity.Mob::discard);
+        });
     }
 
     /** Wild bosses see 8 blocks until they first notice a player, then their full range (owner, 2026-12-13). */

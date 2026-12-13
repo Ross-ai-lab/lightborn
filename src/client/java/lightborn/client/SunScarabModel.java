@@ -8,7 +8,6 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -17,7 +16,7 @@ import net.minecraft.resources.Identifier;
  * a full-bright sun disc ringed with flame rays. It walks in two alternating tripods, as insects do, and the sun turns
  * slowly. Atlas: 1280 by 256, eight 320 by 128 tiles from tools/make_sun_scarab_art.py.
  */
-public final class SunScarabModel extends EntityModel<LivingEntityRenderState> {
+public final class SunScarabModel extends EntityModel<BossRenderState> {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(Identifier.fromNamespaceAndPath("lightborn", "sun_scarab"), "main");
 
@@ -110,7 +109,7 @@ public final class SunScarabModel extends EntityModel<LivingEntityRenderState> {
     }
 
     @Override
-    public void setupAnim(LivingEntityRenderState state) {
+    public void setupAnim(BossRenderState state) {
         super.setupAnim(state);
         float time = state.ageInTicks;
         float gait = state.walkAnimationPos * .8f, stride = Math.min(1f, state.walkAnimationSpeed);

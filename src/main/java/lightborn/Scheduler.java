@@ -12,6 +12,8 @@ public final class Scheduler {
 
     private static final List<Task> TASKS = new ArrayList<>();
     private static long tick;
+    /** Delayed actions that threw; the self-test checks none of the boss moves add to it. */
+    static int failures;
 
     public static long now() {
         return tick;
@@ -37,6 +39,7 @@ public final class Scheduler {
                 if (t.cast() == null) t.action().run();
                 else CastContext.resume(t.cast(), t.action());
             } catch (RuntimeException e) {
+                failures++;
                 Lightborn.LOG.error("Scheduled task failed", e);
             }
         }

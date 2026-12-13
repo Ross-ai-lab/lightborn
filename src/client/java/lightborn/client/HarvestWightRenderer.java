@@ -2,22 +2,20 @@ package lightborn.client;
 
 import lightborn.AncientBoss;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** The Harvest Wight's body, with its lit pumpkin face, scythe edge and crows' eyes drawn full-bright through the eyes layer. */
-public final class HarvestWightRenderer extends MobRenderer<AncientBoss, LivingEntityRenderState, HarvestWightModel> {
+public final class HarvestWightRenderer extends BossRenderer<HarvestWightModel> {
     private static final Identifier SKIN = MonsterKindRenderers.tex("harvest_wight_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("harvest_wight_glow");
 
     public HarvestWightRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new HarvestWightModel(ctx.bakeLayer(HarvestWightModel.LAYER)), 2f);
-        addLayer(new EyesLayer<LivingEntityRenderState, HarvestWightModel>(this) {
+        addLayer(new EyesLayer<BossRenderState, HarvestWightModel>(this) {
             @Override
             public RenderType renderType() {
                 return RenderTypes.eyes(GLOW);
@@ -26,12 +24,12 @@ public final class HarvestWightRenderer extends MobRenderer<AncientBoss, LivingE
     }
 
     @Override
-    public LivingEntityRenderState createRenderState() {
-        return new LivingEntityRenderState();
+    public BossRenderState createRenderState() {
+        return new BossRenderState();
     }
 
     @Override
-    public Identifier getTextureLocation(LivingEntityRenderState state) {
+    public Identifier getTextureLocation(BossRenderState state) {
         return SKIN;
     }
 

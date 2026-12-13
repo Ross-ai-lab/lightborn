@@ -2,22 +2,20 @@ package lightborn.client;
 
 import lightborn.AncientBoss;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** The Canopy Serpent's body, with its venom-green eyes and stripes drawn full-bright through the eyes layer. */
-public final class CanopySerpentRenderer extends MobRenderer<AncientBoss, LivingEntityRenderState, CanopySerpentModel> {
+public final class CanopySerpentRenderer extends BossRenderer<CanopySerpentModel> {
     private static final Identifier SKIN = MonsterKindRenderers.tex("canopy_serpent_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("canopy_serpent_glow");
 
     public CanopySerpentRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new CanopySerpentModel(ctx.bakeLayer(CanopySerpentModel.LAYER)), 2f);
-        addLayer(new EyesLayer<LivingEntityRenderState, CanopySerpentModel>(this) {
+        addLayer(new EyesLayer<BossRenderState, CanopySerpentModel>(this) {
             @Override
             public RenderType renderType() {
                 return RenderTypes.eyes(GLOW);
@@ -26,12 +24,18 @@ public final class CanopySerpentRenderer extends MobRenderer<AncientBoss, Living
     }
 
     @Override
-    public LivingEntityRenderState createRenderState() {
-        return new LivingEntityRenderState();
+    public BossRenderState createRenderState() {
+        return new BossRenderState();
     }
 
     @Override
-    public Identifier getTextureLocation(LivingEntityRenderState state) {
+    protected float lean() {
+        // Its long body lies along the ground; tilting it would lift the tail. The neck strikes instead.
+        return 0;
+    }
+
+    @Override
+    public Identifier getTextureLocation(BossRenderState state) {
         return SKIN;
     }
 

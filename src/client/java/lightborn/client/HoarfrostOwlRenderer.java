@@ -2,22 +2,20 @@ package lightborn.client;
 
 import lightborn.AncientBoss;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** The Hoarfrost Owl's body, with its eyes and icicle tufts drawn full-bright through the eyes layer. */
-public final class HoarfrostOwlRenderer extends MobRenderer<AncientBoss, LivingEntityRenderState, HoarfrostOwlModel> {
+public final class HoarfrostOwlRenderer extends BossRenderer<HoarfrostOwlModel> {
     private static final Identifier SKIN = MonsterKindRenderers.tex("hoarfrost_owl_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("hoarfrost_owl_glow");
 
     public HoarfrostOwlRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new HoarfrostOwlModel(ctx.bakeLayer(HoarfrostOwlModel.LAYER)), 2f);
-        addLayer(new EyesLayer<LivingEntityRenderState, HoarfrostOwlModel>(this) {
+        addLayer(new EyesLayer<BossRenderState, HoarfrostOwlModel>(this) {
             @Override
             public RenderType renderType() {
                 return RenderTypes.eyes(GLOW);
@@ -26,12 +24,12 @@ public final class HoarfrostOwlRenderer extends MobRenderer<AncientBoss, LivingE
     }
 
     @Override
-    public LivingEntityRenderState createRenderState() {
-        return new LivingEntityRenderState();
+    public BossRenderState createRenderState() {
+        return new BossRenderState();
     }
 
     @Override
-    public Identifier getTextureLocation(LivingEntityRenderState state) {
+    public Identifier getTextureLocation(BossRenderState state) {
         return SKIN;
     }
 

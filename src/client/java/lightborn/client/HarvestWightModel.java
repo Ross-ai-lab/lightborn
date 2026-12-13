@@ -8,7 +8,6 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -18,7 +17,7 @@ import net.minecraft.resources.Identifier;
  * outstretched left arm and the hat brim. It lurches, and the scythe sways. Atlas: 1280 by 256, eight 320 by 128 tiles
  * from tools/make_harvest_wight_art.py.
  */
-public final class HarvestWightModel extends EntityModel<LivingEntityRenderState> {
+public final class HarvestWightModel extends EntityModel<BossRenderState> {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(Identifier.fromNamespaceAndPath("lightborn", "harvest_wight"), "main");
 
@@ -118,7 +117,7 @@ public final class HarvestWightModel extends EntityModel<LivingEntityRenderState
     }
 
     @Override
-    public void setupAnim(LivingEntityRenderState state) {
+    public void setupAnim(BossRenderState state) {
         super.setupAnim(state);
         float time = state.ageInTicks;
         float gait = state.walkAnimationPos * .5f, stride = Math.min(1f, state.walkAnimationSpeed);
@@ -135,5 +134,14 @@ public final class HarvestWightModel extends EntityModel<LivingEntityRenderState
         // The crows shuffle and peck.
         crowA.xRot = (float) Math.max(0, Math.sin(time * .2f)) * .4f;
         crowB.xRot = (float) Math.max(0, Math.sin(time * .17f + 1.3f)) * .4f;
+        // A strike: the scythe arm draws up and back over the shoulder, then reaps down and across in front of it,
+        // the body twisting into the cut and the free arm thrown out for balance.
+        if (state.strike > 0) {
+            armR.xRot += state.arc(-2.5f, .7f);
+            armR.yRot += state.arc(.5f, -.9f);
+            armL.zRot += state.arc(-.4f, .5f);
+            body.yRot += state.arc(.35f, -.45f);
+            head.xRot += state.arc(-.15f, .2f);
+        }
     }
 }
