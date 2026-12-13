@@ -1332,11 +1332,20 @@ public final class ArcaneSpells {
 
     // ---------------------------------------------------------------- Runic Orbit (owner, 2026-12-13)
 
-    /** Runic Orbit took Overflow's place (owner, 2026-12-13: Overflow deleted, Arcane kept at ten spells). */
-    static final int ORBIT_TICKS = 200, ORBIT_ORBS = 3;
+    /**
+     * Runic Orbit took Overflow's place (owner, 2026-12-13: Overflow deleted, Arcane kept at ten spells). It is
+     * Legendary, so it looks Legendary (owner, same day: its first look was "horribly simple"; Smite is the bar). Epic
+     * by craft, not by size: nothing in it is wider than 5 blocks. It has a build, a living loop, a payoff and an end:
+     * a rune sigil snaps open under the caster and the crystals spiral up out of its rim; each faceted crystal turns
+     * inside a counter-spinning rune halo, shedding glyphs and a violet wake as the ring weaves like a gyroscope; a
+     * strike lunges, shatters the crystal into tumbling shards and blooms a rune flash; crystals left at the end
+     * flare and fold away.
+     */
+    static final int ORBIT_TICKS = 200, ORBIT_ORBS = 3, ORBIT_RISE = 8;
 
     static final double ORBIT_RADIUS = 2.4, ORBIT_TOUCH = 1.3, ORBIT_SEEK = 6;
-    private static final DustParticleOptions ORBIT_TRAIL = new DustParticleOptions(0xB98CFF, .9f);
+    static final float ORBIT_CRYSTAL = .75f, ORBIT_HALO = 1.15f;
+    private static final DustParticleOptions ORBIT_TRAIL = new DustParticleOptions(0xA070FF, .7f);
 
     private static final class Orbit {
         final ServerPlayer owner;
@@ -1345,11 +1354,13 @@ public final class ArcaneSpells {
         final double dmg;
         final int life;
         final boolean seek, burst, wake, siphon;
-        /** One display per orb (null once spent or if it failed to spawn); spent marks the orbs already used. */
-        final List<Display.ItemDisplay> orbs = new ArrayList<>();
+        /** One crystal and one halo per orb (null once spent or if it failed to spawn); spent marks the orbs used. */
+        final List<Display.ItemDisplay> orbs = new ArrayList<>(), halos = new ArrayList<>();
 
         final boolean[] spent;
         int age;
+        /** Where the caster faces, eased: the ring dips in front of the eyes and rises behind (see orbAt). */
+        double faceX, faceZ;
 
         Orbit(ServerPlayer owner, double dmg, int count) {
             this.owner = owner;
@@ -1362,6 +1373,9 @@ public final class ArcaneSpells {
             wake = SpellUpgrades.perk(owner, s, "Arcane Wake");
             siphon = SpellUpgrades.perk(owner, s, "Siphoning Orbs");
             spent = new boolean[count];
+            Vec3 look = owner.getLookAngle();
+            faceX = look.x;
+            faceZ = look.z;
         }
 
         int left() {
@@ -1372,93 +1386,177 @@ public final class ArcaneSpells {
 
         void drop() {
             orbs.forEach(SpellKit::drop);
+            halos.forEach(SpellKit::drop);
             orbs.clear();
+            halos.clear();
         }
     }
 
     static final List<Orbit> ORBITS = new ArrayList<>();
 
-    /**
-     * Small violet rune-orbs (`runic_orb`, half a block) circle the caster at waist height; each strikes the first
-     * monster that touches it and is spent. A basic-sized look for its damage: a spell's visuals grow with its damage.
-     */
     static boolean runicOrbit(ServerLevel level, ServerPlayer p, double dmg) {
         int count = SpellUpgrades.add(Spell.RUNIC_ORBIT, COUNT, ORBIT_ORBS);
         var o = new Orbit(p, dmg, count);
         for (int i = 0; i < count; i++) {
-            var d = SpellKit.effectItem(
-                    level, p.position().add(0, 1.1, 0), net.minecraft.world.item.Items.AMETHYST_SHARD, "runic_orb");
-            if (d != null) {
-                d.setBrightnessOverride(new net.minecraft.util.Brightness(15, 15));
-                SpellKit.poseItem(d, new org.joml.Quaternionf(), 0, 0, 0);
-            }
-            o.orbs.add(d);
+            o.orbs.add(hidden(level, p.position(), "runic_orb"));
+            o.halos.add(hidden(level, p.position(), "runic_halo"));
         }
         ORBITS.add(o);
-        sound(level, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 1.4f);
+        runeSigil(level, p.position());
+        sound(level, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, .8f);
+        sound(level, p.position(), SoundEvents.BEACON_ACTIVATE, .6f, 1.8f);
         sound(level, p.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.2f);
         return true;
     }
 
+    /** A spell display that starts at zero size: an unposed model draws full size for its first tick. */
+    private static Display.ItemDisplay hidden(ServerLevel level, Vec3 at, String model) {
+        var d = SpellKit.effectItem(level, at, net.minecraft.world.item.Items.AMETHYST_SHARD, model);
+        if (d != null) SpellKit.poseItem(d, new Quaternionf(), 0, 0, 0);
+        return d;
+    }
+
+    /**
+     * The summoning: a 5-block rune sigil (`runic_sigil`) snaps open flat under the caster in six ticks, turning,
+     * light streams up from its rim where the crystals rise, and it folds away by the time they are circling.
+     */
+    private static void runeSigil(ServerLevel level, Vec3 feet) {
+        var sigil = SpellKit.effectItem(
+                level, feet.add(0, .06, 0), net.minecraft.world.item.Items.AMETHYST_SHARD, "runic_sigil");
+        if (sigil == null) return;
+        SpellKit.poseItem(sigil, new Quaternionf().rotationX((float) (-Math.PI / 2)), 0, 0, .02f);
+        for (int t = 1; t <= 22; t++) {
+            int tick = t;
+            float open = tick <= 6 ? 1 - (1 - tick / 6f) * (1 - tick / 6f) : tick <= 14 ? 1 : 1 - (tick - 14) / 8f;
+            float size = 5f * open;
+            Scheduler.later(tick, () -> {
+                if (sigil.isRemoved()) return;
+                var turn = new Quaternionf().rotationY(tick * .09f).rotateX((float) (-Math.PI / 2));
+                SpellKit.poseItem(sigil, turn, size, size, .02f);
+                if (tick <= ORBIT_RISE && tick % 2 == 0)
+                    for (int k = 0; k < 10; k++) {
+                        double a = k * Math.PI * 2 / 10 + tick * .2;
+                        level.sendParticles(
+                                ParticleTypes.REVERSE_PORTAL,
+                                feet.x + Math.cos(a) * ORBIT_RADIUS,
+                                feet.y + .2,
+                                feet.z + Math.sin(a) * ORBIT_RADIUS,
+                                0,
+                                0,
+                                1,
+                                0,
+                                .07);
+                    }
+            });
+        }
+        SpellKit.dropLater(sigil, 23);
+        level.sendParticles(ParticleTypes.ENCHANT, feet.x, feet.y + .4, feet.z, 40, 1.6, .1, 1.6, .12);
+    }
+
+    /**
+     * Where orb {@code i} is now. The crystals spiral up and out of the sigil's rim over eight ticks, then circle on a
+     * tilted ring: low at the knees in front of the caster and high at the head behind, so a crystal never crosses
+     * the caster's own sight (its first ring, level at the waist, swung a crystal and halo through the middle of the
+     * first-person view).
+     */
     static Vec3 orbAt(Orbit o, int i) {
         double a = o.age * .14 + i * Math.PI * 2 / o.spent.length;
-        return o.owner
-                .position()
-                .add(Math.cos(a) * ORBIT_RADIUS, 1.1 + Math.sin(o.age * .1 + i) * .15, Math.sin(a) * ORBIT_RADIUS);
+        double rise = Math.min(1, o.age / (double) ORBIT_RISE);
+        double ease = 1 - (1 - rise) * (1 - rise);
+        double tilt = -front(o, a) * .65;
+        double y = .1 + (1.0 + tilt + Math.sin(o.age * .1 + i) * .08) * ease;
+        double r = ORBIT_RADIUS * (.6 + .4 * ease);
+        return o.owner.position().add(Math.cos(a) * r, y, Math.sin(a) * r);
+    }
+
+    /** How far round in front of the caster angle {@code a} on the ring is: 1 straight ahead, -1 straight behind. */
+    private static double front(Orbit o, double a) {
+        double len = Math.hypot(o.faceX, o.faceZ);
+        return len < 1e-4 ? 0 : (Math.cos(a) * o.faceX + Math.sin(a) * o.faceZ) / len;
     }
 
     private static void tickOrbits() {
         for (Iterator<Orbit> it = ORBITS.iterator(); it.hasNext(); ) {
             Orbit o = it.next();
             o.age++;
-            if (!o.owner.isAlive() || o.owner.level() != o.level || o.age > o.life || o.left() == 0) {
+            if (!o.owner.isAlive() || o.owner.level() != o.level || o.left() == 0) {
                 o.drop();
                 it.remove();
                 continue;
             }
+            if (o.age > o.life) {
+                foldAway(o);
+                it.remove();
+                continue;
+            }
+            float grow = (float) Math.min(1, o.age / (double) ORBIT_RISE);
+            Vec3 look = o.owner.getLookAngle();
+            o.faceX += (look.x - o.faceX) * .2;
+            o.faceZ += (look.z - o.faceZ) * .2;
             for (int i = 0; i < o.spent.length; i++) {
                 if (o.spent[i]) continue;
                 Vec3 at = orbAt(o, i);
                 var d = o.orbs.get(i);
+                var h = o.halos.get(i);
+                // A little smaller as it dips past the front, larger again behind.
+                double ahead = Math.max(0, front(o, o.age * .14 + i * Math.PI * 2 / o.spent.length));
+                float pulse = (1 + .07f * (float) Math.sin(o.age * .4 + i * 2)) * (float) (1 - .2 * ahead * ahead);
                 if (d != null) {
                     d.setPos(at.x, at.y, at.z);
-                    float grow = Math.min(1, o.age / 5f) * .5f;
+                    float s = ORBIT_CRYSTAL * grow * pulse;
                     SpellKit.poseItem(
-                            d, new org.joml.Quaternionf().rotationYXZ(o.age * .3f, o.age * .2f, 0), grow, grow, grow);
+                            d, new Quaternionf().rotationY(o.age * .3f + i).rotateX(.25f), s, s, s);
                 }
-                if (o.age % 2 == 0) o.level.sendParticles(ORBIT_TRAIL, at.x, at.y, at.z, 1, .03, .03, .03, 0);
+                if (h != null) {
+                    h.setPos(at.x, at.y, at.z);
+                    float s = ORBIT_HALO * grow * pulse;
+                    var turn = new Quaternionf()
+                            .rotationY(-o.age * .22f + i)
+                            .rotateX(1.15f)
+                            .rotateZ(-o.age * .45f);
+                    SpellKit.poseItem(h, turn, s, s, s);
+                }
+                if (o.age % 2 == 0) o.level.sendParticles(ORBIT_TRAIL, at.x, at.y, at.z, 1, .04, .04, .04, 0);
+                if (o.age % 4 == i % 4)
+                    o.level.sendParticles(ParticleTypes.ENCHANT, at.x, at.y, at.z, 2, .25, .25, .25, .3);
                 LivingEntity target = null;
                 for (LivingEntity e : Perks.nearestMonsters(o.owner, null, at, o.seek ? ORBIT_SEEK : ORBIT_TOUCH, 1))
                     target = e;
                 if (target == null) continue;
                 o.spent[i] = true;
                 o.orbs.set(i, null);
+                o.halos.set(i, null);
                 if (target.position().add(0, target.getBbHeight() * .5, 0).distanceTo(at) <= ORBIT_TOUCH + .5)
-                    orbStrike(o, target, d);
-                else seekOrb(o, target, d, at);
+                    orbStrike(o, target, d, h);
+                else seekOrb(o, target, d, h, at);
             }
+            if (o.age % 40 == 0) sound(o.level, o.owner.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, .35f, 1.5f);
         }
     }
 
     /** Seeking Orbs: the orb flies at a monster within 6 blocks over a quarter second, then strikes. */
-    private static void seekOrb(Orbit o, LivingEntity target, Display.ItemDisplay d, Vec3 from) {
+    private static void seekOrb(Orbit o, LivingEntity target, Display.ItemDisplay d, Display.ItemDisplay h, Vec3 from) {
         for (int t = 1; t <= 5; t++) {
             int tick = t;
             Scheduler.later(tick, () -> {
                 Vec3 to = target.position().add(0, target.getBbHeight() * .5, 0);
                 Vec3 at = from.lerp(to, tick / 5.0);
-                if (d != null && !d.isRemoved()) d.setPos(at.x, at.y, at.z);
-                o.level.sendParticles(ORBIT_TRAIL, at.x, at.y, at.z, 2, .03, .03, .03, 0);
+                for (var x : new Display.ItemDisplay[] {d, h})
+                    if (x != null && !x.isRemoved()) x.setPos(at.x, at.y, at.z);
+                o.level.sendParticles(ORBIT_TRAIL, at.x, at.y, at.z, 3, .05, .05, .05, 0);
                 if (tick == 5) {
-                    if (target.isAlive() && o.owner.isAlive()) orbStrike(o, target, d);
-                    else SpellKit.drop(d);
+                    if (target.isAlive() && o.owner.isAlive()) orbStrike(o, target, d, h);
+                    else {
+                        SpellKit.drop(d);
+                        SpellKit.drop(h);
+                    }
                 }
             });
         }
     }
 
-    private static void orbStrike(Orbit o, LivingEntity target, Display.ItemDisplay d) {
-        SpellKit.drop(d);
+    /** The hit lands at once; the crystal lunges into the monster over one tick, then shatters there. */
+    private static void orbStrike(Orbit o, LivingEntity target, Display.ItemDisplay d, Display.ItemDisplay h) {
         Vec3 at = target.position().add(0, target.getBbHeight() * .5, 0);
         Spells.hit(o.owner, target, o.dmg, Spell.RUNIC_ORBIT, o.cast);
         if (o.wake && target.isAlive()) target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), o.owner);
@@ -1469,8 +1567,101 @@ public final class ArcaneSpells {
                 struck++;
             }
         if (o.siphon) Perks.mana(o.owner, 3 * struck);
-        o.level.sendParticles(new DustParticleOptions(0xD4B8FF, 1.2f), at.x, at.y, at.z, 12, .2, .2, .2, .04);
-        o.level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 4, .1, .1, .1, .04);
-        sound(o.level, at, SoundEvents.AMETHYST_CLUSTER_BREAK, .8f, 1.5f);
+        for (var x : new Display.ItemDisplay[] {d, h}) if (x != null && !x.isRemoved()) x.setPos(at.x, at.y, at.z);
+        Vec3 caster = o.owner.position();
+        Scheduler.later(1, () -> {
+            SpellKit.drop(d);
+            SpellKit.drop(h);
+            shatter(o.level, at, caster, o.burst);
+        });
+    }
+
+    /**
+     * A crystal's shatter: a rune flash (`runic_flash`, 2.4 blocks; 4 with Orb Burst, to show its wider reach) blooms
+     * facing the caster and spins out, six crystal shards (`runic_shard`) burst outward tumbling and shrink away, and
+     * light and glyphs spray from the heart.
+     */
+    private static void shatter(ServerLevel level, Vec3 at, Vec3 caster, boolean burst) {
+        Vec3 toward = caster.subtract(at);
+        float face = (float) Math.atan2(toward.x, toward.z);
+        float width = burst ? 4f : 2.4f;
+        var flash = hidden(level, at, "runic_flash");
+        if (flash != null) {
+            for (int t = 1; t <= 10; t++) {
+                int tick = t;
+                float open = tick <= 4 ? 1 - (1 - tick / 4f) * (1 - tick / 4f) : 1 - (tick - 4) / 6f;
+                float s = width * open;
+                Scheduler.later(tick, () -> {
+                    if (!flash.isRemoved())
+                        SpellKit.poseItem(
+                                flash, new Quaternionf().rotationY(face).rotateZ(tick * .35f), s, s, .02f);
+                });
+            }
+            SpellKit.dropLater(flash, 11);
+        }
+        var rng = level.getRandom();
+        for (int k = 0; k < 6; k++) {
+            double a = k * Math.PI / 3 + rng.nextDouble() * .5;
+            Vec3 dir = new Vec3(Math.cos(a), .35 + rng.nextDouble() * .5, Math.sin(a)).normalize();
+            var shard = hidden(level, at, "runic_shard");
+            if (shard == null) continue;
+            float spinX = (float) (rng.nextDouble() * 2 - 1), spinZ = (float) (rng.nextDouble() * 2 - 1);
+            for (int t = 1; t <= 9; t++) {
+                int tick = t;
+                double go = 1.7 * (1 - (1 - tick / 9.0) * (1 - tick / 9.0));
+                Vec3 pos = at.add(dir.scale(go)).add(0, -.02 * tick * tick / 3.0, 0);
+                float s = .4f * (tick <= 6 ? 1 : 1 - (tick - 6) / 3f);
+                Scheduler.later(tick, () -> {
+                    if (shard.isRemoved()) return;
+                    shard.setPos(pos.x, pos.y, pos.z);
+                    SpellKit.poseItem(
+                            shard,
+                            new Quaternionf().rotationXYZ(spinX * tick * .5f, tick * .4f, spinZ * tick * .5f),
+                            s,
+                            s,
+                            s);
+                });
+            }
+            SpellKit.dropLater(shard, 10);
+        }
+        level.sendParticles(ParticleTypes.REVERSE_PORTAL, at.x, at.y, at.z, 14, .1, .1, .1, .05);
+        level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 3, .1, .1, .1, .08);
+        level.sendParticles(new DustParticleOptions(0xD4B8FF, 1.3f), at.x, at.y, at.z, 16, .3, .3, .3, .05);
+        level.sendParticles(ParticleTypes.ENCHANT, at.x, at.y, at.z, 16, .5, .5, .5, .25);
+        sound(level, at, SoundEvents.AMETHYST_CLUSTER_BREAK, 1f, 1.3f);
+        sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.7f);
+    }
+
+    /** The orbit's time is up: every crystal still circling flares and folds to nothing where it is. */
+    private static void foldAway(Orbit o) {
+        for (int i = 0; i < o.spent.length; i++) {
+            if (o.spent[i]) continue;
+            var d = o.orbs.get(i);
+            var h = o.halos.get(i);
+            Vec3 at = orbAt(o, i);
+            o.level.sendParticles(ParticleTypes.REVERSE_PORTAL, at.x, at.y, at.z, 8, .08, .08, .08, .06);
+            for (int t = 1; t <= 5; t++) {
+                int tick = t;
+                float s = 1 - tick / 5f;
+                Scheduler.later(tick, () -> {
+                    if (d != null && !d.isRemoved())
+                        SpellKit.poseItem(
+                                d,
+                                new Quaternionf().rotationY(tick * .7f),
+                                ORBIT_CRYSTAL * s,
+                                ORBIT_CRYSTAL * (1 + tick * .3f) * s,
+                                ORBIT_CRYSTAL * s);
+                    if (h != null && !h.isRemoved()) {
+                        float hs = ORBIT_HALO * (1 + tick * .25f) * s;
+                        SpellKit.poseItem(h, new Quaternionf().rotateX(1.15f).rotateZ(tick * .8f), hs, hs, hs);
+                    }
+                });
+            }
+            SpellKit.dropLater(d, 6);
+            SpellKit.dropLater(h, 6);
+        }
+        o.orbs.clear();
+        o.halos.clear();
+        sound(o.level, o.owner.position(), SoundEvents.AMETHYST_BLOCK_CHIME, .8f, .9f);
     }
 }

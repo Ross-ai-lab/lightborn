@@ -1,20 +1,20 @@
 {
   "textures": {
-    "core": "minecraft:block/amethyst_block",
-    "shell": "minecraft:block/purple_stained_glass",
+    "core": "lightborn:item/runic_core",
+    "sheath": "lightborn:item/runic_shell",
     "particle": "#core"
   },
   "elements": [
     {
       "from": [
-        6,
-        6,
-        6
+        7,
+        4,
+        7
       ],
       "to": [
-        10,
-        10,
-        10
+        9,
+        12,
+        9
       ],
       "faces": {
         "north": {
@@ -40,33 +40,33 @@
     },
     {
       "from": [
-        5,
-        5,
-        5
+        6,
+        2,
+        6
       ],
       "to": [
-        11,
-        11,
-        11
+        10,
+        14,
+        10
       ],
       "faces": {
         "north": {
-          "texture": "#shell"
+          "texture": "#sheath"
         },
         "east": {
-          "texture": "#shell"
+          "texture": "#sheath"
         },
         "south": {
-          "texture": "#shell"
+          "texture": "#sheath"
         },
         "west": {
-          "texture": "#shell"
+          "texture": "#sheath"
         },
         "up": {
-          "texture": "#shell"
+          "texture": "#sheath"
         },
         "down": {
-          "texture": "#shell"
+          "texture": "#sheath"
         }
       },
       "rotation": {
@@ -77,7 +77,92 @@
         ],
         "axis": "y",
         "angle": 45
-      }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        5,
+        5.5,
+        5
+      ],
+      "to": [
+        11,
+        10.5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sheath"
+        },
+        "east": {
+          "texture": "#sheath"
+        },
+        "south": {
+          "texture": "#sheath"
+        },
+        "west": {
+          "texture": "#sheath"
+        },
+        "up": {
+          "texture": "#sheath"
+        },
+        "down": {
+          "texture": "#sheath"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        7.25,
+        0,
+        7.25
+      ],
+      "to": [
+        8.75,
+        16,
+        8.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sheath"
+        },
+        "east": {
+          "texture": "#sheath"
+        },
+        "south": {
+          "texture": "#sheath"
+        },
+        "west": {
+          "texture": "#sheath"
+        },
+        "up": {
+          "texture": "#sheath"
+        },
+        "down": {
+          "texture": "#sheath"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "shade": false
     }
   ]
 }

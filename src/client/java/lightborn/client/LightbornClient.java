@@ -41,6 +41,12 @@ public class LightbornClient implements ClientModInitializer {
     /** The search index fed for this connection (see the creative-screen hook in {@link #onInitializeClient}). */
     private static Object searchFedFor;
 
+    private static final java.util.Set<net.minecraft.world.item.Item> VANILLA_BOSS_EGGS = java.util.Set.of(
+            net.minecraft.world.item.Items.ENDER_DRAGON_SPAWN_EGG,
+            net.minecraft.world.item.Items.WITHER_SPAWN_EGG,
+            net.minecraft.world.item.Items.WARDEN_SPAWN_EGG,
+            net.minecraft.world.item.Items.ELDER_GUARDIAN_SPAWN_EGG);
+
     public static boolean spiritScoping(Object player) {
         var game = Minecraft.getInstance();
         return player == game.player
@@ -219,6 +225,10 @@ public class LightbornClient implements ClientModInitializer {
             searchFedFor = connection.searchTrees();
         });
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+            // Vanilla's bosses join Lightborn's under "boss" / "bosses" in creative search (owner, 2026-12-13). Before
+            // the worker-thread guard below on purpose: the search index is built from exactly that worker's tooltips.
+            if (VANILLA_BOSS_EGGS.contains(stack.getItem()))
+                lines.add(Component.literal(lightborn.BossEgg.BOSS_LINE).withStyle(net.minecraft.ChatFormatting.GRAY));
             var mc = Minecraft.getInstance();
             if (mc.player == null || mc.level == null) return;
             // Creative search builds every item's tooltip on a worker thread and matches its text: these hints there

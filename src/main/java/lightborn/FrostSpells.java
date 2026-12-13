@@ -400,7 +400,9 @@ public final class FrostSpells {
             Vec3 dir = new Vec3(Math.cos(a), up, Math.sin(a)).normalize();
             var needle = effectItem(b.level, heart, Items.PACKED_ICE, "frost_bomb_needle");
             if (needle == null) continue;
-            double reach = b.radius * (1.1 + rng.nextDouble() * .5);
+            // 40% shorter than the first throw (owner, 2026-12-13): a visual change only, the burst still reaches its
+            // radius.
+            double reach = b.radius * (1.1 + rng.nextDouble() * .5) * .6;
             for (int t = 0; t <= 8; t++) {
                 int tick = t;
                 Scheduler.later(tick, () -> {

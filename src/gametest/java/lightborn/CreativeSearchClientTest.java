@@ -87,6 +87,25 @@ public final class CreativeSearchClientTest implements FabricClientGameTest {
             });
             ctx.takeScreenshot("creative_search_essence_drain");
             if (tome != null) throw new AssertionError("Creative search for \"essence drain\" failed: " + tome);
+            // "boss" and "bosses" list every boss egg, Lightborn's and vanilla's (owner, 2026-12-13).
+            for (String word : new String[] {"boss", "bosses"}) {
+                for (int i = 0; i < 20; i++) ctx.getInput().pressKey(InputConstants.KEY_BACKSPACE);
+                ctx.getInput().typeChars(word);
+                ctx.waitTicks(40);
+                String bosses = ctx.computeOnClient(mc -> {
+                    if (!(mc.gui.screen() instanceof CreativeModeInventoryScreen screen)) return "no creative screen";
+                    var found = new java.util.HashSet<String>();
+                    for (ItemStack stack : screen.getMenu().items)
+                        found.add(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath());
+                    var missing = new java.util.ArrayList<String>();
+                    for (String egg : new String[] {
+                        "tidebell_spawn_egg", "canopy_serpent_spawn_egg", "gorath_spawn_egg", "warden_spawn_egg"
+                    }) if (!found.contains(egg)) missing.add(egg);
+                    return missing.isEmpty() ? null : "found " + found.size() + ", missing " + missing;
+                });
+                ctx.takeScreenshot("creative_search_" + word);
+                if (bosses != null) throw new AssertionError("Creative search for \"" + word + "\" failed: " + bosses);
+            }
             System.out.println("LIGHTBORN CREATIVE SEARCH PASS");
         }
     }

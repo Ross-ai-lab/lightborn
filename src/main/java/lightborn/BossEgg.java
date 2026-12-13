@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 /** An egg for a named encounter. Vanilla entity data alone would only spawn its mob body. */
-final class BossEgg extends SpawnEggItem {
+public final class BossEgg extends SpawnEggItem {
     @FunctionalInterface
     private interface EncounterSpawner {
         boolean spawn(ServerLevel level, BlockPos feet, Player player);
@@ -24,6 +24,20 @@ final class BossEgg extends SpawnEggItem {
     private final String title;
     private final Supplier<EntityType<?>> body;
     private final EncounterSpawner spawner;
+
+    /** The tooltip line creative search finds when you type "boss" or "bosses" (owner, 2026-12-13). */
+    public static final String BOSS_LINE = "One of the game's bosses";
+
+    @Override
+    public void appendHoverText(
+            net.minecraft.world.item.ItemStack stack,
+            TooltipContext context,
+            net.minecraft.world.item.component.TooltipDisplay display,
+            java.util.function.Consumer<Component> out,
+            net.minecraft.world.item.TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, out, flag);
+        out.accept(Component.literal(BOSS_LINE).withStyle(net.minecraft.ChatFormatting.GRAY));
+    }
 
     BossEgg(Properties properties, BossKind boss) {
         this(

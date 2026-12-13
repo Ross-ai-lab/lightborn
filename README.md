@@ -616,6 +616,16 @@ never only hear it. A spell whose whole show is a few pixels around or inside a 
 rare exception, if at all. The bar is Guanyin, a ten-armed golden guardian that rises behind you and strikes with its
 palms. Every spell is built and judged by these rules:
 
+- **Visuals grow with tier, and epic means craft, not size** (owner, 2026-12-13). A Basic spell always looks less
+  impressive than an Uncommon one, and so on up through Rare and Legendary to Mythic, so the look alone tells a
+  player how rare a spell is. Epic is how it looks and moves, not how big it is: "it can be smaller scale but still
+  super epic". The Legendary bar is **Smite** (owner: "a gold standard for legendary spell"), and what makes it work
+  is its craft: a build (the blade plunges out of the sky in three ticks), a payoff (it impales, and a gold ring
+  spreads from the point), an aftermath (it stands a second, then thins away), layered light and sound. Judge a new
+  spell's look against the spells of its own tier, and give a Legendary or Mythic spell a build, a payoff and an end.
+  A Basic spell stays plainly visible (the effect-heavy rule above still holds) but modest: a trail and a small burst,
+  never a display that rivals a higher tier's. The first wording that day, "more visuals = more damage", was meant
+  as tier; the owner corrected it the same day.
 - **Show what the spell is.** Thunder is a visible blast and lightning you watch strike; a storm cloud is dark and
   throws visible bolts; a sinkhole opens a real pit; a giant root is a root you see burst up and slam. The owner's
   verdicts on the first tenth shelf (2026-12-11): Thunderpeal "just a little circle", Stormcloud a white cloud whose
@@ -661,18 +671,31 @@ palms. Every spell is built and judged by these rules:
   - **Lightbrand**: every branded blow carves a full-bright golden crescent (`brand_slash`) across the target at a
     random swing angle; it flashes wide, thins to a line and goes, just behind the target and never nearer than 3
     blocks to the eyes. It was six sparkles. The `new_spells` shot gives the player a sword and strikes one husk.
-  - **Arcane Bolt**: a faceted violet crystal dart (`arcane_dart`, 3.2 blocks) spins along its flight, and a rune
-    circle (`arcane_glyph`, two rings and six runes) opens 4 to 5 blocks wide where it strikes. The dart spawns at
-    zero size: a model left unposed draws full size at the caster's face for its first tick (it showed as a giant
-    purple block).
+  - **Arcane Bolt** (Basic): a violet trail and a small sparkle where it strikes. Its spinning crystal dart and the
+    4 to 5 block rune circle at the hit were taken out (owner, 2026-12-13: too big a show for a basic spell). Any
+    model display still spawns at zero size: a model left unposed draws full size for its first tick (the old dart
+    showed as a giant purple block at the caster's face).
+  - **Runic Orbit** (Legendary, rebuilt 2026-12-13: its first look, small orbs and a dust trail, was "horribly simple
+    for a spell that is legendary"): a 5-block rune sigil (`runic_sigil`, eight runes round a hexagram) snaps open
+    flat under you in six ticks and turns, violet light streams up from its rim, and the crystals spiral up out of it
+    and grow, while the sigil folds away. Each crystal (`runic_orb`, a faceted violet gem 0.75 blocks tall round a
+    white-hot core) turns inside its own counter-spinning rune halo (`runic_halo`, 1.15 blocks, tilted), shedding
+    enchanting glyphs and a violet wake. The ring tilts with your gaze, low at the knees in front and high at the
+    head behind, so a crystal never crosses your own sight (the first level ring swung one through the middle of the
+    first-person view), and a crystal is a fifth smaller as it passes the front. A strike lunges the crystal into the
+    monster, where it shatters: a rune flash (`runic_flash`, 2.4 blocks, 4 with Orb Burst to show its reach) blooms
+    facing you and spins out, and six crystal shards (`runic_shard`) burst outward tumbling. Crystals left when the
+    time runs out flare and fold to nothing.
   - **Spark**: each of the seven sparks is a tumbling spiky orb of electric yellow (`spark_orb`) round a white core.
-  - **Frost Bomb**: a cluster of ice spires (`frost_bomb_spire`, glowing tips) grows out of the ground to about 3
-    blocks, swells at each pulse and shivers before the burst, when twelve ice needles (`frost_bomb_needle`) blast
-    out in every direction. Its old crystal was under a block tall and hid behind the monsters.
+  - **Frost Bomb** (Rare): a cluster of ice spires (`frost_bomb_spire`, glowing tips) grows out of the ground to one
+    block (owner, 2026-12-13; it grew to about 3), swells at each pulse and shivers before the burst, when twelve ice
+    needles (`frost_bomb_needle`) blast out in every direction. The needles fly 40% shorter than first built (owner,
+    same day; a visual change only, the burst's reach is unchanged). At one block it can hide behind the monsters, as
+    its first crystal did.
   - **Boulder**: a craggy rock of stone, cobble and moss (`boulder_rock`, an item display; it was a cobblestone block
-    display that began 1.6 blocks from the eyes), unseen until 3 blocks out. Where it lands nine slabs of broken
-    ground (`boulder_slab`) heave up round the impact, tilted outward, and sink back over 1.5 s; four chunks bounce
-    away.
+    display that began 1.6 blocks from the eyes), unseen until 3 blocks out. Where it lands four chunks bounce away.
+    The nine slabs of broken ground that heaved up round the impact were taken out (owner, 2026-12-13: too big a show
+    for its tier).
   - **Cinderseed**: the seed is a burning bud (`cinder_bud`) riding over the creature's head, swelling and spinning
     faster as the fuse burns; the burst opens a lotus of eight fire petals (`cinder_petal`), and a bud flies in an arc
     to each next creature it kindles.
@@ -717,7 +740,7 @@ Frost):
 
 | School | Class | Spells |
 |---|---|---|
-| Arcane | `ArcaneSpells` | Arcane Bolt, Gravity Well, Trap, Mirror Ward, Rewind, Twincast, Mana Tempest, Time Stop, Overflow, Astral Sigil |
+| Arcane | `ArcaneSpells` | Arcane Bolt, Gravity Well, Trap, Mirror Ward, Rewind, Twincast, Mana Tempest, Time Stop, Runic Orbit, Astral Sigil |
 | Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall, Ember Fusillade, Poor Man's Rose, Cinderseed, Phoenix Dive |
 | Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash, Orb of Storms, Spark, Thunderpeal, Stormcloud, Tidal Wave |
 | Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb, Frostbolt, Winter's Breath, Rimewyrm |
@@ -820,7 +843,12 @@ searched an empty index. `LightbornClient` feeds the index from the built search
 once per connection. `CreativeSearchClientTest` builds the tabs first the same way, then searches "light" and
 "essence drain". "light" alone proves little: the index also matches item IDs, and every Lightborn ID starts with
 `lightborn:`. Renamed spells keep their old item ID but are searched by their shown name: Banish is Smite, Chain
-Lightning is Arc, Siphon is Essence Drain (the owner's empty searches on 2026-12-13 used the old names too).
+Lightning is Arc, Siphon is Essence Drain (the owner's empty searches on 2026-12-13 used the old names too). Every boss
+egg carries the grey line "One of the game's bosses" (`BossEgg.BOSS_LINE`), so "boss" and "bosses" list them all
+(owner, 2026-12-13); vanilla's Ender Dragon, Wither, Warden and Elder Guardian eggs get the same line from
+`LightbornClient`'s tooltip hook, added before its worker-thread guard because the index is built on that worker. The
+line must hold the whole word "bosses": the index matches a query as a piece of a line, so "boss" alone would not
+answer "bosses". The test searches both words.
 
 ### Spell tiers
 
@@ -855,7 +883,7 @@ Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was 
 | 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Spirit Walk, Winter's Breath, Thunderpeal (24) |
 | 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Fire Infusion, Trap, Owl Sight, Moongate, Comet Dash, Cyclone, Spark, Frostbolt, Stormcloud (25) |
 | 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Jump, Book of Souls, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Ember Fusillade (25) |
-| 4 | Legendary | Gravity Well, Astral Sigil, Phoenix Dive, Petal Tempest, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose, Sinkhole, Cinderseed, Tidal Wave, Overflow (25) |
+| 4 | Legendary | Gravity Well, Astral Sigil, Phoenix Dive, Petal Tempest, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose, Sinkhole, Cinderseed, Tidal Wave, Runic Orbit (25) |
 | 5 | Mythic | Comet, Rimewyrm, Flying, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form, 100-Type Guanyin Bodhisattva, Worldroot (12) |
 
 The **shop band** column in the tables below is the tier's band (`Spell.shopTier`).
@@ -1448,19 +1476,19 @@ Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20%
 | Frostbolt | 30% farther · 35% wider terrain burst · chill lasts 4 s | Flash Freeze freezes on terrain bursts · Gathering Rime gains damage for each enemy pierced · Brittle Ice also weakens struck enemies |
 | Ember Fusillade | 35% wider impact bursts · two extra embers, for ten total · gathers in 2 s | Seeking Volley splits among visible monsters near your aim · Cinders ignites targets · Scorch Mark weakens targets |
 
-### Winter's Breath, Thunderpeal, Stormcloud, Sinkhole, Cinderseed, Tidal Wave, Overflow, and Worldroot
+### Winter's Breath, Thunderpeal, Stormcloud, Sinkhole, Cinderseed, Tidal Wave, Runic Orbit, and Worldroot
 
-The tenth shelf (owner, 2026-12-11: "all schools should have 10 spells", so a player can roleplay a fire, frost, storm, nature or arcane mage with a full kit). Each spell does something no other spell does: a breath cone, a finisher that cashes in chill, a cloud that hunts one target, a wave that sweeps, a pit that holds then crushes, a fire that spreads from monster to monster, a hit that grows as health falls, a blast that spends all your mana and a root that throws a crowd into the air. Their damage was set by the real-fight bench (`SpellBench`). The table gives damage in play at neutral Spell Power, before crits and upgrades.
+The tenth shelf (owner, 2026-12-11: "all schools should have 10 spells", so a player can roleplay a fire, frost, storm, nature or arcane mage with a full kit). Each spell does something no other spell does: a breath cone, a finisher that cashes in chill, a cloud that hunts one target, a wave that sweeps, a pit that holds then crushes, a fire that spreads from monster to monster, a hit that grows as health falls, crystals that circle you and strike what they touch, and a root that throws a crowd into the air. Runic Orbit took the slot of Overflow, a blast that spent all your mana (deleted 2026-12-13). Their damage was set by the real-fight bench (`SpellBench`). The table gives damage in play at neutral Spell Power, before crits and upgrades.
 
 | Tome | Rarity | Mana | Cooldown | Damage and behavior |
 |---|---|---:|---:|---|
 | Winter's Breath | Basic | 12 | 1.5 s | Breathe a cone of freezing air 8 blocks ahead, 35 degrees either side of your gaze. Every creature in it that you can see takes 1.3 health and is chilled for 2 s. |
 | Thunderpeal | Basic | 20 | 6 s | A peal of thunder round you: every monster within 4.5 blocks takes 1.85 health, is thrown back and dazed for 2 s. |
 | Stormcloud | Uncommon | 30 | 10 s | A cloud gathers over the creature you look at (24 blocks) and follows it for 8 s, striking it for 0.9 health every second. If the creature dies, the cloud moves on to the nearest monster within 8 blocks, once. |
-| Sinkhole | Legendary | 35 | 8 s | The aimed ground (20 blocks) gives way 3.5 blocks round: monsters in it take 1.56 health and are held for 3 s, then take 6.25 as it closes. |
+| Sinkhole | Legendary | 35 | 8 s | The aimed ground (20 blocks) gives way 3.5 blocks round: monsters in it take 1.56 health and are held, and so is any monster that walks in while it is open (owner, 2026-12-13); 3 s after it opened it closes, and every held monster takes 6.25. |
 | Cinderseed | Legendary | 45 | 10 s | Plants a burning seed in the creature you look at (24 blocks). After 3 s it bursts within 3 blocks for 5 health and sets them burning for 3 s, then seeds the 2 nearest unseeded monsters within 6 blocks, whose seeds burst and spread in turn, three links deep. |
 | Tidal Wave | Legendary | 50 | 12 s | A wall of water 7 blocks wide rolls 16 blocks along your gaze at 0.55 blocks per tick and stops at walls. It strikes every creature once for 8.8 health, puts out its fire and sweeps it along (the mighty stand their ground). |
-| Overflow | Legendary | 30 | 15 s | Pours out all your mana in one blast 5 blocks round where you look (24 blocks): 10.25 health for every 50 mana poured, so 20.5 from a full 100. It costs at least 30. |
+| Runic Orbit | Legendary | 30 | 15 s | Three rune crystals circle you 2.4 blocks out for 10 s. Each strikes the first monster it touches for 6.5 health, then is spent, so 19.5 if all three land. A first draft, not yet set by the bench. |
 | Worldroot | Mythic | 70 | 20 s | A giant root bursts under the monster you look at (24 blocks), throwing it and every monster within 4 blocks into the air for 4.85 health, then slams them down 0.7 s later for 13.85. Monsters that were not lifted take half. |
 
 Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20% shorter cooldown**.
@@ -1470,10 +1498,10 @@ Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20%
 | Winter's Breath | 30% farther · 30% wider · Bitter Breath chills longer and deeper | Frozen Breath may freeze · Hoarfrost weakens · Ice Lungs gives 1 mana a creature |
 | Thunderpeal | 35% wider · dazes 50% longer · Thunder Ward gives Resistance | Static Charge shocks again for half · Rolling Thunder peals a second time · Shock Step gives Speed II |
 | Stormcloud | 50% longer · 30% farther · Soaking Rain slows | Wandering Storm moves on every time · Forked Bolts strike a neighbour · Downpour strikes faster |
-| Sinkhole | 30% wider · holds 50% longer · Grasping Earth holds survivors | Hungry Earth swallows late arrivals · Second Collapse closes again · Mudslide slows |
+| Sinkhole | 30% wider · holds 50% longer · Grasping Earth holds survivors | Hungry Earth drags in monsters within 3 blocks of the rim · Second Collapse closes again · Mudslide slows |
 | Cinderseed | 30% wider bursts · seeds one more · Short Fuse bursts in 2 s | Spreading Blaze goes five links deep · Lingering Embers burn 6 s · Kindling Soul gives 2 mana a burst |
 | Tidal Wave | 30% farther · 30% wider · Riptide slows the swept | Crashing Surf crashes where it ends · Tidecaller sends a second wave · Lost at Sea makes monsters forget you |
-| Overflow | 30% wider · 30% farther · Reservoir leaves 20 mana | Echoing Blast blasts again for half · Arcane Wake slows · Siphoning Blast gives 3 mana a monster |
+| Runic Orbit | one more crystal · circles 50% longer · Seeking Orbs flies at monsters within 6 blocks | Orb Burst strikes within 2 blocks for half · Arcane Wake slows · Siphoning Orbs gives 3 mana a monster |
 | Worldroot | 30% wider · 30% farther · Rootbind holds the slammed | Thornspray strikes monsters within 8 · Taproot heals 1 a monster · Twin Roots bursts under a second monster |
 
 Their perk names are their own: Thunderpeal was first drafted as Thunderclap, which three Storm spells already use as a perk name, and eight drafted perk names that other spells already had were renamed the same way. Older perks that shared a name but did different things were split the same day: Tempest's Thunderclap is now Battering Winds, Orb of Storms' Final Discharge, Mending Light's Second Wind Restoring Light, Wellspring's Soothing Waters, and Gills' Undertow Heavy Water. A name two spells share now means the same effect on both (Smelting Bore, Wide Bore, Soft Landing, Trample, Searing Light, Static Shock); Doom's Rooted is its curse's name.
@@ -1587,6 +1615,7 @@ unknown item id).
 | Blood Price | 2026-12-11 | a crimson lance paid for in your own health; "a badly designed spell" |
 | Torment | 2026-12-11 | a curse that hurt its target for every block it walked; a few particles on the target |
 | Agony Mark | 2026-12-11 | a mark that echoed half of all harm onto its pack; a few particles on the target |
+| Overflow | 2026-12-13 | poured out all your mana in one blast where you looked; Runic Orbit took its Arcane slot so Arcane keeps ten spells |
 
 ### Tome awakening
 
@@ -3038,8 +3067,8 @@ Written after a batch where client tests took two hours, failing one stale line 
 Work the owner has chosen to do later; take an item off when it is done.
 
 - **A perk pass: each school gets a signature flavour** (owner, 2026-12-11). Perks are growing faster than their
-  variety. Five tier III perks are one idea, "it strikes again a second later at half" (Thunderpeal's Rolling
-  Thunder, Overflow's Echoing Blast, Tidal Wave's Tidecaller, Sinkhole's Second Collapse, Worldroot's Twin Roots), and
+  variety. Four tier III perks are one idea, "it strikes again a second later at half" (Thunderpeal's Rolling
+  Thunder, Tidal Wave's Tidecaller, Sinkhole's Second Collapse, Worldroot's Twin Roots), and
   many others are a plain slow or weaken. Give each school perks that play with its own idea (Frost with freezing and
   shattering, Chaos with paying a price, Storm with chaining and charge), and rework the repeats so no two perks on one
   shelf share a mechanic.
