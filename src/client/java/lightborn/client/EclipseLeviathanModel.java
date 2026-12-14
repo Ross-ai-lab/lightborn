@@ -20,7 +20,7 @@ public final class EclipseLeviathanModel extends EntityModel<BossRenderState> {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(Identifier.fromNamespaceAndPath("lightborn", "eclipse_leviathan"), "main");
 
-    static final float K = 4;
+    static final float K = 4, SCALE_RENDER = 7;
     static final int TILE_W = 512, TILE_H = 256;
     private static final int OBSIDIAN = 0, DARK_GOLD = 1, GOLD = 2, SCALE = 3, SOLAR = 4, CRIMSON = 5;
     private static final int BLACK_CORE = 6, MARBLE = 7, EYE = 8, RUNE = 9, HALO = 10, FLAME = 11;
@@ -114,9 +114,9 @@ public final class EclipseLeviathanModel extends EntityModel<BossRenderState> {
         core.yRot = time * .06f;
         core.xRot = time * .035f;
         halo.zRot = time * .025f;
-        head.y += (float) Math.sin(time * .06f) * 3.0f;
+        head.y += (float) Math.sin(time * .06f) * .5f;
         jaw.xRot = .14f + (float) Math.max(0, Math.sin(time * .05f)) * .16f;
-        for (int i = 0; i < 3; i++) anchors[i].y = (float) Math.sin(time * .04f + i * 2.1f) * 1.2f;
+        for (int i = 0; i < 3; i++) anchors[i].y = (float) Math.sin(time * .04f + i * 2.1f) * .2f;
         if (state.strike > 0) {
             head.xRot += state.arc(-.35f, .38f);
             jaw.xRot += state.arc(.55f, .2f);

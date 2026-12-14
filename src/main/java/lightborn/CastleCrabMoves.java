@@ -9,6 +9,7 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -158,15 +159,45 @@ public final class CastleCrabMoves {
                 }
     }
 
+    private static void emit(
+            ServerLevel level,
+            ParticleOptions p,
+            double x,
+            double y,
+            double z,
+            int count,
+            double dx,
+            double dy,
+            double dz,
+            double speed) {
+        level.sendParticles(p, true, true, x, y, z, count, dx, dy, dz, speed);
+    }
+
+    private static void line(ServerLevel level, Vec3 a, Vec3 b, ParticleOptions p, double spacing) {
+        double len = a.distanceTo(b);
+        int n = Math.max(1, (int) (len / spacing));
+        for (int i = 0; i <= n; i++) {
+            Vec3 q = a.lerp(b, i / (double) n);
+            emit(level, p, q.x, q.y, q.z, 1, 0, 0, 0, 0);
+        }
+    }
+
+    private static void ring(ServerLevel level, Vec3 c, double r, ParticleOptions p, int points) {
+        for (int i = 0; i < points; i++) {
+            double a = i * Math.PI * 2 / points;
+            emit(level, p, c.x + Math.cos(a) * r, c.y, c.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
+        }
+    }
+
     /** A rectangle on the ground: from {@code a} along {@code along}, {@code length} long and {@code half} each side. */
     private static void outline(
             ServerLevel level, Vec3 a, Vec3 along, double length, double half, DustParticleOptions d) {
         Vec3 side = new Vec3(-along.z, 0, along.x).scale(half), end = a.add(along.scale(length));
         Vec3 up = new Vec3(0, .2, 0);
-        SpellKit.line(level, a.add(side).add(up), end.add(side).add(up), d, .8);
-        SpellKit.line(level, a.subtract(side).add(up), end.subtract(side).add(up), d, .8);
-        SpellKit.line(level, end.add(side).add(up), end.subtract(side).add(up), d, .8);
-        SpellKit.line(level, a.add(side).add(up), a.subtract(side).add(up), d, .8);
+        line(level, a.add(side).add(up), end.add(side).add(up), d, .8);
+        line(level, a.subtract(side).add(up), end.subtract(side).add(up), d, .8);
+        line(level, end.add(side).add(up), end.subtract(side).add(up), d, .8);
+        line(level, a.add(side).add(up), a.subtract(side).add(up), d, .8);
     }
 
     private static void push(ServerPlayer p, Vec3 away, double strength, double lift) {
@@ -192,9 +223,9 @@ public final class CastleCrabMoves {
         later(level, crab, 34, () -> {
             for (int k = 0; k <= 15; k++) {
                 Vec3 at = ground(level, start.add(along.scale(k * 2)));
-                level.sendParticles(STONE, at.x, at.y + .5, at.z, 30, 1.6, .4, 1.6, .3);
-                level.sendParticles(CORAL, at.x, at.y + 1, at.z, 10, 1.4, .6, 1.4, 0);
-                if (k % 3 == 0) level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + .5, at.z, 2, 1, .2, 1, 0);
+                emit(level, STONE, at.x, at.y + .5, at.z, 30, 1.6, .4, 1.6, .3);
+                emit(level, CORAL, at.x, at.y + 1, at.z, 10, 1.4, .6, 1.4, 0);
+                if (k % 3 == 0) emit(level, ParticleTypes.EXPLOSION, at.x, at.y + .5, at.z, 2, 1, .2, 1, 0);
                 smashBall(level, at, 3.2, false);
             }
             play(level, start.add(along.scale(15)), SoundEvents.GENERIC_EXPLODE.value(), 4f, .5f);
@@ -224,8 +255,8 @@ public final class CastleCrabMoves {
             int fire = 8 + k * 5, land = fire + 24;
             for (int t = 0; t < land; t += 3)
                 later(level, crab, t, () -> {
-                    Bosses.ring(level, spot.add(0, .1, 0), 3.2, WARN, 26);
-                    Bosses.ring(level, spot.add(0, .1, 0), 1.2, CORAL, 10);
+                    ring(level, spot.add(0, .1, 0), 3.2, WARN, 26);
+                    ring(level, spot.add(0, .1, 0), 1.2, CORAL, 10);
                 });
             later(level, crab, fire, () -> {
                 Vec3 muzzle = gun.add(
@@ -251,8 +282,8 @@ public final class CastleCrabMoves {
                 SpellKit.dropLater(ball, 25);
             });
             later(level, crab, land, () -> {
-                level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, spot.x, spot.y + .5, spot.z, 1, 0, 0, 0, 0);
-                level.sendParticles(STONE, spot.x, spot.y + .5, spot.z, 30, 1.2, .4, 1.2, .3);
+                emit(level, ParticleTypes.EXPLOSION_EMITTER, spot.x, spot.y + .5, spot.z, 1, 0, 0, 0, 0);
+                emit(level, STONE, spot.x, spot.y + .5, spot.z, 30, 1.2, .4, 1.2, .3);
                 play(level, spot, SoundEvents.GENERIC_EXPLODE.value(), 3f, .8f);
                 smashBall(level, spot, 2.2, false);
                 area(level, spot, 3.3, p -> {
@@ -271,7 +302,7 @@ public final class CastleCrabMoves {
         crab.brace(80);
         Vec3 c = crab.position();
         play(level, c, SoundEvents.WARDEN_SONIC_CHARGE, 4f, .5f);
-        for (int t = 0; t < 22; t += 3) later(level, crab, t, () -> Bosses.ring(level, c.add(0, .2, 0), 12, WARN, 90));
+        for (int t = 0; t < 22; t += 3) later(level, crab, t, () -> ring(level, c.add(0, .2, 0), 12, WARN, 90));
         blowAt(level, crab, 22);
         Set<UUID> struck = new HashSet<>();
         for (int k = 0; k < 3; k++) {
@@ -280,11 +311,11 @@ public final class CastleCrabMoves {
                 int tick = t;
                 later(level, crab, start + tick, () -> {
                     double r = 12 + tick;
-                    Bosses.ring(level, c.add(0, .3, 0), r, CORAL, (int) (r * 5));
-                    if (tick % 2 == 0) Bosses.ring(level, c.add(0, .5, 0), r, STONE, (int) (r * 3));
+                    ring(level, c.add(0, .3, 0), r, CORAL, (int) (r * 5));
+                    if (tick % 2 == 0) ring(level, c.add(0, .5, 0), r, STONE, (int) (r * 3));
                     if (tick == 0) {
                         play(level, c, SoundEvents.GENERIC_EXPLODE.value(), 4f, .45f);
-                        level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y + .5, c.z, 8, 10, .3, 10, 0);
+                        emit(level, ParticleTypes.EXPLOSION, c.x, c.y + .5, c.z, 8, 10, .3, 10, 0);
                     }
                     area(level, c, r + 1, p -> {
                         double d = flat(p.position().subtract(c)).length();
@@ -311,7 +342,7 @@ public final class CastleCrabMoves {
         for (int t = 0; t < 24; t += 3)
             later(level, crab, t, () -> {
                 for (double a : new double[] {base - spread, base + spread})
-                    SpellKit.line(
+                    line(
                             level,
                             origin.add(0, .2, 0),
                             origin.add(Math.cos(a) * length, .2, Math.sin(a) * length),
@@ -394,7 +425,7 @@ public final class CastleCrabMoves {
             int tick = t;
             later(level, crab, t, () -> {
                 Vec3 at = crab.position();
-                Bosses.ring(level, at.add(0, 21.3, 0), 15, WARN, 70);
+                ring(level, at.add(0, 21.3, 0), 15, WARN, 70);
                 var rng = level.getRandom();
                 for (int k = 0; k < 6; k++)
                     level.sendParticles(
@@ -435,8 +466,8 @@ public final class CastleCrabMoves {
         play(level, c, SoundEvents.RAVAGER_ROAR, 4f, .4f);
         for (int t = 0; t < 30; t += 2)
             later(level, crab, t, () -> {
-                Bosses.ring(level, c.add(0, .2, 0), r, WARN, 80);
-                Bosses.ring(level, c.add(0, .2, 0), r * .5, WARN, 40);
+                ring(level, c.add(0, .2, 0), r, WARN, 80);
+                ring(level, c.add(0, .2, 0), r * .5, WARN, 40);
             });
         blowAt(level, crab, 30);
         later(level, crab, 30, () -> {
@@ -462,8 +493,8 @@ public final class CastleCrabMoves {
         play(level, crab.position(), SoundEvents.RAVAGER_ROAR, 5f, .35f);
         for (int t = 0; t < 40; t += 3)
             later(level, crab, t, () -> {
-                Bosses.ring(level, c.add(0, .1, 0), 3.5, WARN, 30);
-                SpellKit.line(level, c.add(0, 30, 0), c.add(0, .5, 0), WARN, 1.2);
+                ring(level, c.add(0, .1, 0), 3.5, WARN, 30);
+                line(level, c.add(0, 30, 0), c.add(0, .5, 0), WARN, 1.2);
             });
         blowAt(level, crab, 40);
         later(level, crab, 40, () -> {

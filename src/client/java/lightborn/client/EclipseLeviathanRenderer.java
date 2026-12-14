@@ -40,7 +40,10 @@ public final class EclipseLeviathanRenderer extends BossRenderer<EclipseLeviatha
     @Override
     protected void scale(BossRenderState state, PoseStack pose) {
         super.scale(state, pose);
-        pose.scale(EclipseLeviathanModel.K, EclipseLeviathanModel.K, EclipseLeviathanModel.K);
+        pose.scale(
+                EclipseLeviathanModel.SCALE_RENDER,
+                EclipseLeviathanModel.SCALE_RENDER,
+                EclipseLeviathanModel.SCALE_RENDER);
     }
 
     @Override
@@ -55,6 +58,6 @@ public final class EclipseLeviathanRenderer extends BossRenderer<EclipseLeviatha
 
     @Override
     protected AABB getBoundingBoxForCulling(EclipseLeviathan lev, float partial) {
-        return lev.getBoundingBox().inflate(20, 0, 20).expandTowards(0, 18, 0);
+        return lev.getBoundingBox().inflate(36, 0, 36).expandTowards(0, 36, 0);
     }
 }

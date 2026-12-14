@@ -121,10 +121,17 @@ public final class ElderWorldTreeModel extends EntityModel<BossRenderState> {
 
     /** Ruined wooden & mossy-stone treehouse bridges and hanging amber lanterns wrapped round the trunk. */
     private static void bridges(PartDefinition body) {
-        // Lower bridge ring (world y 32..35 -> body local y -12..-15).
+        // Lower bridge ring wrapping all four sides of the trunk (world y 31.8..36.0 -> body local y -11.8..-16.0).
         box(body, "br_f", BRIDGE, -10, -14, -22, 20, 2.2f, 10);
+        box(body, "br_b", BRIDGE, -10, -14, 12, 20, 2.2f, 10);
         box(body, "br_l", BRIDGE, -22, -16, -10, 10, 2.2f, 20);
         box(body, "br_r", BRIDGE, 12, -16, -10, 10, 2.2f, 20);
+        // Four corner landings linking the lower bridges into one continuous walk-around treehouse deck.
+        for (int sx : new int[] {-1, 1})
+            for (int sz : new int[] {-1, 1}) {
+                String tag = (sx < 0 ? "l" : "r") + (sz < 0 ? "f" : "b");
+                box(body, "br_c_" + tag, BRIDGE, sx < 0 ? -20 : 12, -15, sz < 0 ? -20 : 12, 8, 2.2f, 8);
+            }
         box(body, "pillar_fl", STONE, -9, -22, -21, 2.2f, 8, 2.2f);
         box(body, "pillar_fr", STONE, 6.8f, -22, -21, 2.2f, 8, 2.2f);
         box(body, "lan_fl", BLOSSOM, -8.8f, -24.5f, -20.8f, 1.8f, 2.4f, 1.8f);

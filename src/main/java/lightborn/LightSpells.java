@@ -1801,14 +1801,39 @@ public final class LightSpells {
     }
 
     private static void pillarOfLight(ServerLevel level, Vec3 at, double height) {
-        for (double y = 0; y < 14; y += .35) {
-            double w = .25 + Math.max(0, 1.4 - y * .1);
-            level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + y, at.z, 1, w * .2, .05, w * .2, 0);
-            if ((int) (y / .35) % 2 == 0)
-                level.sendParticles(new DustParticleOptions(0xFFF1B0, 1.6f), at.x, at.y + y, at.z, 2, .18, .05, .18, 0);
+        boolean giant = height >= 10;
+        double top = giant ? Math.min(height + 16, 80) : 14;
+        double step = giant ? 1.0 : .35;
+        for (double y = 0; y < top; y += step) {
+            double w = giant ? 1.8 : .25 + Math.max(0, 1.4 - y * .1);
+            level.sendParticles(ParticleTypes.END_ROD, giant, giant, at.x, at.y + y, at.z, 1, w * .25, .08, w * .25, 0);
+            if ((int) (y / step) % 2 == 0)
+                level.sendParticles(
+                        new DustParticleOptions(0xFFF1B0, giant ? 2.4f : 1.6f),
+                        giant,
+                        giant,
+                        at.x,
+                        at.y + y,
+                        at.z,
+                        2,
+                        w * .2,
+                        .08,
+                        w * .2,
+                        0);
         }
-        Spells.ring(level, at.add(0, .1, 0), 1.2, new DustParticleOptions(0xFFE27A, 1.4f));
-        level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + height / 2, at.z, 40, .3, height / 3, .3, .25);
+        Spells.ring(level, at.add(0, .1, 0), giant ? 4.5 : 1.2, new DustParticleOptions(0xFFE27A, giant ? 2.4f : 1.4f));
+        level.sendParticles(
+                ParticleTypes.END_ROD,
+                giant,
+                giant,
+                at.x,
+                at.y + height / 2,
+                at.z,
+                40,
+                giant ? 1.4 : .3,
+                height / 3,
+                giant ? 1.4 : .3,
+                .25);
     }
 
     /**

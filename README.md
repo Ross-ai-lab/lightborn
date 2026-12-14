@@ -2578,9 +2578,13 @@ three world bosses. **Every world boss (and Cosmic boss) must pass these rules**
   into its legs and stand on its back; the space under its belly stays open. The boxes are not entities of their own:
   Minecraft only looks for colliding entities within two blocks of a mover, so a 13-block body piece would leave holes
   to fall through. The client carries its own player along on a world boss it stands on, through its steps and turns
-  (`WorldBossBodies.ride`, at the start of each client tick), and eases a player aside when a leg walks into them. Its
-  hitbox reaches up into its body, so a player on its back can still strike it. Getting up there is the player's
-  work: pillar up, fly or pearl.
+  (`WorldBossBodies.ride`, at the start of each client tick), steps a player cleanly onto the top of a platform if
+  their feet graze it as the boss climbs, and eases them aside when a leg walks into them. All rectangular decks,
+  temple floors, roofs and wooden bridges are tiled edge-to-edge at exact model heights (`WorldBossBodies.tileRect`)
+  so standing on them never sinks or clips vision. Its hitbox reaches up into its body, and look-targeted spells
+  including Smite (`Spells.lookTarget` + `WorldBossBodies.clipBody`) ray-clip against the boss's outer hitbox and every
+  solid body box so aiming at any visible trunk, bridge or anchor locks on within range. Getting up there is the
+  player's work: pillar up, fly or pearl.
 - **It still fights a player on its back** (owner: it must "still attack you if you're high up ... on his castle").
   Once angered, it bucks off whoever has stood on it for 2 seconds (its Shake-off), and its moves treat a rider first.
 - **It drops three Mythics and its own reward, nothing else** (owner: "always drops 1 mythic staff and 1 mythic spell
@@ -2609,9 +2613,9 @@ three world bosses. **Every world boss (and Cosmic boss) must pass these rules**
 
 The owner picked about 50 blocks, a castle crab, crushing for real with nothing rebuilt, and a rare roaming event plus
 a spawn egg. It is a colossal hermit crab wearing a ruined castle: `CastleCrab` (a plain `Monster`, not an
-`AncientBoss`), `BossKind.CASTLE_CRAB` (`world()` is true). It has 300 base health (`Balance.WORLD_BOSS_HEALTH`,
-times the boss rank's 14; `Monsters.overflow` covers the 1024 health cap), armour 10, a 34 by 40 block hitbox, and
-stands about 56 blocks to the tip of its flag.
+`AncientBoss`), `BossKind.CASTLE_CRAB` (`world()` is true). It has 150 base health (`Balance.WORLD_BOSS_HEALTH`,
+times the boss rank's 14 = 2,100 effective HP; `Monsters.overflow` covers the 1024 health cap), armour 10, a 34 by 40
+block hitbox, and stands about 56 blocks to the tip of its flag.
 
 - **Pace.** It walks .085 blocks a tick (`CastleCrab.SPEED`, about .1 with the boss rank's bonus; half its first
   pace) and turns .8 degrees a tick (`TURN`, a quarter turn in about six seconds). It walks straight at its quarry
@@ -2626,7 +2630,8 @@ stands about 56 blocks to the tip of its flag.
   the gatehouse (32), four towers (35), the keep (37) and its spire (45, then 50), each claw's hand, and each leg's
   shin and foot. A player can stand on the shell, the wall walk, the towers, the keep roof or the spire.
 - **Moves** (`CastleCrabMoves`): one every 6 seconds (4 enraged) while its quarry is within 56 blocks
-  (`Balance.WORLD_BOSS_MOVE_RANGE`), each drawn on the ground first. Its damage was cut 40% across all moves and its
+  (`Balance.WORLD_BOSS_MOVE_RANGE`), each drawn on the ground first with long-range particles (`true, true`). Its damage
+  was cut 40% across all moves and its
   base attack (`CastleCrab.DAMAGE = .6f`; owner, 2026-12-14). It picks by where you stand: on its back, the
   Shake-off; within 12 blocks, the Belly Slam; ahead of it (within 50 degrees), the Claw Slam and the Brine Torrent;
   to its side, the Sidelong Rush; behind it, the Tremor and the Cannon Volley. Its claw and brine strike along its
@@ -2672,10 +2677,10 @@ stands about 56 blocks to the tip of its flag.
 
 The second world boss (owner, 2026-12-14): a 55-block sky whale carved of dark starlit stone carrying ruined moonstone
 sky-shrines and glowing golden lanterns along its back. `StarWhale` (a plain `Monster`, implementing
-`WorldBossBodies.Body`), `BossKind.STAR_WHALE` (`world()` is true). It has 300 base health
-(`Balance.WORLD_BOSS_HEALTH`, times the boss rank's 14), armour 10, base attack 8.4 (in line with the Castle Crab after
-its 40% reduction), a 34 by 38 block hitbox, and spans 56 blocks from snout to tail flukes and 48 blocks across its
-pectoral fins, rising 47 blocks to its central star-spire.
+`WorldBossBodies.Body`), `BossKind.STAR_WHALE` (`world()` is true). It has 150 base health
+(`Balance.WORLD_BOSS_HEALTH`, times the boss rank's 14 = 2,100 effective HP), armour 10, base attack 8.4 (in line with
+the Castle Crab after its 40% reduction), a 34 by 38 block hitbox, and spans 56 blocks from snout to tail flukes and 48
+blocks across its pectoral fins, rising 47 blocks to its central star-spire.
 
 - **Pace.** It glides at .09 blocks a tick (`StarWhale.SPEED`) and turns .75 degrees a tick (`TURN`), hovering 7 blocks
   above the natural ground so players can walk freely under its belly while its hull sweeps trees and buildings in its
@@ -2715,12 +2720,14 @@ pectoral fins, rising 47 blocks to its central star-spire.
 
 The third world boss (owner, 2026-12-14): a 50-block ancient stone-and-ivory mammoth carrying a ruined golden sandstone
 temple and four blazing corner braziers on its back, striding slowly out of deserts and savannas. `TempleMammoth`
-(`BossKind.TEMPLE_MAMMOTH`, `world()` true), 300 base health (`Balance.WORLD_BOSS_HEALTH` × 14), armour 10, base attack
-8.4 (in line with the post-nerf Castle Crab and Star Whale), 34 by 40 hitbox, rising 51 blocks to its sun-obelisk.
+(`BossKind.TEMPLE_MAMMOTH`, `world()` true), 150 base health (`Balance.WORLD_BOSS_HEALTH` × 14 = 2,100 effective HP),
+armour 10, base attack 8.4 (in line with the post-nerf Castle Crab and Star Whale), 34 by 40 hitbox, rising 54 blocks to
+its sun-obelisk.
 
 - **Pace & body.** Strides at .085 blocks a tick (`SPEED`) and turns .75 degrees a tick (`TURN`). Four solid pillar legs
-  (0 to 14 up, open space underneath its belly), sculpted head and curved ivory tusks reaching 38 blocks ahead, broad
-  back (9 to 24 up) and climbable golden sandstone temple (24 to 37 up) with central sun-obelisk (37 to 50 up).
+  (0 to 12 up, open space underneath its belly), sculpted head and crown (to 29.5) with curved ivory tusks, broad back
+  and ceremonial rug (to 24.3), a walkable golden sandstone temple floor (27.8) ringed by eight solid pillars with open
+  headroom inside, stepped solid temple roof (40.8 / 42.2) and central sun-obelisk (to 54.2).
 - **Moves** (`TempleMammothMoves`, all long-range particles and sound only, no text): **Tusk Sweep** (120° golden arc
   ahead, 8.4), **Sandstone Stampede** (28-block crushing forward charge, 9.6), **Brazier Barrage** (6 flaming magma
   braziers from its temple, 6 each, burns), **Earthshaker Stomp** (3 sandstone shock rings, 5.4), **Sandstorm Trunk
@@ -2733,10 +2740,10 @@ temple and four blazing corner braziers on its back, striding slowly out of dese
 
 ### Cosmic bosses
 
-The tier above world bosses (owner, 2026-12-14), shipped in both architectural variants: a ~128-block physical
-walk-on-it titan (**The Elder World-Tree**) and a ~400-block sky-looming celestial apparition with a fightable ground
-manifestation (**The Eclipse Leviathan**). Both have `BossKind.cosmic()` true, **600 base health**
-(`Balance.COSMIC_BOSS_HEALTH` × 14 = 8,400 effective HP), armour 12, golden boss bars seen from 220 blocks
+The tier above world bosses (owner, 2026-12-14), shipped in both architectural variants: a ~130-block physical
+walk-on-it titan (**The Elder World-Tree**) and a ~400-block sky-looming celestial apparition with a fightable ~76-block
+ground manifestation (**The Eclipse Leviathan**). Both have `BossKind.cosmic()` true, **300 base health**
+(`Balance.COSMIC_BOSS_HEALTH` × 14 = 4,200 effective HP), armour 12, golden boss bars seen from 220 blocks
 (`Balance.COSMIC_BOSS_BAR_RANGE`), fight range 76 blocks (`Balance.COSMIC_BOSS_MOVE_RANGE`), rarer events (every 10 to
 16 days after 5 boss kinds beaten, never while another world or Cosmic boss is out), and drop **five Mythics** (1 Mythic
 staff, 2 Mythic gear pieces, 2 Mythic tier-5 tomes), **128 Sparks** (`Balance.COSMIC_BOSS_SPARKS`), XP (1500) and their
@@ -2764,10 +2771,12 @@ wide, with an open 14-block vaulted arch beneath its roots.
 
 Sky-looming Cosmic tier boss (~400-block celestial serpent coiled around a shattered Black Sun across the sky): rendered
 by `EclipseLeviathanSkyView` on `LevelRenderEvents.COLLECT_SUBMITS` inside 74% of effective render distance (like
-`LighthouseView`) so it towers across the heavens immune to fog and chunk-section lag, fracturing with glowing cracks
-as its health falls, tethered by golden energy beams down to its fightable 42-block **Solar Nexus** (`EclipseLeviathan`,
-`BossKind.ECLIPSE_LEVIATHAN`) — three solid obsidian-and-gold Solar Anchor pylons driven into the earth around a
-hovering eclipsed core and crowned serpent head.
+`LighthouseView`) at a minimum scale of `0.95` so even up close beside the Elder World-Tree the shattered Black Sun
+hovers ~155 blocks overhead (~100 blocks wide) with the coiling serpent towering above, fracturing with glowing cracks
+as its health falls, tethered by golden energy beams down to its fightable ~76-block **Solar Nexus**
+(`EclipseLeviathan`, `BossKind.ECLIPSE_LEVIATHAN`, `SCALE_RENDER = 7`, `44 × 64` hitbox, `bodyRadius() = 72`) — three
+solid 50-block obsidian-and-gold Solar Anchor pylons driven into the earth around a hovering eclipsed core, elevated
+Solar Ring walkways (y 40.25), golden altar (y 42.875), and crowned serpent head (to y 76).
 
 - **Moves** (`EclipseLeviathanMoves`, long-range particles, no text): **Solar Judgement** (44-block sky-pillar lane for
   11.5, burns + 4 flanking meteors for 7), **Black Sun Meteors** (7 crying-obsidian meteors from the sky, 8, burns),

@@ -109,23 +109,54 @@ public final class TempleMammoth extends Monster implements WorldBossBodies.Body
 
     // ---------------------------------------------------------------- solid body (WorldBossBodies)
 
-    /** {x, z, bottom, top, width} matching TempleMammothModel: four pillar legs, broad back, head, tusks and temple. */
-    private static final float[][] BODY = {
-        // Four thick pillar legs (open clearance underneath its belly between them).
-        {-9, -10, 0, 14, 5},
-        {9, -10, 0, 14, 5},
-        {-9, 10, 0, 14, 5},
-        {9, 10, 0, 14, 5},
-        // Mammoth torso, head and huge curved ivory tusks.
-        {0, -8, 9, 24, 16},
-        {0, 5, 9, 23, 16},
-        {0, -19, 13, 27, 12},
-        {-6.5f, -30, 8, 15, 5},
-        {6.5f, -30, 8, 15, 5},
-        // Ruined golden sandstone temple and central sun-obelisk on its back.
-        {0, -1, 24, 37, 11.5f},
-        {0, -1, 37, 50, 4.5f},
-    };
+    /**
+     * Exact-surface tiled collision boxes {x, z, bottom, top, width} matching TempleMammothModel: four pillar legs
+     * (open clearance underneath its belly), torso & ceremonial rug (y 24.3), head & crown (y 29.5), tusks, walkable
+     * golden temple floor (y 27.8) ringed by eight solid pillars, stepped sandstone roof (y 40.8 / 42.2) and obelisk.
+     */
+    private static final float[][] BODY = body();
+
+    private static float[][] body() {
+        var parts = new java.util.ArrayList<float[]>();
+        // Four thick pillar legs (center belly y 0..8 stays open to walk beneath).
+        parts.add(new float[] {-7.8f, -9.5f, 0, 12, 5.6f});
+        parts.add(new float[] {7.8f, -9.5f, 0, 12, 5.6f});
+        parts.add(new float[] {-7.8f, 9.5f, 0, 12, 5.6f});
+        parts.add(new float[] {7.8f, 9.5f, 0, 12, 5.6f});
+        // Torso, ceremonial rug (top 24.3), shoulder hump (top 25.5), and rump (top 23.0).
+        WorldBossBodies.tileRect(parts, -9.3f, 9.3f, -11, 9, 9.0f, 24.3f);
+        WorldBossBodies.tileRect(parts, -9.0f, 9.0f, -14, -11, 9.0f, 24.0f);
+        WorldBossBodies.tileRect(parts, -7.5f, 7.5f, -13, -11, 24.0f, 25.5f);
+        WorldBossBodies.tileRect(parts, -8.2f, 8.2f, 9, 14, 9.5f, 23.0f);
+        // Head skull (top 27.0), head crown (top 29.5), and curved ivory tusks.
+        WorldBossBodies.tileRect(parts, -6.5f, 6.5f, -24, -13.5f, 14.0f, 27.0f);
+        WorldBossBodies.tileRect(parts, -5.2f, 5.2f, -23, -14.5f, 26.5f, 29.5f);
+        parts.add(new float[] {-6.5f, -30, 8, 15, 5});
+        parts.add(new float[] {6.5f, -30, 8, 15, 5});
+        // Stepped sandstone plinth and walkable golden temple floor (top 27.8, open walkable interior between
+        // pillars!).
+        WorldBossBodies.tileRect(parts, -7.2f, 7.2f, -11, 9, 23.8f, 26.0f);
+        WorldBossBodies.tileRect(parts, -6.4f, 6.4f, -10.2f, 8.2f, 25.8f, 27.8f);
+        // Eight perimeter temple pillars (temple pivot z=-1) and four corner brazier pedestals.
+        float[][] cols = {
+            {-5.2f, -8.5f, 37.8f}, {5.2f, -8.5f, 37.8f},
+            {-5.2f, -3.5f, 37.8f}, {5.2f, -3.5f, 37.8f},
+            {-5.2f, 1.5f, 37.8f}, {5.2f, 1.5f, 37.8f},
+            {-5.2f, 6.5f, 32.5f}, {5.2f, 6.5f, 37.8f}
+        };
+        for (float[] c : cols) parts.add(new float[] {c[0], c[1], 27.5f, c[2], 1.7f});
+        float[][] braziers = {{-6.2f, -9.8f}, {6.2f, -9.8f}, {-6.2f, 7.8f}, {6.2f, 7.8f}};
+        for (float[] b : braziers) parts.add(new float[] {b[0], b[1], 27.4f, 29.4f, 2.4f});
+        // Solid temple frieze & stepped roof decks (top 39.2, 40.8, 42.2) — fully solid with zero sinking.
+        WorldBossBodies.tileRect(parts, -6.2f, 6.2f, -9.5f, 7.5f, 37.4f, 39.2f);
+        WorldBossBodies.tileRect(parts, -5.6f, 5.6f, -8.6f, 6.6f, 39.1f, 40.8f);
+        WorldBossBodies.tileRect(parts, -4.4f, 4.4f, -7.0f, 5.0f, 40.7f, 42.2f);
+        // Central Golden Sun-Obelisk rising above the roof to y 54.2.
+        parts.add(new float[] {0, -1, 42.0f, 45.2f, 5.6f});
+        parts.add(new float[] {0, -1, 45.0f, 49.4f, 4.0f});
+        parts.add(new float[] {0, -1, 49.2f, 54.2f, 2.8f});
+        return parts.toArray(float[][]::new);
+    }
 
     static List<AABB> layout(double x, double y, double z, float yaw) {
         double a = Math.toRadians(yaw), cos = Math.cos(a), sin = Math.sin(a);

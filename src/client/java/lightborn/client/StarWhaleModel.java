@@ -278,9 +278,9 @@ public final class StarWhaleModel extends EntityModel<BossRenderState> {
         float time = state.ageInTicks;
         float glide = Math.min(1f, state.walkAnimationSpeed);
         float swim = time * .055f + state.walkAnimationPos * .18f;
-        // Gentle buoyant hover and slow graceful roll as it swims through the air.
-        body.y += (float) Math.sin(time * .05f) * 3.2f;
-        body.zRot += (float) Math.sin(time * .035f) * (.025f + glide * .02f);
+        // Subtle buoyant hover and gentle roll so riders standing on its shrines never bob through the deck.
+        body.y += (float) Math.sin(time * .05f) * .6f;
+        body.zRot += (float) Math.sin(time * .035f) * (.012f + glide * .01f);
         // Sweeping pectoral fins beat slowly, outer tips trailing with fluid lag.
         float finBeat = (float) Math.sin(swim) * (.14f + glide * .08f);
         float tipBeat = (float) Math.sin(swim - .7f) * (.16f + glide * .1f);

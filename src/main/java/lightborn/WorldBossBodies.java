@@ -55,6 +55,51 @@ public final class WorldBossBodies {
         if (!list.contains(body)) list.add(body);
     }
 
+    /** Alive world and Cosmic bosses currently loaded in {@code level}. */
+    static List<Body> live(Level level) {
+        var list = side(level);
+        if (list.isEmpty()) return List.of();
+        list.removeIf(b -> b.self().isRemoved());
+        var out = new ArrayList<Body>(list.size());
+        for (Body b : list) if (b.self().level() == level && b.self().isAlive()) out.add(b);
+        return out;
+    }
+
+    /**
+     * Shortest hit distance from {@code eye} along the ray to {@code end} against a colossus's entity hitbox or any of
+     * its solid body boxes (inflated slightly for comfortable spell aim), or {@code Double.POSITIVE_INFINITY} on miss.
+     */
+    static double clipBody(Body body, Vec3 eye, Vec3 end) {
+        double best = clipBox(body.self().getBoundingBox().inflate(1.2), eye, end);
+        for (AABB part : body.bodyBoxes()) best = Math.min(best, clipBox(part.inflate(1.2), eye, end));
+        return best;
+    }
+
+    private static double clipBox(AABB box, Vec3 eye, Vec3 end) {
+        if (box.contains(eye)) return 0;
+        return box.clip(eye, end).map(hit -> hit.distanceTo(eye)).orElse(Double.POSITIVE_INFINITY);
+    }
+
+    /**
+     * Tiles a rectangular platform {@code [x0..x1] x [z0..z1]} at height {@code [bottom..top]} into square collision
+     * entries {@code {cx, cz, bottom, top, size}} whose union covers the whole rectangle without hollow edges.
+     */
+    static void tileRect(List<float[]> out, float x0, float x1, float z0, float z1, float bottom, float top) {
+        float w = Math.abs(x1 - x0), d = Math.abs(z1 - z0);
+        float minX = Math.min(x0, x1), minZ = Math.min(z0, z1);
+        float size = Math.min(w, d);
+        if (size <= 0.01f) return;
+        int nx = Math.max(1, (int) Math.ceil(w / size));
+        int nz = Math.max(1, (int) Math.ceil(d / size));
+        for (int ix = 0; ix < nx; ix++) {
+            float cx = nx == 1 ? minX + w / 2f : minX + size / 2f + (w - size) * ix / (nx - 1f);
+            for (int iz = 0; iz < nz; iz++) {
+                float cz = nz == 1 ? minZ + d / 2f : minZ + size / 2f + (d - size) * iz / (nz - 1f);
+                out.add(new float[] {cx, cz, bottom, top, size});
+            }
+        }
+    }
+
     /** The boxes of every world boss near {@code box} in {@code level} that {@code mover} would run into. */
     public static List<VoxelShape> collisions(Level level, Entity mover, AABB box, List<VoxelShape> shapes) {
         var list = side(level);
@@ -120,6 +165,13 @@ public final class WorldBossBodies {
             if (b.self().level() != player.level()) continue;
             for (AABB part : b.bodyBoxes()) {
                 if (!part.intersects(box.deflate(.05))) continue;
+                // If feet intersect the top surface (e.g. landing as the boss climbs a block), step cleanly onto it
+                // instead of sinking in or shoving sideways.
+                double up = part.maxY - box.minY;
+                if (up > 0 && up <= .85) {
+                    player.move(MoverType.SHULKER, new Vec3(0, up + .01, 0));
+                    return;
+                }
                 double east = part.maxX - box.minX, west = box.maxX - part.minX;
                 double south = part.maxZ - box.minZ, north = box.maxZ - part.minZ;
                 double least = Math.min(Math.min(east, west), Math.min(south, north));

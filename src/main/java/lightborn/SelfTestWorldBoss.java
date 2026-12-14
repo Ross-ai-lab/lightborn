@@ -31,6 +31,10 @@ final class SelfTestWorldBoss {
     private SelfTestWorldBoss() {}
 
     static void run(ServerLevel level, BlockPos center, Runnable release) {
+        check(
+                "world_and_cosmic_boss_hp_halved",
+                Balance.WORLD_BOSS_HEALTH == 150 && Balance.COSMIC_BOSS_HEALTH == 300,
+                "world=" + Balance.WORLD_BOSS_HEALTH + ", cosmic=" + Balance.COSMIC_BOSS_HEALTH);
         BlockPos base = new BlockPos(center.getX(), 230, center.getZ());
         testCrab(
                 level,
@@ -41,10 +45,10 @@ final class SelfTestWorldBoss {
                         BossKind.STAR_WHALE,
                         "star_whale",
                         StarWhale.TURN,
-                        11,
-                        12,
-                        30,
-                        38,
+                        20.4,
+                        21.0,
+                        19,
+                        24,
                         "aa112233-1122-4333-8444-556677889900",
                         () -> testColossus(
                                 level,
@@ -52,10 +56,10 @@ final class SelfTestWorldBoss {
                                 BossKind.TEMPLE_MAMMOTH,
                                 "temple_mammoth",
                                 TempleMammoth.TURN,
-                                11,
-                                12,
+                                29.0,
+                                30.0,
+                                28,
                                 32,
-                                41,
                                 "aa223344-2233-4444-8555-667788990011",
                                 () -> testColossus(
                                         level,
@@ -63,10 +67,10 @@ final class SelfTestWorldBoss {
                                         BossKind.ELDER_WORLD_TREE,
                                         "elder_world_tree",
                                         ElderWorldTree.TURN,
-                                        15,
-                                        16,
-                                        58,
-                                        67,
+                                        62.5,
+                                        63.5,
+                                        61,
+                                        65,
                                         "aa334455-3344-4555-8666-778899001122",
                                         () -> testColossus(
                                                 level,
@@ -74,10 +78,10 @@ final class SelfTestWorldBoss {
                                                 BossKind.ECLIPSE_LEVIATHAN,
                                                 "eclipse_leviathan",
                                                 EclipseLeviathan.TURN,
-                                                11,
-                                                12,
-                                                29,
+                                                39.8,
+                                                40.8,
                                                 38,
+                                                43,
                                                 "aa445566-4455-4666-8777-889900112233",
                                                 release)))));
     }
@@ -253,8 +257,8 @@ final class SelfTestWorldBoss {
             BossKind kind,
             String prefix,
             float maxTurn,
-            double deckMinW,
-            double deckMaxW,
+            double deckMinTop,
+            double deckMaxTop,
             double restMinY,
             double restMaxY,
             String uuidBase,
@@ -323,7 +327,7 @@ final class SelfTestWorldBoss {
                             && level.getBlockState(base.offset(0, 0, 0)).is(Blocks.STONE),
                     level.getBlockState(base.offset(0, 3, 0)) + ", " + level.getBlockState(base.offset(2, 4, 6)));
             deck[0] = body.bodyBoxes().stream()
-                    .filter(b -> b.getXsize() > deckMinW && b.getXsize() < deckMaxW)
+                    .filter(b -> b.maxY - mob.getY() > deckMinTop && b.maxY - mob.getY() < deckMaxTop)
                     .findFirst()
                     .orElse(null);
             if (deck[0] == null) return;
@@ -347,6 +351,47 @@ final class SelfTestWorldBoss {
                                             mob.getY() + 3,
                                             mob.getZ() + 1)),
                     deck[0]);
+            // Verify Smite (Spell.BANISH) locks onto and damages every colossus from outside its trunk/anchors.
+            var caster = player(
+                    level,
+                    UUID.randomUUID().toString(),
+                    prefix + "SmiteCaster",
+                    BlockPos.containing(mob.getX() - 36, mob.getY() + 2, mob.getZ()));
+            caster.setPos(mob.getX() - 36, mob.getY() + 2, mob.getZ());
+            Vec3 toBody = new Vec3(mob.getX(), mob.getY() + 20, mob.getZ()).subtract(caster.getEyePosition());
+            double hDist = Math.sqrt(toBody.x * toBody.x + toBody.z * toBody.z);
+            caster.setYRot((float) Math.toDegrees(Math.atan2(-toBody.x, toBody.z)));
+            caster.setXRot((float) Math.toDegrees(-Math.atan2(toBody.y, hDist)));
+            caster.setYHeadRot(caster.getYRot());
+            caster.setItemInHand(
+                    net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new ItemStack(ModItems.SCHOOL_STAFFS.get(SpellSchools.School.LIGHT)));
+            var smiteTome = new ItemStack(ModItems.TOMES.get(Spell.BANISH));
+            Progression.setMana(caster, (float) Progression.maxMana(caster));
+            caster.getCooldowns().removeCooldown(caster.getCooldowns().getCooldownGroup(smiteTome));
+            float hpBeforeSmite = mob.getHealth();
+            boolean smote = Spells.cast(caster, smiteTome);
+            check(
+                    prefix + "_can_be_smited",
+                    smote && mob.getHealth() < hpBeforeSmite,
+                    String.format("cast=%s hp %.1f -> %.1f", smote, hpBeforeSmite, mob.getHealth()));
+            // Boss-specific exact surface checks requested by the owner (2026-12-14).
+            if (kind == BossKind.ELDER_WORLD_TREE) {
+                Vec3 edge = localToWorld(mob, -17, 36.0, 8);
+                rider.setPos(edge);
+                check("elder_world_tree_side_wood_bridge_is_solid", WorldBossBodies.under(rider) == body, edge);
+            } else if (kind == BossKind.TEMPLE_MAMMOTH) {
+                Vec3 floor = localToWorld(mob, 0, 27.8, 6);
+                rider.setPos(floor);
+                boolean floorOk = WorldBossBodies.under(rider) == body;
+                Vec3 topRoof = localToWorld(mob, 0, 42.2, 3);
+                rider.setPos(topRoof);
+                boolean roofOk = WorldBossBodies.under(rider) == body;
+                check(
+                        "temple_mammoth_temple_floor_and_roof_are_solid",
+                        floorOk && roofOk,
+                        "floor=" + floorOk + ", roof=" + roofOk);
+            }
         });
         SelfTest.at(270, () -> {
             check(
@@ -437,6 +482,12 @@ final class SelfTestWorldBoss {
                         && headBlock.asItem().getDefaultInstance().hasFoil()
                         && ModEntities.EGGS.get(kind.id).getDefaultInstance().hasFoil(),
                 null);
+    }
+
+    private static Vec3 localToWorld(Mob mob, double mx, double my, double mz) {
+        double a = Math.toRadians(mob.getYRot()), cos = Math.cos(a), sin = Math.sin(a);
+        double lx = mx, lz = -mz;
+        return new Vec3(mob.getX() + lx * cos - lz * sin, mob.getY() + my, mob.getZ() + lx * sin + lz * cos);
     }
 
     private static FakePlayer player(ServerLevel level, String uuid, String name, BlockPos at) {

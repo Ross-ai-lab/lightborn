@@ -2880,8 +2880,29 @@ public class VisualTest implements FabricClientGameTest {
                 });
                 ctx.waitTicks(26);
                 ctx.takeScreenshot("lightborn_mammoth_sweep");
+                // Stand directly on the golden temple floor (y 27.8) to visually confirm zero sinking or clipping.
                 sp.getServer().runOnServer(server -> {
                     var p = player(server);
+                    p.setGameMode(GameType.SURVIVAL);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    TempleMammoth.class,
+                                    p.getBoundingBox().inflate(160),
+                                    m -> m.entityTags().contains("lightborn_visual_mammoth"))
+                            .forEach(m -> {
+                                m.setNoAi(true);
+                                m.setYRot(180f);
+                                m.setYHeadRot(180f);
+                                m.yBodyRot = 180f;
+                                p.teleportTo(
+                                        p.level(), m.getX(), m.getY() + 28.0, m.getZ() - 5.5, Set.of(), 0f, 14f, false);
+                            });
+                });
+                ctx.waitTicks(25);
+                ctx.takeScreenshot("lightborn_mammoth_on_temple");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.setGameMode(GameType.CREATIVE);
                     p.level()
                             .getEntitiesOfClass(
                                     TempleMammoth.class,
@@ -2929,8 +2950,36 @@ public class VisualTest implements FabricClientGameTest {
                 });
                 ctx.waitTicks(28);
                 ctx.takeScreenshot("lightborn_tree_quake");
+                // Stand on the outer edge of the side wood bridge (y 36.0) in survival to verify solid footing.
                 sp.getServer().runOnServer(server -> {
                     var p = player(server);
+                    p.setGameMode(GameType.SURVIVAL);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    ElderWorldTree.class,
+                                    p.getBoundingBox().inflate(160),
+                                    t -> t.entityTags().contains("lightborn_visual_tree"))
+                            .forEach(t -> {
+                                t.setNoAi(true);
+                                t.setYRot(180f);
+                                t.setYHeadRot(180f);
+                                t.yBodyRot = 180f;
+                                p.teleportTo(
+                                        p.level(),
+                                        t.getX() + 17,
+                                        t.getY() + 36.2,
+                                        t.getZ() + 7,
+                                        Set.of(),
+                                        90f,
+                                        24f,
+                                        false);
+                            });
+                });
+                ctx.waitTicks(25);
+                ctx.takeScreenshot("lightborn_tree_on_bridge");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.setGameMode(GameType.CREATIVE);
                     p.level()
                             .getEntitiesOfClass(
                                     ElderWorldTree.class,
@@ -2955,7 +3004,7 @@ public class VisualTest implements FabricClientGameTest {
                     e.setYRot(180f);
                     e.setYHeadRot(180f);
                     e.yBodyRot = 180f;
-                    look(server, o, 0, 12, 8, 0, 42, 68);
+                    look(server, o, 0, 14, 10, 0, 66, 68);
                 });
                 ctx.waitTicks(30);
                 ctx.takeScreenshot("lightborn_eclipse_whole");
@@ -2969,7 +3018,7 @@ public class VisualTest implements FabricClientGameTest {
                                     p.getBoundingBox().inflate(160),
                                     e -> e.entityTags().contains("lightborn_visual_eclipse"))
                             .forEach(e -> e.setHealth(e.getMaxHealth() * .35f));
-                    look(server, o, 0, 12, 8, 0, 42, 68);
+                    look(server, o, 0, 14, 10, 0, 66, 68);
                 });
                 ctx.waitTicks(20);
                 ctx.takeScreenshot("lightborn_eclipse_night_cracked");
@@ -2988,12 +3037,28 @@ public class VisualTest implements FabricClientGameTest {
                 });
                 ctx.waitTicks(28);
                 ctx.takeScreenshot("lightborn_eclipse_judgement");
+                // Side-by-side Cosmic scale check within the 5-chunk test render distance.
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    var t = Bosses.spawnNamed(p.level(), o.offset(44, 0, 68), "elder_world_tree");
+                    if (t != null) {
+                        t.addTag("lightborn_visual_eclipse");
+                        t.setNoAi(true);
+                        t.setYRot(180f);
+                        t.setYHeadRot(180f);
+                        t.yBodyRot = 180f;
+                    }
+                    look(server, o, 22, 16, 10, 22, 72, 68);
+                });
+                ctx.waitTicks(25);
+                ctx.takeScreenshot("lightborn_cosmic_scale");
                 sp.getServer().runOnServer(server -> {
                     var p = player(server);
                     p.level()
                             .getEntitiesOfClass(
-                                    EclipseLeviathan.class,
-                                    p.getBoundingBox().inflate(180),
+                                    net.minecraft.world.entity.Mob.class,
+                                    p.getBoundingBox().inflate(220),
                                     e -> e.entityTags().contains("lightborn_visual_eclipse"))
                             .forEach(net.minecraft.world.entity.Entity::discard);
                 });

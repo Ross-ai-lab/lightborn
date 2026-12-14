@@ -29,16 +29,16 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The Eclipse Leviathan, Lightborn's sky-looming Cosmic tier boss (owner, 2026-12-14): its colossal ~400-block
  * celestial serpent coiled around a shattered Black Sun looms high across the sky via {@code EclipseLeviathanSkyView}
- * (immune to fog and chunk-section lag), while this entity manifests its fightable 42-block Solar Nexus, three solid
- * Solar Anchor pylons and descending crowned serpent head on the battlefield below. Peaceful until struck, slow to
- * glide and turn, solid and climbable, crushes builds in its sweep, and never speaks.
+ * (immune to fog and chunk-section lag), while this entity manifests its fightable ~76-block Solar Nexus, three solid
+ * 50-block Solar Anchor pylons and descending crowned serpent head on the battlefield below. Peaceful until struck,
+ * slow to glide and turn, solid and climbable, crushes builds in its sweep, and never speaks.
  */
 public final class EclipseLeviathan extends Monster implements WorldBossBodies.Body {
-    static final float WIDTH = 34, HEIGHT = 42;
+    static final float WIDTH = 44, HEIGHT = 64;
     static final float TURN = .65f;
     static final double SPEED = .08;
     static final int RIDDEN_TICKS = 40, SHAKE_REST = 160;
-    static final int CRUSH_RADIUS = 16, CRUSH_HEIGHT = 24, CRUSH_PER_PASS = 400;
+    static final int CRUSH_RADIUS = 20, CRUSH_HEIGHT = 28, CRUSH_PER_PASS = 450;
     static final double REACH = 15, LEASH = 68;
     static final int RETURN_AFTER_IDLE = 6000;
     static final long RETURN_AFTER_AGE = 48000;
@@ -108,23 +108,41 @@ public final class EclipseLeviathan extends Monster implements WorldBossBodies.B
     // ---------------------------------------------------------------- solid Solar Anchors & Nexus (WorldBossBodies)
 
     /**
-     * {x, z, bottom, top, width} matching EclipseLeviathanModel: three outer Solar Anchor pylons standing on the
-     * ground (leaving the center under its hovering core y 0..8 open to walk through), the elevated Solar Ring deck,
-     * and the central Crown Altar (width 11.5, top y 34).
+     * Exact-surface tiled collision boxes {x, z, bottom, top, width} matching EclipseLeviathanModel scaled 1.75x
+     * (SCALE_RENDER = 7 vs K = 4 -> ~76 blocks tall): three 50-block Solar Anchor pylons standing on the ground
+     * (center y 0..20 open to walk beneath), elevated Solar Ring walkways (y 40.25), central Altar floor (y 42.875),
+     * and the manifested crowned serpent head (y 63.0 / 76.1).
      */
-    private static final float[][] BODY = {
-        // Three outer obsidian-and-gold Solar Anchor pylons driven into the ground.
-        {0, -14.5f, 0, 26, 4.5f},
-        {-12.6f, 7.5f, 0, 26, 4.5f},
-        {12.6f, 7.5f, 0, 26, 4.5f},
-        // Hovering Solar Ring segments and central Eclipse Core / Manifested Serpent Crown.
-        {-8.5f, -4.5f, 18, 23, 7},
-        {8.5f, -4.5f, 18, 23, 7},
-        {0, 8.5f, 18, 23, 8},
-        {0, 0, 9, 22, 11},
-        {0, 0, 22, 34, 11.5f},
-        {0, -10, 22, 32, 8},
-    };
+    private static final float[][] BODY = body();
+
+    private static float[][] body() {
+        float s = 1.75f;
+        var parts = new java.util.ArrayList<float[]>();
+        // Three colossal obsidian-and-gold Solar Anchor pylons driven into the ground (y 0..49.9).
+        float[][] pylons = {{0, -14.5f}, {-12.6f, 7.5f}, {12.6f, 7.5f}};
+        for (float[] p : pylons) {
+            float px = p[0] * s, pz = p[1] * s;
+            parts.add(new float[] {px, pz, 0, 4 * s, 5.2f * s});
+            parts.add(new float[] {px, pz, 4 * s, 25.5f * s, 4.0f * s});
+            parts.add(new float[] {px, pz, 25.5f * s, 28.5f * s, 3.2f * s});
+        }
+        // Elevated Solar Ring walkways (top 23 * 1.75 = 40.25) and central Golden Altar floor (top 24.5 * 1.75 =
+        // 42.875).
+        WorldBossBodies.tileRect(parts, -12 * s, -5 * s, -8 * s, 4 * s, 18.5f * s, 23 * s);
+        WorldBossBodies.tileRect(parts, 5 * s, 12 * s, -8 * s, 4 * s, 18.5f * s, 23 * s);
+        WorldBossBodies.tileRect(parts, -7 * s, 7 * s, 4.5f * s, 11.5f * s, 18.5f * s, 23 * s);
+        WorldBossBodies.tileRect(parts, -6.3f * s, 6.3f * s, -6.3f * s, 6.3f * s, 21 * s, 24.5f * s);
+        // Hovering Black-Sun Core (y 20.1..32.4, leaving y 0..20 open to walk beneath!).
+        parts.add(new float[] {0, 0, 11.5f * s, 18.5f * s, 7 * s});
+        // Manifested Crowned Serpent Head (top skull 36 * 1.75 = 63.0, crown tips 43.5 * 1.75 = 76.1).
+        WorldBossBodies.tileRect(parts, -4.5f * s, 4.5f * s, -3 * s, 6 * s, 23 * s, 33 * s);
+        WorldBossBodies.tileRect(parts, -5.2f * s, 5.2f * s, -13.5f * s, -2 * s, 28.5f * s, 36 * s);
+        WorldBossBodies.tileRect(parts, -4.0f * s, 4.0f * s, -17.5f * s, -13 * s, 29.3f * s, 34.5f * s);
+        parts.add(new float[] {-5.1f * s, -6.25f * s, 35.5f * s, 41.5f * s, 2.2f * s});
+        parts.add(new float[] {5.1f * s, -6.25f * s, 35.5f * s, 41.5f * s, 2.2f * s});
+        parts.add(new float[] {0, -8.4f * s, 35.5f * s, 43.5f * s, 3.2f * s});
+        return parts.toArray(float[][]::new);
+    }
 
     static List<AABB> layout(double x, double y, double z, float yaw) {
         double a = Math.toRadians(yaw), cos = Math.cos(a), sin = Math.sin(a);
@@ -140,6 +158,11 @@ public final class EclipseLeviathan extends Monster implements WorldBossBodies.B
     @Override
     public List<AABB> bodyBoxes() {
         return body;
+    }
+
+    @Override
+    public double bodyRadius() {
+        return 72;
     }
 
     @Override

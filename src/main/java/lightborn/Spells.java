@@ -361,19 +361,43 @@ public final class Spells {
                 : wall.getLocation().distanceTo(eye) + 0.5;
         LivingEntity best = null;
         double bestScore = Double.MAX_VALUE;
+        Vec3 end = eye.add(look.scale(max));
         AABB area = p.getBoundingBox().expandTowards(look.scale(max)).inflate(2);
         for (LivingEntity e :
                 level.getEntitiesOfClass(LivingEntity.class, area, e -> canHitDirect(p, e) && eligible.test(e))) {
             Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
             double along = to.dot(look);
-            if (along <= 0 || along > max) continue;
-            double off = to.subtract(look.scale(along)).length();
-            double allowed = 1.2 + e.getBbWidth() / 2 + along * 0.03;
-            if (off > allowed) continue;
-            double score = off + along * 0.05;
+            double score = Double.POSITIVE_INFINITY;
+            if (along > 0 && along <= max) {
+                double off = to.subtract(look.scale(along)).length();
+                double allowed = 1.2 + e.getBbWidth() / 2 + along * 0.03;
+                if (off <= allowed) score = off + along * 0.05;
+            }
+            // Giant bosses (world/Cosmic/roamers): a look ray hitting their surface within range always counts, even
+            // when their centre sits deeper inside than {@code max} (owner, 2026-12-14: Smite missed Cosmic bosses).
+            if (e.getBbWidth() >= 4 || e.getBbHeight() >= 4) {
+                AABB box = e.getBoundingBox().inflate(1.2);
+                double hitDist = box.contains(eye)
+                        ? 0
+                        : box.clip(eye, end).map(h -> h.distanceTo(eye)).orElse(Double.POSITIVE_INFINITY);
+                if (hitDist <= max) score = Math.min(score, hitDist * 0.05);
+            }
             if (score < bestScore) {
                 bestScore = score;
                 best = e;
+            }
+        }
+        // Also ray-clip against live world and Cosmic bosses' solid body parts (roots, canopy, pylons, shrines) so
+        // aiming at any visible part of a colossus within range locks on cleanly.
+        for (WorldBossBodies.Body body : WorldBossBodies.live(level)) {
+            if (!(body.self() instanceof LivingEntity e) || !canHitDirect(p, e) || !eligible.test(e)) continue;
+            double hitDist = WorldBossBodies.clipBody(body, eye, end);
+            if (hitDist <= max) {
+                double score = hitDist * 0.05;
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = e;
+                }
             }
         }
         return best;

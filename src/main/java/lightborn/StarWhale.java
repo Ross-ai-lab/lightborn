@@ -130,31 +130,57 @@ public final class StarWhale extends Monster implements WorldBossBodies.Body {
     // ---------------------------------------------------------------- a solid body (WorldBossBodies)
 
     /**
-     * Its body as boxes, in model blocks (x to its left, z toward its tail, as StarWhaleModel draws it; heights up from
-     * its feet): {x, z, bottom, top, width}. The hovering hull starts 7 blocks off the ground so players can walk
-     * freely under its belly while landing on its back, fins, tail flukes and sky-shrines.
+     * Exact-surface tiled collision boxes {x, z, bottom, top, width} matching StarWhaleModel: hovering hull (open
+     * clearance beneath y 0..6.6), back deck (y 21.2), forehead (y 20.7), fins & flukes, walkable Star-Sanctuary floor
+     * (y 23.7) ringed by colonnade pillars, stepped sanctuary roof (y 36.6 / 38.2 / 39.6) & spire, fore and aft
+     * pavilions.
      */
-    private static final float[][] BODY = {
-        // Whale hull: forehead, mid-torso, aft torso, tail stock and forked flukes.
-        {0, -19, 8, 19.5f, 13},
-        {0, -9, 7, 21, 16},
-        {0, 1, 7, 21, 16},
-        {0, 11, 8.5f, 19.5f, 12},
-        {0, 19, 10, 17.5f, 8},
-        {0, 26, 11, 16, 6},
-        {-8, 31, 11.5f, 15, 10},
-        {8, 31, 11.5f, 15, 10},
-        // Sweeping pectoral fins, inner and outer blades.
-        {-13, -7, 9, 12.5f, 9},
-        {13, -7, 9, 12.5f, 9},
-        {-21, -4, 8, 11.5f, 7},
-        {21, -4, 8, 11.5f, 7},
-        // Ruined sky-shrines riding its back: fore pavilion, central sanctuary and spire, aft pavilion.
-        {0, -14, 19.5f, 28, 6},
-        {0, -1, 21, 35, 11.5f},
-        {0, -1, 35, 45, 4.5f},
-        {0, 10, 19.5f, 27, 6},
-    };
+    private static final float[][] BODY = body();
+
+    private static float[][] body() {
+        var parts = new java.util.ArrayList<float[]>();
+        // Whale hull: forehead, broad core & back deck (top 21.2), aft torso, tail stock and flukes.
+        WorldBossBodies.tileRect(parts, -8.5f, 8.5f, -14, 6, 7.0f, 20.5f);
+        WorldBossBodies.tileRect(parts, -7.2f, 7.2f, -13, 7, 20.0f, 21.2f);
+        WorldBossBodies.tileRect(parts, -7.2f, 7.2f, -23.5f, -14, 10.7f, 19.5f);
+        WorldBossBodies.tileRect(parts, -5.8f, 5.8f, -22, -13.5f, 19.2f, 20.7f);
+        WorldBossBodies.tileRect(parts, -6.0f, 6.0f, -26.2f, -23.2f, 12.0f, 18.2f);
+        WorldBossBodies.tileRect(parts, -6.4f, 6.4f, 6, 16, 9.5f, 19.5f);
+        WorldBossBodies.tileRect(parts, -4.5f, 4.5f, 15.5f, 24, 10.7f, 18.3f);
+        WorldBossBodies.tileRect(parts, -3.0f, 3.0f, 23.5f, 31, 11.9f, 17.1f);
+        parts.add(new float[] {-8, 31, 13.0f, 15.7f, 10});
+        parts.add(new float[] {8, 31, 13.0f, 15.7f, 10});
+        // Sweeping pectoral fins.
+        parts.add(new float[] {-13, -7, 10.0f, 12.2f, 9});
+        parts.add(new float[] {13, -7, 10.0f, 12.2f, 9});
+        parts.add(new float[] {-21, -4, 9.0f, 11.5f, 7});
+        parts.add(new float[] {21, -4, 9.0f, 11.5f, 7});
+        // Central Star-Sanctuary (pivot z=-1): walkable golden terrace (y 23.7), 8 perimeter pillars, stepped roof.
+        WorldBossBodies.tileRect(parts, -6.2f, 6.2f, -7.2f, 5.2f, 20.7f, 22.5f);
+        WorldBossBodies.tileRect(parts, -5.8f, 5.8f, -6.8f, 4.8f, 22.3f, 23.7f);
+        float[][] cols = {
+            {-4.6f, -5.6f, 33.6f},
+            {0, -5.6f, 33.6f},
+            {4.6f, -5.6f, 33.6f},
+            {-4.6f, -1.0f, 33.6f},
+            {4.6f, -1.0f, 33.6f},
+            {-4.6f, 3.6f, 28.7f},
+            {0, 3.6f, 33.6f},
+            {4.6f, 3.6f, 33.6f}
+        };
+        for (float[] c : cols) parts.add(new float[] {c[0], c[1], 23.5f, c[2], 1.4f});
+        WorldBossBodies.tileRect(parts, -6.2f, 6.2f, -7.2f, 5.2f, 34.5f, 36.6f);
+        WorldBossBodies.tileRect(parts, -4.8f, 4.8f, -5.8f, 3.8f, 36.6f, 38.2f);
+        WorldBossBodies.tileRect(parts, -3.2f, 3.2f, -4.2f, 2.2f, 38.2f, 39.6f);
+        parts.add(new float[] {0, -1, 39.6f, 48.8f, 3.2f});
+        // Fore and aft pavilions (walkable bases and solid roofs).
+        WorldBossBodies.tileRect(parts, -3.4f, 3.4f, -16.4f, -11.6f, 19.6f, 21.0f);
+        WorldBossBodies.tileRect(parts, -4.0f, 4.0f, -15.2f, -12.8f, 27.9f, 29.7f);
+        WorldBossBodies.tileRect(parts, -3.2f, 3.2f, 7.0f, 13.0f, 19.6f, 21.0f);
+        WorldBossBodies.tileRect(parts, -3.4f, 3.4f, 6.8f, 13.2f, 26.1f, 27.6f);
+        WorldBossBodies.tileRect(parts, -2.2f, 2.2f, 8.0f, 12.0f, 27.6f, 28.9f);
+        return parts.toArray(float[][]::new);
+    }
 
     /** Its body's boxes for a pose: feet at (x, y, z), turned {@code yaw} degrees. */
     static List<AABB> layout(double x, double y, double z, float yaw) {

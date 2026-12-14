@@ -115,37 +115,66 @@ public final class ElderWorldTree extends Monster implements WorldBossBodies.Bod
     // ---------------------------------------------------------------- solid 128-block body (WorldBossBodies)
 
     /**
-     * Solid boxes {x, z, bottom, top, width} matching ElderWorldTreeModel: six massive outer root-legs (leaving a
-     * vaulted 14-block arch underneath its centre), main trunk, lower and mid canopy bridges (y 34 and y 63), sweeping
-     * bough platforms (y 86), and the towering layered canopy crown (up to y 124).
+     * Exact-surface tiled collision boxes {x, z, bottom, top, width} matching ElderWorldTreeModel: six climbable
+     * root-legs (leaving a vaulted 14-block arch underneath its centre), main trunk & buttresses, full wrap-around
+     * wooden bridges (y 34.0 / 35.0 / 36.0), high overlook bridges (y 63.0), bough-arms, and all canopy tiers (y 102,
+     * 116, 126, 130).
      */
     private static final float[][] BODY = body();
 
     private static float[][] body() {
         var parts = new java.util.ArrayList<float[]>();
-        // Six colossal root-legs radiating out so its center arch (y 0..14) stays open to walk beneath.
+        // Six colossal root-legs radiating out in climbable steps (center arch y 0..14 stays open to walk beneath).
         for (int i = 0; i < 6; i++) {
             double a = i * Math.PI / 3.0 + Math.PI / 6.0;
             float rx = (float) Math.cos(a), rz = (float) Math.sin(a);
-            parts.add(new float[] {rx * 20, rz * 20, 10, 24, 6});
-            parts.add(new float[] {rx * 28, rz * 28, 0, 14, 6});
+            parts.add(new float[] {rx * 17, rz * 17, 14, 22.5f, 7});
+            parts.add(new float[] {rx * 24, rz * 24, 6, 20, 7});
+            parts.add(new float[] {rx * 30, rz * 30, 0, 8, 7.5f});
+            parts.add(new float[] {rx * 34, rz * 34, 0, 4, 5.5f});
         }
-        // Main ancient trunk (above the 14-block vaulted root arch).
-        parts.add(new float[] {0, 0, 14, 80, 22});
-        // Ruined wooden & stone canopy bridges circling the trunk (walkable platforms!).
-        parts.add(new float[] {0, -17, 30, 34, 14});
-        parts.add(new float[] {17, 0, 32, 36, 12});
-        parts.add(new float[] {-17, 0, 32, 36, 12});
-        // High central overlook bridge (distinct 15.5-block deck at y 63 for riders and tests).
-        parts.add(new float[] {0, -18, 59, 63, 15.5f});
-        parts.add(new float[] {0, 18, 59, 63, 14});
-        // Colossal spreading boughs and upper canopy tiers (up to y 124!).
-        parts.add(new float[] {-32, -4, 78, 88, 22});
-        parts.add(new float[] {32, -4, 78, 88, 22});
-        parts.add(new float[] {0, -28, 80, 90, 24});
-        parts.add(new float[] {0, 28, 80, 90, 24});
-        parts.add(new float[] {0, 0, 82, 106, 44});
-        parts.add(new float[] {0, 0, 106, 124, 26});
+        // Main ancient trunk (above the 14-block vaulted root arch) and four heavy corner buttresses.
+        parts.add(new float[] {0, 0, 14, 46, 24});
+        parts.add(new float[] {0, 0, 44, 72, 21});
+        parts.add(new float[] {0, 0, 70, 84, 24});
+        for (int sx : new int[] {-1, 1})
+            for (int sz : new int[] {-1, 1}) parts.add(new float[] {sx * 10, sz * 10, 16, 58, 7});
+        // Full edge-to-edge lower wooden bridge ring (br_f/br_b top 34.0, br_l/br_r top 36.0, corners top 35.0).
+        WorldBossBodies.tileRect(parts, -10, 10, -22, -12, 31.8f, 34.0f);
+        WorldBossBodies.tileRect(parts, -10, 10, 12, 22, 31.8f, 34.0f);
+        WorldBossBodies.tileRect(parts, -22, -12, -10, 10, 33.8f, 36.0f);
+        WorldBossBodies.tileRect(parts, 12, 22, -10, 10, 33.8f, 36.0f);
+        for (int sx : new int[] {-1, 1})
+            for (int sz : new int[] {-1, 1})
+                WorldBossBodies.tileRect(
+                        parts,
+                        sx < 0 ? -20 : 12,
+                        sx < 0 ? -12 : 20,
+                        sz < 0 ? -20 : 12,
+                        sz < 0 ? -12 : 20,
+                        32.8f,
+                        35.0f);
+        // High overlook wooden bridge decks (hi_f 24x12, hi_b 20x12, exact top y 63.0).
+        WorldBossBodies.tileRect(parts, -12, 12, -24, -12, 60.4f, 63.0f);
+        WorldBossBodies.tileRect(parts, -10, 10, 12, 24, 60.4f, 63.0f);
+        // Titanic sweeping mossy bough-arms (stepped solid ledges along both outstretched arms).
+        for (int side : new int[] {-1, 1}) {
+            parts.add(new float[] {side * 19, -2, 57, 64.5f, 10});
+            parts.add(new float[] {side * 30, -2, 54, 61.5f, 10});
+            parts.add(new float[] {side * 42, -2, 50, 57.5f, 11});
+        }
+        // Great canopy primary branches & exact-height layered emerald foliage crowns (y 102, 112, 116, 126, 130).
+        WorldBossBodies.tileRect(parts, -42, 42, -5, 5, 79, 88);
+        WorldBossBodies.tileRect(parts, -5, 5, -42, 42, 79, 88);
+        WorldBossBodies.tileRect(parts, -54, -18, -26, 26, 82, 102);
+        WorldBossBodies.tileRect(parts, 18, 54, -26, 26, 82, 102);
+        WorldBossBodies.tileRect(parts, -28, 28, -52, -18, 82, 102);
+        WorldBossBodies.tileRect(parts, -28, 28, 18, 52, 82, 102);
+        WorldBossBodies.tileRect(parts, -40, -16, -16, 16, 96, 112);
+        WorldBossBodies.tileRect(parts, 16, 40, -16, 16, 96, 112);
+        WorldBossBodies.tileRect(parts, -34, 34, -34, 34, 94, 116);
+        WorldBossBodies.tileRect(parts, -22, 22, -22, 22, 112, 126);
+        WorldBossBodies.tileRect(parts, -12, 12, -12, 12, 122, 130);
         return parts.toArray(float[][]::new);
     }
 

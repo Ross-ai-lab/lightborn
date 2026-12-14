@@ -52,14 +52,26 @@ public final class EclipseLeviathanSkyView {
         float ux = (float) (dx / dist), uz = (float) (dz / dist);
         // Horizontal camera-right basis vector perpendicular to the line of sight.
         float rx = -uz, rz = ux;
-        // True world-scale factor: at 16 chunks (~190 blocks) the Black Sun is ~95 blocks wide and the coiling serpent
-        // spans ~360-420 blocks; on tighter render distances it scales smoothly so it never clips into fog.
-        float scale = (float) Math.max(0.28, shown / 170.0);
-        float sunX = ux * (float) shown;
-        float sunZ = uz * (float) shown;
-        float nexusY = (float) (lev.getY() - camY);
-        float sunY = nexusY + 145f * scale;
-        float sunR = 46f * scale;
+        // Monumental Cosmic scale: never shrinks small up close, so even standing beside the 128-block Elder
+        // World-Tree the shattered Black Sun hovers ~138 blocks high (~108 blocks wide) with a ~300-440 block serpent
+        // coiling above it. If its 3D distance exceeds the fog sphere (e.g. low render distance), project position and
+        // size uniformly along the camera ray so its apparent sky size stays identical and fog never hides it.
+        double trueScale = Math.max(1.0, Math.min(dist, reach) / 135.0);
+        double nexusY = lev.getY() - camY;
+        double trueSunX = dx, trueSunZ = dz;
+        double trueSunY = nexusY + 138.0 * trueScale;
+        double trueSunR = 54.0 * trueScale;
+        double d3 = Math.max(1.0, Math.sqrt(trueSunX * trueSunX + trueSunY * trueSunY + trueSunZ * trueSunZ));
+        double maxSky = Math.max(40.0, reach * .92);
+        double proj = d3 > maxSky ? maxSky / d3 : 1.0;
+        float sunX = (float) (trueSunX * proj);
+        float sunY = (float) (trueSunY * proj);
+        float sunZ = (float) (trueSunZ * proj);
+        float sunR = (float) (trueSunR * proj);
+        float scale = (float) (trueScale * proj);
+        float tetherBotX = (float) (dx * proj);
+        float tetherBotY = (float) ((nexusY + 52.0) * proj);
+        float tetherBotZ = (float) (dz * proj);
         float damage = Mth.clamp(1f - lev.getHealth() / Math.max(1f, lev.getMaxHealth()), 0f, 1f);
         float scroll = (time * .09f) % 1f;
         PoseStack pose = ctx.poseStack();
@@ -77,7 +89,7 @@ public final class EclipseLeviathanSkyView {
             solarRays(p, out, sunX, sunY, sunZ, rx, rz, ux, uz, sunR, time, damage);
             if (damage > .05f) cracks(p, out, sunX, sunY, sunZ, rx, rz, ux, uz, sunR, damage);
             serpentCoils(p, out, sunX, sunY, sunZ, rx, rz, ux, uz, sunR, scale, time, damage, true);
-            tether(p, out, sunX, sunY - sunR * .85f, sunZ, (float) dx, nexusY + 26f, (float) dz, rx, rz, 7f * scale);
+            tether(p, out, sunX, sunY - sunR * .85f, sunZ, tetherBotX, tetherBotY, tetherBotZ, rx, rz, 9f * scale);
         });
     }
 
@@ -255,7 +267,7 @@ public final class EclipseLeviathanSkyView {
             pz[i] = cz + rz * lateral + uz * depth;
             // Thickest through the chest/neck, tapering to the tail, flaring at the horned head.
             float bodyProfile = f < .85f ? Mth.sin(f / .85f * (float) Math.PI * .78f + .18f) : 1.15f;
-            rad[i] = (14f * scale) * bodyProfile;
+            rad[i] = (17f * scale) * bodyProfile;
         }
         for (int i = 0; i < segs; i++) {
             float half0 = glowPass ? rad[i] * .45f : rad[i];
