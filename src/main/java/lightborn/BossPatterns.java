@@ -271,8 +271,8 @@ public final class BossPatterns {
 
     /** Index of a boss's first new move: Zomboid had two moves, the rest three. */
     static int firstNew(BossKind kind) {
-        // The Castle Crab was built with five of its own (CastleCrabMoves).
-        if (kind == BossKind.CASTLE_CRAB) return BossAbilities.MOVES;
+        // World bosses are built with five moves of their own (CastleCrabMoves, StarWhaleMoves).
+        if (kind.world()) return BossAbilities.MOVES;
         return kind == BossKind.GORATH ? 2 : 3;
     }
 

@@ -5,7 +5,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -49,6 +49,8 @@ public final class CastleCrab extends Monster implements WorldBossBodies.Body {
     static final float TURN = .8f;
     /** Its walking speed in blocks a tick, half what it first had (owner, 2026-12-13). */
     static final double SPEED = .085;
+    /** Damage scale (owner, 2026-12-14: "decrease damage of crab by 40%"). */
+    static final float DAMAGE = .6f;
     /** Ticks a player who has angered it may stand on its back before it bucks them off, and its rest between. */
     static final int RIDDEN_TICKS = 40, SHAKE_REST = 160;
     /** The radius and height of the space its body sweeps, crushing what is built or grown there, and a pass's cap. */
@@ -104,7 +106,7 @@ public final class CastleCrab extends Monster implements WorldBossBodies.Body {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, Balance.WORLD_BOSS_HEALTH)
                 .add(Attributes.MOVEMENT_SPEED, SPEED)
-                .add(Attributes.ATTACK_DAMAGE, 14)
+                .add(Attributes.ATTACK_DAMAGE, 14 * DAMAGE)
                 .add(Attributes.FOLLOW_RANGE, 96)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Attributes.ARMOR, 10);
@@ -485,10 +487,10 @@ public final class CastleCrab extends Monster implements WorldBossBodies.Body {
     // ---------------------------------------------------------------- leaving
 
     private void returnToSea(ServerLevel level) {
-        for (ServerPlayer p : level.players())
-            if (p.distanceTo(this) < 256)
-                p.sendSystemMessage(Component.literal("The Castle Crab turns away and wades back into the sea.")
-                        .withStyle(net.minecraft.ChatFormatting.GOLD));
+        // World bosses never speak (owner, 2026-12-14): announce its departure with a big splash only.
+        level.sendParticles(ParticleTypes.SPLASH, getX(), getY() + 3, getZ(), 220, 14, 4, 14, .4);
+        level.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 5, getZ(), 80, 12, 3, 12, .15);
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.HOSTILE, 5f, .45f);
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 4f, .5f);
         Bosses.untrack(this);
         discard();

@@ -27,6 +27,8 @@ import lightborn.SpawnHut;
 import lightborn.Spell;
 import lightborn.SpellUpgrades;
 import lightborn.Spells;
+import lightborn.StarWhale;
+import lightborn.StarWhaleMoves;
 import lightborn.client.CollectionScreen;
 import lightborn.client.DragonDialogueScreen;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -179,6 +181,7 @@ public class VisualTest implements FabricClientGameTest {
             "serpent",
             "boss_moves",
             "castle_crab",
+            "star_whale",
             "boss_eggs",
             "boss",
             "encounter",
@@ -2738,6 +2741,90 @@ public class VisualTest implements FabricClientGameTest {
                                     CastleCrab.class,
                                     p.getBoundingBox().inflate(160),
                                     c -> c.entityTags().contains("lightborn_visual_crab"))
+                            .forEach(net.minecraft.world.entity.Entity::discard);
+                });
+            }
+
+            // The second world boss (2026-12-14): the Star Whale whole in daylight and at night (glowing star-veins,
+            // golden lanterns and sanctuary beacon), mid Tail Crash, and standing on its back deck. -Shots star_whale.
+            if (scene("star_whale")) {
+                fresh(ctx, sp, 6000, false);
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.getAbilities().invulnerable = true;
+                    p.onUpdateAbilities();
+                    var whale = Bosses.spawnNamed(p.level(), o.offset(0, 0, 68), "star_whale");
+                    if (whale == null) return;
+                    whale.addTag("lightborn_visual_whale");
+                    whale.setYRot(130f);
+                    whale.setYHeadRot(130f);
+                    whale.yBodyRot = 130f;
+                    look(server, o, -42, 18, 42, 0, 18, 68);
+                });
+                ctx.waitTicks(30);
+                ctx.takeScreenshot("lightborn_whale_whole");
+                sp.getServer().runCommand("time set 18000");
+                sp.getServer().runOnServer(server -> {
+                    var o = BlockPos.containing(field);
+                    look(server, o, 36, 18, 30, 0, 18, 68);
+                });
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("lightborn_whale_night");
+                sp.getServer().runCommand("time set 6000");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.teleportTo(p.level(), o.getX() + .5, o.getY(), o.getZ() + 24.5, Set.of(), 0f, 0f, false);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    StarWhale.class,
+                                    p.getBoundingBox().inflate(140),
+                                    w -> w.entityTags().contains("lightborn_visual_whale"))
+                            .forEach(w -> {
+                                w.setYRot(180f);
+                                w.setYHeadRot(180f);
+                                w.yBodyRot = 180f;
+                                StarWhaleMoves.castFor(0, p.level(), w, p);
+                            });
+                    look(server, o, -44, 28, 30, 0, 8, 48);
+                });
+                ctx.waitTicks(26);
+                ctx.takeScreenshot("lightborn_whale_tail_crash");
+                ctx.waitTicks(10);
+                ctx.takeScreenshot("lightborn_whale_tail_lands");
+                ctx.waitTicks(30);
+                // Solid body check in client view: stand on its back deck looking toward the ruined sky-shrine.
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    StarWhale.class,
+                                    p.getBoundingBox().inflate(160),
+                                    w -> w.entityTags().contains("lightborn_visual_whale"))
+                            .forEach(w -> {
+                                w.setTarget(null);
+                                double turn = Math.toRadians(w.getYRot());
+                                p.teleportTo(
+                                        p.level(),
+                                        w.getX() + 3.5 * Math.cos(turn) - (-11) * Math.sin(turn),
+                                        w.getY() + 21.4,
+                                        w.getZ() + 3.5 * Math.sin(turn) + (-11) * Math.cos(turn),
+                                        Set.of(),
+                                        w.getYRot() + 195f,
+                                        -12f,
+                                        false);
+                            });
+                });
+                ctx.waitTicks(30);
+                ctx.takeScreenshot("lightborn_whale_on_back");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    StarWhale.class,
+                                    p.getBoundingBox().inflate(160),
+                                    w -> w.entityTags().contains("lightborn_visual_whale"))
                             .forEach(net.minecraft.world.entity.Entity::discard);
                 });
             }

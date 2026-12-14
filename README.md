@@ -2388,8 +2388,8 @@ photographs one falling and one landed.
 
 ## 10. Bosses
 
-Lightborn has **twenty-two bosses**. Nineteen roam the Overworld, and two of those also headline Cleanses. One more,
-the Castle Crab, is a [world boss](#world-bosses) that comes ashore as a rare event. The Last Scribe and
+Lightborn has **twenty-three bosses**. Nineteen roam the Overworld, and two of those also headline Cleanses. Two more,
+the Castle Crab and the Star Whale, are [world bosses](#world-bosses) that arrive as rare events. The Last Scribe and
 Bound Dragon appear in [the Dragon's tale](#orvane-the-last-scribe). Overworld bosses enrage at half health, move faster,
 and shorten the interval between abilities.
 
@@ -2472,7 +2472,7 @@ Lightkeeper hammers both stone arms down together, and the Terracotta Titan thro
 Serpent strikes with its neck instead (its renderer's `lean()` is 0, since tilting the whole body would lift its tail).
 A new boss with arms or a weapon gets the same: read `state.strike` in its model's `setupAnim`.
 
-All twenty-one have a spawn egg in the Lightborn Creative tab. The two story eggs run the Last Scribe and Bound Dragon
+All twenty-three have a spawn egg in the Lightborn Creative tab. The two story eggs run the Last Scribe and Bound Dragon
 fights on open ground without changing journal progress or the Dragon's ending.
 
 | Boss | Body | Moves | Trophy |
@@ -2554,8 +2554,8 @@ Their mounts are built by `tools/make_heads.py`. Fallen Orrery and Walking Mauso
 ### World bosses
 
 A world boss is five to ten times a boss's size and comes to the player as a rare event (owner, 2026-12-13: "5 times
-or like maybe even 10 times bigger than a current boss"). The Castle Crab is the first. **Every world boss must pass
-these rules** (owner, 2026-12-13), and `SelfTestWorldBoss` checks each one:
+or like maybe even 10 times bigger than a current boss"). The Castle Crab and the Star Whale are the two world bosses.
+**Every world boss must pass these rules** (owner, 2026-12-13, 2026-12-14), and `SelfTestWorldBoss` checks each one:
 
 - **It walks itself and never gets stuck.** Vanilla pathfinding finds no gap wide enough for a body this size and
   freezes it, so a world boss has no physics or gravity, an empty `travel`, and moves itself each tick, its height
@@ -2584,18 +2584,23 @@ these rules** (owner, 2026-12-13), and `SelfTestWorldBoss` checks each one:
 - **It drops three Mythics and its own reward, nothing else** (owner: "always drops 1 mythic staff and 1 mythic spell
   and 1 mythic gear - nothing else", then "also head and [XP] and also 64 sparks"). `WorldBosses.reward`: a Mythic
   staff, a Mythic weapon or armour piece (the material from the slayer's mined ore, as boss drops are), a Mythic tome
-  (a tier 5 spell the slayer lacks if any is left, `TomeItem.mythic`), each under a Mythic beam with the chat line; 64
+  (a tier 5 spell the slayer lacks if any is left, `TomeItem.mythic`), each under a Mythic beam; 64
   Sparks (`Balance.WORLD_BOSS_SPARKS`); its mounted head on the slayer's first kill of it; its XP orbs. No shard,
   legendary trophy, boss loot roll or tome roll (`Lightborn.onDeath` returns after the reward).
+- **It never speaks** (owner, 2026-12-14: "ban text from world bosses"). No chat, hotbar or title text ever comes from a
+  world boss or its event — not on arrival, leaving, siege, buck-off, retreat or loot drops. Every warning and cue is
+  sound and particles only (the boss health bar keeps its name, since that is the game's screen, and loot beams mark
+  the Mythic drops).
 - **Its head and egg shine** (owner: they "should glow and have visual animations" like the staffs and the
   Spellstone). Both items glint (`BossHeads.glint`), and both textures shimmer: `tools/world_boss_glow.py` turns the
   sprite into a 32-frame strip, 2 ticks a frame, interpolated, where a gold-white band sweeps across it corner to
   corner and rests while its brightest pixels breathe. `make_heads.py` and `make_textures.py` apply it to the bosses in
   their `WORLD` and `WORLD_EGGS` sets. A mounted head also gives light 12, draws its face full-bright in the dark (the
   head element's `light_emission` 15) and sheds end-rod motes and glow sparks (`Head.animateTick`).
-- **It comes as an event, not a hunt or a roamer.** `WorldBosses` brings it ashore (below); the Dragon never names it
-  for a hunt (`DragonFavours.tonight` leaves world bosses out), a Cleanse never sends it, and it has no roaming lands.
-  Like every boss it has a spawn egg, a mounted head, a Book of Souls page and a boss bar (seen from 128 blocks,
+- **It comes as an event, not a hunt or a roamer.** `WorldBosses` brings one of the world bosses near an eligible player
+  every 4 to 7 days (never while another world boss is already out); the Dragon never names it for a hunt
+  (`DragonFavours.tonight` leaves world bosses out), a Cleanse never sends it, and it has no roaming lands. Like every
+  boss it has a spawn egg, a mounted head, a Book of Souls page and a boss bar (seen from 128 blocks,
   `Balance.WORLD_BOSS_BAR_RANGE`).
 
 #### The Castle Crab
@@ -2619,30 +2624,31 @@ stands about 56 blocks to the tip of its flag.
   the gatehouse (32), four towers (35), the keep (37) and its spire (45, then 50), each claw's hand, and each leg's
   shin and foot. A player can stand on the shell, the wall walk, the towers, the keep roof or the spire.
 - **Moves** (`CastleCrabMoves`): one every 6 seconds (4 enraged) while its quarry is within 56 blocks
-  (`Balance.WORLD_BOSS_MOVE_RANGE`), each drawn on the ground first. It picks by where you stand: on its back, the
+  (`Balance.WORLD_BOSS_MOVE_RANGE`), each drawn on the ground first. Its damage was cut 40% across all moves and its
+  base attack (`CastleCrab.DAMAGE = .6f`; owner, 2026-12-14). It picks by where you stand: on its back, the
   Shake-off; within 12 blocks, the Belly Slam; ahead of it (within 50 degrees), the Claw Slam and the Brine Torrent;
   to its side, the Sidelong Rush; behind it, the Tremor and the Cannon Volley. Its claw and brine strike along its
   facing, leaning at most 25 degrees toward you (`aim`).
 
 | Move | What you see first | Hit |
 |---|---|---|
-| Claw Slam | A lane 7 wide and 30 long ahead of it; the great claw comes down along it at tick 34 and smashes what is built there | 14, throws you up |
-| Cannon Volley | Six circles round you; blackstone cannonballs arc from the castle and burst, breaking blocks 2 round | 10 each |
-| Tremor | Three shock rings roll out along the ground from 12 to 36 blocks | 9 |
-| Brine Torrent | A cone 32 long and 22 degrees each side, ahead of it; it sprays for 2 seconds | 3 every half second, slows, pushes |
-| Sidelong Rush | A lane as wide as its body to the side you are on; it scuttles 26 blocks down it over 2.6 seconds, crushing all the way | 16 |
-| Belly Slam | A ring of 13 under its body; it drops after 30 ticks | 16 |
-| Siege | A red ring and a shaft of red light over you, when you hide 2 seconds; then it breaks a shaft down to you, natural ground included, keeping your floor | 10 |
-| Shake-off | Stone dust sifts from the castle and a red ring runs round its shell for 1.5 seconds, with a warning over your hotbar; then it bucks | 8, throws you off |
+| Claw Slam | A lane 7 wide and 30 long ahead of it; the great claw comes down along it at tick 34 and smashes what is built there | 8.4, throws you up |
+| Cannon Volley | Six circles round you; blackstone cannonballs arc from the castle and burst, breaking blocks 2 round | 6 each |
+| Tremor | Three shock rings roll out along the ground from 12 to 36 blocks | 5.4 |
+| Brine Torrent | A cone 32 long and 22 degrees each side, ahead of it; it sprays for 2 seconds | 1.8 every half second, slows, pushes |
+| Sidelong Rush | A lane as wide as its body to the side you are on; it scuttles 26 blocks down it over 2.6 seconds, crushing all the way | 9.6 |
+| Belly Slam | A ring of 13 under its body; it drops after 30 ticks | 9.6 |
+| Siege | A red ring and a shaft of red light over you, when you hide 2 seconds; then it breaks a shaft down to you, natural ground included, keeping your floor | 6 |
+| Shake-off | Stone dust sifts from the castle and a red ring runs round its shell for 1.5 seconds; then it bucks | 4.8, throws you off |
 
 - **How it arrives** (`WorldBosses`, checked every 10 seconds, never on Peaceful). The first check sets the next
   arrival 4 to 7 days ahead. When it is due, it picks a random player who has beaten 3 kinds of boss, is on the ground
-  and is not in a ward fight. It lands 110 to 176 blocks from them (the view distance less 24, within that range),
-  preferring a beach. A spot is rejected if the water is deeper than 6, a Light Ward is within 96 or any player is
-  within 100. Gold chat says "The ground trembles. The Castle Crab has come ashore N blocks to the <direction>" and a
-  raid horn sounds from that way. With no spot found it retries a minute later; while one is already out, a day later.
-- **How it leaves.** Once it has been out two days, 5 minutes with no quarry sends it back into the sea (despawned,
-  with a chat line). It never despawns any other way.
+  and is not in a ward fight, and picks one of the world bosses at random. It lands 110 to 176 blocks from them (the
+  view distance less 24, within that range), the crab preferring a beach. A spot is rejected if the water is deeper than
+  6, a Light Ward is within 96 or any player is within 100. A deep raid horn and roar sound from its direction (no chat
+  text). With no spot found it retries a minute later; while one is already out, a day later.
+- **How it leaves.** Once it has been out two days, 5 minutes with no quarry sends it back into the sea with a big
+  splash and burst of spray (no chat text). It never despawns any other way.
 - **Model.** `CastleCrabModel` is built in blocks times `K` (4 model pixels a block) and `CastleCrabRenderer` scales it
   by 4, so the 2048 by 768 atlas from `tools/make_castle_crab_art.py` paints four texels a block: two-block castle
   bricks, slates, coral shell, barnacles, kelp. The glow layer holds the castle windows and the eyes, so at night it is
@@ -2659,6 +2665,49 @@ stands about 56 blocks to the tip of its flag.
 - **Trade-offs.** Its body boxes are squares that move with it but do not turn, so its outline is blocky at a slant;
   they follow its body, not each leg's stride or the claw's swing. Its legs and claws block you but cannot be struck:
   only its hitbox takes hits, 34 by 40 round its middle. Its atlas is 2.2 MB of the mod's download.
+
+#### The Star Whale
+
+The second world boss (owner, 2026-12-14): a 55-block sky whale carved of dark starlit stone carrying ruined moonstone
+sky-shrines and glowing golden lanterns along its back. `StarWhale` (a plain `Monster`, implementing
+`WorldBossBodies.Body`), `BossKind.STAR_WHALE` (`world()` is true). It has 300 base health
+(`Balance.WORLD_BOSS_HEALTH`, times the boss rank's 14), armour 10, base attack 8.4 (in line with the Castle Crab after
+its 40% reduction), a 34 by 38 block hitbox, and spans 56 blocks from snout to tail flukes and 48 blocks across its
+pectoral fins, rising 47 blocks to its central star-spire.
+
+- **Pace.** It glides at .09 blocks a tick (`StarWhale.SPEED`) and turns .75 degrees a tick (`TURN`), hovering 7 blocks
+  above the natural ground so players can walk freely under its belly while its hull sweeps trees and buildings in its
+  path (16-block disc up to 24 high, skipping natural ground and obeying `mobGriefing`). With no quarry it glides in
+  long arcs within 64 blocks of where it descended.
+- **Its body** (`StarWhale.BODY`, in model blocks): tapered whale hull from 7 to 21 up, sweeping pectoral fins at 8 to
+  12.5 up, forked tail flukes at 11.5 to 15 up, fore and aft lantern pavilions (28 and 27 up), and the central
+  sky-shrine sanctuary (35 up) and star-spire (45 up). Players can pillar, fly or pearl onto its back, fins or shrines.
+- **Moves** (`StarWhaleMoves`): one every 6 seconds (4 enraged) within 56 blocks, chosen by where its quarry stands
+  round its slow-turning body, all warnings sound and particles only.
+
+| Move | What you see first | Hit |
+|---|---|---|
+| Tail Crash | A golden-cyan lane 8 wide and 32 long ahead of it; its tail slams the whole lane at tick 34 while four star-orbs rain from its shrines onto the flanks | 8.4 lane (throws up), 5.5 orbs |
+| Starfall Rain | Six gold-violet circles round you; glowing sea-lantern orbs arc from its back shrines and burst, breaking blocks 2 round | 6 each |
+| Astral Song | Three luminous star-rings roll outward along the ground from 12 to 36 blocks; jump each ring | 5.4 |
+| Starlight Breath | A cyan-gold cone 32 long and 22 degrees each side ahead of it; it breathes stardust for 2 seconds | 1.8 every half second, slows, glows |
+| Fin Sweep | A wide violet lane along the flank you stand on; it banks sideways 24 blocks, crushing all the way | 9.6 |
+| Gravity Drop | Concentric astral rings under its hovering belly; it slams down after 30 ticks | 9.6 |
+| Starlance | A bright shaft of starlight drops onto your hiding spot for 2 seconds with a deep call; then it shatters a shaft down to you, natural ground included, keeping your floor | 6 |
+| Shrine Pulse | Golden-red rings pulse round the shrines and stardust erupts from the beacon for 1.5 seconds; then it detonates | 4.8, throws you off |
+
+- **How it arrives and leaves.** Shares the `WorldBosses` event schedule with the Castle Crab (never arriving together),
+  preferring mountains and hills and tolerating up to 12 blocks of water. Arrival plays a deep resonant call and bell
+  from its direction (no chat text). After two days out and 5 minutes idle, it dissolves back into the sky in a shower
+  of starlight and beacon chimes (no chat text).
+- **Model.** `StarWhaleModel` is built at `K = 4` and scaled 4× by `StarWhaleRenderer`; its 2048 by 768 atlas from
+  `tools/make_star_whale_art.py` paints starlit indigo stone, grooved silver belly, moonstone shrines, celestial-blue
+  tiled roofs and burnished gold trim, while its glow layer holds its constellation star-veins, golden lanterns,
+  sanctuary beacon crystal and eyes full-bright. Articulated pectoral fins and a three-segment tail undulate smoothly
+  as it glides and rear for its strike.
+- **Tests.** `SelfTestWorldBoss` runs the full world boss rule suite on both the Castle Crab (plus its 40% damage
+  reduction check) and the Star Whale. The VisualTest scene `star_whale` photographs it whole by day and night, mid
+  Tail Crash, and standing on its back deck.
 
 ## 11. The Light Dragon
 

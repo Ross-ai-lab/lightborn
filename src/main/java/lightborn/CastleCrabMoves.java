@@ -1,7 +1,6 @@
 package lightborn;
 
 import static lightborn.BossAbilities.area;
-import static lightborn.BossAbilities.hit;
 import static lightborn.BossAbilities.later;
 
 import java.util.HashSet;
@@ -99,6 +98,10 @@ public final class CastleCrabMoves {
     }
 
     // ---------------------------------------------------------------- helpers
+
+    static boolean strike(ServerLevel level, CastleCrab crab, ServerPlayer player, float amount) {
+        return BossAbilities.hit(level, crab, player, amount * CastleCrab.DAMAGE);
+    }
 
     private static Vec3 flat(Vec3 v) {
         return v.multiply(1, 0, 1);
@@ -200,7 +203,7 @@ public final class CastleCrabMoves {
                 Vec3 rel = flat(p.position().subtract(start));
                 double s = rel.dot(along), side = Math.abs(rel.dot(new Vec3(-along.z, 0, along.x)));
                 if (s < -1 || s > length + 1 || side > half + .6) return;
-                if (hit(level, crab, p, 14)) push(p, along, .4, .9);
+                if (strike(level, crab, p, 14)) push(p, along, .4, .9);
             });
         });
     }
@@ -253,7 +256,7 @@ public final class CastleCrabMoves {
                 play(level, spot, SoundEvents.GENERIC_EXPLODE.value(), 3f, .8f);
                 smashBall(level, spot, 2.2, false);
                 area(level, spot, 3.3, p -> {
-                    if (struck.add(p.getUUID()) && hit(level, crab, p, 10))
+                    if (struck.add(p.getUUID()) && strike(level, crab, p, 10))
                         push(p, dir(p.position().subtract(spot)), .6, .5);
                 });
             });
@@ -286,7 +289,7 @@ public final class CastleCrabMoves {
                     area(level, c, r + 1, p -> {
                         double d = flat(p.position().subtract(c)).length();
                         if (d < r - 1 || !p.onGround() || !struck.add(p.getUUID())) return;
-                        if (hit(level, crab, p, 9)) push(p, dir(p.position().subtract(c)), .3, .6);
+                        if (strike(level, crab, p, 9)) push(p, dir(p.position().subtract(c)), .3, .6);
                     });
                 });
             }
@@ -335,7 +338,7 @@ public final class CastleCrabMoves {
                     if (rel.length() > length
                             || Math.abs(Math.atan2(rel.z, rel.x) - base) > spread
                                     && Math.abs(Math.atan2(rel.z, rel.x) - base) < Math.PI * 2 - spread) return;
-                    if (!hit(level, crab, p, 3)) return;
+                    if (!strike(level, crab, p, 3)) return;
                     p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 2), crab);
                     push(p, along, .45, .1);
                 });
@@ -372,7 +375,7 @@ public final class CastleCrabMoves {
                 if (tick % 4 == 0) play(level, c, SoundEvents.RAVAGER_STEP, 4f, .4f);
                 area(level, c, half + 1, p -> {
                     if (Math.abs(p.getY() - c.y) > 22 || !struck.add(p.getUUID())) return;
-                    if (hit(level, crab, p, 16)) push(p, side, 1.2, .7);
+                    if (strike(level, crab, p, 16)) push(p, side, 1.2, .7);
                 });
             });
         }
@@ -387,10 +390,6 @@ public final class CastleCrabMoves {
         crab.brace(40);
         Vec3 c = crab.position();
         play(level, c, SoundEvents.RAVAGER_ROAR, 5f, .3f);
-        for (ServerPlayer p : crab.riders(level))
-            p.sendOverlayMessage(net.minecraft.network.chat.Component.literal(
-                            "The Castle Crab shudders. It is about to buck you off!")
-                    .withStyle(net.minecraft.ChatFormatting.RED));
         for (int t = 0; t < 30; t += 2) {
             int tick = t;
             later(level, crab, t, () -> {
@@ -419,7 +418,7 @@ public final class CastleCrabMoves {
             play(level, at, SoundEvents.GENERIC_EXPLODE.value(), 5f, .4f);
             play(level, at, SoundEvents.ANVIL_LAND, 4f, .35f);
             for (ServerPlayer p : crab.riders(level))
-                if (hit(level, crab, p, 8)) push(p, dir(p.position().subtract(at)), 2.2, 1);
+                if (strike(level, crab, p, 8)) push(p, dir(p.position().subtract(at)), 2.2, 1);
         });
     }
 
@@ -445,7 +444,7 @@ public final class CastleCrabMoves {
             level.sendParticles(STONE, c.x, c.y + .5, c.z, 120, 8, .4, 8, .3);
             play(level, c, SoundEvents.GENERIC_EXPLODE.value(), 5f, .35f);
             area(level, c, r, p -> {
-                if (hit(level, crab, p, 16)) push(p, dir(p.position().subtract(c)), 1.1, .6);
+                if (strike(level, crab, p, 16)) push(p, dir(p.position().subtract(c)), 1.1, .6);
             });
         });
     }
@@ -461,11 +460,6 @@ public final class CastleCrabMoves {
         Vec3 c = quarry.position();
         BlockPos feet = quarry.blockPosition();
         play(level, crab.position(), SoundEvents.RAVAGER_ROAR, 5f, .35f);
-        for (var p : level.players())
-            if (p.distanceTo(quarry) < 24)
-                p.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                                "The Castle Crab knows where you are hiding. Its claw rises.")
-                        .withStyle(net.minecraft.ChatFormatting.RED));
         for (int t = 0; t < 40; t += 3)
             later(level, crab, t, () -> {
                 Bosses.ring(level, c.add(0, .1, 0), 3.5, WARN, 30);
@@ -489,7 +483,7 @@ public final class CastleCrabMoves {
             level.sendParticles(STONE, c.x, c.y + 2, c.z, 60, 2, 3, 2, .3);
             play(level, c, SoundEvents.GENERIC_EXPLODE.value(), 4f, .6f);
             play(level, c, SoundEvents.ANVIL_LAND, 3f, .5f);
-            area(level, c, 3.5, p -> hit(level, crab, p, 10));
+            area(level, c, 3.5, p -> strike(level, crab, p, 10));
         });
     }
 }

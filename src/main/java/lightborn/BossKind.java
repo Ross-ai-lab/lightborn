@@ -30,8 +30,9 @@ enum BossKind {
     SKYRAY("skyray", "The Skyray", () -> ModEntities.SKYRAY),
     TERRACOTTA_TITAN("terracotta_titan", "The Terracotta Titan", () -> ModEntities.TERRACOTTA_TITAN),
     CANOPY_SERPENT("canopy_serpent", "The Canopy Serpent", () -> ModEntities.CANOPY_SERPENT),
-    // The world boss: about 50 blocks tall, met only as a rare world event (WorldBosses) or from its egg.
+    // World bosses: about 50 blocks across, met only as rare world events (WorldBosses) or from their eggs.
     CASTLE_CRAB("castle_crab", "The Castle Crab", () -> ModEntities.CASTLE_CRAB),
+    STAR_WHALE("star_whale", "The Star Whale", () -> ModEntities.STAR_WHALE),
 
     // Decode old encounters so they can be retired without treating their mobs as another boss.
     VEXMORA("vexmora", "Bonecaller", null),
@@ -73,7 +74,7 @@ enum BossKind {
 
     /** A world boss: colossal, never part of roaming encounters or the Dragon's hunts, met as a rare world event. */
     boolean world() {
-        return this == CASTLE_CRAB;
+        return this == CASTLE_CRAB || this == STAR_WHALE;
     }
 
     static BossKind random(RandomSource random) {

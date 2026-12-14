@@ -292,6 +292,8 @@
   "entity.lightborn.canopy_serpent": "The Canopy Serpent",
   "entity.lightborn.castle_crab": "The Castle Crab",
   "item.lightborn.castle_crab_spawn_egg": "Castle Crab Spawn Egg",
+  "entity.lightborn.star_whale": "The Star Whale",
+  "item.lightborn.star_whale_spawn_egg": "Star Whale Spawn Egg",
   "item.lightborn.canopy_serpent_spawn_egg": "Canopy Serpent Spawn Egg",
   "block.lightborn.canopy_serpent_head": "Mounted Head of the Canopy Serpent",
   "entity.lightborn.terracotta_titan": "The Terracotta Titan",
@@ -337,5 +339,6 @@
   "item.lightborn.bloom_stag_spawn_egg": "Bloom Stag Spawn Egg",
   "entity.lightborn.shade_stalker": "Shade Stalker",
   "item.lightborn.shade_stalker_spawn_egg": "Shade Stalker Spawn Egg",
-  "block.lightborn.castle_crab_head": "Mounted Head of the Castle Crab"
+  "block.lightborn.castle_crab_head": "Mounted Head of the Castle Crab",
+  "block.lightborn.star_whale_head": "Mounted Head of the Star Whale"
 }

@@ -59,6 +59,7 @@ final class BossAbilities {
             case TERRACOTTA_TITAN -> TerracottaTitanMoves.cast(move, level, boss, target);
             case CANOPY_SERPENT -> CanopySerpentMoves.cast(move, level, boss, target);
             case CASTLE_CRAB -> CastleCrabMoves.cast(move, level, boss, target);
+            case STAR_WHALE -> StarWhaleMoves.cast(move, level, boss, target);
             default -> {} // Retired fights are discarded before they can act.
         }
     }

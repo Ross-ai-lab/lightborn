@@ -91,6 +91,7 @@ public final class ModEntities {
     public static EntityType<AncientBoss> TERRACOTTA_TITAN;
     public static EntityType<AncientBoss> CANOPY_SERPENT;
     public static EntityType<CastleCrab> CASTLE_CRAB;
+    public static EntityType<StarWhale> STAR_WHALE;
     public static EntityType<AncientBoss> WALKING_MAUSOLEUM;
     public static EntityType<WardAura> WARD_AURA;
     public static EntityType<RadiantPulse.Wave> RADIANT_WAVE;
@@ -172,6 +173,7 @@ public final class ModEntities {
         CANOPY_SERPENT = mob("canopy_serpent", AncientBoss::new, AncientBoss::attributes, 3.2f, 5.6f, 5f);
         CASTLE_CRAB =
                 colossus("castle_crab", CastleCrab::new, CastleCrab::attributes, CastleCrab.WIDTH, CastleCrab.HEIGHT);
+        STAR_WHALE = colossus("star_whale", StarWhale::new, StarWhale::attributes, StarWhale.WIDTH, StarWhale.HEIGHT);
         WALKING_MAUSOLEUM = mob("walking_mausoleum", AncientBoss::new, AncientBoss::attributes, 5.55f, 6.05f, 3.85f);
         DARKNESS_ZOMBIE = zombie("darkness_zombie", DarknessZombie::new, Zombie::createAttributes, 1f);
         VAMPIRE_ZOMBIE = zombie("vampire_zombie", VampireZombie::new, Zombie::createAttributes, 1f);

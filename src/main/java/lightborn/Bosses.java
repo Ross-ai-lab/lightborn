@@ -137,7 +137,8 @@ public final class Bosses {
             Cleanse.bossRetreated(boss);
             untrack(boss);
             boss.discard();
-            player.sendSystemMessage(Component.translatable("message.lightborn.boss_retreats", boss.getName()));
+            if (encounter == null || !encounter.kind.world())
+                player.sendSystemMessage(Component.translatable("message.lightborn.boss_retreats", boss.getName()));
             return;
         }
         var updated = new ArrayList<>(defeated);
@@ -237,7 +238,7 @@ public final class Bosses {
             case SKYRAY -> 34;
             case TERRACOTTA_TITAN -> 42;
             case CANOPY_SERPENT -> 36;
-            case CASTLE_CRAB -> Balance.WORLD_BOSS_HEALTH;
+            case CASTLE_CRAB, STAR_WHALE -> Balance.WORLD_BOSS_HEALTH;
             default -> 0;
         };
         if (health > 0) {
@@ -262,7 +263,8 @@ public final class Bosses {
                     SKYRAY,
                     TERRACOTTA_TITAN,
                     CANOPY_SERPENT,
-                    CASTLE_CRAB -> 0;
+                    CASTLE_CRAB,
+                    STAR_WHALE -> 0;
             case BRAMBLEBACK -> .55;
             default -> 1;
         };
