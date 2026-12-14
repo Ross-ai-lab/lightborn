@@ -2388,10 +2388,11 @@ photographs one falling and one landed.
 
 ## 10. Bosses
 
-Lightborn has **twenty-three bosses**. Nineteen roam the Overworld, and two of those also headline Cleanses. Two more,
-the Castle Crab and the Star Whale, are [world bosses](#world-bosses) that arrive as rare events. The Last Scribe and
-Bound Dragon appear in [the Dragon's tale](#orvane-the-last-scribe). Overworld bosses enrage at half health, move faster,
-and shorten the interval between abilities.
+Lightborn has **twenty-six bosses**. Nineteen roam the Overworld, and two of those also headline Cleanses. Three more —
+the Castle Crab, the Star Whale and the Temple Mammoth — are [world bosses](#world-bosses) that arrive as rare events,
+and two — the Elder World-Tree and the Eclipse Leviathan — are [Cosmic bosses](#cosmic-bosses), the tier above them. The
+Last Scribe and Bound Dragon appear in [the Dragon's tale](#orvane-the-last-scribe). Overworld bosses enrage at half
+health, move faster, and shorten the interval between abilities.
 
 **New boss standard** (owner, 2026-12-01). Build original geometry and a silhouette recognizable at combat distance.
 Give the boss substantial scale, a hitbox that follows its body, and movement that reflects its anatomy. Design its
@@ -2472,7 +2473,7 @@ Lightkeeper hammers both stone arms down together, and the Terracotta Titan thro
 Serpent strikes with its neck instead (its renderer's `lean()` is 0, since tilting the whole body would lift its tail).
 A new boss with arms or a weapon gets the same: read `state.strike` in its model's `setupAnim`.
 
-All twenty-three have a spawn egg in the Lightborn Creative tab. The two story eggs run the Last Scribe and Bound Dragon
+All twenty-six have a spawn egg in the Lightborn Creative tab. The two story eggs run the Last Scribe and Bound Dragon
 fights on open ground without changing journal progress or the Dragon's ending.
 
 | Boss | Body | Moves | Trophy |
@@ -2554,8 +2555,9 @@ Their mounts are built by `tools/make_heads.py`. Fallen Orrery and Walking Mauso
 ### World bosses
 
 A world boss is five to ten times a boss's size and comes to the player as a rare event (owner, 2026-12-13: "5 times
-or like maybe even 10 times bigger than a current boss"). The Castle Crab and the Star Whale are the two world bosses.
-**Every world boss must pass these rules** (owner, 2026-12-13, 2026-12-14), and `SelfTestWorldBoss` checks each one:
+or like maybe even 10 times bigger than a current boss"). The Castle Crab, the Star Whale and the Temple Mammoth are the
+three world bosses. **Every world boss (and Cosmic boss) must pass these rules** (owner, 2026-12-13, 2026-12-14), and
+`SelfTestWorldBoss` checks each one:
 
 - **It walks itself and never gets stuck.** Vanilla pathfinding finds no gap wide enough for a body this size and
   freezes it, so a world boss has no physics or gravity, an empty `travel`, and moves itself each tick, its height
@@ -2708,6 +2710,73 @@ pectoral fins, rising 47 blocks to its central star-spire.
 - **Tests.** `SelfTestWorldBoss` runs the full world boss rule suite on both the Castle Crab (plus its 40% damage
   reduction check) and the Star Whale. The VisualTest scene `star_whale` photographs it whole by day and night, mid
   Tail Crash, and standing on its back deck.
+
+#### The Temple Mammoth
+
+The third world boss (owner, 2026-12-14): a 50-block ancient stone-and-ivory mammoth carrying a ruined golden sandstone
+temple and four blazing corner braziers on its back, striding slowly out of deserts and savannas. `TempleMammoth`
+(`BossKind.TEMPLE_MAMMOTH`, `world()` true), 300 base health (`Balance.WORLD_BOSS_HEALTH` × 14), armour 10, base attack
+8.4 (in line with the post-nerf Castle Crab and Star Whale), 34 by 40 hitbox, rising 51 blocks to its sun-obelisk.
+
+- **Pace & body.** Strides at .085 blocks a tick (`SPEED`) and turns .75 degrees a tick (`TURN`). Four solid pillar legs
+  (0 to 14 up, open space underneath its belly), sculpted head and curved ivory tusks reaching 38 blocks ahead, broad
+  back (9 to 24 up) and climbable golden sandstone temple (24 to 37 up) with central sun-obelisk (37 to 50 up).
+- **Moves** (`TempleMammothMoves`, all long-range particles and sound only, no text): **Tusk Sweep** (120° golden arc
+  ahead, 8.4), **Sandstone Stampede** (28-block crushing forward charge, 9.6), **Brazier Barrage** (6 flaming magma
+  braziers from its temple, 6 each, burns), **Earthshaker Stomp** (3 sandstone shock rings, 5.4), **Sandstorm Trunk
+  Blast** (32-block cone, 1.8 every 0.5s, slows & blinds), **Trample Drop** (belly slam, 9.6), **Tusk Breach** (siege,
+  6) and **Temple Quake** (shake-off, 4.8).
+- **Model & tests.** `TempleMammothModel` (`K = 4`, scaled 4× by `TempleMammothRenderer`) on the atlas from
+  `tools/make_temple_mammoth_art.py` (shaggy stone-wool coat, cream ivory tusks, carved sandstone, crimson-gold rug,
+  full-bright corner braziers, obelisk sun-runes and eyes). Verified in `SelfTestWorldBoss` and VisualTest scene
+  `temple_mammoth`.
+
+### Cosmic bosses
+
+The tier above world bosses (owner, 2026-12-14), shipped in both architectural variants: a ~128-block physical
+walk-on-it titan (**The Elder World-Tree**) and a ~400-block sky-looming celestial apparition with a fightable ground
+manifestation (**The Eclipse Leviathan**). Both have `BossKind.cosmic()` true, **600 base health**
+(`Balance.COSMIC_BOSS_HEALTH` × 14 = 8,400 effective HP), armour 12, golden boss bars seen from 220 blocks
+(`Balance.COSMIC_BOSS_BAR_RANGE`), fight range 76 blocks (`Balance.COSMIC_BOSS_MOVE_RANGE`), rarer events (every 10 to
+16 days after 5 boss kinds beaten, never while another world or Cosmic boss is out), and drop **five Mythics** (1 Mythic
+staff, 2 Mythic gear pieces, 2 Mythic tier-5 tomes), **128 Sparks** (`Balance.COSMIC_BOSS_SPARKS`), XP (1500) and their
+shimmering glowing mounted heads on first kill. Neither ever speaks.
+
+#### The Elder World-Tree
+
+Physical Cosmic tier boss (~128 blocks tall, ~108 blocks wide across its canopy): a walking ancient great-oak with six
+colossal gnarled root-legs, a glowing golden hollow heart, sap-veins, two titanic bough-arms, and ruined wooden and
+mossy-stone canopy bridges spiraling up its trunk. `ElderWorldTree` (`BossKind.ELDER_WORLD_TREE`): keeps a 44 by 56
+trunk hitbox so Minecraft's chunk-section index stays fast, while `ElderWorldTreeModel` (`K = 2`, scaled 8× by
+`ElderWorldTreeRenderer`) and its solid `WorldBossBodies` platforms (`bodyRadius()` = 96) span 128 blocks tall and 108
+wide, with an open 14-block vaulted arch beneath its roots.
+
+- **Moves** (`ElderWorldTreeMoves`, long-range particles, no text): **Root Quake** (48-block thorny root lane for 11 +
+  5 falling canopy seed-pods for 7.5), **Canopy Meteor Seeds** (7 shroomlight pods from 88 up, 8, poisons),
+  **World-Pulse Rings** (3 rings to 52 blocks, 7.5), **Spore Gale** (42-block cone, 2.5 every 0.5s, poisons & slows),
+  **Bough Sweep** (28-block sideways sweep, 12), **Root Crush** (12), **Deep-Root Breach** (siege, 8) and **Canopy
+  Shake** (shake-off, 6).
+- **Art & tests.** Atlas from `tools/make_elder_world_tree_art.py` (ancient bark, moss, three leaf tones, timber
+  bridges, full-bright golden heart, sap veins, eyes and World-Blossoms). Verified in `SelfTestWorldBoss` and VisualTest
+  scene `elder_world_tree`.
+
+#### The Eclipse Leviathan
+
+Sky-looming Cosmic tier boss (~400-block celestial serpent coiled around a shattered Black Sun across the sky): rendered
+by `EclipseLeviathanSkyView` on `LevelRenderEvents.COLLECT_SUBMITS` inside 74% of effective render distance (like
+`LighthouseView`) so it towers across the heavens immune to fog and chunk-section lag, fracturing with glowing cracks
+as its health falls, tethered by golden energy beams down to its fightable 42-block **Solar Nexus** (`EclipseLeviathan`,
+`BossKind.ECLIPSE_LEVIATHAN`) — three solid obsidian-and-gold Solar Anchor pylons driven into the earth around a
+hovering eclipsed core and crowned serpent head.
+
+- **Moves** (`EclipseLeviathanMoves`, long-range particles, no text): **Solar Judgement** (44-block sky-pillar lane for
+  11.5, burns + 4 flanking meteors for 7), **Black Sun Meteors** (7 crying-obsidian meteors from the sky, 8, burns),
+  **Corona Waves** (3 rings to 48 blocks, 7.5), **Eclipse Beam** (40-block cone, 2.5 every 0.5s, burns & Darkness),
+  **Horizon Sweep** (26-block sideways sweep, 12), **Solar Implosion** (12), **Sky Lance** (siege, 8) and **Corona
+  Flare** (shake-off, 6).
+- **Art & tests.** `EclipseLeviathanModel` + `EclipseLeviathanRenderer` on the atlas from
+  `tools/make_eclipse_leviathan_art.py`, paired with `EclipseLeviathanSkyView`. Verified in `SelfTestWorldBoss` and
+  VisualTest scene `eclipse_leviathan`.
 
 ## 11. The Light Dragon
 

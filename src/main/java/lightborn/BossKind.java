@@ -33,6 +33,11 @@ enum BossKind {
     // World bosses: about 50 blocks across, met only as rare world events (WorldBosses) or from their eggs.
     CASTLE_CRAB("castle_crab", "The Castle Crab", () -> ModEntities.CASTLE_CRAB),
     STAR_WHALE("star_whale", "The Star Whale", () -> ModEntities.STAR_WHALE),
+    TEMPLE_MAMMOTH("temple_mammoth", "The Temple Mammoth", () -> ModEntities.TEMPLE_MAMMOTH),
+    // Cosmic tier bosses (owner, 2026-12-14): the tier above world bosses — a ~130-block physical titan and a
+    // 400-block sky-looming celestial leviathan.
+    ELDER_WORLD_TREE("elder_world_tree", "The Elder World-Tree", () -> ModEntities.ELDER_WORLD_TREE),
+    ECLIPSE_LEVIATHAN("eclipse_leviathan", "The Eclipse Leviathan", () -> ModEntities.ECLIPSE_LEVIATHAN),
 
     // Decode old encounters so they can be retired without treating their mobs as another boss.
     VEXMORA("vexmora", "Bonecaller", null),
@@ -72,9 +77,14 @@ enum BossKind {
         return body != null;
     }
 
-    /** A world boss: colossal, never part of roaming encounters or the Dragon's hunts, met as a rare world event. */
+    /** A world or Cosmic boss: colossal, never part of roaming encounters or the Dragon's hunts, met as a rare event. */
     boolean world() {
-        return this == CASTLE_CRAB || this == STAR_WHALE;
+        return this == CASTLE_CRAB || this == STAR_WHALE || this == TEMPLE_MAMMOTH || cosmic();
+    }
+
+    /** Cosmic tier: the tier above world bosses (twice the health, 5 Mythics, 128 Sparks, rarer event). */
+    boolean cosmic() {
+        return this == ELDER_WORLD_TREE || this == ECLIPSE_LEVIATHAN;
     }
 
     static BossKind random(RandomSource random) {

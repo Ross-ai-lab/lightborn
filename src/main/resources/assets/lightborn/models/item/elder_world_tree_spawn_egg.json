@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "lightborn:item/elder_world_tree_spawn_egg"
+  }
+}

@@ -19,72 +19,94 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * The rare world event that brings a world boss (owner, 2026-12-13: "rare roaming event + egg"; 2026-12-14: "ban text
- * from world bosses"). Every four to seven game days, once a player out on open ground has beaten three kinds of boss,
- * one world boss arrives 110 to 176 blocks from them, never near a Light Ward, and never with another world boss
- * already out. Players hear a deep far-carrying horn or call from its direction — never chat, hotbar or title text.
+ * The rare world events that bring world bosses and Cosmic tier bosses (owner, 2026-12-13, 2026-12-14: "ban text from
+ * world bosses"). World bosses arrive every 4 to 7 days after 3 boss kinds are beaten; Cosmic bosses arrive every 10 to
+ * 16 days after 5 boss kinds are beaten. Only one world or Cosmic boss is ever out at a time. Arrivals play a deep
+ * directional horn or call — never chat, hotbar or title text.
  */
 final class WorldBosses {
     private WorldBosses() {}
 
-    /** Game time of the next world boss event, kept on the Overworld. */
+    /** Game time of the next world boss event and next Cosmic boss event, kept on the Overworld. */
     static final AttachmentType<Long> NEXT_EVENT =
             AttachmentRegistry.create(ModItems.id("next_world_boss"), b -> b.persistent(Codec.LONG));
+
+    static final AttachmentType<Long> NEXT_COSMIC_EVENT =
+            AttachmentRegistry.create(ModItems.id("next_cosmic_boss"), b -> b.persistent(Codec.LONG));
 
     static void init() {
         CastleCrab.init();
         StarWhale.init();
+        TempleMammoth.init();
+        ElderWorldTree.init();
+        EclipseLeviathan.init();
     }
 
     static void tick(MinecraftServer server) {
         if (server.getTickCount() % 200 != 0) return;
         ServerLevel level = server.overworld();
         if (level.getDifficulty() == Difficulty.PEACEFUL) return;
+        tickTier(level, NEXT_COSMIC_EVENT, true);
+        tickTier(level, NEXT_EVENT, false);
+    }
+
+    private static void tickTier(ServerLevel level, AttachmentType<Long> timer, boolean cosmic) {
         long now = level.getGameTime();
-        Long next = level.getAttached(NEXT_EVENT);
+        Long next = level.getAttached(timer);
         if (next == null) {
-            level.setAttached(NEXT_EVENT, now + days(level.getRandom()));
+            level.setAttached(timer, now + days(level.getRandom(), cosmic));
             return;
         }
         if (now < next) return;
         if (Bosses.worldBossOut()) {
-            level.setAttached(NEXT_EVENT, now + 24000);
+            level.setAttached(timer, now + 24000);
             return;
         }
+        int needed = cosmic ? Balance.COSMIC_BOSS_KILLS_NEEDED : Balance.WORLD_BOSS_KILLS_NEEDED;
         var players = new ArrayList<>(
-                level.players().stream().filter(WorldBosses::eligible).toList());
+                level.players().stream().filter(p -> eligible(p, needed)).toList());
         java.util.Collections.shuffle(players, new java.util.Random(now));
         for (ServerPlayer p : players) {
-            Mob boss = arrive(level, p);
+            Mob boss = arrive(level, p, cosmic);
             if (boss != null) {
                 announce(level, boss);
-                level.setAttached(NEXT_EVENT, now + days(level.getRandom()));
+                level.setAttached(timer, now + days(level.getRandom(), cosmic));
                 return;
             }
         }
-        level.setAttached(NEXT_EVENT, now + 1200); // nobody out in the open, or no landing spot in reach: retry soon
+        level.setAttached(timer, now + 1200);
     }
 
     static long days(RandomSource random) {
-        return (Balance.WORLD_BOSS_MIN_DAYS
-                        + random.nextInt(Balance.WORLD_BOSS_MAX_DAYS - Balance.WORLD_BOSS_MIN_DAYS + 1))
-                * 24000L;
+        return days(random, false);
     }
 
-    private static boolean eligible(ServerPlayer p) {
+    static long days(RandomSource random, boolean cosmic) {
+        int min = cosmic ? Balance.COSMIC_BOSS_MIN_DAYS : Balance.WORLD_BOSS_MIN_DAYS;
+        int max = cosmic ? Balance.COSMIC_BOSS_MAX_DAYS : Balance.WORLD_BOSS_MAX_DAYS;
+        return (min + random.nextInt(max - min + 1)) * 24000L;
+    }
+
+    private static boolean eligible(ServerPlayer p, int killsNeeded) {
         return Hordes.huntable(p)
                 && p.onGround()
                 && !WardCombat.inside(p)
-                && p.getAttachedOrElse(ModData.BOSS_KILLS, List.<BossKind>of()).size()
-                        >= Balance.WORLD_BOSS_KILLS_NEEDED;
+                && p.getAttachedOrElse(ModData.BOSS_KILLS, List.<BossKind>of()).size() >= killsNeeded;
     }
 
     /** Brings a randomly picked world boss near {@code near}, or null when no safe spot is in reach. */
     static Mob arrive(ServerLevel level, ServerPlayer near) {
-        var kinds = BossKind.ALL.stream().filter(BossKind::world).toList();
+        return arrive(level, near, false);
+    }
+
+    static Mob arrive(ServerLevel level, ServerPlayer near, boolean cosmic) {
+        var kinds = BossKind.ALL.stream()
+                .filter(k -> cosmic ? k.cosmic() : k.world() && !k.cosmic())
+                .toList();
         if (kinds.isEmpty()) return null;
         return arrive(level, near, kinds.get(level.getRandom().nextInt(kinds.size())));
     }
@@ -93,7 +115,7 @@ final class WorldBosses {
     static Mob arrive(ServerLevel level, ServerPlayer near, BossKind kind) {
         var rng = level.getRandom();
         int far = Mth.clamp(level.getServer().getPlayerList().getViewDistance() * 16 - 24, 110, 176);
-        int maxWater = kind == BossKind.STAR_WHALE ? 12 : 6;
+        int maxWater = kind == BossKind.STAR_WHALE || kind == BossKind.ECLIPSE_LEVIATHAN ? 12 : 6;
         for (int pass = 0; pass < 2; pass++)
             for (int probe = 0; probe < 24; probe++) {
                 double a = rng.nextDouble() * Math.PI * 2, r = 110 + rng.nextDouble() * (far - 110);
@@ -113,40 +135,73 @@ final class WorldBosses {
 
     private static boolean preferredBiome(ServerLevel level, BlockPos column, BossKind kind) {
         var biome = level.getBiome(column);
-        if (kind == BossKind.CASTLE_CRAB) return biome.is(BiomeTags.IS_BEACH);
-        if (kind == BossKind.STAR_WHALE) return biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_HILL);
-        return true;
+        return switch (kind) {
+            case CASTLE_CRAB -> biome.is(BiomeTags.IS_BEACH);
+            case STAR_WHALE -> biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_HILL);
+            case TEMPLE_MAMMOTH ->
+                biome.is(Biomes.DESERT) || biome.is(BiomeTags.IS_SAVANNA) || biome.is(BiomeTags.IS_BADLANDS);
+            case ELDER_WORLD_TREE -> biome.is(BiomeTags.IS_FOREST) || biome.is(Biomes.PLAINS);
+            case ECLIPSE_LEVIATHAN -> biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(Biomes.PLAINS);
+            default -> true;
+        };
     }
 
     /**
-     * Announces a world boss's arrival to everyone in the Overworld with a deep, far-carrying horn or call from the
-     * boss's direction. World bosses never speak (owner, 2026-12-14: "ban text from world bosses").
+     * Announces a world or Cosmic boss's arrival to everyone in the Overworld with a deep, far-carrying horn or call
+     * from the boss's direction. World and Cosmic bosses never speak (owner, 2026-12-14).
      */
     static void announce(ServerLevel level, Mob boss) {
-        boolean whale = boss instanceof StarWhale;
-        SoundEvent primary = whale ? SoundEvents.WARDEN_ROAR : SoundEvents.RAID_HORN.value();
-        float primaryPitch = whale ? .45f : .65f;
-        SoundEvent echo = whale ? SoundEvents.BELL_RESONATE : SoundEvents.RAVAGER_ROAR;
-        float echoPitch = whale ? .55f : .4f;
+        SoundEvent primary, echo;
+        float primaryPitch, echoPitch;
+        if (boss instanceof StarWhale) {
+            primary = SoundEvents.WARDEN_ROAR;
+            primaryPitch = .45f;
+            echo = SoundEvents.BELL_RESONATE;
+            echoPitch = .55f;
+        } else if (boss instanceof TempleMammoth) {
+            primary = SoundEvents.RAVAGER_ROAR;
+            primaryPitch = .35f;
+            echo = SoundEvents.RAID_HORN.value();
+            echoPitch = .5f;
+        } else if (boss instanceof ElderWorldTree) {
+            primary = SoundEvents.WARDEN_ROAR;
+            primaryPitch = .3f;
+            echo = SoundEvents.WOOD_BREAK;
+            echoPitch = .35f;
+        } else if (boss instanceof EclipseLeviathan) {
+            primary = SoundEvents.WITHER_SPAWN;
+            primaryPitch = .45f;
+            echo = SoundEvents.END_PORTAL_SPAWN;
+            echoPitch = .6f;
+        } else {
+            primary = SoundEvents.RAID_HORN.value();
+            primaryPitch = .65f;
+            echo = SoundEvents.RAVAGER_ROAR;
+            echoPitch = .4f;
+        }
         for (ServerPlayer p : level.players()) {
             double dx = boss.getX() - p.getX(), dz = boss.getZ() - p.getZ();
             double d = Math.max(1, Math.sqrt(dx * dx + dz * dz));
             double sx = p.getX() + dx / d * 12, sy = p.getY(), sz = p.getZ() + dz / d * 12;
             level.playSound(null, sx, sy, sz, primary, SoundSource.HOSTILE, 2.5f, primaryPitch);
-            level.playSound(null, sx, sy, sz, echo, SoundSource.HOSTILE, 1.6f, echoPitch);
+            level.playSound(null, sx, sy, sz, echo, SoundSource.HOSTILE, 1.8f, echoPitch);
         }
     }
 
     /**
-     * A world boss's reward (owner, 2026-12-13: "always drops 1 mythic staff and 1 mythic spell and 1 mythic gear -
-     * nothing else", then "also head and [XP] and also 64 sparks"): a Mythic staff, a Mythic piece of gear (a weapon
-     * or armour) and a Mythic tome (a tier 5 spell, one its slayer lacks if any is left), each under a Mythic beam; 64
-     * Sparks; its mounted head on the slayer's first kill of it. Its XP orbs fall as any mob's do. No shard, legendary
-     * trophy, boss loot roll, other tome or chat text (owner, 2026-12-14).
+     * World boss reward: 1 Mythic staff, 1 Mythic gear piece, 1 Mythic tier-5 tome, 64 Sparks, first-kill head, XP.
+     * Cosmic boss reward: 1 Mythic staff, 2 Mythic gear pieces, 2 Mythic tier-5 tomes, 128 Sparks, first-kill head, XP.
+     * Loot beams mark every Mythic drop; no chat text (owner, 2026-12-14).
      */
     static List<ItemStack> reward(ServerLevel level, LivingEntity dead, BossKind kind, ServerPlayer killer) {
         var random = level.getRandom();
-        dead.spawnAtLocation(level, new ItemStack(ModItems.SPARK, Balance.WORLD_BOSS_SPARKS));
+        boolean cosmic = kind.cosmic();
+        int sparks = cosmic ? Balance.COSMIC_BOSS_SPARKS : Balance.WORLD_BOSS_SPARKS;
+        while (sparks > 0) {
+            int stack = Math.min(64, sparks);
+            dead.spawnAtLocation(level, new ItemStack(ModItems.SPARK, stack));
+            sparks -= stack;
+        }
         ModItems.Tier tier = killer == null ? null : OreTiers.pick(random, killer, OreTiers.BOSS);
         if (tier == null) tier = ModItems.Tier.values()[0];
         ModItems.Kind[] gear = {
@@ -158,10 +213,12 @@ final class WorldBosses {
             ModItems.Kind.BOOTS
         };
         var mythic = LootRoller.Rarity.MYTHIC;
-        List<ItemStack> drops = List.of(
-                LootRoller.roll(random, mythic, tier, ModItems.Kind.STAFF),
-                LootRoller.roll(random, mythic, tier, gear[random.nextInt(gear.length)]),
-                TomeItem.mythic(random, killer));
+        var drops = new ArrayList<ItemStack>();
+        drops.add(LootRoller.roll(random, mythic, tier, ModItems.Kind.STAFF));
+        int gearCount = cosmic ? 2 : 1, tomeCount = cosmic ? 2 : 1;
+        for (int i = 0; i < gearCount; i++)
+            drops.add(LootRoller.roll(random, mythic, tier, gear[random.nextInt(gear.length)]));
+        for (int i = 0; i < tomeCount; i++) drops.add(TomeItem.mythic(random, killer));
         for (ItemStack stack : drops) {
             if (stack.isEmpty()) continue;
             LootBeams.onDrop(dead.spawnAtLocation(level, stack), mythic);
@@ -175,6 +232,6 @@ final class WorldBosses {
                 killer.setAttached(ModData.BOSS_KILLS, List.copyOf(updated));
             }
         }
-        return drops;
+        return List.copyOf(drops);
     }
 }

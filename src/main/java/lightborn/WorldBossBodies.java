@@ -35,6 +35,11 @@ public final class WorldBossBodies {
         /** The tick the boss last laid out its body, so a rider is carried once per step. */
         int bodyTick();
 
+        /** Horizontal reach of its solid body from its centre, for collision culling (64 for world bosses, larger for Cosmic). */
+        default double bodyRadius() {
+            return 64;
+        }
+
         Entity self();
     }
 
@@ -59,7 +64,8 @@ public final class WorldBossBodies {
         for (Body body : list) {
             Entity boss = body.self();
             if (boss == mover || boss.level() != level || mover != null && mover.noPhysics) continue;
-            if (Math.abs(boss.getX() - box.getCenter().x) > 64 || Math.abs(boss.getZ() - box.getCenter().z) > 64)
+            double reach = body.bodyRadius();
+            if (Math.abs(boss.getX() - box.getCenter().x) > reach || Math.abs(boss.getZ() - box.getCenter().z) > reach)
                 continue;
             for (AABB part : body.bodyBoxes()) {
                 if (!part.intersects(box)) continue;

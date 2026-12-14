@@ -286,7 +286,7 @@ final class SelfTestCleanse {
                 && Bosses.identity(briar).kind() == BossKind.BRAMBLEBACK
                 && retired == null
                 && !ModEntities.EGGS.containsKey("veyra")
-                && BossKind.ALL.size() == 21;
+                && BossKind.ALL.size() == 24;
         check(
                 "roaming_bosses_have_distinct_bodies_and_overworld_spacing",
                 bodies

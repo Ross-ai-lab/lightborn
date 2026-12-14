@@ -227,10 +227,17 @@ public final class Balance {
     public static final double WORLD_BOSS_HEALTH = 300, WORLD_BOSS_MOVE_RANGE = 56, WORLD_BOSS_BAR_RANGE = 128;
     /** Game days between world boss events, and how many boss kinds a player must have beaten to meet one. */
     public static final int WORLD_BOSS_MIN_DAYS = 4, WORLD_BOSS_MAX_DAYS = 7, WORLD_BOSS_KILLS_NEEDED = 3;
+    /**
+     * Cosmic tier bosses (owner, 2026-12-14): the tier above world bosses — twice the health, wider fight and bar
+     * range, rarer arrival, and double the Sparks plus five Mythic drops.
+     */
+    public static final double COSMIC_BOSS_HEALTH = 600, COSMIC_BOSS_MOVE_RANGE = 76, COSMIC_BOSS_BAR_RANGE = 220;
+
+    public static final int COSMIC_BOSS_MIN_DAYS = 10, COSMIC_BOSS_MAX_DAYS = 16, COSMIC_BOSS_KILLS_NEEDED = 5;
     /** Every boss pays the first; a named boss (one with a trophy) adds the second on top. */
     public static final int BOSS_SPARKS = 3, NAMED_BOSS_SPARKS = 5;
-    /** A world boss pays a stack of Sparks beside its three Mythics (owner, 2026-12-13). */
-    public static final int WORLD_BOSS_SPARKS = 64;
+    /** A world boss pays 64 Sparks beside its 3 Mythics; a Cosmic boss pays 128 Sparks beside its 5 Mythics. */
+    public static final int WORLD_BOSS_SPARKS = 64, COSMIC_BOSS_SPARKS = 128;
     /** A Cleanse still running at dawn pays this to each fighter in it. */
     public static final int HUNT_SURVIVE_SPARKS = 3;
     /** Each kind given to the Light for the first time. */

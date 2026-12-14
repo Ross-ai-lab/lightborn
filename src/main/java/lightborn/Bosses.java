@@ -86,7 +86,9 @@ public final class Bosses {
             this.bar = new ServerBossEvent(
                     UUID.randomUUID(),
                     Component.literal(encounter.kind.title),
-                    enraged(mob) ? BossEvent.BossBarColor.PURPLE : BossEvent.BossBarColor.RED,
+                    enraged(mob)
+                            ? BossEvent.BossBarColor.PURPLE
+                            : encounter.kind.cosmic() ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.RED,
                     BossEvent.BossBarOverlay.NOTCHED_10);
         }
     }
@@ -238,7 +240,8 @@ public final class Bosses {
             case SKYRAY -> 34;
             case TERRACOTTA_TITAN -> 42;
             case CANOPY_SERPENT -> 36;
-            case CASTLE_CRAB, STAR_WHALE -> Balance.WORLD_BOSS_HEALTH;
+            case CASTLE_CRAB, STAR_WHALE, TEMPLE_MAMMOTH -> Balance.WORLD_BOSS_HEALTH;
+            case ELDER_WORLD_TREE, ECLIPSE_LEVIATHAN -> Balance.COSMIC_BOSS_HEALTH;
             default -> 0;
         };
         if (health > 0) {
@@ -264,7 +267,10 @@ public final class Bosses {
                     TERRACOTTA_TITAN,
                     CANOPY_SERPENT,
                     CASTLE_CRAB,
-                    STAR_WHALE -> 0;
+                    STAR_WHALE,
+                    TEMPLE_MAMMOTH,
+                    ELDER_WORLD_TREE,
+                    ECLIPSE_LEVIATHAN -> 0;
             case BRAMBLEBACK -> .55;
             default -> 1;
         };
@@ -472,9 +478,11 @@ public final class Bosses {
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) {
                     if (p.level() == level
                             && p.distanceTo(mob)
-                                    < (s.encounter.kind.world()
-                                            ? Balance.WORLD_BOSS_BAR_RANGE
-                                            : Balance.BOSS_BAR_RANGE)) s.bar.addPlayer(p);
+                                    < (s.encounter.kind.cosmic()
+                                            ? Balance.COSMIC_BOSS_BAR_RANGE
+                                            : s.encounter.kind.world()
+                                                    ? Balance.WORLD_BOSS_BAR_RANGE
+                                                    : Balance.BOSS_BAR_RANGE)) s.bar.addPlayer(p);
                     else s.bar.removePlayer(p);
                 }
             }
@@ -488,7 +496,11 @@ public final class Bosses {
                     && target.isAlive()
                     && !BossTrophies.concealed(target)
                     && target.distanceTo(mob)
-                            < (s.encounter.kind.world() ? Balance.WORLD_BOSS_MOVE_RANGE : Balance.BOSS_MOVE_RANGE)
+                            < (s.encounter.kind.cosmic()
+                                    ? Balance.COSMIC_BOSS_MOVE_RANGE
+                                    : s.encounter.kind.world()
+                                            ? Balance.WORLD_BOSS_MOVE_RANGE
+                                            : Balance.BOSS_MOVE_RANGE)
                     && Scheduler.now() >= s.nextAbility) {
                 BossAbilities.cast(s.encounter.kind, s.move++, level, mob, target);
                 s.nextAbility =

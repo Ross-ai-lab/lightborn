@@ -151,6 +151,12 @@ public class LightbornClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.CASTLE_CRAB, CastleCrabRenderer::new);
         ModelLayerRegistry.registerModelLayer(StarWhaleModel.LAYER, StarWhaleModel::layer);
         EntityRendererRegistry.register(ModEntities.STAR_WHALE, StarWhaleRenderer::new);
+        ModelLayerRegistry.registerModelLayer(TempleMammothModel.LAYER, TempleMammothModel::layer);
+        EntityRendererRegistry.register(ModEntities.TEMPLE_MAMMOTH, TempleMammothRenderer::new);
+        ModelLayerRegistry.registerModelLayer(ElderWorldTreeModel.LAYER, ElderWorldTreeModel::layer);
+        EntityRendererRegistry.register(ModEntities.ELDER_WORLD_TREE, ElderWorldTreeRenderer::new);
+        ModelLayerRegistry.registerModelLayer(EclipseLeviathanModel.LAYER, EclipseLeviathanModel::layer);
+        EntityRendererRegistry.register(ModEntities.ECLIPSE_LEVIATHAN, EclipseLeviathanRenderer::new);
         EntityRendererRegistry.register(
                 ModEntities.WEAVER_SPIDER, ctx -> new MonsterKindRenderers.SpiderKind(ctx, "weaver_spider"));
         EntityRendererRegistry.register(
@@ -360,6 +366,7 @@ public class LightbornClient implements ClientModInitializer {
                 Identifier.fromNamespaceAndPath("lightborn", "spellstone"),
                 SpellstoneView::extractHud);
         LevelRenderEvents.COLLECT_SUBMITS.register(LighthouseView::submit);
+        LevelRenderEvents.COLLECT_SUBMITS.register(EclipseLeviathanSkyView::submit);
         LevelRenderEvents.COLLECT_SUBMITS.register(NestSmokeView::submit);
         LevelRenderEvents.COLLECT_SUBMITS.register(PortalView::submit);
         HudElementRegistry.attachElementAfter(

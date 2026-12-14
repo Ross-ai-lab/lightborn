@@ -294,6 +294,12 @@
   "item.lightborn.castle_crab_spawn_egg": "Castle Crab Spawn Egg",
   "entity.lightborn.star_whale": "The Star Whale",
   "item.lightborn.star_whale_spawn_egg": "Star Whale Spawn Egg",
+  "entity.lightborn.temple_mammoth": "The Temple Mammoth",
+  "item.lightborn.temple_mammoth_spawn_egg": "Temple Mammoth Spawn Egg",
+  "entity.lightborn.elder_world_tree": "The Elder World-Tree",
+  "item.lightborn.elder_world_tree_spawn_egg": "Elder World-Tree Spawn Egg",
+  "entity.lightborn.eclipse_leviathan": "The Eclipse Leviathan",
+  "item.lightborn.eclipse_leviathan_spawn_egg": "Eclipse Leviathan Spawn Egg",
   "item.lightborn.canopy_serpent_spawn_egg": "Canopy Serpent Spawn Egg",
   "block.lightborn.canopy_serpent_head": "Mounted Head of the Canopy Serpent",
   "entity.lightborn.terracotta_titan": "The Terracotta Titan",
@@ -340,5 +346,8 @@
   "entity.lightborn.shade_stalker": "Shade Stalker",
   "item.lightborn.shade_stalker_spawn_egg": "Shade Stalker Spawn Egg",
   "block.lightborn.castle_crab_head": "Mounted Head of the Castle Crab",
-  "block.lightborn.star_whale_head": "Mounted Head of the Star Whale"
+  "block.lightborn.star_whale_head": "Mounted Head of the Star Whale",
+  "block.lightborn.temple_mammoth_head": "Mounted Head of the Temple Mammoth",
+  "block.lightborn.elder_world_tree_head": "Mounted Head of the Elder World-Tree",
+  "block.lightborn.eclipse_leviathan_head": "Mounted Head of the Eclipse Leviathan"
 }

@@ -92,6 +92,9 @@ public final class ModEntities {
     public static EntityType<AncientBoss> CANOPY_SERPENT;
     public static EntityType<CastleCrab> CASTLE_CRAB;
     public static EntityType<StarWhale> STAR_WHALE;
+    public static EntityType<TempleMammoth> TEMPLE_MAMMOTH;
+    public static EntityType<ElderWorldTree> ELDER_WORLD_TREE;
+    public static EntityType<EclipseLeviathan> ECLIPSE_LEVIATHAN;
     public static EntityType<AncientBoss> WALKING_MAUSOLEUM;
     public static EntityType<WardAura> WARD_AURA;
     public static EntityType<RadiantPulse.Wave> RADIANT_WAVE;
@@ -174,6 +177,24 @@ public final class ModEntities {
         CASTLE_CRAB =
                 colossus("castle_crab", CastleCrab::new, CastleCrab::attributes, CastleCrab.WIDTH, CastleCrab.HEIGHT);
         STAR_WHALE = colossus("star_whale", StarWhale::new, StarWhale::attributes, StarWhale.WIDTH, StarWhale.HEIGHT);
+        TEMPLE_MAMMOTH = colossus(
+                "temple_mammoth",
+                TempleMammoth::new,
+                TempleMammoth::attributes,
+                TempleMammoth.WIDTH,
+                TempleMammoth.HEIGHT);
+        ELDER_WORLD_TREE = colossus(
+                "elder_world_tree",
+                ElderWorldTree::new,
+                ElderWorldTree::attributes,
+                ElderWorldTree.WIDTH,
+                ElderWorldTree.HEIGHT);
+        ECLIPSE_LEVIATHAN = colossus(
+                "eclipse_leviathan",
+                EclipseLeviathan::new,
+                EclipseLeviathan::attributes,
+                EclipseLeviathan.WIDTH,
+                EclipseLeviathan.HEIGHT);
         WALKING_MAUSOLEUM = mob("walking_mausoleum", AncientBoss::new, AncientBoss::attributes, 5.55f, 6.05f, 3.85f);
         DARKNESS_ZOMBIE = zombie("darkness_zombie", DarknessZombie::new, Zombie::createAttributes, 1f);
         VAMPIRE_ZOMBIE = zombie("vampire_zombie", VampireZombie::new, Zombie::createAttributes, 1f);

@@ -15,6 +15,10 @@ import lightborn.CastleCrab;
 import lightborn.CastleCrabMoves;
 import lightborn.Collection;
 import lightborn.DragonStory;
+import lightborn.EclipseLeviathan;
+import lightborn.EclipseLeviathanMoves;
+import lightborn.ElderWorldTree;
+import lightborn.ElderWorldTreeMoves;
 import lightborn.ExpansionClientTest;
 import lightborn.LootBeams;
 import lightborn.LootRoller;
@@ -29,6 +33,8 @@ import lightborn.SpellUpgrades;
 import lightborn.Spells;
 import lightborn.StarWhale;
 import lightborn.StarWhaleMoves;
+import lightborn.TempleMammoth;
+import lightborn.TempleMammothMoves;
 import lightborn.client.CollectionScreen;
 import lightborn.client.DragonDialogueScreen;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -182,6 +188,9 @@ public class VisualTest implements FabricClientGameTest {
             "boss_moves",
             "castle_crab",
             "star_whale",
+            "temple_mammoth",
+            "elder_world_tree",
+            "eclipse_leviathan",
             "boss_eggs",
             "boss",
             "encounter",
@@ -2825,6 +2834,167 @@ public class VisualTest implements FabricClientGameTest {
                                     StarWhale.class,
                                     p.getBoundingBox().inflate(160),
                                     w -> w.entityTags().contains("lightborn_visual_whale"))
+                            .forEach(net.minecraft.world.entity.Entity::discard);
+                });
+            }
+
+            // Third world boss (2026-12-14): The Temple Mammoth whole by day & night, and mid Tusk Sweep.
+            if (scene("temple_mammoth")) {
+                fresh(ctx, sp, 6000, false);
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.getAbilities().invulnerable = true;
+                    p.onUpdateAbilities();
+                    var m = Bosses.spawnNamed(p.level(), o.offset(0, 0, 68), "temple_mammoth");
+                    if (m == null) return;
+                    m.addTag("lightborn_visual_mammoth");
+                    m.setYRot(140f);
+                    m.setYHeadRot(140f);
+                    m.yBodyRot = 140f;
+                    look(server, o, -36, 18, 22, 0, 22, 68);
+                });
+                ctx.waitTicks(30);
+                ctx.takeScreenshot("lightborn_mammoth_whole");
+                sp.getServer().runCommand("time set 18000");
+                sp.getServer().runOnServer(server -> look(server, BlockPos.containing(field), 32, 18, 22, 0, 22, 68));
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("lightborn_mammoth_night");
+                sp.getServer().runCommand("time set 6000");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.teleportTo(p.level(), o.getX() + .5, o.getY(), o.getZ() + 42.5, Set.of(), 0f, 0f, false);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    TempleMammoth.class,
+                                    p.getBoundingBox().inflate(140),
+                                    m -> m.entityTags().contains("lightborn_visual_mammoth"))
+                            .forEach(m -> {
+                                m.setYRot(180f);
+                                m.setYHeadRot(180f);
+                                m.yBodyRot = 180f;
+                                TempleMammothMoves.castFor(0, p.level(), m, p);
+                            });
+                    look(server, o, -42, 28, 30, 0, 10, 50);
+                });
+                ctx.waitTicks(26);
+                ctx.takeScreenshot("lightborn_mammoth_sweep");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    TempleMammoth.class,
+                                    p.getBoundingBox().inflate(160),
+                                    m -> m.entityTags().contains("lightborn_visual_mammoth"))
+                            .forEach(net.minecraft.world.entity.Entity::discard);
+                });
+            }
+
+            // Cosmic tier physical titan (2026-12-14): The Elder World-Tree (~128 blocks tall) by day, night & Root
+            // Quake.
+            if (scene("elder_world_tree")) {
+                fresh(ctx, sp, 6000, false);
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.getAbilities().invulnerable = true;
+                    p.onUpdateAbilities();
+                    var t = Bosses.spawnNamed(p.level(), o.offset(0, 0, 70), "elder_world_tree");
+                    if (t == null) return;
+                    t.addTag("lightborn_visual_tree");
+                    t.setYRot(180f);
+                    t.setYHeadRot(180f);
+                    t.yBodyRot = 180f;
+                    look(server, o, -28, 22, 6, 0, 52, 70);
+                });
+                ctx.waitTicks(30);
+                ctx.takeScreenshot("lightborn_tree_whole");
+                sp.getServer().runCommand("time set 18000");
+                sp.getServer().runOnServer(server -> look(server, BlockPos.containing(field), 28, 22, 6, 0, 52, 70));
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("lightborn_tree_night");
+                sp.getServer().runCommand("time set 6000");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.teleportTo(p.level(), o.getX() + .5, o.getY(), o.getZ() + 26.5, Set.of(), 0f, 0f, false);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    ElderWorldTree.class,
+                                    p.getBoundingBox().inflate(160),
+                                    t -> t.entityTags().contains("lightborn_visual_tree"))
+                            .forEach(t -> ElderWorldTreeMoves.castFor(0, p.level(), t, p));
+                    look(server, o, -46, 34, 24, 0, 26, 54);
+                });
+                ctx.waitTicks(28);
+                ctx.takeScreenshot("lightborn_tree_quake");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    ElderWorldTree.class,
+                                    p.getBoundingBox().inflate(180),
+                                    t -> t.entityTags().contains("lightborn_visual_tree"))
+                            .forEach(net.minecraft.world.entity.Entity::discard);
+                });
+            }
+
+            // Cosmic tier sky-looming titan (2026-12-14): The Eclipse Leviathan (400-block sky serpent & shattered
+            // Black Sun).
+            if (scene("eclipse_leviathan")) {
+                fresh(ctx, sp, 6000, false);
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.getAbilities().invulnerable = true;
+                    p.onUpdateAbilities();
+                    var e = Bosses.spawnNamed(p.level(), o.offset(0, 0, 68), "eclipse_leviathan");
+                    if (e == null) return;
+                    e.addTag("lightborn_visual_eclipse");
+                    e.setYRot(180f);
+                    e.setYHeadRot(180f);
+                    e.yBodyRot = 180f;
+                    look(server, o, 0, 12, 8, 0, 42, 68);
+                });
+                ctx.waitTicks(30);
+                ctx.takeScreenshot("lightborn_eclipse_whole");
+                sp.getServer().runCommand("time set 18000");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    EclipseLeviathan.class,
+                                    p.getBoundingBox().inflate(160),
+                                    e -> e.entityTags().contains("lightborn_visual_eclipse"))
+                            .forEach(e -> e.setHealth(e.getMaxHealth() * .35f));
+                    look(server, o, 0, 12, 8, 0, 42, 68);
+                });
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("lightborn_eclipse_night_cracked");
+                sp.getServer().runCommand("time set 6000");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.teleportTo(p.level(), o.getX() + .5, o.getY(), o.getZ() + 26.5, Set.of(), 0f, 0f, false);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    EclipseLeviathan.class,
+                                    p.getBoundingBox().inflate(160),
+                                    e -> e.entityTags().contains("lightborn_visual_eclipse"))
+                            .forEach(e -> EclipseLeviathanMoves.castFor(0, p.level(), e, p));
+                    look(server, o, -42, 26, 26, 0, 18, 52);
+                });
+                ctx.waitTicks(28);
+                ctx.takeScreenshot("lightborn_eclipse_judgement");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    EclipseLeviathan.class,
+                                    p.getBoundingBox().inflate(180),
+                                    e -> e.entityTags().contains("lightborn_visual_eclipse"))
                             .forEach(net.minecraft.world.entity.Entity::discard);
                 });
             }

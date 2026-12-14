@@ -1219,6 +1219,9 @@ EGGS = {
     "canopy_serpent": ("parrot", [(10, 40, 24), (20, 92, 54), (70, 176, 98), (236, 70, 56), (255, 220, 90)]),
     "castle_crab": ("turtle", [(46, 16, 14), (126, 38, 28), (214, 86, 58), (170, 172, 176), (236, 230, 214)]),
     "star_whale": ("glow_squid", [(16, 18, 44), (36, 48, 104), (82, 110, 180), (132, 226, 255), (255, 236, 152)]),
+    "temple_mammoth": ("ravager", [(54, 34, 22), (126, 88, 52), (210, 170, 102), (248, 228, 162), (255, 150, 40)]),
+    "elder_world_tree": ("sniffer", [(28, 22, 14), (44, 96, 36), (92, 168, 56), (226, 186, 56), (255, 246, 172)]),
+    "eclipse_leviathan": ("ender_dragon", [(10, 6, 18), (44, 18, 56), (168, 42, 24), (248, 176, 42), (255, 248, 192)]),
     "terracotta_titan": ("iron_golem", [(70, 44, 30), (120, 50, 36), (210, 122, 60), (226, 172, 74), (255, 220, 80)]),
     "skyray": ("phantom", [(14, 30, 60), (40, 92, 150), (120, 186, 232), (220, 244, 255), (255, 255, 255)]),
     "lightkeeper": ("iron_golem", [(40, 20, 20), (140, 30, 30), (214, 70, 56), (246, 242, 232), (255, 250, 220)]),
@@ -1236,8 +1239,8 @@ EGGS = {
 }
 
 
-# World bosses' eggs shimmer like their mounted heads (world_boss_glow).
-WORLD_EGGS = {"castle_crab", "star_whale"}
+# World and Cosmic bosses' eggs shimmer like their mounted heads (world_boss_glow).
+WORLD_EGGS = {"castle_crab", "star_whale", "temple_mammoth", "elder_world_tree", "eclipse_leviathan"}
 
 
 def spawn_eggs(zf):
