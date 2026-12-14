@@ -221,17 +221,21 @@ public final class Balance {
     /** Blocks a wild boss sees before it first notices a player (owner, 2026-12-13: "easy to avoid them"). */
     public static final double BOSS_UNSEEN_SIGHT = 8;
     /**
-     * World bosses (owner, 2026-12-13, 2026-12-14: HP halved to 150 base -> 2,100 effective with the boss rank's x14).
+     * World bosses (owner rule, 2026-12-14): 800 effective HP (base 800 / 14 with the boss rank's x14).
      */
-    public static final double WORLD_BOSS_HEALTH = 150, WORLD_BOSS_MOVE_RANGE = 56, WORLD_BOSS_BAR_RANGE = 128;
+    public static final double WORLD_BOSS_HEALTH = 800.0 / BOSS_HEALTH,
+            WORLD_BOSS_MOVE_RANGE = 56,
+            WORLD_BOSS_BAR_RANGE = 128;
     /** Game days between world boss events, and how many boss kinds a player must have beaten to meet one. */
     public static final int WORLD_BOSS_MIN_DAYS = 4, WORLD_BOSS_MAX_DAYS = 7, WORLD_BOSS_KILLS_NEEDED = 3;
     /**
-     * Cosmic tier bosses (owner, 2026-12-14: HP halved to 300 base -> 4,200 effective with the boss rank's x14) — the
+     * Cosmic tier bosses (owner rule, 2026-12-14): 1,600 effective HP (base 1,600 / 14 with the boss rank's x14) — the
      * tier above world bosses: twice the health, wider fight and bar range, rarer arrival, and double the Sparks plus
      * five Mythic drops.
      */
-    public static final double COSMIC_BOSS_HEALTH = 300, COSMIC_BOSS_MOVE_RANGE = 76, COSMIC_BOSS_BAR_RANGE = 220;
+    public static final double COSMIC_BOSS_HEALTH = 1600.0 / BOSS_HEALTH,
+            COSMIC_BOSS_MOVE_RANGE = 76,
+            COSMIC_BOSS_BAR_RANGE = 220;
 
     public static final int COSMIC_BOSS_MIN_DAYS = 10, COSMIC_BOSS_MAX_DAYS = 16, COSMIC_BOSS_KILLS_NEEDED = 5;
     /** Every boss pays the first; a named boss (one with a trophy) adds the second on top. */

@@ -31,10 +31,12 @@ final class SelfTestWorldBoss {
     private SelfTestWorldBoss() {}
 
     static void run(ServerLevel level, BlockPos center, Runnable release) {
+        double worldHp = Balance.WORLD_BOSS_HEALTH * Balance.BOSS_HEALTH;
+        double cosmicHp = Balance.COSMIC_BOSS_HEALTH * Balance.BOSS_HEALTH;
         check(
-                "world_and_cosmic_boss_hp_halved",
-                Balance.WORLD_BOSS_HEALTH == 150 && Balance.COSMIC_BOSS_HEALTH == 300,
-                "world=" + Balance.WORLD_BOSS_HEALTH + ", cosmic=" + Balance.COSMIC_BOSS_HEALTH);
+                "world_and_cosmic_boss_hp_rules",
+                Math.abs(worldHp - 800.0) < .1 && Math.abs(cosmicHp - 1600.0) < .1,
+                String.format("world=%.1f, cosmic=%.1f", worldHp, cosmicHp));
         BlockPos base = new BlockPos(center.getX(), 230, center.getZ());
         testCrab(
                 level,
@@ -391,6 +393,40 @@ final class SelfTestWorldBoss {
                         "temple_mammoth_temple_floor_and_roof_are_solid",
                         floorOk && roofOk,
                         "floor=" + floorOk + ", roof=" + roofOk);
+                // Living Fortress on The Temple Mammoth (owner, 2026-12-14): place real blocks, stand on the built
+                // roof, toggle anchored (stand still), and break a block cleanly.
+                if (mob instanceof TempleMammoth mammoth) {
+                    boolean p1 = MammothFortress.placeBlock(
+                            level, mammoth, quarry, 0, 0, 0, Blocks.OAK_PLANKS.defaultBlockState());
+                    boolean p2 = MammothFortress.placeBlock(
+                            level, mammoth, quarry, 0, 1, 0, Blocks.OAK_PLANKS.defaultBlockState());
+                    boolean p3 = MammothFortress.placeBlock(
+                            level, mammoth, quarry, 0, 2, 0, Blocks.OAK_PLANKS.defaultBlockState());
+                    boolean p4 = MammothFortress.placeBlock(
+                            level, mammoth, quarry, 2, 0, 0, Blocks.CRAFTING_TABLE.defaultBlockState());
+                    boolean p5 = MammothFortress.placeBlock(
+                            level, mammoth, quarry, -2, 0, 0, Blocks.BARREL.defaultBlockState());
+                    boolean p6 = MammothFortress.placeBlock(
+                            level, mammoth, quarry, 1, 0, 1, Blocks.OAK_DOOR.defaultBlockState());
+                    mammoth.tick();
+                    Vec3 builtRoof = localToWorld(mammoth, 0, MammothFortress.FLOOR_Y + 3.0, -1);
+                    rider.setPos(builtRoof);
+                    boolean standsOnHouse = WorldBossBodies.under(rider) == body;
+                    boolean anchoredOn =
+                            MammothFortress.toggleAnchor(level, mammoth, quarry) && MammothFortress.anchored(mammoth);
+                    boolean anchoredOff =
+                            !MammothFortress.toggleAnchor(level, mammoth, quarry) && !MammothFortress.anchored(mammoth);
+                    boolean broke = MammothFortress.breakBlock(level, mammoth, quarry, -2, 0, 0);
+                    check(
+                            "temple_mammoth_living_fortress_works",
+                            p1 && p2 && p3 && p4 && p5 && p6 && standsOnHouse && anchoredOn && anchoredOff && broke,
+                            String.format(
+                                    "placed=%s/%s/%s/%s/%s/%s stand=%s anchor=%s/%s broke=%s",
+                                    p1, p2, p3, p4, p5, p6, standsOnHouse, anchoredOn, anchoredOff, broke));
+                    // Clean up the test fortress blocks so the rest of the boss test runs cleanly.
+                    for (var b : new java.util.ArrayList<>(MammothFortress.blocksOf(mammoth)))
+                        MammothFortress.breakBlock(level, mammoth, quarry, b.x(), b.y(), b.z());
+                }
             }
         });
         SelfTest.at(270, () -> {

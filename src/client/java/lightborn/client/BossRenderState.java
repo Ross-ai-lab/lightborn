@@ -1,5 +1,6 @@
 package lightborn.client;
 
+import java.util.List;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 
 /**
@@ -10,6 +11,9 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 public final class BossRenderState extends LivingEntityRenderState {
     /** 0 at rest; from just above 0 to 1 through a strike: wind-up, blow, recovery. */
     public float strike;
+
+    /** Placed living-fortress blocks carried by The Temple Mammoth (empty on every other boss). */
+    public List<TempleMammothRenderer.FortressBlock> fortress = List.of();
 
     /**
      * An arm's or weapon's angle through a strike: it draws back to {@code raised} over the first 40%, whips through to

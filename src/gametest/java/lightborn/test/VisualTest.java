@@ -22,6 +22,7 @@ import lightborn.ElderWorldTreeMoves;
 import lightborn.ExpansionClientTest;
 import lightborn.LootBeams;
 import lightborn.LootRoller;
+import lightborn.MammothFortress;
 import lightborn.ModData;
 import lightborn.ModEntities;
 import lightborn.ModItems;
@@ -2900,6 +2901,83 @@ public class VisualTest implements FabricClientGameTest {
                 });
                 ctx.waitTicks(25);
                 ctx.takeScreenshot("lightborn_mammoth_on_temple");
+                // Living Fortress on The Temple Mammoth (owner, 2026-12-14): build a real cozy furnished house on its
+                // golden temple floor and photograph it both from outside and standing still inside it.
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.setGameMode(GameType.CREATIVE);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    TempleMammoth.class,
+                                    p.getBoundingBox().inflate(160),
+                                    m -> m.entityTags().contains("lightborn_visual_mammoth"))
+                            .forEach(m -> {
+                                var lvl = p.level();
+                                var planks = Blocks.OAK_PLANKS.defaultBlockState();
+                                var logs = Blocks.SPRUCE_LOG.defaultBlockState();
+                                var glass = Blocks.GLASS.defaultBlockState();
+                                var roof = Blocks.SPRUCE_SLAB.defaultBlockState();
+                                // Walls around the golden temple floor (x -4..4, z -5..4, y 0..3) with glass windows.
+                                for (int x = -4; x <= 4; x++) {
+                                    for (int z = -5; z <= 4; z++) {
+                                        boolean edgeX = Math.abs(x) == 4;
+                                        boolean edgeZ = z == -5 || z == 4;
+                                        if (edgeX || edgeZ) {
+                                            boolean corner = edgeX && edgeZ;
+                                            for (int y = 0; y <= 3; y++) {
+                                                if (z == 4 && Math.abs(x) <= 0 && y <= 1) continue; // front doorway
+                                                var st = corner
+                                                        ? logs
+                                                        : (y == 1 || y == 2) && Math.abs(x) <= 2 && edgeZ
+                                                                ? glass
+                                                                : (y == 1 || y == 2) && z >= -2 && z <= 1 && edgeX
+                                                                        ? glass
+                                                                        : planks;
+                                                MammothFortress.placeBlock(lvl, m, p, x, y, z, st);
+                                            }
+                                        }
+                                        MammothFortress.placeBlock(lvl, m, p, x, 4, z, roof);
+                                    }
+                                }
+                                MammothFortress.placeBlock(lvl, m, p, 0, 0, 4, Blocks.OAK_DOOR.defaultBlockState());
+                                MammothFortress.placeBlock(
+                                        lvl, m, p, -3, 0, -4, Blocks.CRAFTING_TABLE.defaultBlockState());
+                                MammothFortress.placeBlock(lvl, m, p, -2, 0, -4, Blocks.BARREL.defaultBlockState());
+                                MammothFortress.placeBlock(
+                                        lvl,
+                                        m,
+                                        p,
+                                        3,
+                                        0,
+                                        -4,
+                                        net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                                                .getValue(Identifier.withDefaultNamespace("red_bed"))
+                                                .defaultBlockState());
+                                MammothFortress.placeBlock(lvl, m, p, -3, 2, 0, Blocks.LANTERN.defaultBlockState());
+                                MammothFortress.placeBlock(lvl, m, p, 3, 2, 0, Blocks.LANTERN.defaultBlockState());
+                                MammothFortress.placeBlock(lvl, m, p, 2, 0, 3, Blocks.BELL.defaultBlockState());
+                                look(server, o, -26, 36, 46, 0, 31, 68);
+                            });
+                });
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("lightborn_mammoth_fortress_outside");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.setGameMode(GameType.SURVIVAL);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    TempleMammoth.class,
+                                    p.getBoundingBox().inflate(160),
+                                    m -> m.entityTags().contains("lightborn_visual_mammoth"))
+                            .forEach(m -> {
+                                Vec3 inside = MammothFortress.localToWorld(
+                                        m, 0, MammothFortress.FLOOR_Y + .2, 1 + MammothFortress.Z_CENTER);
+                                p.teleportTo(p.level(), inside.x, inside.y, inside.z, Set.of(), 180f, 8f, false);
+                            });
+                });
+                ctx.waitTicks(20);
+                ctx.takeScreenshot("lightborn_mammoth_fortress_inside");
                 sp.getServer().runOnServer(server -> {
                     var p = player(server);
                     p.setGameMode(GameType.CREATIVE);

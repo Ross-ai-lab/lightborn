@@ -96,6 +96,7 @@ public class Lightborn implements ModInitializer {
         DayAmbush.init();
         RoamingBosses.init();
         WorldBosses.init();
+        MammothFortress.init();
         FallenStar.init();
         Cleanse.init();
         Net.init();

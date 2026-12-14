@@ -45,7 +45,8 @@
     "SpiritScopeMixin$Overlay",
     "FrostTintMixin",
     "ContainerScreenAccessor",
-    "BenchSwitchMixin"
+    "BenchSwitchMixin",
+    "MammothFortressInputMixin"
   ],
   "injectors": {
     "defaultRequire": 1

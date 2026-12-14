@@ -188,7 +188,8 @@ public final class TempleMammothModel extends EntityModel<BossRenderState> {
             float offset = (i == 0 || i == 3) ? 0f : (float) Math.PI;
             legs[i].xRot = (float) Math.sin(phase + offset) * .28f * stride;
         }
-        body.zRot = (float) Math.sin(phase) * stride * .008f;
+        // Keep the back and temple perfectly level so a built living fortress never tilts.
+        body.zRot = 0f;
         // Swaying trunk, gentle ear flaps, swishing tail.
         trunk1.xRot = -.15f + (float) Math.sin(time * .05f) * .12f;
         trunk2.xRot = -.18f + (float) Math.sin(time * .05f - .8f) * .14f;

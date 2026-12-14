@@ -2593,6 +2593,8 @@ three world bosses. **Every world boss (and Cosmic boss) must pass these rules**
   (a tier 5 spell the slayer lacks if any is left, `TomeItem.mythic`), each under a Mythic beam; 64
   Sparks (`Balance.WORLD_BOSS_SPARKS`); its mounted head on the slayer's first kill of it; its XP orbs. No shard,
   legendary trophy, boss loot roll or tome roll (`Lightborn.onDeath` returns after the reward).
+- **Health rule (owner, 2026-12-14).** **World bosses always have 800 effective HP** (`Balance.WORLD_BOSS_HEALTH` = `800 / 14`)
+  and **Cosmic bosses always have 1,600 effective HP** (`Balance.COSMIC_BOSS_HEALTH` = `1600 / 14`).
 - **It never speaks** (owner, 2026-12-14: "ban text from world bosses"). No chat, hotbar or title text ever comes from a
   world boss or its event — not on arrival, leaving, siege, buck-off, retreat or loot drops. Every warning and cue is
   sound and particles only (the boss health bar keeps its name, since that is the game's screen, and loot beams mark
@@ -2613,9 +2615,8 @@ three world bosses. **Every world boss (and Cosmic boss) must pass these rules**
 
 The owner picked about 50 blocks, a castle crab, crushing for real with nothing rebuilt, and a rare roaming event plus
 a spawn egg. It is a colossal hermit crab wearing a ruined castle: `CastleCrab` (a plain `Monster`, not an
-`AncientBoss`), `BossKind.CASTLE_CRAB` (`world()` is true). It has 150 base health (`Balance.WORLD_BOSS_HEALTH`,
-times the boss rank's 14 = 2,100 effective HP; `Monsters.overflow` covers the 1024 health cap), armour 10, a 34 by 40
-block hitbox, and stands about 56 blocks to the tip of its flag.
+`AncientBoss`), `BossKind.CASTLE_CRAB` (`world()` is true). It has **800 effective HP** (`Balance.WORLD_BOSS_HEALTH` ×
+14), armour 10, a 34 by 40 block hitbox, and stands about 56 blocks to the tip of its flag.
 
 - **Pace.** It walks .085 blocks a tick (`CastleCrab.SPEED`, about .1 with the boss rank's bonus; half its first
   pace) and turns .8 degrees a tick (`TURN`, a quarter turn in about six seconds). It walks straight at its quarry
@@ -2677,10 +2678,10 @@ block hitbox, and stands about 56 blocks to the tip of its flag.
 
 The second world boss (owner, 2026-12-14): a 55-block sky whale carved of dark starlit stone carrying ruined moonstone
 sky-shrines and glowing golden lanterns along its back. `StarWhale` (a plain `Monster`, implementing
-`WorldBossBodies.Body`), `BossKind.STAR_WHALE` (`world()` is true). It has 150 base health
-(`Balance.WORLD_BOSS_HEALTH`, times the boss rank's 14 = 2,100 effective HP), armour 10, base attack 8.4 (in line with
-the Castle Crab after its 40% reduction), a 34 by 38 block hitbox, and spans 56 blocks from snout to tail flukes and 48
-blocks across its pectoral fins, rising 47 blocks to its central star-spire.
+`WorldBossBodies.Body`), `BossKind.STAR_WHALE` (`world()` is true). It has **800 effective HP**
+(`Balance.WORLD_BOSS_HEALTH` × 14), armour 10, base attack 8.4 (in line with the Castle Crab after its 40% reduction),
+a 34 by 38 block hitbox, and spans 56 blocks from snout to tail flukes and 48 blocks across its pectoral fins, rising 47
+blocks to its central star-spire.
 
 - **Pace.** It glides at .09 blocks a tick (`StarWhale.SPEED`) and turns .75 degrees a tick (`TURN`), hovering 7 blocks
   above the natural ground so players can walk freely under its belly while its hull sweeps trees and buildings in its
@@ -2720,9 +2721,21 @@ blocks across its pectoral fins, rising 47 blocks to its central star-spire.
 
 The third world boss (owner, 2026-12-14): a 50-block ancient stone-and-ivory mammoth carrying a ruined golden sandstone
 temple and four blazing corner braziers on its back, striding slowly out of deserts and savannas. `TempleMammoth`
-(`BossKind.TEMPLE_MAMMOTH`, `world()` true), 150 base health (`Balance.WORLD_BOSS_HEALTH` × 14 = 2,100 effective HP),
-armour 10, base attack 8.4 (in line with the post-nerf Castle Crab and Star Whale), 34 by 40 hitbox, rising 54 blocks to
-its sun-obelisk.
+(`BossKind.TEMPLE_MAMMOTH`, `world()` true), **800 effective HP** (`Balance.WORLD_BOSS_HEALTH` × 14), armour 10, base
+attack 8.4 (in line with the post-nerf Castle Crab and Star Whale), 34 by 40 hitbox, rising 54 blocks to its
+sun-obelisk.
+
+- **Living Fortress (`MammothFortress`, Temple Mammoth exclusive; owner, 2026-12-14).** Players can build, furnish and
+  live inside a real block-by-block house on top of the Mammoth's golden temple floor (`y 27.8`) and sandstone roof
+  (`y 41.8`, grid 17 × 19 × 22). Right-click with any block to place (with a rotated vanilla-style wireframe outline via
+  `MammothFortressView` and auto-orientation for stairs, slabs, doors, beds, logs and chests), left-click a placed block
+  to break it without punching the Mammoth, and use working Crafting Tables, Barrels/Chests (27-slot saved storage),
+  Ender Chests, Anvils, Stonecutters, Grindstones, Looms, Cartography/Smithing Tables, Doors/Trapdoors/Fence Gates,
+  Beds and Bells. Every placed block is saved in the Mammoth's `FORTRESS` attachment, renders in lockstep through
+  `TempleMammothRenderer` (`submitMovingBlock`), and adds solid collision boxes to `WorldBossBodies` so you stand
+  completely still inside your house as it strides across the world. Crouch + right-click with an empty hand on its
+  temple (or ring a Bell built on its back) to toggle **Standing Still (Anchored)** vs **Walking**. A Mammoth carrying a
+  fortress never despawns and never bucks its owner off; if slain, all built blocks and chest items drop safely.
 
 - **Pace & body.** Strides at .085 blocks a tick (`SPEED`) and turns .75 degrees a tick (`TURN`). Four solid pillar legs
   (0 to 12 up, open space underneath its belly), sculpted head and crown (to 29.5) with curved ivory tusks, broad back
@@ -2742,8 +2755,8 @@ its sun-obelisk.
 
 The tier above world bosses (owner, 2026-12-14), shipped in both architectural variants: a ~130-block physical
 walk-on-it titan (**The Elder World-Tree**) and a ~400-block sky-looming celestial apparition with a fightable ~76-block
-ground manifestation (**The Eclipse Leviathan**). Both have `BossKind.cosmic()` true, **300 base health**
-(`Balance.COSMIC_BOSS_HEALTH` × 14 = 4,200 effective HP), armour 12, golden boss bars seen from 220 blocks
+ground manifestation (**The Eclipse Leviathan**). Both have `BossKind.cosmic()` true, **1,600 effective HP**
+(`Balance.COSMIC_BOSS_HEALTH` × 14; owner rule), armour 12, golden boss bars seen from 220 blocks
 (`Balance.COSMIC_BOSS_BAR_RANGE`), fight range 76 blocks (`Balance.COSMIC_BOSS_MOVE_RANGE`), rarer events (every 10 to
 16 days after 5 boss kinds beaten, never while another world or Cosmic boss is out), and drop **five Mythics** (1 Mythic
 staff, 2 Mythic gear pieces, 2 Mythic tier-5 tomes), **128 Sparks** (`Balance.COSMIC_BOSS_SPARKS`), XP (1500) and their

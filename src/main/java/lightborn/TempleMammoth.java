@@ -195,20 +195,34 @@ public final class TempleMammoth extends Monster implements WorldBossBodies.Body
     public void tick() {
         super.tick();
         if (isRemoved()) return;
-        body = isAlive() ? layout(getX(), getY(), getZ(), getYRot()) : List.of();
+        if (isAlive()) {
+            var boxes = new java.util.ArrayList<AABB>(layout(getX(), getY(), getZ(), getYRot()));
+            MammothFortress.appendCollisions(this, boxes);
+            body = List.copyOf(boxes);
+        } else body = List.of();
         bodyTick = tickCount;
         WorldBossBodies.tracked(this);
-        if (level().isClientSide() && tickCount % 4 == 0) {
-            var rng = getRandom();
-            level().addParticle(
-                            ParticleTypes.FLAME,
-                            getX() + (rng.nextDouble() - .5) * 14,
-                            getY() + 31 + rng.nextDouble() * 4,
-                            getZ() + (rng.nextDouble() - .5) * 14,
-                            0,
-                            .04,
-                            0);
+        if (level() instanceof ServerLevel sl) MammothFortress.tickServer(sl, this);
+        else {
+            MammothFortress.tickClient(this);
+            if (tickCount % 4 == 0) {
+                var rng = getRandom();
+                level().addParticle(
+                                ParticleTypes.FLAME,
+                                getX() + (rng.nextDouble() - .5) * 14,
+                                getY() + 31 + rng.nextDouble() * 4,
+                                getZ() + (rng.nextDouble() - .5) * 14,
+                                0,
+                                .04,
+                                0);
+            }
         }
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        if (level() instanceof ServerLevel sl) MammothFortress.dropAll(sl, this);
+        super.die(source);
     }
 
     List<ServerPlayer> riders(ServerLevel level) {
@@ -268,7 +282,8 @@ public final class TempleMammoth extends Monster implements WorldBossBodies.Body
         if (siegeRest > 0) siegeRest--;
         if (shakeRest > 0) shakeRest--;
         if (getTarget() != null && brace == 0 && !riders(level).isEmpty()) {
-            if (++ridden >= RIDDEN_TICKS && shakeRest == 0) {
+            boolean onlyOwner = riders(level).stream().allMatch(r -> MammothFortress.isOwner(this, r));
+            if (!onlyOwner && ++ridden >= RIDDEN_TICKS && shakeRest == 0) {
                 TempleMammothMoves.shakeOff(level, this);
                 shakeRest = SHAKE_REST;
                 ridden = 0;
@@ -291,6 +306,11 @@ public final class TempleMammoth extends Monster implements WorldBossBodies.Body
     }
 
     private void stride(ServerLevel level) {
+        // Anchored living fortress: stands completely still where parked until toggled back to walking.
+        if (MammothFortress.anchored(this) && getTarget() == null) {
+            idle = 0;
+            return;
+        }
         LivingEntity quarry = getTarget();
         Vec3 home = getAttachedOrElse(HOME, position());
         Vec3 goal;
@@ -301,7 +321,8 @@ public final class TempleMammoth extends Monster implements WorldBossBodies.Body
             if (horizontal(goal) < REACH) speed = 0;
         } else {
             idle++;
-            if (idle > RETURN_AFTER_IDLE
+            if (!MammothFortress.hasFortress(this)
+                    && idle > RETURN_AFTER_IDLE
                     && level.getGameTime() - getAttachedOrElse(ARRIVED, level.getGameTime()) > RETURN_AFTER_AGE) {
                 returnToDunes(level);
                 return;

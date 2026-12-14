@@ -170,6 +170,11 @@ public class LightbornClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.SPIRIT_STEED, SpiritSteedRenderer::new);
         EntityRendererRegistry.register(ModEntities.LIGHT_BUTTERFLY, LightButterflyRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(
+                lightborn.MammothFortress.Sync.TYPE,
+                (packet, ctx) -> lightborn.MammothFortress.receiveClientSync(packet));
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
+                (handler, client) -> lightborn.MammothFortress.clearClient());
+        ClientPlayNetworking.registerGlobalReceiver(
                 lightborn.WorkSpells.OwlSight.TYPE, (packet, ctx) -> OwlSightView.show(packet.ids()));
         EntityRendererRegistry.register(
                 ModEntities.FROSTBITTEN_ZOMBIE, ctx -> new ZombieKindRenderer(ctx, "frostbitten_zombie", 1f));
@@ -367,6 +372,7 @@ public class LightbornClient implements ClientModInitializer {
                 SpellstoneView::extractHud);
         LevelRenderEvents.COLLECT_SUBMITS.register(LighthouseView::submit);
         LevelRenderEvents.COLLECT_SUBMITS.register(EclipseLeviathanSkyView::submit);
+        LevelRenderEvents.COLLECT_SUBMITS.register(MammothFortressView::submit);
         LevelRenderEvents.COLLECT_SUBMITS.register(NestSmokeView::submit);
         LevelRenderEvents.COLLECT_SUBMITS.register(PortalView::submit);
         HudElementRegistry.attachElementAfter(
