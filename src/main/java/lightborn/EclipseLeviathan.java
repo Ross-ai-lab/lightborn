@@ -39,7 +39,7 @@ public final class EclipseLeviathan extends Monster implements WorldBossBodies.B
     static final double SPEED = .08;
     static final int RIDDEN_TICKS = 40, SHAKE_REST = 160;
     static final int CRUSH_RADIUS = 20, CRUSH_HEIGHT = 28, CRUSH_PER_PASS = 450;
-    static final double REACH = 15, LEASH = 68;
+    static final double REACH = 15, LEASH = 160;
     static final int RETURN_AFTER_IDLE = 6000;
     static final long RETURN_AFTER_AGE = 48000;
     static final int HIDDEN_TICKS = 40, SIEGE_REST = 220;
@@ -167,7 +167,7 @@ public final class EclipseLeviathan extends Monster implements WorldBossBodies.B
 
     @Override
     public Vec3 carried(Vec3 point) {
-        double d = Math.toRadians(Mth.wrapDegrees(getYRot() - yRotO)), cos = Math.cos(d), sin = Math.sin(d);
+        double d = Math.toRadians(Mth.wrapDegrees(yBodyRot - yBodyRotO)), cos = Math.cos(d), sin = Math.sin(d);
         double rx = point.x - xo, rz = point.z - zo;
         return new Vec3(getX() + rx * cos - rz * sin, point.y + getY() - yo, getZ() + rx * sin + rz * cos);
     }
@@ -297,9 +297,9 @@ public final class EclipseLeviathan extends Monster implements WorldBossBodies.B
                 endEclipse(level);
                 return;
             }
-            if (idle % 200 == 1 || Double.isNaN(heading)) heading = wanderHeading(level, home);
-            speed = idle % 520 < 120 ? 0 : speed * .48;
-            goal = position().add(Math.cos(heading) * 14, 0, Math.sin(heading) * 14);
+            if (idle % 640 == 1 || Double.isNaN(heading)) heading = wanderHeading(level, home);
+            speed = idle % 780 < 80 ? 0 : speed * .56;
+            goal = position().add(Math.cos(heading) * 34, 0, Math.sin(heading) * 34);
         }
         double dx = goal.x - getX(), dz = goal.z - getZ();
         if (brace > 0) {
@@ -315,7 +315,8 @@ public final class EclipseLeviathan extends Monster implements WorldBossBodies.B
             return;
         }
         if (dx * dx + dz * dz > .25) {
-            float yaw = Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(-dx, dz)), TURN);
+            float maxTurn = quarry != null ? TURN : TURN * .45f;
+            float yaw = Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(-dx, dz)), maxTurn);
             setYRot(yaw);
             setYBodyRot(yaw);
             setYHeadRot(yaw);
@@ -325,7 +326,8 @@ public final class EclipseLeviathan extends Monster implements WorldBossBodies.B
                 : Vec3.ZERO;
         double nx = getX() + step.x, nz = getZ() + step.z;
         double ground = CastleCrab.ground(level, nx, nz, getY());
-        double ny = getY() + Mth.clamp(ground - getY(), -.45, .4);
+        double diff = ground - getY();
+        double ny = Math.abs(diff) <= .02 ? ground : getY() + Mth.clamp(diff, -.35, .30);
         setPos(nx, ny, nz);
         if (step.lengthSqr() > 0) {
             if (++humSound % 42 == 0) {
@@ -347,15 +349,22 @@ public final class EclipseLeviathan extends Monster implements WorldBossBodies.B
         var rng = level.getRandom();
         Vec3 back = home.subtract(position());
         for (int tries = 0; tries < 8; tries++) {
-            double h = back.horizontalDistance() > LEASH
-                    ? Math.atan2(back.z, back.x) + (rng.nextDouble() - .5) * .8
-                    : rng.nextDouble() * Math.PI * 2;
-            BlockPos ahead = BlockPos.containing(getX() + Math.cos(h) * 26, getY(), getZ() + Math.sin(h) * 26);
+            double h;
+            if (back.horizontalDistance() > LEASH) {
+                h = Math.atan2(back.z, back.x) + (rng.nextDouble() - .5) * .5;
+            } else if (Double.isNaN(heading) || tries >= 4) {
+                h = rng.nextDouble() * Math.PI * 2;
+            } else if (rng.nextDouble() < .80) {
+                h = heading + (rng.nextDouble() - .5) * .7;
+            } else {
+                h = heading + (rng.nextBoolean() ? 1 : -1) * (.75 + rng.nextDouble() * .95);
+            }
+            BlockPos ahead = BlockPos.containing(getX() + Math.cos(h) * 34, getY(), getZ() + Math.sin(h) * 34);
             if (!level.hasChunkAt(ahead)) continue;
             if (LightWards.near(level, ahead, 10)) continue;
             return h;
         }
-        return Math.atan2(back.z, back.x);
+        return Double.isNaN(heading) ? Math.atan2(back.z, back.x) : heading;
     }
 
     private void crush(ServerLevel level) {

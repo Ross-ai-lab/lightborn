@@ -458,7 +458,7 @@ public final class ModEntities {
                         .sized(width, height)
                         .eyeHeight(height * .86f)
                         .clientTrackingRange(16)
-                        .updateInterval(2)
+                        .updateInterval(1)
                         .fireImmune()
                         .build(key));
     }

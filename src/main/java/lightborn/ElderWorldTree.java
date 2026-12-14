@@ -46,7 +46,7 @@ public final class ElderWorldTree extends Monster implements WorldBossBodies.Bod
     /** Crushing stays capped at a 20-block trunk disc so stepping never causes a block-break lag spike. */
     static final int CRUSH_RADIUS = 20, CRUSH_HEIGHT = 28, CRUSH_PER_PASS = 450;
 
-    static final double REACH = 18, LEASH = 72;
+    static final double REACH = 18, LEASH = 160;
     static final int RETURN_AFTER_IDLE = 6000;
     static final long RETURN_AFTER_AGE = 48000;
     static final int HIDDEN_TICKS = 40, SIEGE_REST = 220;
@@ -201,7 +201,7 @@ public final class ElderWorldTree extends Monster implements WorldBossBodies.Bod
 
     @Override
     public Vec3 carried(Vec3 point) {
-        double d = Math.toRadians(Mth.wrapDegrees(getYRot() - yRotO)), cos = Math.cos(d), sin = Math.sin(d);
+        double d = Math.toRadians(Mth.wrapDegrees(yBodyRot - yBodyRotO)), cos = Math.cos(d), sin = Math.sin(d);
         double rx = point.x - xo, rz = point.z - zo;
         return new Vec3(getX() + rx * cos - rz * sin, point.y + getY() - yo, getZ() + rx * sin + rz * cos);
     }
@@ -331,9 +331,9 @@ public final class ElderWorldTree extends Monster implements WorldBossBodies.Bod
                 returnToEarth(level);
                 return;
             }
-            if (idle % 220 == 1 || Double.isNaN(heading)) heading = wanderHeading(level, home);
-            speed = idle % 540 < 140 ? 0 : speed * .45;
-            goal = position().add(Math.cos(heading) * 14, 0, Math.sin(heading) * 14);
+            if (idle % 680 == 1 || Double.isNaN(heading)) heading = wanderHeading(level, home);
+            speed = idle % 800 < 90 ? 0 : speed * .55;
+            goal = position().add(Math.cos(heading) * 36, 0, Math.sin(heading) * 36);
         }
         double dx = goal.x - getX(), dz = goal.z - getZ();
         if (brace > 0) {
@@ -349,7 +349,8 @@ public final class ElderWorldTree extends Monster implements WorldBossBodies.Bod
             return;
         }
         if (dx * dx + dz * dz > .25) {
-            float yaw = Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(-dx, dz)), TURN);
+            float maxTurn = quarry != null ? TURN : TURN * .45f;
+            float yaw = Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(-dx, dz)), maxTurn);
             setYRot(yaw);
             setYBodyRot(yaw);
             setYHeadRot(yaw);
@@ -359,7 +360,8 @@ public final class ElderWorldTree extends Monster implements WorldBossBodies.Bod
                 : Vec3.ZERO;
         double nx = getX() + step.x, nz = getZ() + step.z;
         double ground = CastleCrab.ground(level, nx, nz, getY());
-        double ny = getY() + Mth.clamp(ground - getY(), -.45, .35);
+        double diff = ground - getY();
+        double ny = Math.abs(diff) <= .02 ? ground : getY() + Mth.clamp(diff, -.35, .30);
         setPos(nx, ny, nz);
         if (step.lengthSqr() > 0) {
             if (++stepSound % 30 == 0) {
@@ -381,16 +383,23 @@ public final class ElderWorldTree extends Monster implements WorldBossBodies.Bod
         var rng = level.getRandom();
         Vec3 back = home.subtract(position());
         for (int tries = 0; tries < 8; tries++) {
-            double h = back.horizontalDistance() > LEASH
-                    ? Math.atan2(back.z, back.x) + (rng.nextDouble() - .5) * .8
-                    : rng.nextDouble() * Math.PI * 2;
-            BlockPos ahead = BlockPos.containing(getX() + Math.cos(h) * 28, getY(), getZ() + Math.sin(h) * 28);
+            double h;
+            if (back.horizontalDistance() > LEASH) {
+                h = Math.atan2(back.z, back.x) + (rng.nextDouble() - .5) * .5;
+            } else if (Double.isNaN(heading) || tries >= 4) {
+                h = rng.nextDouble() * Math.PI * 2;
+            } else if (rng.nextDouble() < .80) {
+                h = heading + (rng.nextDouble() - .5) * .7;
+            } else {
+                h = heading + (rng.nextBoolean() ? 1 : -1) * (.75 + rng.nextDouble() * .95);
+            }
+            BlockPos ahead = BlockPos.containing(getX() + Math.cos(h) * 36, getY(), getZ() + Math.sin(h) * 36);
             if (!level.hasChunkAt(ahead)) continue;
             if (CastleCrab.waterDepth(level, ahead.getX(), ahead.getZ()) > 12 || LightWards.near(level, ahead, 12))
                 continue;
             return h;
         }
-        return Math.atan2(back.z, back.x);
+        return Double.isNaN(heading) ? Math.atan2(back.z, back.x) : heading;
     }
 
     private void crush(ServerLevel level) {

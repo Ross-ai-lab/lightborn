@@ -58,7 +58,7 @@ public final class CastleCrab extends Monster implements WorldBossBodies.Body {
     /** It stops walking this close to its quarry and fights from where it stands. */
     static final double REACH = 13;
     /** How far it strays from where it came ashore with no quarry. */
-    static final double LEASH = 56;
+    static final double LEASH = 120;
     /** With no quarry for 5 minutes, once it has been out two days, it goes back to the sea. */
     static final int RETURN_AFTER_IDLE = 6000;
 
@@ -192,7 +192,7 @@ public final class CastleCrab extends Monster implements WorldBossBodies.Body {
 
     @Override
     public Vec3 carried(Vec3 point) {
-        double d = Math.toRadians(Mth.wrapDegrees(getYRot() - yRotO)), cos = Math.cos(d), sin = Math.sin(d);
+        double d = Math.toRadians(Mth.wrapDegrees(yBodyRot - yBodyRotO)), cos = Math.cos(d), sin = Math.sin(d);
         double rx = point.x - xo, rz = point.z - zo;
         return new Vec3(getX() + rx * cos - rz * sin, point.y + getY() - yo, getZ() + rx * sin + rz * cos);
     }
@@ -323,10 +323,10 @@ public final class CastleCrab extends Monster implements WorldBossBodies.Body {
                 returnToSea(level);
                 return;
             }
-            if (idle % 160 == 1 || Double.isNaN(heading)) heading = wanderHeading(level, home);
-            // It ambles, and stands a while between ambles.
-            speed = idle % 480 < 140 ? 0 : speed * .45;
-            goal = position().add(Math.cos(heading) * 10, 0, Math.sin(heading) * 10);
+            if (idle % 520 == 1 || Double.isNaN(heading)) heading = wanderHeading(level, home);
+            // Marches forward in long steady stretches, pausing briefly now and then.
+            speed = idle % 720 < 90 ? 0 : speed * .55;
+            goal = position().add(Math.cos(heading) * 30, 0, Math.sin(heading) * 30);
         }
         double dx = goal.x - getX(), dz = goal.z - getZ();
         if (brace > 0) {
@@ -342,7 +342,8 @@ public final class CastleCrab extends Monster implements WorldBossBodies.Body {
             return;
         }
         if (dx * dx + dz * dz > .25) {
-            float yaw = Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(-dx, dz)), TURN);
+            float maxTurn = quarry != null ? TURN : TURN * .45f;
+            float yaw = Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(-dx, dz)), maxTurn);
             setYRot(yaw);
             setYBodyRot(yaw);
             setYHeadRot(yaw);
@@ -353,7 +354,8 @@ public final class CastleCrab extends Monster implements WorldBossBodies.Body {
                 : Vec3.ZERO;
         double nx = getX() + step.x, nz = getZ() + step.z;
         double ground = ground(level, nx, nz, getY());
-        double ny = getY() + Mth.clamp(ground - getY(), -.5, .35);
+        double diff = ground - getY();
+        double ny = Math.abs(diff) <= .02 ? ground : getY() + Mth.clamp(diff, -.35, .30);
         setPos(nx, ny, nz);
         if (step.lengthSqr() > 0) {
             if (++stepSound % 22 == 0) {
@@ -379,15 +381,22 @@ public final class CastleCrab extends Monster implements WorldBossBodies.Body {
         var rng = level.getRandom();
         Vec3 back = home.subtract(position());
         for (int tries = 0; tries < 8; tries++) {
-            double h = back.horizontalDistance() > LEASH
-                    ? Math.atan2(back.z, back.x) + (rng.nextDouble() - .5) * .8
-                    : rng.nextDouble() * Math.PI * 2;
-            BlockPos ahead = BlockPos.containing(getX() + Math.cos(h) * 24, getY(), getZ() + Math.sin(h) * 24);
+            double h;
+            if (back.horizontalDistance() > LEASH) {
+                h = Math.atan2(back.z, back.x) + (rng.nextDouble() - .5) * .5;
+            } else if (Double.isNaN(heading) || tries >= 4) {
+                h = rng.nextDouble() * Math.PI * 2;
+            } else if (rng.nextDouble() < .80) {
+                h = heading + (rng.nextDouble() - .5) * .7;
+            } else {
+                h = heading + (rng.nextBoolean() ? 1 : -1) * (.75 + rng.nextDouble() * .95);
+            }
+            BlockPos ahead = BlockPos.containing(getX() + Math.cos(h) * 30, getY(), getZ() + Math.sin(h) * 30);
             if (!level.hasChunkAt(ahead)) continue;
             if (waterDepth(level, ahead.getX(), ahead.getZ()) > 14 || LightWards.near(level, ahead, 8)) continue;
             return h;
         }
-        return Math.atan2(back.z, back.x);
+        return Double.isNaN(heading) ? Math.atan2(back.z, back.x) : heading;
     }
 
     /** Blocks of water over the floor of a column. */

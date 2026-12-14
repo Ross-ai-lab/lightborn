@@ -21,6 +21,18 @@ public class GiantZombie extends Zombie implements Giants.Giant {
 
     public GiantZombie(EntityType<? extends Zombie> type, Level level) {
         super(type, level);
+        moveControl = new net.minecraft.world.entity.ai.control.MoveControl(this) {
+            @Override
+            protected float rotlerp(float from, float to, float max) {
+                return super.rotlerp(from, to, Math.min(max, 14f));
+            }
+        };
+    }
+
+    @Override
+    protected void addBehaviourGoals() {
+        super.addBehaviourGoals();
+        goalSelector.addGoal(5, new AncientBoss.LongStrideGoal(this, .8));
     }
 
     public static AttributeSupplier.Builder createAttributes() {

@@ -2564,27 +2564,29 @@ three world bosses. **Every world boss (and Cosmic boss) must pass these rules**
   following the natural ground under it with trees, buildings and water skipped. What is built or grown in its way it
   crushes for good, without drops (the `mobGriefing` gamerule off stops all its block breaking, as for the Wither).
   When its quarry hides out of sight or under a roof, it breaks in to them.
-- **It is slow to walk and slow to turn** (owner: it "turns as snappy as any other mob"; "world bosses should be slow
-  both in movement and rotation"). It never snaps round to face a player: it turns a capped number of degrees a tick,
-  its body always faces where it is turned (`createBodyControl`, since vanilla swings a body round after its head), and
-  its attacks strike where it faces, so where you stand round it decides what it can do to you.
+- **It is slow to walk and slow to turn, marching forward in long straight lines** (owner, 2026-12-13, 2026-12-14:
+  "decrease the turning behavior ... make them go forward more in a straight line for longer"). It never snaps round to
+  face a player: it turns a capped number of degrees a tick (and half that while idling), holds its heading for 26 to
+  34 seconds (80% gentle forward drift, 20% occasional wider curve, wide 120–160 block leash; no leash snap-back for a
+  Temple Mammoth carrying a Living Fortress), and roaming/mega bosses (`AncientBoss`, `BriarRavager`) share smooth
+  capped turning and forward-biased long-stride wandering (`LongStrideGoal`). Its body always faces where it is turned
+  (`createBodyControl`), and its attacks strike where it faces.
 - **It is peaceful until struck** (owner: "they will not attack you unless you attack them first"). It has no
   attack-on-sight goal, only `HurtByTargetGoal`, so it wanders and crushes but takes as its quarry only whoever hurt
   it, and forgets them once they leave its sight or range. It never starts half-blind (`Bosses.sight` treats it as
   engaged), and its follow range matches its chase, so an arrow from far off still brings it round.
-- **It is solid** (owner: "you can't just pass through them ... its legs would block you ... you can jump on top of
-  him on his castle and you would not fall down"). It lays its body out as boxes each tick (`WorldBossBodies.Body`),
-  and `WorldBossCollisionMixin` adds the ones in reach to `Entity.collide`, so players, mobs and dropped items walk
-  into its legs and stand on its back; the space under its belly stays open. The boxes are not entities of their own:
-  Minecraft only looks for colliding entities within two blocks of a mover, so a 13-block body piece would leave holes
-  to fall through. The client carries its own player along on a world boss it stands on, through its steps and turns
-  (`WorldBossBodies.ride`, at the start of each client tick), steps a player cleanly onto the top of a platform if
-  their feet graze it as the boss climbs, and eases them aside when a leg walks into them. All rectangular decks,
-  temple floors, roofs and wooden bridges are tiled edge-to-edge at exact model heights (`WorldBossBodies.tileRect`)
-  so standing on them never sinks or clips vision. Its hitbox reaches up into its body, and look-targeted spells
-  including Smite (`Spells.lookTarget` + `WorldBossBodies.clipBody`) ray-clip against the boss's outer hitbox and every
-  solid body box so aiming at any visible trunk, bridge or anchor locks on within range. Getting up there is the
-  player's work: pillar up, fly or pearl.
+- **It is solid and smooth to ride** (owner, 2026-12-13, 2026-12-14). It lays its body out as boxes each tick
+  (`WorldBossBodies.Body`), and `WorldBossCollisionMixin` adds the ones in reach to `Entity.collide`, so players, mobs
+  and dropped items walk into its legs and stand on its back; the space under its belly stays open. Colossi sync every
+  tick (`updateInterval(1)`) and smooth vertical terrain steps. On the client, `WorldBossBodies.ride` runs at
+  `END_CLIENT_TICK` (after both the boss and player have ticked), carrying the rider by the boss's exact step and
+  `yBodyRot` turn and snapping vertically to the exact supporting surface without touching `xo/yo/zo/yRotO` — matching
+  render-frame `partialTick` interpolation with zero camera vibration. All rectangular decks, temple floors, roofs and
+  wooden bridges are tiled edge-to-edge at exact model heights (`WorldBossBodies.tileRect`) so standing on them never
+  sinks or clips vision. Its hitbox reaches up into its body, and look-targeted spells including Smite
+  (`Spells.lookTarget` + `WorldBossBodies.clipBody`) ray-clip against the boss's outer hitbox and every solid body box
+  so aiming at any visible trunk, bridge or anchor locks on within range. Getting up there is the player's work: pillar
+  up, fly or pearl.
 - **It still fights a player on its back** (owner: it must "still attack you if you're high up ... on his castle").
   Once angered, it bucks off whoever has stood on it for 2 seconds (its Shake-off), and its moves treat a rider first.
 - **It drops three Mythics and its own reward, nothing else** (owner: "always drops 1 mythic staff and 1 mythic spell

@@ -47,7 +47,7 @@ public final class StarWhale extends Monster implements WorldBossBodies.Body {
     /** It halts this close to its quarry and fights from where it hovers. */
     static final double REACH = 14;
     /** How far it strays from where it descended when it has no quarry. */
-    static final double LEASH = 64;
+    static final double LEASH = 140;
     /** With no quarry for 5 minutes, once it has been out two days, it rises back into the sky. */
     static final int RETURN_AFTER_IDLE = 6000;
 
@@ -201,7 +201,7 @@ public final class StarWhale extends Monster implements WorldBossBodies.Body {
 
     @Override
     public Vec3 carried(Vec3 point) {
-        double d = Math.toRadians(Mth.wrapDegrees(getYRot() - yRotO)), cos = Math.cos(d), sin = Math.sin(d);
+        double d = Math.toRadians(Mth.wrapDegrees(yBodyRot - yBodyRotO)), cos = Math.cos(d), sin = Math.sin(d);
         double rx = point.x - xo, rz = point.z - zo;
         return new Vec3(getX() + rx * cos - rz * sin, point.y + getY() - yo, getZ() + rx * sin + rz * cos);
     }
@@ -343,10 +343,10 @@ public final class StarWhale extends Monster implements WorldBossBodies.Body {
                 ascendToSky(level);
                 return;
             }
-            if (idle % 200 == 1 || Double.isNaN(heading)) heading = wanderHeading(level, home);
-            // It glides smoothly in long arcs, pausing briefly now and then.
-            speed = idle % 520 < 100 ? 0 : speed * .5;
-            goal = position().add(Math.cos(heading) * 12, 0, Math.sin(heading) * 12);
+            if (idle % 600 == 1 || Double.isNaN(heading)) heading = wanderHeading(level, home);
+            // Glides steadily in long straight arcs, pausing briefly now and then.
+            speed = idle % 760 < 80 ? 0 : speed * .58;
+            goal = position().add(Math.cos(heading) * 32, 0, Math.sin(heading) * 32);
         }
         double dx = goal.x - getX(), dz = goal.z - getZ();
         if (brace > 0) {
@@ -362,7 +362,8 @@ public final class StarWhale extends Monster implements WorldBossBodies.Body {
             return;
         }
         if (dx * dx + dz * dz > .25) {
-            float yaw = Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(-dx, dz)), TURN);
+            float maxTurn = quarry != null ? TURN : TURN * .45f;
+            float yaw = Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(-dx, dz)), maxTurn);
             setYRot(yaw);
             setYBodyRot(yaw);
             setYHeadRot(yaw);
@@ -372,7 +373,8 @@ public final class StarWhale extends Monster implements WorldBossBodies.Body {
                 : Vec3.ZERO;
         double nx = getX() + step.x, nz = getZ() + step.z;
         double ground = CastleCrab.ground(level, nx, nz, getY());
-        double ny = getY() + Mth.clamp(ground - getY(), -.45, .4);
+        double diff = ground - getY();
+        double ny = Math.abs(diff) <= .02 ? ground : getY() + Mth.clamp(diff, -.35, .30);
         setPos(nx, ny, nz);
         if (step.lengthSqr() > 0) {
             if (++humSound % 44 == 0) {
@@ -396,15 +398,22 @@ public final class StarWhale extends Monster implements WorldBossBodies.Body {
         var rng = level.getRandom();
         Vec3 back = home.subtract(position());
         for (int tries = 0; tries < 8; tries++) {
-            double h = back.horizontalDistance() > LEASH
-                    ? Math.atan2(back.z, back.x) + (rng.nextDouble() - .5) * .8
-                    : rng.nextDouble() * Math.PI * 2;
-            BlockPos ahead = BlockPos.containing(getX() + Math.cos(h) * 24, getY(), getZ() + Math.sin(h) * 24);
+            double h;
+            if (back.horizontalDistance() > LEASH) {
+                h = Math.atan2(back.z, back.x) + (rng.nextDouble() - .5) * .5;
+            } else if (Double.isNaN(heading) || tries >= 4) {
+                h = rng.nextDouble() * Math.PI * 2;
+            } else if (rng.nextDouble() < .80) {
+                h = heading + (rng.nextDouble() - .5) * .7;
+            } else {
+                h = heading + (rng.nextBoolean() ? 1 : -1) * (.75 + rng.nextDouble() * .95);
+            }
+            BlockPos ahead = BlockPos.containing(getX() + Math.cos(h) * 32, getY(), getZ() + Math.sin(h) * 32);
             if (!level.hasChunkAt(ahead)) continue;
             if (LightWards.near(level, ahead, 8)) continue;
             return h;
         }
-        return Math.atan2(back.z, back.x);
+        return Double.isNaN(heading) ? Math.atan2(back.z, back.x) : heading;
     }
 
     // ---------------------------------------------------------------- crushing

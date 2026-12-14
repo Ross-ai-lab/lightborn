@@ -32,6 +32,14 @@ public final class WorldBossBodies {
         /** Where a point riding on it has moved to since its last tick (its step and its turn). */
         Vec3 carried(Vec3 point);
 
+        /** How many degrees this body turned over its last tick (matching its rendered bodyRot). */
+        default float bodyTurn() {
+            Entity e = self();
+            if (e instanceof net.minecraft.world.entity.LivingEntity le)
+                return Mth.wrapDegrees(le.yBodyRot - le.yBodyRotO);
+            return Mth.wrapDegrees(e.getYRot() - e.yRotO);
+        }
+
         /** The tick the boss last laid out its body, so a rider is carried once per step. */
         int bodyTick();
 
@@ -128,38 +136,75 @@ public final class WorldBossBodies {
 
     /** The world boss whose back {@code who} stands on, or null. */
     public static Body under(Entity who) {
+        return under(who, .3);
+    }
+
+    private static Body under(Entity who, double reachDown) {
         var list = side(who.level());
         if (list.isEmpty()) return null;
         AABB feet = who.getBoundingBox();
-        AABB below = new AABB(feet.minX, feet.minY - .3, feet.minZ, feet.maxX, feet.minY + .05, feet.maxZ);
+        AABB below = new AABB(feet.minX, feet.minY - reachDown, feet.minZ, feet.maxX, feet.minY + .1, feet.maxZ);
         for (Body body : list) {
             if (body.self().level() != who.level() || body.self().isRemoved()) continue;
-            for (AABB part : body.bodyBoxes()) if (part.intersects(below) && part.maxY <= feet.minY + .35) return body;
+            for (AABB part : body.bodyBoxes()) if (part.intersects(below) && part.maxY <= feet.minY + .45) return body;
         }
         return null;
+    }
+
+    private static Double supportY(Body body, AABB feet, double refY) {
+        AABB probe =
+                new AABB(feet.minX + .02, refY - .65, feet.minZ + .02, feet.maxX - .02, refY + .65, feet.maxZ - .02);
+        double best = Double.NEGATIVE_INFINITY;
+        for (AABB part : body.bodyBoxes()) {
+            if (part.intersects(probe) && part.maxY <= refY + .65 && part.maxY >= refY - .65 && part.maxY > best)
+                best = part.maxY;
+        }
+        return best == Double.NEGATIVE_INFINITY ? null : best;
     }
 
     private static int carriedTick = -1;
     private static Body carriedBy;
 
     /**
-     * Client, once a tick before the player moves: a player standing on a world boss rides its last step and turn, and
-     * one a leg has walked into is eased out of it the shortest way.
+     * Client, at END_CLIENT_TICK (after both the boss and the player have ticked): moves a player riding a world boss
+     * by the boss's exact step and body turn WITHOUT touching {@code player.xo/yo/zo/yRotO}, so render-frame
+     * interpolation matches the boss and any built Living Fortress blocks with zero relative jitter.
      */
     public static void ride(Player player) {
         if (CLIENT.isEmpty() || player.noPhysics) return;
         CLIENT.removeIf(b -> b.self().isRemoved());
-        Body body = player.onGround() ? under(player) : null;
-        if (body != null && (carriedBy != body || carriedTick != body.bodyTick())) {
-            carriedBy = body;
-            carriedTick = body.bodyTick();
-            Vec3 now = player.position(), to = body.carried(now);
-            Vec3 step = to.subtract(now);
-            if (step.lengthSqr() > 1e-8 && step.lengthSqr() < 4) player.move(MoverType.SHULKER, step);
-            float turn = Mth.wrapDegrees(body.self().getYRot() - body.self().yRotO);
-            if (Math.abs(turn) < 10) player.setYRot(player.getYRot() + turn);
+        boolean stick = player.onGround() || (carriedBy != null && player.getDeltaMovement().y <= .08);
+        Body body = stick ? under(player, carriedBy != null ? .65 : .3) : null;
+        if (body != null) {
+            if (carriedBy != body || carriedTick != body.bodyTick()) {
+                carriedBy = body;
+                carriedTick = body.bodyTick();
+                Vec3 now = player.position(), to = body.carried(now);
+                double dx = to.x - now.x, dz = to.z - now.z;
+                double nx = now.x + dx, nz = now.z + dz;
+                Double floorY = supportY(body, player.getBoundingBox().move(dx, 0, dz), now.y);
+                double dy = floorY != null ? floorY - now.y : to.y - now.y;
+                double lenSq = dx * dx + dy * dy + dz * dz;
+                if (lenSq > 1e-10 && lenSq < 4) {
+                    AABB dest = player.getBoundingBox().move(dx, dy, dz);
+                    // Preserve xo/yo/zo for exact partialTick interpolation and avoid passive walk-bobbing when clear.
+                    if (player.level().noCollision(player, dest.deflate(1e-3))) {
+                        player.setPos(nx, now.y + dy, nz);
+                    } else {
+                        player.move(MoverType.SHULKER, new Vec3(dx, dy, dz));
+                    }
+                    if (floorY != null && player.getDeltaMovement().y <= 0) {
+                        player.setOnGround(true);
+                        var vel = player.getDeltaMovement();
+                        if (vel.y < 0) player.setDeltaMovement(vel.x, 0, vel.z);
+                    }
+                }
+                float turn = body.bodyTurn();
+                if (Math.abs(turn) > 1e-5f && Math.abs(turn) < 10) player.setYRot(player.getYRot() + turn);
+            }
             return;
         }
+        carriedBy = null;
         AABB box = player.getBoundingBox();
         for (Body b : CLIENT) {
             if (b.self().level() != player.level()) continue;
@@ -169,7 +214,7 @@ public final class WorldBossBodies {
                 // instead of sinking in or shoving sideways.
                 double up = part.maxY - box.minY;
                 if (up > 0 && up <= .85) {
-                    player.move(MoverType.SHULKER, new Vec3(0, up + .01, 0));
+                    player.setPos(player.getX(), part.maxY + .005, player.getZ());
                     return;
                 }
                 double east = part.maxX - box.minX, west = box.maxX - part.minX;

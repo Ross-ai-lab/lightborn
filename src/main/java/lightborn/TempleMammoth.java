@@ -40,7 +40,7 @@ public final class TempleMammoth extends Monster implements WorldBossBodies.Body
     static final double SPEED = .085;
     static final int RIDDEN_TICKS = 40, SHAKE_REST = 160;
     static final int CRUSH_RADIUS = 17, CRUSH_HEIGHT = 24, CRUSH_PER_PASS = 400;
-    static final double REACH = 14, LEASH = 60;
+    static final double REACH = 14, LEASH = 140;
     static final int RETURN_AFTER_IDLE = 6000;
     static final long RETURN_AFTER_AGE = 48000;
     static final int HIDDEN_TICKS = 40, SIEGE_REST = 220;
@@ -176,7 +176,7 @@ public final class TempleMammoth extends Monster implements WorldBossBodies.Body
 
     @Override
     public Vec3 carried(Vec3 point) {
-        double d = Math.toRadians(Mth.wrapDegrees(getYRot() - yRotO)), cos = Math.cos(d), sin = Math.sin(d);
+        double d = Math.toRadians(Mth.wrapDegrees(yBodyRot - yBodyRotO)), cos = Math.cos(d), sin = Math.sin(d);
         double rx = point.x - xo, rz = point.z - zo;
         return new Vec3(getX() + rx * cos - rz * sin, point.y + getY() - yo, getZ() + rx * sin + rz * cos);
     }
@@ -327,9 +327,9 @@ public final class TempleMammoth extends Monster implements WorldBossBodies.Body
                 returnToDunes(level);
                 return;
             }
-            if (idle % 180 == 1 || Double.isNaN(heading)) heading = wanderHeading(level, home);
-            speed = idle % 480 < 120 ? 0 : speed * .48;
-            goal = position().add(Math.cos(heading) * 12, 0, Math.sin(heading) * 12);
+            if (idle % 600 == 1 || Double.isNaN(heading)) heading = wanderHeading(level, home);
+            speed = idle % 720 < 80 ? 0 : speed * .55;
+            goal = position().add(Math.cos(heading) * 32, 0, Math.sin(heading) * 32);
         }
         double dx = goal.x - getX(), dz = goal.z - getZ();
         if (brace > 0) {
@@ -345,7 +345,8 @@ public final class TempleMammoth extends Monster implements WorldBossBodies.Body
             return;
         }
         if (dx * dx + dz * dz > .25) {
-            float yaw = Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(-dx, dz)), TURN);
+            float maxTurn = quarry != null ? TURN : TURN * .4f;
+            float yaw = Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(-dx, dz)), maxTurn);
             setYRot(yaw);
             setYBodyRot(yaw);
             setYHeadRot(yaw);
@@ -355,7 +356,9 @@ public final class TempleMammoth extends Monster implements WorldBossBodies.Body
                 : Vec3.ZERO;
         double nx = getX() + step.x, nz = getZ() + step.z;
         double ground = CastleCrab.ground(level, nx, nz, getY());
-        double ny = getY() + Mth.clamp(ground - getY(), -.5, .35);
+        double diff = ground - getY();
+        double maxV = MammothFortress.hasFortress(this) ? .22 : .30;
+        double ny = Math.abs(diff) <= .02 ? ground : getY() + Mth.clamp(diff, -maxV, maxV);
         setPos(nx, ny, nz);
         if (step.lengthSqr() > 0) {
             if (++stepSound % 24 == 0) {
@@ -376,17 +379,27 @@ public final class TempleMammoth extends Monster implements WorldBossBodies.Body
     private double wanderHeading(ServerLevel level, Vec3 home) {
         var rng = level.getRandom();
         Vec3 back = home.subtract(position());
+        boolean freeRoam = MammothFortress.hasFortress(this);
         for (int tries = 0; tries < 8; tries++) {
-            double h = back.horizontalDistance() > LEASH
-                    ? Math.atan2(back.z, back.x) + (rng.nextDouble() - .5) * .8
-                    : rng.nextDouble() * Math.PI * 2;
-            BlockPos ahead = BlockPos.containing(getX() + Math.cos(h) * 24, getY(), getZ() + Math.sin(h) * 24);
+            double h;
+            if (!freeRoam && back.horizontalDistance() > LEASH) {
+                h = Math.atan2(back.z, back.x) + (rng.nextDouble() - .5) * .5;
+            } else if (Double.isNaN(heading) || tries >= 4) {
+                h = rng.nextDouble() * Math.PI * 2;
+            } else if (rng.nextDouble() < .80) {
+                // Keep marching forward in a long straight line with only a gentle drift (~+-20 deg).
+                h = heading + (rng.nextDouble() - .5) * .7;
+            } else {
+                // Occasional broader curve so it still turns and circles now and then.
+                h = heading + (rng.nextBoolean() ? 1 : -1) * (.75 + rng.nextDouble() * .95);
+            }
+            BlockPos ahead = BlockPos.containing(getX() + Math.cos(h) * 32, getY(), getZ() + Math.sin(h) * 32);
             if (!level.hasChunkAt(ahead)) continue;
             if (CastleCrab.waterDepth(level, ahead.getX(), ahead.getZ()) > 12 || LightWards.near(level, ahead, 8))
                 continue;
             return h;
         }
-        return Math.atan2(back.z, back.x);
+        return Double.isNaN(heading) ? Math.atan2(back.z, back.x) : heading;
     }
 
     private void crush(ServerLevel level) {
