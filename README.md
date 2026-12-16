@@ -3421,6 +3421,14 @@ Written after a batch where client tests took two hours, failing one stale line 
 - **A new visual gets one screenshot** in an existing client test (a named scene in `VisualTest`, night and ward scenes in
   `WardDragonShowcaseClientTest`), not a new test file.
 
+### MC 26.3 & colossus gotchas
+
+- **No `textures/misc/white.png` in 26.3:** custom `LevelRenderEvents` opaque geometry must sample a real atlas tile (e.g. a boss's own materials atlas) or it renders purple-black checkerboard.
+- **26.3 API spellings:** colored wool/carpet/bed blocks are not static fields on `Blocks` — look up via `BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(...))`; `PoseStack` uses `rotateDegrees(Axis.YP, deg)` (not `mulPose(Quaternionf)`); `LocalPlayer.swing` takes `(hand, SwingAnimation.DEFAULT, false)`; day/night checks use `LightDragons.night(level)` and `server.runCommand("time set ...")` (no `ServerLevel.getDayTime`/`setDayTime`).
+- **32-block particle cull:** default `ServerLevel.sendParticles` culls past 32 blocks — colossal boss telegraphs and giant-boss spell effects must pass `(particle, true, true, ...)` (`overrideLimiter`).
+- **Moving-platform interpolation (`END_CLIENT_TICK` only):** passive rider carry (`WorldBossBodies.ride`) must run in `END_CLIENT_TICK` without touching `player.xo/yo/zo/yRotO` — running it in `START_CLIENT_TICK` before `setOldPosAndRot()` wipes out `partialTick` interpolation and causes 20Hz camera vibration. Never use asymptotic exponential Y-damping on solid colossi (endless tiny upward creep lets un-carried items clip through rising roofs); use a bounded linear step that snaps to exact `ground`.
+- **Self-test dummies:** Fabric's `FakePlayer` overrides `isInvulnerableTo` to `true`, so survival-damage checks must subclass `FakePlayer` returning `false`, and `Spells.cast` tests must equip a staff (`ModItems.SCHOOL_STAFFS.get(...)`) in `MAIN_HAND`.
+
 ## 19. Later: the owner's to-do list
 
 Work the owner has chosen to do later; take an item off when it is done.
