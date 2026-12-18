@@ -70,6 +70,7 @@ public final class ChaosSpells {
             }
             case CAGE -> Cage.cast(p);
             case TAUNT -> Taunt.cast(p);
+            case EVENT_HORIZON -> singularity(level, p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not a chaos spell");
         };
     }
@@ -245,6 +246,7 @@ public final class ChaosSpells {
         tickEnfeebled();
         tickFright();
         tickDoom();
+        tickSingularities();
     }
 
     static void clear() {
@@ -262,6 +264,8 @@ public final class ChaosSpells {
         AFRAID.clear();
         DOOMED.values().forEach(c -> SpellKit.drop(c.skull));
         DOOMED.clear();
+        SINGULARITIES.forEach(Singularity::drop);
+        SINGULARITIES.clear();
     }
 
     /** How many of each effect are running, for the self-test. */
@@ -1211,5 +1215,287 @@ public final class ChaosSpells {
     /** For the client test: whether some doomed creature carries its skull as a rider. */
     public static boolean skullRiding() {
         return DOOMED.values().stream().anyMatch(d -> d.skull != null && d.skull.isPassenger());
+    }
+
+    // ---------------------------------------------------------------- Singularity (Mythic, EVENT_HORIZON)
+
+    private static final List<Singularity> SINGULARITIES = new ArrayList<>();
+    private static final DustParticleOptions SING_VOID = new DustParticleOptions(0x6B1C9E, 1.8f);
+    private static final DustParticleOptions SING_GOLD = new DustParticleOptions(0xFFE082, 1.6f);
+
+    private static final class Singularity {
+        final ServerPlayer owner;
+        final ServerLevel level;
+        final Vec3 center;
+        final CastContext.Cast cast;
+        final double dmg, radius;
+        final int buildTicks;
+        final boolean horizon, harvest, twin;
+        final Display.ItemDisplay core, ringA, ringB;
+        final Display.ItemDisplay[] shards = new Display.ItemDisplay[8];
+        Display.ItemDisplay nova;
+        int age;
+        boolean exploded;
+
+        Singularity(ServerPlayer owner, Vec3 center, double dmg) {
+            this.owner = owner;
+            this.level = owner.level();
+            this.center = center;
+            this.cast = CastContext.current();
+            this.dmg = dmg;
+            this.radius = SpellUpgrades.scale(Spell.EVENT_HORIZON, AREA, 9.0);
+            this.buildTicks = Math.max(20, SpellUpgrades.scaleInt(Spell.EVENT_HORIZON, DURATION, 36));
+            this.horizon = SpellUpgrades.perk(owner, Spell.EVENT_HORIZON, "Event Horizon");
+            this.harvest = SpellUpgrades.perk(owner, Spell.EVENT_HORIZON, "Void Harvest");
+            this.twin = SpellUpgrades.perk(owner, Spell.EVENT_HORIZON, "Twin Fracture");
+            this.core = SpellKit.effectItem(level, center, Items.OBSIDIAN, "singularity_core");
+            this.ringA = SpellKit.effectItem(level, center, Items.CRYING_OBSIDIAN, "singularity_ring");
+            this.ringB = SpellKit.effectItem(level, center, Items.AMETHYST_BLOCK, "singularity_ring");
+            if (core != null) SpellKit.poseItem(core, new Quaternionf(), 0, 0, 0);
+            if (ringA != null) SpellKit.poseItem(ringA, new Quaternionf(), 0, 0, 0);
+            if (ringB != null) SpellKit.poseItem(ringB, new Quaternionf(), 0, 0, 0);
+            for (int i = 0; i < shards.length; i++) {
+                shards[i] = SpellKit.effectItem(level, center, Items.AMETHYST_SHARD, "singularity_shard");
+                if (shards[i] != null) SpellKit.poseItem(shards[i], new Quaternionf(), 0, 0, 0);
+            }
+        }
+
+        void drop() {
+            SpellKit.drop(core);
+            SpellKit.drop(ringA);
+            SpellKit.drop(ringB);
+            SpellKit.drop(nova);
+            for (var s : shards) SpellKit.drop(s);
+        }
+    }
+
+    static boolean singularity(ServerLevel level, ServerPlayer p, double dmg) {
+        double reach = SpellUpgrades.scale(Spell.EVENT_HORIZON, REACH, 28.0);
+        Vec3 hit = SpellKit.groundAim(p, reach);
+        if (hit == null) hit = SpellKit.aim(level, p, reach);
+        Vec3 floor = SpellKit.floor(level, hit, 12);
+        Vec3 corePos = floor.add(0, 2.7, 0);
+        if (corePos.distanceToSqr(p.getEyePosition()) < 3.2 * 3.2) {
+            corePos = p.getEyePosition()
+                    .add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(4.5));
+        }
+        SINGULARITIES.add(new Singularity(p, corePos, dmg));
+        SpellKit.sound(level, corePos, SoundEvents.BEACON_ACTIVATE, 1.8f, .55f);
+        SpellKit.sound(level, corePos, SoundEvents.WARDEN_HEARTBEAT, 1.6f, .7f);
+        SpellKit.atFeet(p, SING_VOID, ParticleTypes.END_ROD, 10);
+        return true;
+    }
+
+    static void tickSingularities() {
+        for (Iterator<Singularity> it = SINGULARITIES.iterator(); it.hasNext(); ) {
+            Singularity s = it.next();
+            s.age++;
+            if (s.level.players().isEmpty() && !s.owner.isAlive()) {
+                s.drop();
+                it.remove();
+                continue;
+            }
+            if (!s.exploded) {
+                float p = Math.min(1f, s.age / (float) s.buildTicks);
+                boolean vacuum = s.age >= s.buildTicks - 4;
+                float ringScale = vacuum
+                        ? Math.max(.2f, (s.buildTicks - s.age) / 4f * 7.5f)
+                        : (float) (Math.min(1f, p * 2.4f) * (7.2 - p * 1.4));
+                float coreScale = vacuum ? .35f + (s.buildTicks - s.age) * .12f : 1.0f + p * 1.35f;
+                float spin = s.age * (.16f + p * .35f);
+                if (s.core != null)
+                    SpellKit.poseItem(
+                            s.core,
+                            new Quaternionf().rotationY(spin * .8f).rotationX(spin * .4f),
+                            coreScale,
+                            coreScale,
+                            coreScale);
+                float tilt = vacuum ? (s.buildTicks - s.age) / 4f * .5f : .52f;
+                if (s.ringA != null) {
+                    var qA = new Quaternionf().rotationXYZ((float) Math.PI / 2 + tilt, spin, .28f);
+                    SpellKit.poseItem(s.ringA, qA, ringScale, ringScale, 1f);
+                }
+                if (s.ringB != null) {
+                    var qB = new Quaternionf().rotationXYZ((float) Math.PI / 2 - tilt, -spin * 1.2f, -.32f);
+                    SpellKit.poseItem(s.ringB, qB, ringScale * 1.25f, ringScale * 1.25f, 1f);
+                }
+                for (int i = 0; i < s.shards.length; i++) {
+                    var sh = s.shards[i];
+                    if (sh == null) continue;
+                    double a = i * (Math.PI * 2 / s.shards.length) + spin * 1.1;
+                    double r = vacuum ? .7 : (s.radius * .65 * (1 - p * .68));
+                    double yOff = Math.sin(a * 2 + s.age * .2) * (vacuum ? .1 : 1.3);
+                    sh.setPos(s.center.x + Math.cos(a) * r, s.center.y + yOff, s.center.z + Math.sin(a) * r);
+                    SpellKit.poseItem(
+                            sh, new Quaternionf().rotationXYZ(spin * .6f + i, (float) -a, .45f), .85f, 1.15f, .85f);
+                }
+                // Pull & crush nearby monsters toward the suspended black star.
+                var box = new AABB(s.center, s.center).inflate(s.radius);
+                for (LivingEntity e :
+                        s.level.getEntitiesOfClass(LivingEntity.class, box, e -> Spells.canHitArea(s.owner, e))) {
+                    double d = e.position().distanceTo(s.center);
+                    if (d > s.radius) continue;
+                    if (!SpellKit.mighty(e)) {
+                        Vec3 in = s.center.subtract(e.position());
+                        double keep = 1 - SpellKit.knockResist(e);
+                        double pull = (.12 + p * .14) * keep;
+                        e.setDeltaMovement(e.getDeltaMovement()
+                                .scale(.78)
+                                .add(in.normalize().scale(pull)));
+                        e.needsSync = true;
+                    }
+                    if (s.age % 10 == 0) {
+                        Spells.hit(s.owner, e, s.dmg * .18, Spell.EVENT_HORIZON, s.cast);
+                    }
+                }
+                if (s.age % 2 == 0) {
+                    s.level.sendParticles(
+                            ParticleTypes.REVERSE_PORTAL,
+                            true,
+                            true,
+                            s.center.x,
+                            s.center.y,
+                            s.center.z,
+                            10,
+                            s.radius * .45,
+                            1.2,
+                            s.radius * .45,
+                            .1);
+                    s.level.sendParticles(
+                            ParticleTypes.END_ROD,
+                            true,
+                            true,
+                            s.center.x,
+                            s.center.y,
+                            s.center.z,
+                            4,
+                            1.2,
+                            1.0,
+                            1.2,
+                            .04);
+                    s.level.sendParticles(
+                            SING_VOID, s.center.x, s.center.y, s.center.z, 6, s.radius * .35, .8, s.radius * .35, 0);
+                }
+                if (s.age == s.buildTicks - 4) {
+                    SpellKit.sound(s.level, s.center, SoundEvents.BEACON_DEACTIVATE, 1.8f, .4f);
+                }
+                if (s.age >= s.buildTicks) {
+                    detonateSingularity(s, s.dmg, true);
+                    s.exploded = true;
+                }
+            } else {
+                int after = s.age - s.buildTicks;
+                if (s.nova != null) {
+                    float f = Math.min(1f, after / 8f);
+                    float scale = 1.2f + f * (float) (s.radius * 1.45);
+                    SpellKit.poseItem(
+                            s.nova,
+                            new Quaternionf().rotationX((float) Math.PI / 2).rotateZ(after * .15f),
+                            scale,
+                            scale,
+                            1f);
+                    if (after == 9) {
+                        SpellKit.drop(s.nova);
+                        s.nova = null;
+                    }
+                }
+                if (s.core != null) {
+                    float shrink = Math.max(0f, 1f - after / 10f) * 1.4f;
+                    SpellKit.poseItem(s.core, new Quaternionf().rotationY(after * .4f), shrink, shrink, shrink);
+                    if (after >= 10) SpellKit.drop(s.core);
+                }
+                // Fling the 8 shards outward in the aftermath.
+                for (int i = 0; i < s.shards.length; i++) {
+                    var sh = s.shards[i];
+                    if (sh == null) continue;
+                    double a = i * (Math.PI * 2 / s.shards.length);
+                    double r = 1.2 + after * .58;
+                    float sc = Math.max(0f, 1f - after / 18f) * .95f;
+                    sh.setPos(
+                            s.center.x + Math.cos(a) * r,
+                            s.center.y + Math.sin(after * .25) * .6,
+                            s.center.z + Math.sin(a) * r);
+                    SpellKit.poseItem(
+                            sh, new Quaternionf().rotationXYZ(after * .35f, (float) a, after * .2f), sc, sc * 1.3f, sc);
+                }
+                if (after % 3 == 0 && after <= 18) {
+                    s.level.sendParticles(
+                            ParticleTypes.SOUL_FIRE_FLAME,
+                            true,
+                            true,
+                            s.center.x,
+                            s.center.y,
+                            s.center.z,
+                            10,
+                            .8,
+                            2.2,
+                            .8,
+                            .05);
+                    s.level.sendParticles(SING_GOLD, s.center.x, s.center.y, s.center.z, 6, 1.2, 1.5, 1.2, 0);
+                }
+                if (after == 40 && s.twin) {
+                    detonateSingularity(s, s.dmg * .5, false);
+                }
+                int maxAfter = s.twin ? 52 : 20;
+                if (after >= maxAfter) {
+                    s.drop();
+                    it.remove();
+                }
+            }
+        }
+    }
+
+    private static void detonateSingularity(Singularity s, double burstDmg, boolean primary) {
+        SpellKit.drop(s.ringA);
+        SpellKit.drop(s.ringB);
+        SpellKit.drop(s.nova);
+        s.nova = SpellKit.effectItem(s.level, s.center, Items.AMETHYST_BLOCK, "singularity_nova");
+        if (s.nova != null) SpellKit.poseItem(s.nova, new Quaternionf().rotationX((float) Math.PI / 2), 1.5f, 1.5f, 1f);
+        SpellKit.sound(s.level, s.center, SoundEvents.WARDEN_SONIC_BOOM, 2.2f, .72f);
+        SpellKit.sound(s.level, s.center, SoundEvents.GENERIC_EXPLODE.value(), 1.8f, .65f);
+        SpellKit.sound(s.level, s.center, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.5f, .85f);
+        s.level.sendParticles(
+                ParticleTypes.EXPLOSION_EMITTER, true, true, s.center.x, s.center.y, s.center.z, 2, .4, .4, .4, 0);
+        s.level.sendParticles(
+                ParticleTypes.END_ROD,
+                true,
+                true,
+                s.center.x,
+                s.center.y,
+                s.center.z,
+                65,
+                s.radius * .35,
+                1.2,
+                s.radius * .35,
+                .22);
+        s.level.sendParticles(
+                ParticleTypes.REVERSE_PORTAL,
+                true,
+                true,
+                s.center.x,
+                s.center.y,
+                s.center.z,
+                80,
+                s.radius * .4,
+                1.5,
+                s.radius * .4,
+                .35);
+        int hitCount = 0;
+        var box = new AABB(s.center, s.center).inflate(s.radius);
+        for (LivingEntity e : s.level.getEntitiesOfClass(LivingEntity.class, box, e -> Spells.canHitArea(s.owner, e))) {
+            double d = e.position().distanceTo(s.center);
+            if (d > s.radius) continue;
+            double mult = (s.horizon && d <= 3.5) ? 1.4 : 1.0;
+            Spells.hit(s.owner, e, burstDmg * mult, Spell.EVENT_HORIZON, s.cast);
+            e.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 1, false, true, true), s.owner);
+            e.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, true, true), s.owner);
+            SpellKit.throwFrom(e, s.center, 1.15, .52);
+            hitCount++;
+        }
+        if (primary && s.harvest && hitCount > 0 && s.owner.isAlive()) {
+            Progression.setMana(
+                    s.owner, (float) Math.min(Progression.maxMana(s.owner), Progression.mana(s.owner) + hitCount * 4));
+            s.owner.heal(hitCount);
+        }
     }
 }

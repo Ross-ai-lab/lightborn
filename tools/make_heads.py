@@ -40,9 +40,18 @@ BOSSES = {
     'temple_mammoth': ('', 'the Temple Mammoth', (0, 0)),
     'elder_world_tree': ('', 'the Elder World-Tree', (0, 0)),
     'eclipse_leviathan': ('', 'the Eclipse Leviathan', (0, 0)),
+    'cinder_mantis': ('', 'the Cinder Mantis', (0, 0)),
+    'stained_seraph': ('', 'the Stained Seraph', (0, 0)),
+    'forge_colossus': ('', 'the Forge Colossus', (0, 0)),
+    'coral_nautilus': ('', 'the Coral Nautilus', (0, 0)),
+    'astral_sentinel': ('', 'the Astral Sentinel', (0, 0)),
+    'astral_choir': ('', 'the Astral Choir', (0, 0)),
 }
 # World and Cosmic bosses' heads shimmer and glow full-bright (world_boss_glow).
-WORLD = {'castle_crab', 'star_whale', 'temple_mammoth', 'elder_world_tree', 'eclipse_leviathan'}
+WORLD = {
+    'castle_crab', 'star_whale', 'temple_mammoth', 'elder_world_tree', 'eclipse_leviathan',
+    'forge_colossus', 'coral_nautilus', 'astral_sentinel', 'astral_choir',
+}
 if len(sys.argv) > 1:
     BOSSES = {name: BOSSES[name] for name in sys.argv[1:]}
 
@@ -99,15 +108,68 @@ def ancient_crest(boss):
     mammoth = boss == 'temple_mammoth'
     tree = boss == 'elder_world_tree'
     eclipse = boss == 'eclipse_leviathan'
+    mantis = boss == 'cinder_mantis'
+    seraph = boss == 'stained_seraph'
+    forge = boss == 'forge_colossus'
+    nautilus = boss == 'coral_nautilus'
+    sentinel = boss == 'astral_sentinel'
+    choir = boss == 'astral_choir'
     sheet = Image.new('RGBA', (32, 32))
-    bronze = (24, 14, 38, 255) if eclipse else (78, 52, 32, 255) if tree else (146, 102, 62, 255) if mammoth else (52, 68, 126, 255) if whale else (214, 86, 58, 255) if crab else (70, 176, 98, 255) if serpent else (210, 122, 60, 255) if titan else (120, 186, 232, 255) if sky else (246, 242, 232, 255) if keeper else (244, 150, 40, 255) if wight else (236, 240, 248, 255) if owl else (128, 96, 186, 255) if queen else (150, 150, 56, 255) if scarab else (236, 136, 58, 255) if fox else (78, 88, 80, 255) if lamp else (48, 58, 84, 255) if roc else (62, 34, 112, 255) if tide else (131, 92, 38, 255) if warm else (66, 102, 122, 255) if ice else (176, 116, 72, 255) if bloom else (54, 73, 88, 255)
-    bright = (255, 206, 72, 255) if eclipse else (255, 232, 112, 255) if tree else (255, 214, 96, 255) if mammoth else (255, 234, 146, 255) if whale else (255, 196, 60, 255) if crab else (160, 255, 110, 255) if serpent else (255, 220, 80, 255) if titan else (255, 255, 255, 255) if sky else (255, 244, 180, 255) if keeper else (255, 236, 150, 255) if wight else (140, 230, 255, 255) if owl else (255, 220, 110, 255) if queen else (255, 230, 120, 255) if scarab else (255, 220, 90, 255) if fox else (180, 250, 255, 255) if lamp else (255, 240, 120, 255) if roc else (150, 255, 240, 255) if tide else (255, 231, 119, 255) if warm else (210, 250, 255, 255) if ice else (255, 190, 222, 255) if bloom else (108, 249, 208, 255)
-    shade = (10, 6, 18, 255) if eclipse else (44, 30, 18, 255) if tree else (76, 52, 34, 255) if mammoth else (24, 30, 66, 255) if whale else (126, 38, 28, 255) if crab else (20, 92, 54, 255) if serpent else (120, 50, 36, 255) if titan else (40, 92, 150, 255) if sky else (140, 30, 30, 255) if keeper else (176, 84, 14, 255) if wight else (170, 180, 192, 255) if owl else (44, 32, 92, 255) if queen else (40, 30, 16, 255) if scarab else (168, 70, 26, 255) if fox else (10, 12, 12, 255) if lamp else (30, 32, 48, 255) if roc else (34, 70, 128, 255) if tide else (52, 37, 30, 255) if warm else (22, 38, 52, 255) if ice else (90, 56, 40, 255) if bloom else (25, 33, 42, 255)
+    bronze = (242, 240, 252, 255) if choir else (188, 196, 218, 255) if sentinel else (238, 224, 196, 255) if nautilus else (62, 58, 66, 255) if forge else (232, 230, 238, 255) if seraph else (38, 28, 34, 255) if mantis else (24, 14, 38, 255) if eclipse else (78, 52, 32, 255) if tree else (146, 102, 62, 255) if mammoth else (52, 68, 126, 255) if whale else (214, 86, 58, 255) if crab else (70, 176, 98, 255) if serpent else (210, 122, 60, 255) if titan else (120, 186, 232, 255) if sky else (246, 242, 232, 255) if keeper else (244, 150, 40, 255) if wight else (236, 240, 248, 255) if owl else (128, 96, 186, 255) if queen else (150, 150, 56, 255) if scarab else (236, 136, 58, 255) if fox else (78, 88, 80, 255) if lamp else (48, 58, 84, 255) if roc else (62, 34, 112, 255) if tide else (131, 92, 38, 255) if warm else (66, 102, 122, 255) if ice else (176, 116, 72, 255) if bloom else (54, 73, 88, 255)
+    bright = (146, 248, 255, 255) if choir else (255, 232, 118, 255) if sentinel else (255, 132, 192, 255) if nautilus else (255, 184, 48, 255) if forge else (255, 248, 200, 255) if seraph else (255, 168, 42, 255) if mantis else (255, 206, 72, 255) if eclipse else (255, 232, 112, 255) if tree else (255, 214, 96, 255) if mammoth else (255, 234, 146, 255) if whale else (255, 196, 60, 255) if crab else (160, 255, 110, 255) if serpent else (255, 220, 80, 255) if titan else (255, 255, 255, 255) if sky else (255, 244, 180, 255) if keeper else (255, 236, 150, 255) if wight else (140, 230, 255, 255) if owl else (255, 220, 110, 255) if queen else (255, 230, 120, 255) if scarab else (255, 220, 90, 255) if fox else (180, 250, 255, 255) if lamp else (255, 240, 120, 255) if roc else (150, 255, 240, 255) if tide else (255, 231, 119, 255) if warm else (210, 250, 255, 255) if ice else (255, 190, 222, 255) if bloom else (108, 249, 208, 255)
+    shade = (54, 42, 108, 255) if choir else (26, 40, 92, 255) if sentinel else (32, 54, 96, 255) if nautilus else (28, 24, 28, 255) if forge else (36, 36, 52, 255) if seraph else (16, 12, 18, 255) if mantis else (10, 6, 18, 255) if eclipse else (44, 30, 18, 255) if tree else (76, 52, 34, 255) if mammoth else (24, 30, 66, 255) if whale else (126, 38, 28, 255) if crab else (20, 92, 54, 255) if serpent else (120, 50, 36, 255) if titan else (40, 92, 150, 255) if sky else (140, 30, 30, 255) if keeper else (176, 84, 14, 255) if wight else (170, 180, 192, 255) if owl else (44, 32, 92, 255) if queen else (40, 30, 16, 255) if scarab else (168, 70, 26, 255) if fox else (10, 12, 12, 255) if lamp else (30, 32, 48, 255) if roc else (34, 70, 128, 255) if tide else (52, 37, 30, 255) if warm else (22, 38, 52, 255) if ice else (90, 56, 40, 255) if bloom else (25, 33, 42, 255)
     draw = ImageDraw.Draw(sheet)
     for x, y in ((0, 8), (8, 8), (16, 8), (24, 8), (8, 0), (16, 0)):
         draw.rectangle((x, y, x + 7, y + 7), fill=bronze)
         draw.rectangle((x + 1, y + 1, x + 6, y + 6), fill=shade)
-    if eclipse:
+    if choir:
+        # Pearl choir mask with iridescent rose-amethyst halo and blazing cyan-white eyes.
+        draw.ellipse((9, 1, 14, 6), outline=(244, 148, 188, 255), fill=(192, 122, 244, 255))
+        draw.rectangle((10, 9, 13, 14), fill=(252, 248, 255, 255))
+        draw.rectangle((9, 11, 10, 11), fill=bright)
+        draw.rectangle((13, 11, 14, 11), fill=bright)
+        draw.point((11, 13), fill=(255, 214, 186, 255))
+        draw.point((12, 13), fill=(255, 214, 186, 255))
+    elif sentinel:
+        # Sapphire-and-marble visor crowned in gold over a glowing cyan star eye-slit.
+        draw.rectangle((8, 8, 15, 9), fill=bright)
+        draw.rectangle((9, 11, 14, 12), fill=(116, 236, 255, 255))
+        draw.rectangle((11, 13, 12, 15), fill=(255, 244, 190, 255))
+        draw.ellipse((10, 1, 13, 4), outline=bright)
+    elif nautilus:
+        # Terracotta-striped spiral shell top, glowing aqua eye and pink coral crown.
+        draw.rectangle((9, 1, 14, 5), fill=(208, 96, 62, 255))
+        draw.rectangle((10, 2, 13, 4), fill=(246, 238, 222, 255))
+        draw.point((11, 3), fill=bright)
+        draw.rectangle((9, 10, 10, 11), fill=(96, 244, 238, 255))
+        draw.rectangle((13, 10, 14, 11), fill=(96, 244, 238, 255))
+        draw.rectangle((10, 13, 13, 14), fill=bright)
+    elif forge:
+        # Dark iron foundry visor with blazing furnace-grate maw and amber slit eyes.
+        draw.rectangle((9, 9, 10, 10), fill=bright)
+        draw.rectangle((13, 9, 14, 10), fill=bright)
+        draw.rectangle((9, 12, 14, 15), fill=(255, 112, 24, 255))
+        draw.line([(10, 12), (10, 15)], fill=(28, 22, 24, 255))
+        draw.line([(13, 12), (13, 15)], fill=(28, 22, 24, 255))
+        draw.rectangle((9, 1, 10, 4), fill=(196, 132, 54, 255))
+        draw.rectangle((13, 1, 14, 4), fill=(196, 132, 54, 255))
+    elif seraph:
+        # Alabaster hooded face with blinding vertical slit and ruby/sapphire corner jewels.
+        draw.rectangle((11, 9, 12, 14), fill=bright)
+        draw.point((9, 10), fill=(242, 64, 108, 255))
+        draw.point((14, 10), fill=(76, 188, 255, 255))
+        draw.point((9, 13), fill=(64, 232, 152, 255))
+        draw.point((14, 13), fill=(255, 206, 72, 255))
+        draw.rectangle((10, 1, 13, 5), fill=(255, 220, 96, 255))
+    elif mantis:
+        # Obsidian triangular mantis mask with huge amber compound eyes and fiery mandibles.
+        draw.rectangle((8, 9, 10, 11), fill=bright)
+        draw.rectangle((13, 9, 15, 11), fill=bright)
+        draw.rectangle((10, 13, 11, 15), fill=(255, 96, 22, 255))
+        draw.rectangle((12, 13, 13, 15), fill=(255, 96, 22, 255))
+        draw.point((9, 1), fill=bright)
+        draw.point((14, 1), fill=bright)
+    elif eclipse:
         # Shattered black sun ringed in gold-crimson over blazing serpent eyes and ivory fangs.
         draw.ellipse((9, 1, 14, 6), outline=bright, fill=(8, 4, 14, 255))
         draw.point((11, 3), fill=(255, 86, 34, 255))

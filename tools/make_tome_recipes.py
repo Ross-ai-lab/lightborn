@@ -139,6 +139,8 @@ SPELLS = {
     "flame_wall": (3, ["magma_cream", "blaze_powder", "fire_charge"]),
     "poor_mans_rose": (4, ["wither_rose", "fire_charge", "blaze_powder", "ghast_tear"]),
     "guanyin": (5, ["totem_of_undying", "beacon", "gold_block", "sunflower"]),
+    "event_horizon": (5, ["crying_obsidian", "obsidian", "amethyst_block", "ender_eye"]),
+    "sky_anvil": (5, ["anvil", "lightning_rod", "copper_block", "amethyst_shard"]),
 }
 
 

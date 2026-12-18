@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_block",
+    "minecraft:netherite_scrap",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:anvil",
+    "minecraft:lightning_rod",
+    "minecraft:copper_block",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "lightborn:tome_sky_anvil",
+    "count": 1
+  }
+}

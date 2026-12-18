@@ -1,7 +1,7 @@
 # Lightborn
 
 A Minecraft Java mod for **Minecraft 26.3 on Fabric** that turns survival into *Path of Exile 2, in Minecraft*:
-110 spells in eleven schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
+112 spells in eleven schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
 chasing; a Chest of Light that is both your home's ward and a collection book; and a chained Light Dragon with a story
 of his own.
 
@@ -2388,9 +2388,9 @@ photographs one falling and one landed.
 
 ## 10. Bosses
 
-Lightborn has **twenty-six bosses**. Nineteen roam the Overworld, and two of those also headline Cleanses. Three more —
-the Castle Crab, the Star Whale and the Temple Mammoth — are [world bosses](#world-bosses) that arrive as rare events,
-and two — the Elder World-Tree and the Eclipse Leviathan — are [Cosmic bosses](#cosmic-bosses), the tier above them. The
+Lightborn has **thirty-two bosses**. Twenty-one roam the Overworld, and two of those also headline Cleanses. Five more —
+the Castle Crab, the Star Whale, the Temple Mammoth, the Forge Colossus and the Coral Nautilus — are [world bosses](#world-bosses) that arrive as rare events,
+and four — the Elder World-Tree, the Eclipse Leviathan, the Astral Sentinel and the Astral Choir — are [Cosmic bosses](#cosmic-bosses), the tier above them. The
 Last Scribe and Bound Dragon appear in [the Dragon's tale](#orvane-the-last-scribe). Overworld bosses enrage at half
 health, move faster, and shorten the interval between abilities.
 
@@ -2461,6 +2461,8 @@ the hit does. The longest takes 65 ticks, inside the 120-tick (80 enraged) gap b
 | The Skyray | Wind Rings (rings), Static Charges (mines) |
 | The Terracotta Titan | Titan Punch (cleave), Earthquake Leap (leap) |
 | The Canopy Serpent | Venom Bloom (mines), Rattle Rings (rings) |
+| The Cinder Mantis | Molten Cleave (cleave), Cinder Trail (chase) |
+| The Stained Seraph | Halo Spokes (spokes), Judgement Fall (meteor) |
 
 **Every boss moves when it attacks** (owner, 2026-12-13: the Harvest Wight held a scythe it never used, and bosses
 looked static). The server swings the boss as each move is cast, as each new move's blow lands and on every melee hit;
@@ -2473,7 +2475,7 @@ Lightkeeper hammers both stone arms down together, and the Terracotta Titan thro
 Serpent strikes with its neck instead (its renderer's `lean()` is 0, since tilting the whole body would lift its tail).
 A new boss with arms or a weapon gets the same: read `state.strike` in its model's `setupAnim`.
 
-All twenty-six have a spawn egg in the Lightborn Creative tab. The two story eggs run the Last Scribe and Bound Dragon
+All thirty-two have a spawn egg in the Lightborn Creative tab. The two story eggs run the Last Scribe and Bound Dragon
 fights on open ground without changing journal progress or the Dragon's ending.
 
 | Boss | Body | Moves | Trophy |
@@ -2525,6 +2527,8 @@ Give Fallen Orrery and Walking Mausoleum seven blocks of room across and overhea
 | The Skyray | Mountains, peaks, windswept hills and forests | A manta of the high winds, eight blocks from wingtip to wingtip, gliding above the ground: a sky-blue back with rows of lit cloud-white spots (more under its belly), two forward head fins, gold eyes, and a long rippling whip tail ending in a lit barb. **Downdraft**: four white circles round you; the wind slams down on each (7, slows, pins you down). **Crosswind**: two lanes are drawn across the ground either side of you; gales blow down both and throw whoever is in them far to the side (7), so stand between them. **Static Glide**: a pale lane runs toward you; it glides the length of it and its wake crackles there for two seconds (4 every half second). |
 | The Terracotta Titan | Badlands, savanna plateaus, windswept savanna | A clay statue six blocks tall built in the canyon's own strata: bands of red, orange, yellow, white and brown, lit gold veins cracking across chest and fists, a glazed blue-and-white mask with gold eyes under a stepped crown, and loose slabs orbiting its shoulders. **Strata Quake**: three bands are drawn round it (red inside, orange, yellow outside); the ground heaves in each in turn from the inside out (7, throws you up), so step inward once your band has broken. **Shard Rain**: six blue circles round you; glazed shards drop from the sky onto each (7, slows). **Gold Rush**: five gold lanes fan out toward you; gold bursts out of the ground along each from root to tip (8). |
 | The Canopy Serpent | Jungles, sparse and bamboo jungles, mangrove swamps | A feathered cobra reared five blocks up, its long body lying along the ground behind it (rebuilt 2026-12-13, below): a gold-plated belly up its neck, scarlet and blue feather ruffs, a hood of feathers, a broad head with lit venom-green eye slashes and ivory fangs, and a fanned crest of scarlet, gold and blue feathers that rattles open. **Venom Spit**: three green circles round you; venom arcs onto each and pools there for three seconds (6, then 3 a second, poisons). **Constrict**: a scarlet band is drawn round it; its coils whip out and crush the band (8, slows), so stand close or stand clear. **Strike**: a green lane runs from it to you; it swings round to face down it, then lunges the length of the lane fangs first (9, poisons). |
+| The Cinder Mantis | Badlands, savannas, mountains, windswept hills, dark forests | A six-block volcanic obsidian praying mantis with molten carapace seams, arched furnace abdomen, glowing compound eyes, and twin serrated magma scythes. **Scissor Guillotine**: two fiery converging lanes snap inward (9, ignites, pulls in). **Ember Pounce**: leaps onto a marked magma circle leaving a burning cinder cross (9, burns). **Furnace Arcs**: three fanned magma blade waves sweep forward (5 each, burns). |
+| The Stained Seraph | Mountains, blooming lands, dark forests, pale gardens, taigas, snowy lands | A hovering alabaster gothic seraph with six stained-glass jewel wings (ruby, sapphire, emerald, amber), a gilded halo and a cathedral spear. **Prism Fan**: five jewel-colored beams fan across the ground (7, slows & glows). **Cathedral Rain**: six stained-glass prism spears hover overhead then plunge down (7). **Sanctum Ring**: an inward-closing glass halo leaving one wide golden safe arc (8). |
 
 **Several bosses per biome** (owner, 2026-12-12: "not just 1 per biome"). Each boss has a set of homes that fits it, and most lands are home to two or three; a wild encounter picks one of them at random (`RoamingBosses.candidates`). A swamp can send Zomboid, the Weaver, the Tidebell or the Lamplighter; a taiga Zomboid, the Briar King, the Lamplighter or the Foxfire. The self-test checks that every roamer has a home and that each sampled biome (plains, swamp, forest, windswept hills, desert, snowy plains, cherry grove, beach, dark forest, taiga, jungle) has at least two.
 
@@ -2801,6 +2805,52 @@ Solar Ring walkways (y 40.25), golden altar (y 42.875), and crowned serpent head
 - **Art & tests.** `EclipseLeviathanModel` + `EclipseLeviathanRenderer` on the atlas from
   `tools/make_eclipse_leviathan_art.py`, paired with `EclipseLeviathanSkyView`. Verified in `SelfTestWorldBoss` and
   VisualTest scene `eclipse_leviathan`.
+
+#### The Forge Colossus (World Boss)
+
+58-block volcanic basalt-and-brass walking furnace titan (`ForgeColossus`, `BossKind.FORGE_COLOSSUS`, 800 effective HP,
+armour 10, `K = 4` scaled 4×), carrying twin belching smokestacks, a blazing open-hearth chest grate, a pouring
+crucible arm, a great molten sledgehammer, and a walkable Foundry Shoulder Deck (`y 34.5`) with upper catwalk bridge
+(`y 46.5`). **Moves** (`ForgeColossusMoves`): Hammer Drop, Slag Mortar, Quake Waves, Bellows Blast, Shoulder Charge,
+Crucible Slam, Molten Breach (siege), and Furnace Vent (shake-off). Favours badlands, mountains, and savannas.
+
+#### The Coral Nautilus (World Boss)
+
+54-block hovering pearlescent spiral-shell nautilus (`CoralNautilus`, `BossKind.CORAL_NAUTILUS`, 800 effective HP,
+armour 10, `K = 4` scaled 4×) carrying bioluminescent pink and fire-coral gardens, a sea-glass Pearl Observatory dome,
+walkable Living Reef Terrace (`y 25.2`) and rear coiled whorl (`y 29.0`), and ten undulating glowing tentacles.
+**Moves** (`CoralNautilusMoves`): Tentacle Crush, Pearl Barrage, Tidal Shock, Boiling Vents, Reef Roll, Abyssal Drop,
+Geyser Breach (siege), and Coral Burst (shake-off). Favours beaches, oceans, swamps, and mangrove swamps.
+
+#### The Astral Sentinel (Cosmic Boss)
+
+132-block physical alabaster-marble and sapphire star-temple giant (`AstralSentinel`, `BossKind.ASTRAL_SENTINEL`,
+1,600 effective HP, armour 12, `K = 2` scaled 8×, `bodyRadius() = 96`): hollow chest cradling a blazing star-core
+inside three counter-spinning golden gyroscope rings, waist star-ring terrace (`y 52.0`), 88-block wide Shoulder
+Colonnade Bridge (`y 78.5`), Shoulder Bastion Towers (`y 96.0`), and floating halo crown. **Moves**
+(`AstralSentinelMoves`): Horizon Cleave, Constellation Rain, Nebula Pulse, Starlight Furnace, Bastion Sweep, Core
+Implosion, Zenith Lance (siege), and Gyroscope Discharge (shake-off).
+
+#### The Astral Choir (Cosmic Boss)
+
+Sky-looming ~420-block six-winged iridescent cyan, amethyst, and rose-gold prism-crystal seraph (`AstralChoirSkyView`)
+above a ~78-block ground Crystal Nave Sanctuary (`AstralChoir`, `BossKind.ASTRAL_CHOIR`, 1,600 effective HP, armour 12,
+`K = 4` scaled 7×, `bodyRadius() = 76`): four corner Choir Towers (open center `y 0..22`), elevated walkways (`y 38.5`),
+central hovering Prism Altar (`y 43.75`), and spinning Choir Crown. **Moves** (`AstralChoirMoves`): Choir Judgement,
+Prism Hail, Harmonic Waves, Aurora Breath, Wing Sweep, Bellfall, Sky Chord (siege), and Hymn Pulse (shake-off).
+
+#### Expansion spells (`1.0.59`)
+
+- **Singularity** (`EVENT_HORIZON`, Chaos, Tier 5 Mythic, 70 mana, 18 s cooldown, base 26.0): opens a suspended black
+  star (`singularity_core`) inside twin counter-rotating tilted accretion rings (`singularity_ring`) and eight orbiting
+  obsidian shards (`singularity_shard`), pulling and crushing monsters within 9 blocks for 1.8 s before snapping shut in
+  a white-violet-gold supernova (`singularity_nova`, Wither + Darkness). Tier III perks: Event Horizon, Void Harvest,
+  Twin Fracture.
+- **Skybreaker** (`SKY_ANVIL`, Storm, Tier 5 Mythic, 65 mana, 16 s cooldown, base 28.0): opens an overhead tempest
+  forge-ring (`skybreaker_ring`), forges a colossal storm warhammer (`skybreaker_hammer`), slams it down into eight
+  tilted ground-crater slabs with a shock ring (`skybreaker_shock`) and six radial lightning cracks (`skybreaker_arc`),
+  and leaves it embedded raining sky-to-target lightning bolts for 2.5 s. Tier III perks: Chain Fracture, Overcharged,
+  Magnetize.
 
 ## 11. The Light Dragon
 

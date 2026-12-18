@@ -354,7 +354,8 @@ final class SelfTestSpells {
                 Spell.SPARK,
                 Spell.THUNDERPEAL,
                 Spell.STORMCLOUD,
-                Spell.TIDAL_WAVE);
+                Spell.TIDAL_WAVE,
+                Spell.SKY_ANVIL);
         for (var school : java.util.List.of(
                 SpellSchools.School.ARCANE,
                 SpellSchools.School.NATURE,
@@ -539,7 +540,9 @@ final class SelfTestSpells {
             {55, 260}, // Astral Sigil (2026-12-11)
             {50, 240}, // Phoenix Dive (2026-12-12)
             {50, 260}, // Petal Tempest (2026-12-12)
-            {0, 0} // 100-Type Guanyin Bodhisattva
+            {0, 0}, // 100-Type Guanyin Bodhisattva
+            {70, 360}, // Singularity (EVENT_HORIZON)
+            {65, 320} // Skybreaker (SKY_ANVIL)
         };
         boolean balance = Math.abs(Balance.MANA_REGEN_SHARE - .04) < 1e-9; // owner, 2026-11-30: 4% of Max Mana a second
         List<String> off = new ArrayList<>();

@@ -1201,6 +1201,28 @@ public enum Spell {
             true,
             "Hold to summon a golden guardian. The first palm launches after 3 seconds, then the barrage quickens."
                     + " You stay still, even in midair, until you release or run out of mana.",
+            Kind.ATTACK),
+    EVENT_HORIZON(
+            "Singularity",
+            "minecraft:crying_obsidian",
+            70,
+            360,
+            26.0,
+            5,
+            true,
+            "Opens a black star with twin accretion rings where you look (28 blocks). It pulls and crushes monsters"
+                    + " within 9 blocks for 1.8 seconds, then snaps shut in a supernova.",
+            Kind.ATTACK),
+    SKY_ANVIL(
+            "Skybreaker",
+            "minecraft:anvil",
+            65,
+            320,
+            28.0,
+            5,
+            true,
+            "Forges a colossal storm warhammer overhead where you look (28 blocks). It slams down into a ring of"
+                    + " cracked stone and radial lightning, then rains sky bolts for 2.5 seconds.",
             Kind.ATTACK);
 
     /** What a spell is primarily for. Some defensive spells retaliate with damage. */

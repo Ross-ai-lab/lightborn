@@ -30,14 +30,19 @@ enum BossKind {
     SKYRAY("skyray", "The Skyray", () -> ModEntities.SKYRAY),
     TERRACOTTA_TITAN("terracotta_titan", "The Terracotta Titan", () -> ModEntities.TERRACOTTA_TITAN),
     CANOPY_SERPENT("canopy_serpent", "The Canopy Serpent", () -> ModEntities.CANOPY_SERPENT),
+    CINDER_MANTIS("cinder_mantis", "The Cinder Mantis", () -> ModEntities.CINDER_MANTIS),
+    STAINED_SERAPH("stained_seraph", "The Stained Seraph", () -> ModEntities.STAINED_SERAPH),
     // World bosses: about 50 blocks across, met only as rare world events (WorldBosses) or from their eggs.
     CASTLE_CRAB("castle_crab", "The Castle Crab", () -> ModEntities.CASTLE_CRAB),
     STAR_WHALE("star_whale", "The Star Whale", () -> ModEntities.STAR_WHALE),
     TEMPLE_MAMMOTH("temple_mammoth", "The Temple Mammoth", () -> ModEntities.TEMPLE_MAMMOTH),
-    // Cosmic tier bosses (owner, 2026-12-14): the tier above world bosses — a ~130-block physical titan and a
-    // 400-block sky-looming celestial leviathan.
+    FORGE_COLOSSUS("forge_colossus", "The Forge Colossus", () -> ModEntities.FORGE_COLOSSUS),
+    CORAL_NAUTILUS("coral_nautilus", "The Coral Nautilus", () -> ModEntities.CORAL_NAUTILUS),
+    // Cosmic tier bosses: the tier above world bosses — physical titans and sky-looming celestial apparitions.
     ELDER_WORLD_TREE("elder_world_tree", "The Elder World-Tree", () -> ModEntities.ELDER_WORLD_TREE),
     ECLIPSE_LEVIATHAN("eclipse_leviathan", "The Eclipse Leviathan", () -> ModEntities.ECLIPSE_LEVIATHAN),
+    ASTRAL_SENTINEL("astral_sentinel", "The Astral Sentinel", () -> ModEntities.ASTRAL_SENTINEL),
+    ASTRAL_CHOIR("astral_choir", "The Astral Choir", () -> ModEntities.ASTRAL_CHOIR),
 
     // Decode old encounters so they can be retired without treating their mobs as another boss.
     VEXMORA("vexmora", "Bonecaller", null),
@@ -79,12 +84,17 @@ enum BossKind {
 
     /** A world or Cosmic boss: colossal, never part of roaming encounters or the Dragon's hunts, met as a rare event. */
     boolean world() {
-        return this == CASTLE_CRAB || this == STAR_WHALE || this == TEMPLE_MAMMOTH || cosmic();
+        return this == CASTLE_CRAB
+                || this == STAR_WHALE
+                || this == TEMPLE_MAMMOTH
+                || this == FORGE_COLOSSUS
+                || this == CORAL_NAUTILUS
+                || cosmic();
     }
 
     /** Cosmic tier: the tier above world bosses (twice the health, 5 Mythics, 128 Sparks, rarer event). */
     boolean cosmic() {
-        return this == ELDER_WORLD_TREE || this == ECLIPSE_LEVIATHAN;
+        return this == ELDER_WORLD_TREE || this == ECLIPSE_LEVIATHAN || this == ASTRAL_SENTINEL || this == ASTRAL_CHOIR;
     }
 
     static BossKind random(RandomSource random) {

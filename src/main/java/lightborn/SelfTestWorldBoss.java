@@ -85,7 +85,51 @@ final class SelfTestWorldBoss {
                                                 38,
                                                 43,
                                                 "aa445566-4455-4666-8777-889900112233",
-                                                release)))));
+                                                () -> testColossus(
+                                                        level,
+                                                        base,
+                                                        BossKind.FORGE_COLOSSUS,
+                                                        "forge_colossus",
+                                                        ForgeColossus.TURN,
+                                                        34.0,
+                                                        35.0,
+                                                        33,
+                                                        37,
+                                                        "aa556677-5566-4777-8888-990011223344",
+                                                        () -> testColossus(
+                                                                level,
+                                                                base,
+                                                                BossKind.CORAL_NAUTILUS,
+                                                                "coral_nautilus",
+                                                                CoralNautilus.TURN,
+                                                                28.5,
+                                                                29.5,
+                                                                27.5,
+                                                                31,
+                                                                "aa667788-6677-4888-8999-001122334455",
+                                                                () -> testColossus(
+                                                                        level,
+                                                                        base,
+                                                                        BossKind.ASTRAL_SENTINEL,
+                                                                        "astral_sentinel",
+                                                                        AstralSentinel.TURN,
+                                                                        95.5,
+                                                                        96.5,
+                                                                        94,
+                                                                        98,
+                                                                        "aa778899-7788-4999-8aaa-112233445566",
+                                                                        () -> testColossus(
+                                                                                level,
+                                                                                base,
+                                                                                BossKind.ASTRAL_CHOIR,
+                                                                                "astral_choir",
+                                                                                AstralChoir.TURN,
+                                                                                43.2,
+                                                                                44.2,
+                                                                                41,
+                                                                                47,
+                                                                                "aa8899aa-8899-4aaa-8bbb-223344556677",
+                                                                                release)))))))));
     }
 
     private static ArrayList<BlockPos> buildCauseway(ServerLevel level, BlockPos base, BlockPos hut) {
@@ -289,7 +333,15 @@ final class SelfTestWorldBoss {
                             ? m.picksFights()
                             : mob instanceof ElderWorldTree t
                                     ? t.picksFights()
-                                    : mob instanceof EclipseLeviathan e && e.picksFights();
+                                    : mob instanceof EclipseLeviathan e
+                                            ? e.picksFights()
+                                            : mob instanceof ForgeColossus f
+                                                    ? f.picksFights()
+                                                    : mob instanceof CoralNautilus n
+                                                            ? n.picksFights()
+                                                            : mob instanceof AstralSentinel s
+                                                                    ? s.picksFights()
+                                                                    : mob instanceof AstralChoir c && c.picksFights();
             check(
                     prefix + "_is_peaceful_until_struck",
                     mob.getTarget() == null && !picks,
@@ -475,6 +527,10 @@ final class SelfTestWorldBoss {
             case TEMPLE_MAMMOTH -> TempleMammothMoves.castFor(move, level, mob, target);
             case ELDER_WORLD_TREE -> ElderWorldTreeMoves.castFor(move, level, mob, target);
             case ECLIPSE_LEVIATHAN -> EclipseLeviathanMoves.castFor(move, level, mob, target);
+            case FORGE_COLOSSUS -> ForgeColossusMoves.castFor(move, level, mob, target);
+            case CORAL_NAUTILUS -> CoralNautilusMoves.castFor(move, level, mob, target);
+            case ASTRAL_SENTINEL -> AstralSentinelMoves.castFor(move, level, mob, target);
+            case ASTRAL_CHOIR -> AstralChoirMoves.castFor(move, level, mob, target);
             default -> {}
         }
     }

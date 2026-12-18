@@ -1,0 +1,116 @@
+{
+  "textures": {
+    "obs": "minecraft:block/obsidian",
+    "am": "minecraft:block/amethyst_block",
+    "gold": "minecraft:block/gold_block",
+    "particle": "#obs"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        2,
+        6.5
+      ],
+      "to": [
+        9.5,
+        11,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#obs"
+        },
+        "east": {
+          "texture": "#obs"
+        },
+        "south": {
+          "texture": "#obs"
+        },
+        "west": {
+          "texture": "#obs"
+        },
+        "up": {
+          "texture": "#obs"
+        },
+        "down": {
+          "texture": "#obs"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        5,
+        7
+      ],
+      "to": [
+        9,
+        13.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#am"
+        },
+        "east": {
+          "texture": "#am"
+        },
+        "south": {
+          "texture": "#am"
+        },
+        "west": {
+          "texture": "#am"
+        },
+        "up": {
+          "texture": "#am"
+        },
+        "down": {
+          "texture": "#am"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        7.3,
+        11.5,
+        7.3
+      ],
+      "to": [
+        8.7,
+        15.5,
+        8.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      },
+      "shade": false
+    }
+  ]
+}

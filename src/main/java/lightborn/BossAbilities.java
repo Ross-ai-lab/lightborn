@@ -58,11 +58,17 @@ final class BossAbilities {
             case SKYRAY -> SkyrayMoves.cast(move, level, boss, target);
             case TERRACOTTA_TITAN -> TerracottaTitanMoves.cast(move, level, boss, target);
             case CANOPY_SERPENT -> CanopySerpentMoves.cast(move, level, boss, target);
+            case CINDER_MANTIS -> CinderMantisMoves.cast(move, level, boss, target);
+            case STAINED_SERAPH -> StainedSeraphMoves.cast(move, level, boss, target);
             case CASTLE_CRAB -> CastleCrabMoves.cast(move, level, boss, target);
             case STAR_WHALE -> StarWhaleMoves.cast(move, level, boss, target);
             case TEMPLE_MAMMOTH -> TempleMammothMoves.cast(move, level, boss, target);
+            case FORGE_COLOSSUS -> ForgeColossusMoves.cast(move, level, boss, target);
+            case CORAL_NAUTILUS -> CoralNautilusMoves.cast(move, level, boss, target);
             case ELDER_WORLD_TREE -> ElderWorldTreeMoves.cast(move, level, boss, target);
             case ECLIPSE_LEVIATHAN -> EclipseLeviathanMoves.cast(move, level, boss, target);
+            case ASTRAL_SENTINEL -> AstralSentinelMoves.cast(move, level, boss, target);
+            case ASTRAL_CHOIR -> AstralChoirMoves.cast(move, level, boss, target);
             default -> {} // Retired fights are discarded before they can act.
         }
     }

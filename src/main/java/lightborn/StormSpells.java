@@ -75,6 +75,7 @@ public final class StormSpells {
             case THUNDERPEAL -> thunderpeal(level, p, dmg);
             case STORMCLOUD -> stormcloud(level, p, dmg);
             case TIDAL_WAVE -> tidalWave(level, p, dmg);
+            case SKY_ANVIL -> skybreaker(level, p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not a storm spell");
         };
     }
@@ -88,6 +89,7 @@ public final class StormSpells {
         tickSparks();
         tickGales();
         tickTempests();
+        tickSkybreakers();
     }
 
     static void clear() {
@@ -101,6 +103,8 @@ public final class StormSpells {
         SPARKS.clear();
         GALES.clear();
         TEMPESTS.clear();
+        SKYBREAKERS.forEach(Skybreaker::drop);
+        SKYBREAKERS.clear();
     }
 
     /** How many of each effect are running, for the self-test. */
@@ -1452,5 +1456,345 @@ public final class StormSpells {
             }
             if (t.age % 5 == 1) SpellKit.sound(t.level, t.pos, SoundEvents.GENERIC_SPLASH, .7f, .7f);
         }
+    }
+
+    // ---------------------------------------------------------------- Skybreaker (Mythic, SKY_ANVIL)
+
+    private static final List<Skybreaker> SKYBREAKERS = new ArrayList<>();
+    private static final DustParticleOptions SKY_BLUE = new DustParticleOptions(0x52C8FF, 1.9f);
+    private static final DustParticleOptions SKY_WHITE = new DustParticleOptions(0xECF8FF, 1.6f);
+
+    private static final class Skybreaker {
+        final ServerPlayer owner;
+        final ServerLevel level;
+        final Vec3 ground;
+        final CastContext.Cast cast;
+        final double dmg, radius;
+        final int stormTicks;
+        final boolean chain, overcharged, magnetize;
+        final Display.ItemDisplay ring, hammer;
+        Display.ItemDisplay shock;
+        final List<Display.BlockDisplay> slabs = new ArrayList<>();
+        final List<Display.ItemDisplay> arcs = new ArrayList<>();
+        int age;
+        boolean slammed;
+
+        Skybreaker(ServerPlayer owner, Vec3 ground, double dmg) {
+            this.owner = owner;
+            this.level = owner.level();
+            this.ground = ground;
+            this.cast = CastContext.current();
+            this.dmg = dmg;
+            this.radius = SpellUpgrades.scale(Spell.SKY_ANVIL, AREA, 5.5);
+            this.stormTicks = Math.max(24, SpellUpgrades.scaleInt(Spell.SKY_ANVIL, DURATION, 50));
+            this.chain = SpellUpgrades.perk(owner, Spell.SKY_ANVIL, "Chain Fracture");
+            this.overcharged = SpellUpgrades.perk(owner, Spell.SKY_ANVIL, "Overcharged");
+            this.magnetize = SpellUpgrades.perk(owner, Spell.SKY_ANVIL, "Magnetize");
+            Vec3 sky = ground.add(0, 11.5, 0);
+            this.ring = SpellKit.effectItem(level, sky, Items.COPPER_INGOT, "skybreaker_ring");
+            this.hammer = SpellKit.effectItem(level, sky.add(0, 1.2, 0), Items.ANVIL, "skybreaker_hammer");
+            if (ring != null) SpellKit.poseItem(ring, new Quaternionf().rotationX((float) Math.PI / 2), 0, 0, 0);
+            if (hammer != null) SpellKit.poseItem(hammer, new Quaternionf(), 0, 0, 0);
+        }
+
+        void drop() {
+            SpellKit.drop(ring);
+            SpellKit.drop(hammer);
+            SpellKit.drop(shock);
+            slabs.forEach(SpellKit::drop);
+            slabs.clear();
+            arcs.forEach(SpellKit::drop);
+            arcs.clear();
+        }
+    }
+
+    static boolean skybreaker(ServerLevel level, ServerPlayer p, double dmg) {
+        double reach = SpellUpgrades.scale(Spell.SKY_ANVIL, REACH, 28.0);
+        Vec3 aim = SpellKit.groundAim(p, reach);
+        if (aim == null) aim = SpellKit.floor(level, SpellKit.aim(level, p, reach), 14);
+        if (aim.distanceToSqr(p.position()) < 3.0 * 3.0) {
+            aim = SpellKit.floor(
+                    level,
+                    p.position()
+                            .add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(5.5)),
+                    8);
+        }
+        SKYBREAKERS.add(new Skybreaker(p, aim, dmg));
+        SpellKit.sound(level, aim.add(0, 10, 0), SoundEvents.BEACON_ACTIVATE, 1.8f, 1.1f);
+        SpellKit.sound(level, aim, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.2f, 1.35f);
+        SpellKit.atFeet(p, SKY_BLUE, ParticleTypes.ELECTRIC_SPARK, 10);
+        return true;
+    }
+
+    private static final int SKY_FORGE = 20, SKY_SLAM = 24;
+
+    static void tickSkybreakers() {
+        for (Iterator<Skybreaker> it = SKYBREAKERS.iterator(); it.hasNext(); ) {
+            Skybreaker sb = it.next();
+            sb.age++;
+            if (sb.level.players().isEmpty() && !sb.owner.isAlive()) {
+                sb.drop();
+                it.remove();
+                continue;
+            }
+            if (sb.age <= SKY_FORGE) {
+                float p = sb.age / (float) SKY_FORGE;
+                if (sb.ring != null) {
+                    float rs = 7.4f * Math.min(1f, p * 2.0f);
+                    SpellKit.poseItem(
+                            sb.ring,
+                            new Quaternionf().rotationX((float) Math.PI / 2).rotateZ(sb.age * .12f),
+                            rs,
+                            rs,
+                            1f);
+                }
+                if (sb.hammer != null) {
+                    float hs = 5.4f * Math.min(1f, p * 1.6f);
+                    sb.hammer.setPos(sb.ground.x, sb.ground.y + 12.2 + Math.sin(p * Math.PI * .5) * 1.8, sb.ground.z);
+                    // Head-down upside-down warhammer tilts back slightly as it charges!
+                    var rot = new Quaternionf().rotationY(sb.age * .06f).rotateX((float) Math.PI - p * .32f);
+                    SpellKit.poseItem(sb.hammer, rot, hs, hs * 1.35f, hs);
+                }
+                if (sb.age % 2 == 0) {
+                    Bosses.ring(sb.level, sb.ground.add(0, .15, 0), sb.radius, SKY_BLUE, 28);
+                    sb.level.sendParticles(
+                            ParticleTypes.ELECTRIC_SPARK,
+                            true,
+                            true,
+                            sb.ground.x,
+                            sb.ground.y + 11.5,
+                            sb.ground.z,
+                            10,
+                            2.4,
+                            .5,
+                            2.4,
+                            .06);
+                }
+                if (sb.age % 5 == 0) {
+                    var preview = SpellKit.effectItem(sb.level, sb.ground, Items.IRON_INGOT, "skybreaker_arc");
+                    if (preview != null) {
+                        double a = sb.level.getRandom().nextDouble() * Math.PI * 2;
+                        Vec3 top = sb.ground.add(Math.cos(a) * 2.4, 11.5, Math.sin(a) * 2.4);
+                        SpellKit.span(
+                                preview, sb.ground.add(Math.cos(a) * 1.2, .1, Math.sin(a) * 1.2), top, .65f, sb.age);
+                        SpellKit.dropLater(preview, 4);
+                    }
+                }
+            } else if (sb.age < SKY_SLAM) {
+                float f = (sb.age - SKY_FORGE) / (float) (SKY_SLAM - SKY_FORGE);
+                if (sb.hammer != null) {
+                    double y = sb.ground.y + 14.0 * (1 - f * f) + 1.0;
+                    sb.hammer.setPos(sb.ground.x, y, sb.ground.z);
+                    SpellKit.poseItem(
+                            sb.hammer, new Quaternionf().rotationY(.3f).rotateX((float) Math.PI), 5.6f, 7.6f, 5.6f);
+                }
+            } else if (!sb.slammed) {
+                sb.slammed = true;
+                slamSkybreaker(sb);
+            } else {
+                int after = sb.age - SKY_SLAM;
+                if (sb.shock != null) {
+                    float f = Math.min(1f, after / 8f);
+                    float ss = 1.6f + f * (float) (sb.radius * 2.45);
+                    SpellKit.poseItem(
+                            sb.shock,
+                            new Quaternionf().rotationX((float) Math.PI / 2).rotateZ(after * .1f),
+                            ss,
+                            ss,
+                            1f);
+                    if (after == 9) {
+                        SpellKit.drop(sb.shock);
+                        sb.shock = null;
+                    }
+                }
+                if (sb.ring != null && after <= 12) {
+                    float rs = Math.max(0f, 1f - after / 12f) * 7.4f;
+                    SpellKit.poseItem(
+                            sb.ring,
+                            new Quaternionf().rotationX((float) Math.PI / 2).rotateZ(sb.age * .14f),
+                            rs,
+                            rs,
+                            1f);
+                    if (after == 12) SpellKit.drop(sb.ring);
+                }
+                if (sb.magnetize) {
+                    var pullBox = new AABB(sb.ground, sb.ground).inflate(8.0, 4.0, 8.0);
+                    for (LivingEntity e : sb.level.getEntitiesOfClass(
+                            LivingEntity.class, pullBox, e -> Spells.canHitArea(sb.owner, e))) {
+                        if (SpellKit.mighty(e)) continue;
+                        Vec3 in = sb.ground.subtract(e.position()).multiply(1, 0, 1);
+                        if (in.lengthSqr() < .5) continue;
+                        double keep = 1 - SpellKit.knockResist(e);
+                        e.setDeltaMovement(
+                                e.getDeltaMovement().add(in.normalize().scale(.06 * keep)));
+                        e.needsSync = true;
+                    }
+                }
+                if (after % 12 == 0 && after <= sb.stormTicks) {
+                    aftershockBolts(sb);
+                }
+                if (after % 4 == 0 && after < sb.stormTicks) {
+                    sb.level.sendParticles(
+                            ParticleTypes.ELECTRIC_SPARK,
+                            true,
+                            true,
+                            sb.ground.x,
+                            sb.ground.y + 1.8,
+                            sb.ground.z,
+                            8,
+                            1.5,
+                            1.6,
+                            1.5,
+                            .08);
+                }
+                // Fade crater slabs and embedded hammer cleanly at the end.
+                if (after >= sb.stormTicks) {
+                    float fade = Math.max(0f, 1f - (after - sb.stormTicks) / 10f);
+                    if (sb.hammer != null)
+                        SpellKit.poseItem(
+                                sb.hammer,
+                                new Quaternionf().rotationY(.3f).rotateX((float) Math.PI - .18f),
+                                5.6f * fade,
+                                7.6f * fade,
+                                5.6f * fade);
+                    if (after >= sb.stormTicks + 10) {
+                        sb.drop();
+                        it.remove();
+                    }
+                }
+            }
+        }
+    }
+
+    private static void slamSkybreaker(Skybreaker sb) {
+        if (sb.hammer != null) {
+            sb.hammer.setPos(sb.ground.x, sb.ground.y + 4.4, sb.ground.z);
+            // Embedded slightly tilted in the cracked earth!
+            SpellKit.poseItem(
+                    sb.hammer, new Quaternionf().rotationY(.3f).rotateX((float) Math.PI - .18f), 5.6f, 7.6f, 5.6f);
+        }
+        sb.shock = SpellKit.effectItem(sb.level, sb.ground.add(0, .25, 0), Items.PACKED_ICE, "skybreaker_shock");
+        if (sb.shock != null)
+            SpellKit.poseItem(sb.shock, new Quaternionf().rotationX((float) Math.PI / 2), 1.8f, 1.8f, 1f);
+        // 8 tilted real block slabs erupting around the crater rim.
+        BlockPos below = BlockPos.containing(sb.ground.add(0, -.5, 0));
+        BlockState slabState = sb.level.getBlockState(below);
+        if (slabState.isAir() || slabState.getCollisionShape(sb.level, below).isEmpty())
+            slabState = Blocks.DEEPSLATE.defaultBlockState();
+        for (int i = 0; i < 8; i++) {
+            double a = i * (Math.PI / 4);
+            Vec3 at = sb.ground.add(Math.cos(a) * 3.1, .15, Math.sin(a) * 3.1);
+            var slab = SpellKit.effectBlock(sb.level, at, slabState);
+            if (slab == null) continue;
+            var tilt = new Quaternionf().rotationY((float) -a).rotateZ(-.52f);
+            SpellKit.centred(slab, 1.35f, tilt, 2);
+            sb.slabs.add(slab);
+        }
+        // 6 radial ground-crawling lightning arcs shooting outward like tectonic cracks!
+        double crackLen = sb.radius * 1.65;
+        for (int i = 0; i < 6; i++) {
+            double a = i * (Math.PI / 3) + .22;
+            Vec3 tip = sb.ground.add(Math.cos(a) * crackLen, .35, Math.sin(a) * crackLen);
+            var arc = SpellKit.effectItem(sb.level, sb.ground, Items.IRON_INGOT, "skybreaker_arc");
+            if (arc != null) {
+                SpellKit.span(arc, sb.ground.add(0, .35, 0), tip, 1.0f, i);
+                SpellKit.dropLater(arc, 9);
+            }
+            for (LivingEntity e : sb.level.getEntitiesOfClass(
+                    LivingEntity.class,
+                    new AABB(sb.ground, sb.ground).inflate(crackLen + 1, 3, crackLen + 1),
+                    e -> Spells.canHitArea(sb.owner, e))) {
+                if (SpellKit.distToSegment(e.position(), sb.ground, tip) <= 1.25
+                        && e.position().distanceTo(sb.ground) > sb.radius) {
+                    Spells.hit(sb.owner, e, sb.dmg * .45, Spell.SKY_ANVIL, sb.cast);
+                }
+            }
+        }
+        SpellKit.sound(sb.level, sb.ground, SoundEvents.ANVIL_LAND, 2.0f, .52f);
+        SpellKit.sound(sb.level, sb.ground, SoundEvents.LIGHTNING_BOLT_THUNDER, 2.4f, .78f);
+        SpellKit.sound(sb.level, sb.ground, SoundEvents.GENERIC_EXPLODE.value(), 1.8f, .72f);
+        sb.level.sendParticles(
+                ParticleTypes.EXPLOSION_EMITTER,
+                true,
+                true,
+                sb.ground.x,
+                sb.ground.y + .6,
+                sb.ground.z,
+                2,
+                .5,
+                .2,
+                .5,
+                0);
+        sb.level.sendParticles(
+                ParticleTypes.ELECTRIC_SPARK,
+                true,
+                true,
+                sb.ground.x,
+                sb.ground.y + .8,
+                sb.ground.z,
+                85,
+                sb.radius * .55,
+                .8,
+                sb.radius * .55,
+                .28);
+        sb.level.sendParticles(
+                SKY_WHITE, sb.ground.x, sb.ground.y + .6, sb.ground.z, 40, sb.radius * .4, .4, sb.radius * .4, 0);
+        for (LivingEntity e : sb.level.getEntitiesOfClass(
+                LivingEntity.class,
+                new AABB(sb.ground, sb.ground).inflate(sb.radius, 4, sb.radius),
+                e -> Spells.canHitArea(sb.owner, e))) {
+            Spells.hit(sb.owner, e, sb.dmg, Spell.SKY_ANVIL, sb.cast);
+            if (sb.overcharged) {
+                e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1, false, true, true), sb.owner);
+                e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, false, true, true), sb.owner);
+            }
+            SpellKit.throwFrom(e, sb.ground, .95, .62);
+        }
+    }
+
+    private static void aftershockBolts(Skybreaker sb) {
+        double reach = sb.radius + 1.8;
+        var foes = sb.level.getEntitiesOfClass(
+                LivingEntity.class,
+                new AABB(sb.ground, sb.ground).inflate(reach, 6, reach),
+                e -> Spells.canHitArea(sb.owner, e));
+        if (foes.isEmpty()) return;
+        int hits = Math.min(3, foes.size());
+        Set<LivingEntity> struck = new HashSet<>();
+        for (int i = 0; i < hits; i++) {
+            LivingEntity t = foes.get(i);
+            struck.add(t);
+            dropSkyBolt(sb, t);
+            if (sb.chain) {
+                var nearby = sb.level.getEntitiesOfClass(
+                        LivingEntity.class,
+                        t.getBoundingBox().inflate(5.5),
+                        e -> Spells.canHitArea(sb.owner, e) && !struck.contains(e));
+                for (int j = 0; j < Math.min(2, nearby.size()); j++) {
+                    LivingEntity next = nearby.get(j);
+                    struck.add(next);
+                    var link = SpellKit.effectItem(sb.level, t.position(), Items.IRON_INGOT, "skybreaker_arc");
+                    if (link != null) {
+                        SpellKit.span(link, SpellKit.chest(t), SpellKit.chest(next), .65f, j);
+                        SpellKit.dropLater(link, 5);
+                    }
+                    Spells.hit(sb.owner, next, sb.dmg * .18, Spell.SKY_ANVIL, sb.cast);
+                }
+            }
+        }
+        SpellKit.sound(sb.level, sb.ground, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.3f, 1.15f);
+    }
+
+    private static void dropSkyBolt(Skybreaker sb, LivingEntity t) {
+        Vec3 foot = t.position();
+        Vec3 top = foot.add(0, 14, 0);
+        var bolt = SpellKit.effectItem(sb.level, foot, Items.IRON_INGOT, "skybreaker_arc");
+        if (bolt != null) {
+            SpellKit.span(bolt, foot, top, .85f, sb.age);
+            SpellKit.dropLater(bolt, 5);
+        }
+        sb.level.sendParticles(
+                ParticleTypes.ELECTRIC_SPARK, true, true, foot.x, foot.y + 1.0, foot.z, 18, .4, .7, .4, .18);
+        Spells.hit(sb.owner, t, sb.dmg * .24, Spell.SKY_ANVIL, sb.cast);
     }
 }

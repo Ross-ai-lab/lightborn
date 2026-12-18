@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_block",
+    "minecraft:netherite_scrap",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:crying_obsidian",
+    "minecraft:obsidian",
+    "minecraft:amethyst_block",
+    "minecraft:ender_eye"
+  ],
+  "result": {
+    "id": "lightborn:tome_event_horizon",
+    "count": 1
+  }
+}

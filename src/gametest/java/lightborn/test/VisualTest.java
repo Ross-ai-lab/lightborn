@@ -192,6 +192,7 @@ public class VisualTest implements FabricClientGameTest {
             "temple_mammoth",
             "elder_world_tree",
             "eclipse_leviathan",
+            "expansion",
             "boss_eggs",
             "boss",
             "encounter",
@@ -3138,6 +3139,168 @@ public class VisualTest implements FabricClientGameTest {
                                     net.minecraft.world.entity.Mob.class,
                                     p.getBoundingBox().inflate(220),
                                     e -> e.entityTags().contains("lightborn_visual_eclipse"))
+                            .forEach(net.minecraft.world.entity.Entity::discard);
+                });
+            }
+
+            if (scene("expansion")) {
+                fresh(ctx, sp, 12900, true);
+                ctx.runOnClient(mc -> mc.gui.toastManager().clear());
+                // 1 & 2: Singularity (build + supernova) — cast from CREATIVE (not SPECTATOR, which rejects casts).
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.setGameMode(GameType.CREATIVE);
+                    p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.CREATIVE_STAFF));
+                    p.teleportTo(p.level(), o.getX() + 0.5, o.getY() + 0.5, o.getZ() + 0.5, Set.of(), 0f, 8f, false);
+                    Progression.setMana(p, (float) Progression.maxMana(p));
+                    var tome = new ItemStack(ModItems.TOMES.get(Spell.EVENT_HORIZON));
+                    p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(tome));
+                    Spells.cast(p, tome);
+                });
+                ctx.getInput().lookAt(0f, -6f);
+                ctx.waitTicks(22);
+                ctx.takeScreenshot("lightborn_exp_singularity_build");
+                ctx.waitTicks(16);
+                ctx.takeScreenshot("lightborn_exp_singularity_nova");
+                // 3 & 4: Skybreaker (overhead forge + slam crater)
+                sp.getServer().runOnServer(server -> {
+                    lightborn.SpellSchools.clear();
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.setGameMode(GameType.CREATIVE);
+                    p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.CREATIVE_STAFF));
+                    p.teleportTo(p.level(), o.getX() + 0.5, o.getY() + 0.5, o.getZ() + 0.5, Set.of(), 0f, 8f, false);
+                    Progression.setMana(p, (float) Progression.maxMana(p));
+                    var tome = new ItemStack(ModItems.TOMES.get(Spell.SKY_ANVIL));
+                    p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(tome));
+                    Spells.cast(p, tome);
+                });
+                ctx.waitTicks(2);
+                ctx.getInput().lookAt(0f, -26f);
+                ctx.waitTicks(12);
+                ctx.takeScreenshot("lightborn_exp_skybreaker_forge");
+                ctx.getInput().lookAt(0f, -4f);
+                ctx.waitTicks(13);
+                ctx.takeScreenshot("lightborn_exp_skybreaker_slam");
+                // 5: New Regular Bosses (Cinder Mantis + Stained Seraph) in daylight after spawn clouds fade.
+                sp.getServer().runCommand("time set 6000");
+                sp.getServer().runCommand("effect clear @a night_vision");
+                sp.getServer().runOnServer(server -> {
+                    lightborn.SpellSchools.clear();
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    var m = Bosses.spawnNamed(p.level(), o.offset(-5, 0, 16), "cinder_mantis");
+                    var s = Bosses.spawnNamed(p.level(), o.offset(5, 0, 16), "stained_seraph");
+                    for (var b : List.of(m, s)) {
+                        if (b == null) continue;
+                        b.addTag("lightborn_visual_exp");
+                        b.setNoAi(true);
+                        b.setYRot(180f);
+                        b.setYHeadRot(180f);
+                        b.yBodyRot = 180f;
+                    }
+                    look(server, o, 0, 3.5, 2, 0, 3.5, 16);
+                });
+                ctx.waitTicks(42);
+                ctx.takeScreenshot("lightborn_exp_roamers");
+                // 6: The Forge Colossus in daylight
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    net.minecraft.world.entity.Mob.class,
+                                    p.getBoundingBox().inflate(220),
+                                    e -> e.entityTags().contains("lightborn_visual_exp"))
+                            .forEach(net.minecraft.world.entity.Entity::discard);
+                    var f = Bosses.spawnNamed(p.level(), o.offset(0, 0, 62), "forge_colossus");
+                    if (f != null) {
+                        f.addTag("lightborn_visual_exp");
+                        f.setNoAi(true);
+                        f.setYRot(148f);
+                        f.setYHeadRot(148f);
+                        f.yBodyRot = 148f;
+                    }
+                    look(server, o, 0, 18, -6, 0, 26, 62);
+                });
+                ctx.waitTicks(35);
+                ctx.takeScreenshot("lightborn_exp_forge_colossus");
+                // 7: The Coral Nautilus in daylight
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    net.minecraft.world.entity.Mob.class,
+                                    p.getBoundingBox().inflate(220),
+                                    e -> e.entityTags().contains("lightborn_visual_exp"))
+                            .forEach(net.minecraft.world.entity.Entity::discard);
+                    var n = Bosses.spawnNamed(p.level(), o.offset(0, 0, 60), "coral_nautilus");
+                    if (n != null) {
+                        n.addTag("lightborn_visual_exp");
+                        n.setNoAi(true);
+                        n.setYRot(140f);
+                        n.setYHeadRot(140f);
+                        n.yBodyRot = 140f;
+                    }
+                    look(server, o, 0, 14, -2, 0, 22, 60);
+                });
+                ctx.waitTicks(35);
+                ctx.takeScreenshot("lightborn_exp_coral_nautilus");
+                // 8: The Astral Sentinel (Cosmic, physical ~132 blocks) in daylight
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    net.minecraft.world.entity.Mob.class,
+                                    p.getBoundingBox().inflate(220),
+                                    e -> e.entityTags().contains("lightborn_visual_exp"))
+                            .forEach(net.minecraft.world.entity.Entity::discard);
+                    var a = Bosses.spawnNamed(p.level(), o.offset(0, 0, 72), "astral_sentinel");
+                    if (a != null) {
+                        a.addTag("lightborn_visual_exp");
+                        a.setNoAi(true);
+                        a.setYRot(175f);
+                        a.setYHeadRot(175f);
+                        a.yBodyRot = 175f;
+                    }
+                    look(server, o, 0, 22, -6, 0, 58, 72);
+                });
+                ctx.waitTicks(35);
+                ctx.takeScreenshot("lightborn_exp_astral_sentinel");
+                // 9: The Astral Choir (Cosmic, sky-looming ~420 blocks + Crystal Nave) at starry night with NV
+                sp.getServer().runCommand("time set 18000");
+                sp.getServer().runCommand("effect give @a night_vision infinite 0 true");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    var o = BlockPos.containing(field);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    net.minecraft.world.entity.Mob.class,
+                                    p.getBoundingBox().inflate(220),
+                                    e -> e.entityTags().contains("lightborn_visual_exp"))
+                            .forEach(net.minecraft.world.entity.Entity::discard);
+                    var c = Bosses.spawnNamed(p.level(), o.offset(0, 0, 68), "astral_choir");
+                    if (c != null) {
+                        c.addTag("lightborn_visual_exp");
+                        c.setNoAi(true);
+                        c.setYRot(180f);
+                        c.setYHeadRot(180f);
+                        c.yBodyRot = 180f;
+                    }
+                    look(server, o, 0, 16, 10, 0, 72, 68);
+                });
+                ctx.waitTicks(35);
+                ctx.takeScreenshot("lightborn_exp_astral_choir");
+                sp.getServer().runOnServer(server -> {
+                    var p = player(server);
+                    p.level()
+                            .getEntitiesOfClass(
+                                    net.minecraft.world.entity.Mob.class,
+                                    p.getBoundingBox().inflate(240),
+                                    e -> e.entityTags().contains("lightborn_visual_exp"))
                             .forEach(net.minecraft.world.entity.Entity::discard);
                 });
             }

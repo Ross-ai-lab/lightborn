@@ -90,11 +90,17 @@ public final class ModEntities {
     public static EntityType<AncientBoss> SKYRAY;
     public static EntityType<AncientBoss> TERRACOTTA_TITAN;
     public static EntityType<AncientBoss> CANOPY_SERPENT;
+    public static EntityType<AncientBoss> CINDER_MANTIS;
+    public static EntityType<AncientBoss> STAINED_SERAPH;
     public static EntityType<CastleCrab> CASTLE_CRAB;
     public static EntityType<StarWhale> STAR_WHALE;
     public static EntityType<TempleMammoth> TEMPLE_MAMMOTH;
+    public static EntityType<ForgeColossus> FORGE_COLOSSUS;
+    public static EntityType<CoralNautilus> CORAL_NAUTILUS;
     public static EntityType<ElderWorldTree> ELDER_WORLD_TREE;
     public static EntityType<EclipseLeviathan> ECLIPSE_LEVIATHAN;
+    public static EntityType<AstralSentinel> ASTRAL_SENTINEL;
+    public static EntityType<AstralChoir> ASTRAL_CHOIR;
     public static EntityType<AncientBoss> WALKING_MAUSOLEUM;
     public static EntityType<WardAura> WARD_AURA;
     public static EntityType<RadiantPulse.Wave> RADIANT_WAVE;
@@ -174,6 +180,8 @@ public final class ModEntities {
         SKYRAY = mob("skyray", AncientBoss::new, AncientBoss::attributes, 4f, 4.4f, 3.6f);
         TERRACOTTA_TITAN = mob("terracotta_titan", AncientBoss::new, AncientBoss::attributes, 3f, 6.4f, 5.4f);
         CANOPY_SERPENT = mob("canopy_serpent", AncientBoss::new, AncientBoss::attributes, 3.2f, 5.6f, 5f);
+        CINDER_MANTIS = mob("cinder_mantis", AncientBoss::new, AncientBoss::attributes, 3.0f, 6.2f, 5.2f);
+        STAINED_SERAPH = mob("stained_seraph", AncientBoss::new, AncientBoss::attributes, 2.8f, 6.5f, 5.5f);
         CASTLE_CRAB =
                 colossus("castle_crab", CastleCrab::new, CastleCrab::attributes, CastleCrab.WIDTH, CastleCrab.HEIGHT);
         STAR_WHALE = colossus("star_whale", StarWhale::new, StarWhale::attributes, StarWhale.WIDTH, StarWhale.HEIGHT);
@@ -183,6 +191,18 @@ public final class ModEntities {
                 TempleMammoth::attributes,
                 TempleMammoth.WIDTH,
                 TempleMammoth.HEIGHT);
+        FORGE_COLOSSUS = colossus(
+                "forge_colossus",
+                ForgeColossus::new,
+                ForgeColossus::attributes,
+                ForgeColossus.WIDTH,
+                ForgeColossus.HEIGHT);
+        CORAL_NAUTILUS = colossus(
+                "coral_nautilus",
+                CoralNautilus::new,
+                CoralNautilus::attributes,
+                CoralNautilus.WIDTH,
+                CoralNautilus.HEIGHT);
         ELDER_WORLD_TREE = colossus(
                 "elder_world_tree",
                 ElderWorldTree::new,
@@ -195,6 +215,14 @@ public final class ModEntities {
                 EclipseLeviathan::attributes,
                 EclipseLeviathan.WIDTH,
                 EclipseLeviathan.HEIGHT);
+        ASTRAL_SENTINEL = colossus(
+                "astral_sentinel",
+                AstralSentinel::new,
+                AstralSentinel::attributes,
+                AstralSentinel.WIDTH,
+                AstralSentinel.HEIGHT);
+        ASTRAL_CHOIR = colossus(
+                "astral_choir", AstralChoir::new, AstralChoir::attributes, AstralChoir.WIDTH, AstralChoir.HEIGHT);
         WALKING_MAUSOLEUM = mob("walking_mausoleum", AncientBoss::new, AncientBoss::attributes, 5.55f, 6.05f, 3.85f);
         DARKNESS_ZOMBIE = zombie("darkness_zombie", DarknessZombie::new, Zombie::createAttributes, 1f);
         VAMPIRE_ZOMBIE = zombie("vampire_zombie", VampireZombie::new, Zombie::createAttributes, 1f);

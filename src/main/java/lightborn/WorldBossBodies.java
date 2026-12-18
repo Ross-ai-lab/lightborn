@@ -61,6 +61,49 @@ public final class WorldBossBodies {
     static void tracked(Body body) {
         var list = side(body.self().level());
         if (!list.contains(body)) list.add(body);
+        if (body.self().level() instanceof net.minecraft.server.level.ServerLevel sl) liftRisingRiders(sl, body);
+    }
+
+    /**
+     * When a climbing world or Cosmic boss steps upward on the server, carry non-player entities (dropped items, mobs)
+     * resting on its roof upward with it so the rising collision slab cannot swallow them and let them fall through.
+     * Local players are handled separately on the client by {@link #ride(Player)}.
+     */
+    private static void liftRisingRiders(net.minecraft.server.level.ServerLevel level, Body body) {
+        Entity boss = body.self();
+        if (!boss.isAlive()) return;
+        double dy = boss.getY() - boss.yo;
+        if (dy <= 1e-4 || dy > 1.0) return;
+        List<AABB> parts = body.bodyBoxes();
+        if (parts.isEmpty()) return;
+        double minX = Double.POSITIVE_INFINITY, minY = Double.POSITIVE_INFINITY, minZ = Double.POSITIVE_INFINITY;
+        double maxX = Double.NEGATIVE_INFINITY, maxY = Double.NEGATIVE_INFINITY, maxZ = Double.NEGATIVE_INFINITY;
+        for (AABB part : parts) {
+            minX = Math.min(minX, part.minX);
+            minY = Math.min(minY, part.minY);
+            minZ = Math.min(minZ, part.minZ);
+            maxX = Math.max(maxX, part.maxX);
+            maxY = Math.max(maxY, part.maxY);
+            maxZ = Math.max(maxZ, part.maxZ);
+        }
+        AABB bounds = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
+        double maxLift = Math.max(0.85, dy + 0.5);
+        for (Entity e : level.getEntities(
+                boss, bounds, e -> e.isAlive() && !e.noPhysics && !(e instanceof Player) && !(e instanceof Body))) {
+            if (e.getDeltaMovement().y > 0.1) continue;
+            AABB box = e.getBoundingBox();
+            double bestTop = Double.NEGATIVE_INFINITY;
+            for (AABB part : parts) {
+                if (!part.intersects(box) || part.minY >= box.minY) continue;
+                double up = part.maxY - box.minY;
+                if (up > 0 && up <= maxLift && part.maxY > bestTop) bestTop = part.maxY;
+            }
+            if (bestTop == Double.NEGATIVE_INFINITY) continue;
+            e.setPos(e.getX(), bestTop + 0.005, e.getZ());
+            var vel = e.getDeltaMovement();
+            if (vel.y < 0) e.setDeltaMovement(vel.x, 0, vel.z);
+            e.setOnGround(true);
+        }
     }
 
     /** Alive world and Cosmic bosses currently loaded in {@code level}. */

@@ -147,16 +147,28 @@ public class LightbornClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.TERRACOTTA_TITAN, TerracottaTitanRenderer::new);
         ModelLayerRegistry.registerModelLayer(CanopySerpentModel.LAYER, CanopySerpentModel::layer);
         EntityRendererRegistry.register(ModEntities.CANOPY_SERPENT, CanopySerpentRenderer::new);
+        ModelLayerRegistry.registerModelLayer(CinderMantisModel.LAYER, CinderMantisModel::layer);
+        EntityRendererRegistry.register(ModEntities.CINDER_MANTIS, CinderMantisRenderer::new);
+        ModelLayerRegistry.registerModelLayer(StainedSeraphModel.LAYER, StainedSeraphModel::layer);
+        EntityRendererRegistry.register(ModEntities.STAINED_SERAPH, StainedSeraphRenderer::new);
         ModelLayerRegistry.registerModelLayer(CastleCrabModel.LAYER, CastleCrabModel::layer);
         EntityRendererRegistry.register(ModEntities.CASTLE_CRAB, CastleCrabRenderer::new);
         ModelLayerRegistry.registerModelLayer(StarWhaleModel.LAYER, StarWhaleModel::layer);
         EntityRendererRegistry.register(ModEntities.STAR_WHALE, StarWhaleRenderer::new);
         ModelLayerRegistry.registerModelLayer(TempleMammothModel.LAYER, TempleMammothModel::layer);
         EntityRendererRegistry.register(ModEntities.TEMPLE_MAMMOTH, TempleMammothRenderer::new);
+        ModelLayerRegistry.registerModelLayer(ForgeColossusModel.LAYER, ForgeColossusModel::layer);
+        EntityRendererRegistry.register(ModEntities.FORGE_COLOSSUS, ForgeColossusRenderer::new);
+        ModelLayerRegistry.registerModelLayer(CoralNautilusModel.LAYER, CoralNautilusModel::layer);
+        EntityRendererRegistry.register(ModEntities.CORAL_NAUTILUS, CoralNautilusRenderer::new);
         ModelLayerRegistry.registerModelLayer(ElderWorldTreeModel.LAYER, ElderWorldTreeModel::layer);
         EntityRendererRegistry.register(ModEntities.ELDER_WORLD_TREE, ElderWorldTreeRenderer::new);
         ModelLayerRegistry.registerModelLayer(EclipseLeviathanModel.LAYER, EclipseLeviathanModel::layer);
         EntityRendererRegistry.register(ModEntities.ECLIPSE_LEVIATHAN, EclipseLeviathanRenderer::new);
+        ModelLayerRegistry.registerModelLayer(AstralSentinelModel.LAYER, AstralSentinelModel::layer);
+        EntityRendererRegistry.register(ModEntities.ASTRAL_SENTINEL, AstralSentinelRenderer::new);
+        ModelLayerRegistry.registerModelLayer(AstralChoirModel.LAYER, AstralChoirModel::layer);
+        EntityRendererRegistry.register(ModEntities.ASTRAL_CHOIR, AstralChoirRenderer::new);
         EntityRendererRegistry.register(
                 ModEntities.WEAVER_SPIDER, ctx -> new MonsterKindRenderers.SpiderKind(ctx, "weaver_spider"));
         EntityRendererRegistry.register(
@@ -371,6 +383,7 @@ public class LightbornClient implements ClientModInitializer {
                 SpellstoneView::extractHud);
         LevelRenderEvents.COLLECT_SUBMITS.register(LighthouseView::submit);
         LevelRenderEvents.COLLECT_SUBMITS.register(EclipseLeviathanSkyView::submit);
+        LevelRenderEvents.COLLECT_SUBMITS.register(AstralChoirSkyView::submit);
         LevelRenderEvents.COLLECT_SUBMITS.register(MammothFortressView::submit);
         LevelRenderEvents.COLLECT_SUBMITS.register(NestSmokeView::submit);
         LevelRenderEvents.COLLECT_SUBMITS.register(PortalView::submit);

@@ -240,8 +240,10 @@ public final class Bosses {
             case SKYRAY -> 34;
             case TERRACOTTA_TITAN -> 42;
             case CANOPY_SERPENT -> 36;
-            case CASTLE_CRAB, STAR_WHALE, TEMPLE_MAMMOTH -> Balance.WORLD_BOSS_HEALTH;
-            case ELDER_WORLD_TREE, ECLIPSE_LEVIATHAN -> Balance.COSMIC_BOSS_HEALTH;
+            case CINDER_MANTIS -> 36;
+            case STAINED_SERAPH -> 38;
+            case CASTLE_CRAB, STAR_WHALE, TEMPLE_MAMMOTH, FORGE_COLOSSUS, CORAL_NAUTILUS -> Balance.WORLD_BOSS_HEALTH;
+            case ELDER_WORLD_TREE, ECLIPSE_LEVIATHAN, ASTRAL_SENTINEL, ASTRAL_CHOIR -> Balance.COSMIC_BOSS_HEALTH;
             default -> 0;
         };
         if (health > 0) {
@@ -266,11 +268,17 @@ public final class Bosses {
                     SKYRAY,
                     TERRACOTTA_TITAN,
                     CANOPY_SERPENT,
+                    CINDER_MANTIS,
+                    STAINED_SERAPH,
                     CASTLE_CRAB,
                     STAR_WHALE,
                     TEMPLE_MAMMOTH,
+                    FORGE_COLOSSUS,
+                    CORAL_NAUTILUS,
                     ELDER_WORLD_TREE,
-                    ECLIPSE_LEVIATHAN -> 0;
+                    ECLIPSE_LEVIATHAN,
+                    ASTRAL_SENTINEL,
+                    ASTRAL_CHOIR -> 0;
             case BRAMBLEBACK -> .55;
             default -> 1;
         };

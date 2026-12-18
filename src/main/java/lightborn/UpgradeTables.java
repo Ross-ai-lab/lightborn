@@ -38,6 +38,8 @@ final class UpgradeTables {
         fire();
         phoenix();
         petals();
+        singularity();
+        skybreaker();
         storm();
         frost();
         nature();
@@ -533,6 +535,36 @@ final class UpgradeTables {
                 perk("Rebirth Flame", "The burst heals you 4 health."),
                 perk("Wildfire", "Everything the burst strikes burns 8 seconds instead of 4."),
                 perk("Ember Rain", "A second, half-strength burst follows a second later."));
+    }
+
+    /** Chaos's Mythic black-star spectacle spell: Singularity. */
+    private static void singularity() {
+        spell(
+                Spell.EVENT_HORIZON,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Wider Pull", "Pull and supernova reach 25% farther.", AREA, .25),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Longer Collapse", "Pulls and crushes 30% longer before collapsing.", DURATION, .30),
+                u("Farther Aim", "Opens 25% farther away.", REACH, .25),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                perk("Event Horizon", "Monsters pulled inside the core take 40% more damage from the supernova."),
+                perk("Void Harvest", "Each monster hit by the supernova restores 4 mana and heals 1 health."),
+                perk("Twin Fracture", "Two seconds after the supernova, a second half-strength ring detonates."));
+    }
+
+    /** Storm's Mythic sky-forged warhammer spectacle spell: Skybreaker. */
+    private static void skybreaker() {
+        spell(
+                Spell.SKY_ANVIL,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Wider Crater", "Slam and lightning cracks reach 25% farther.", AREA, .25),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Longer Storm", "Aftershock sky bolts rain 30% longer.", DURATION, .30),
+                u("Farther Aim", "Calls the hammer 25% farther away.", REACH, .25),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                perk("Chain Fracture", "Aftershock bolts arc to 2 extra monsters nearby."),
+                perk("Overcharged", "Monsters struck by the slam are slowed and weakened for 3 seconds."),
+                perk("Magnetize", "The embedded hammer pulls monsters within 8 blocks inward toward its shaft."));
     }
 
     // ---------------------------------------------------------------- Nature

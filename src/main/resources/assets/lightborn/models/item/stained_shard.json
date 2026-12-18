@@ -1,0 +1,118 @@
+{
+  "textures": {
+    "sap": "minecraft:block/blue_stained_glass",
+    "ruby": "minecraft:block/red_stained_glass",
+    "gold": "minecraft:block/gold_block",
+    "particle": "#sap"
+  },
+  "elements": [
+    {
+      "from": [
+        6.2,
+        3.0,
+        6.2
+      ],
+      "to": [
+        9.8,
+        13.0,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sap"
+        },
+        "east": {
+          "texture": "#sap"
+        },
+        "south": {
+          "texture": "#sap"
+        },
+        "west": {
+          "texture": "#sap"
+        },
+        "up": {
+          "texture": "#sap"
+        },
+        "down": {
+          "texture": "#sap"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        7.0,
+        0.5,
+        7.0
+      ],
+      "to": [
+        9.0,
+        15.5,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ruby"
+        },
+        "east": {
+          "texture": "#ruby"
+        },
+        "south": {
+          "texture": "#ruby"
+        },
+        "west": {
+          "texture": "#ruby"
+        },
+        "up": {
+          "texture": "#ruby"
+        },
+        "down": {
+          "texture": "#ruby"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        6.0,
+        7.4,
+        6.0
+      ],
+      "to": [
+        10.0,
+        8.6,
+        10.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      },
+      "shade": false
+    }
+  ]
+}

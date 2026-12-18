@@ -42,8 +42,12 @@ final class WorldBosses {
         CastleCrab.init();
         StarWhale.init();
         TempleMammoth.init();
+        ForgeColossus.init();
+        CoralNautilus.init();
         ElderWorldTree.init();
         EclipseLeviathan.init();
+        AstralSentinel.init();
+        AstralChoir.init();
     }
 
     static void tick(MinecraftServer server) {
@@ -115,7 +119,12 @@ final class WorldBosses {
     static Mob arrive(ServerLevel level, ServerPlayer near, BossKind kind) {
         var rng = level.getRandom();
         int far = Mth.clamp(level.getServer().getPlayerList().getViewDistance() * 16 - 24, 110, 176);
-        int maxWater = kind == BossKind.STAR_WHALE || kind == BossKind.ECLIPSE_LEVIATHAN ? 12 : 6;
+        int maxWater = kind == BossKind.STAR_WHALE
+                        || kind == BossKind.ECLIPSE_LEVIATHAN
+                        || kind == BossKind.CORAL_NAUTILUS
+                        || kind == BossKind.ASTRAL_CHOIR
+                ? 12
+                : 6;
         for (int pass = 0; pass < 2; pass++)
             for (int probe = 0; probe < 24; probe++) {
                 double a = rng.nextDouble() * Math.PI * 2, r = 110 + rng.nextDouble() * (far - 110);
@@ -142,6 +151,16 @@ final class WorldBosses {
                 biome.is(Biomes.DESERT) || biome.is(BiomeTags.IS_SAVANNA) || biome.is(BiomeTags.IS_BADLANDS);
             case ELDER_WORLD_TREE -> biome.is(BiomeTags.IS_FOREST) || biome.is(Biomes.PLAINS);
             case ECLIPSE_LEVIATHAN -> biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(Biomes.PLAINS);
+            case FORGE_COLOSSUS ->
+                biome.is(BiomeTags.IS_BADLANDS) || biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_SAVANNA);
+            case CORAL_NAUTILUS ->
+                biome.is(BiomeTags.IS_BEACH)
+                        || biome.is(BiomeTags.IS_OCEAN)
+                        || biome.is(Biomes.SWAMP)
+                        || biome.is(Biomes.MANGROVE_SWAMP);
+            case ASTRAL_SENTINEL -> biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(Biomes.PLAINS);
+            case ASTRAL_CHOIR ->
+                biome.is(Biomes.CHERRY_GROVE) || biome.is(Biomes.PLAINS) || biome.is(BiomeTags.IS_MOUNTAIN);
             default -> true;
         };
     }
@@ -173,6 +192,26 @@ final class WorldBosses {
             primaryPitch = .45f;
             echo = SoundEvents.END_PORTAL_SPAWN;
             echoPitch = .6f;
+        } else if (boss instanceof ForgeColossus) {
+            primary = SoundEvents.ANVIL_LAND;
+            primaryPitch = .4f;
+            echo = SoundEvents.RAID_HORN.value();
+            echoPitch = .45f;
+        } else if (boss instanceof CoralNautilus) {
+            primary = SoundEvents.ELDER_GUARDIAN_CURSE;
+            primaryPitch = .55f;
+            echo = SoundEvents.CONDUIT_ACTIVATE;
+            echoPitch = .55f;
+        } else if (boss instanceof AstralSentinel) {
+            primary = SoundEvents.BEACON_ACTIVATE;
+            primaryPitch = .38f;
+            echo = SoundEvents.WARDEN_ROAR;
+            echoPitch = .35f;
+        } else if (boss instanceof AstralChoir) {
+            primary = SoundEvents.BELL_RESONATE;
+            primaryPitch = .6f;
+            echo = SoundEvents.END_PORTAL_SPAWN;
+            echoPitch = .75f;
         } else {
             primary = SoundEvents.RAID_HORN.value();
             primaryPitch = .65f;

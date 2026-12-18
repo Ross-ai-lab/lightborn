@@ -259,6 +259,26 @@ public final class BossPatterns {
                                 SoundEvents.SLIME_SQUISH),
                         new Move("Venom Bloom", Shape.MINES),
                         new Move("Rattle Rings", Shape.RINGS));
+            case CINDER_MANTIS ->
+                new Kit(
+                        new Theme(
+                                0xFF7B24,
+                                0xFFD66B,
+                                Blocks.MAGMA_BLOCK,
+                                SoundEvents.BLAZE_AMBIENT,
+                                SoundEvents.FIRECHARGE_USE),
+                        new Move("Molten Cleave", Shape.CLEAVE),
+                        new Move("Cinder Trail", Shape.CHASE));
+            case STAINED_SERAPH ->
+                new Kit(
+                        new Theme(
+                                0x52C2FF,
+                                0xFF6B9E,
+                                Blocks.AMETHYST_BLOCK,
+                                SoundEvents.AMETHYST_BLOCK_CHIME,
+                                SoundEvents.GLASS_BREAK),
+                        new Move("Halo Spokes", Shape.SPOKES),
+                        new Move("Judgement Fall", Shape.METEOR));
             default -> null;
         };
     }
