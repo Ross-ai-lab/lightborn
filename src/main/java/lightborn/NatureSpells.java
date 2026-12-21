@@ -105,6 +105,8 @@ public final class NatureSpells {
             case CRYSTAL_SHELL -> crystalShell(level, p);
             case SINKHOLE -> sinkhole(level, p, dmg);
             case WORLDROOT -> worldroot(level, p, dmg);
+            case HYDRA_BLOOM -> HydraBloom.cast(p, dmg);
+            case GORGON_AEGIS -> GorgonAegis.cast(p);
             default -> throw new IllegalArgumentException(spell + " is not a nature spell");
         };
     }

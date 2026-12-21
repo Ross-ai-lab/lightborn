@@ -1,0 +1,154 @@
+{
+  "textures": {
+    "bronze": "lightborn:block/myth_bronze",
+    "gold": "minecraft:block/gold_block",
+    "skin": "lightborn:block/myth_gorgon",
+    "snake": "lightborn:block/myth_snake",
+    "lit": "lightborn:block/myth_gorgon_eye",
+    "tooth": "minecraft:block/bone_block_side",
+    "dark": "minecraft:block/black_concrete",
+    "red": "minecraft:block/red_concrete",
+    "strap": "minecraft:block/brown_wool",
+    "particle": "#bronze"
+  },
+  "elements": [
+    {
+      "from": [
+        5.5,
+        8,
+        4.8
+      ],
+      "to": [
+        6.8,
+        9.1,
+        5.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lit",
+          "uv": [
+            0,
+            0,
+            1.2999999999999998,
+            1.0999999999999996
+          ]
+        },
+        "east": {
+          "texture": "#lit",
+          "uv": [
+            0,
+            0,
+            0.7999999999999998,
+            1.0999999999999996
+          ]
+        },
+        "south": {
+          "texture": "#lit",
+          "uv": [
+            0,
+            0,
+            1.2999999999999998,
+            1.0999999999999996
+          ]
+        },
+        "west": {
+          "texture": "#lit",
+          "uv": [
+            0,
+            0,
+            0.7999999999999998,
+            1.0999999999999996
+          ]
+        },
+        "up": {
+          "texture": "#lit",
+          "uv": [
+            0,
+            0,
+            1.2999999999999998,
+            0.7999999999999998
+          ]
+        },
+        "down": {
+          "texture": "#lit",
+          "uv": [
+            0,
+            0,
+            1.2999999999999998,
+            0.7999999999999998
+          ]
+        }
+      },
+      "light_emission": 15
+    },
+    {
+      "from": [
+        9.2,
+        8,
+        4.8
+      ],
+      "to": [
+        10.5,
+        9.1,
+        5.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lit",
+          "uv": [
+            0,
+            0,
+            1.3000000000000007,
+            1.0999999999999996
+          ]
+        },
+        "east": {
+          "texture": "#lit",
+          "uv": [
+            0,
+            0,
+            0.7999999999999998,
+            1.0999999999999996
+          ]
+        },
+        "south": {
+          "texture": "#lit",
+          "uv": [
+            0,
+            0,
+            1.3000000000000007,
+            1.0999999999999996
+          ]
+        },
+        "west": {
+          "texture": "#lit",
+          "uv": [
+            0,
+            0,
+            0.7999999999999998,
+            1.0999999999999996
+          ]
+        },
+        "up": {
+          "texture": "#lit",
+          "uv": [
+            0,
+            0,
+            1.3000000000000007,
+            0.7999999999999998
+          ]
+        },
+        "down": {
+          "texture": "#lit",
+          "uv": [
+            0,
+            0,
+            1.3000000000000007,
+            0.7999999999999998
+          ]
+        }
+      },
+      "light_emission": 15
+    }
+  ]
+}

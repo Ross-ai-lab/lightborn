@@ -448,6 +448,24 @@ final class SelfTest {
         own.put(
                 Spell.SKY_ANVIL,
                 EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.REACH));
+        own.put(
+                Spell.KRAKEN_GRASP,
+                EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.REACH));
+        own.put(
+                Spell.SUN_CHARIOT,
+                EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH, SpellUpgrades.Stat.DURATION));
+        own.put(Spell.FENRIR_BITE, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
+        own.put(
+                Spell.PANDORA_BOX,
+                EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.COUNT, SpellUpgrades.Stat.REACH));
+        own.put(Spell.TROJAN_HORSE, EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.AREA));
+        own.put(
+                Spell.HYDRA_BLOOM,
+                EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.REACH, SpellUpgrades.Stat.COUNT));
+        own.put(Spell.BIFROST, EnumSet.of(SpellUpgrades.Stat.REACH));
+        own.put(Spell.GORGON_AEGIS, EnumSet.of(SpellUpgrades.Stat.DURATION));
+        own.put(Spell.CORNUCOPIA, EnumSet.of(SpellUpgrades.Stat.COUNT, SpellUpgrades.Stat.AREA));
+        own.put(Spell.CUPID_ARROW, EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.REACH));
         own.put(Spell.EMBER_FUSILLADE, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT));
         own.put(Spell.POOR_MANS_ROSE, EnumSet.of(SpellUpgrades.Stat.AREA));
         own.put(Spell.GUANYIN, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
@@ -522,7 +540,7 @@ final class SelfTest {
         for (Spell s : Spell.values()) per[s.tier]++;
         boolean capped = true;
         for (int t = 1; t <= 5; t++)
-            capped &= per[t] <= (t == 5 ? 16 : 30); // owner, 2026-12-11: caps lift freely (was 25 and 12 Mythic)
+            capped &= per[t] <= (t == 5 ? 18 : 30); // owner, 2026-12-11: caps lift freely (Mythic was 12, then 16)
         check("spell_rarity_caps", capped, java.util.Arrays.toString(per));
     }
 

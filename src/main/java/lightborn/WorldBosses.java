@@ -48,6 +48,7 @@ final class WorldBosses {
         EclipseLeviathan.init();
         AstralSentinel.init();
         AstralChoir.init();
+        Colossus.init();
     }
 
     static void tick(MinecraftServer server) {
@@ -123,6 +124,8 @@ final class WorldBosses {
                         || kind == BossKind.ECLIPSE_LEVIATHAN
                         || kind == BossKind.CORAL_NAUTILUS
                         || kind == BossKind.ASTRAL_CHOIR
+                        || kind == BossKind.NAGLFAR
+                        || kind == BossKind.WORLD_TURTLE
                 ? 12
                 : 6;
         for (int pass = 0; pass < 2; pass++)
@@ -161,6 +164,17 @@ final class WorldBosses {
             case ASTRAL_SENTINEL -> biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(Biomes.PLAINS);
             case ASTRAL_CHOIR ->
                 biome.is(Biomes.CHERRY_GROVE) || biome.is(Biomes.PLAINS) || biome.is(BiomeTags.IS_MOUNTAIN);
+            case NAGLFAR ->
+                biome.is(BiomeTags.IS_BEACH)
+                        || biome.is(BiomeTags.IS_OCEAN)
+                        || biome.is(BiomeTags.IS_RIVER)
+                        || biome.is(Biomes.SNOWY_PLAINS);
+            case GREAT_MOAI -> biome.is(BiomeTags.IS_BEACH) || biome.is(Biomes.STONY_SHORE) || biome.is(Biomes.PLAINS);
+            case LAMASSU -> biome.is(Biomes.DESERT) || biome.is(BiomeTags.IS_SAVANNA) || biome.is(Biomes.PLAINS);
+            case WORLD_TURTLE ->
+                biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_BEACH) || biome.is(Biomes.MANGROVE_SWAMP);
+            case ANANSI -> biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_SAVANNA);
+            case BALORS_EYE -> biome.is(BiomeTags.IS_HILL) || biome.is(Biomes.MEADOW) || biome.is(Biomes.PLAINS);
             default -> true;
         };
     }
@@ -212,6 +226,36 @@ final class WorldBosses {
             primaryPitch = .6f;
             echo = SoundEvents.END_PORTAL_SPAWN;
             echoPitch = .75f;
+        } else if (boss instanceof Naglfar) {
+            primary = SoundEvents.RAID_HORN.value();
+            primaryPitch = .4f;
+            echo = SoundEvents.SOUL_ESCAPE.value();
+            echoPitch = .4f;
+        } else if (boss instanceof GreatMoai) {
+            primary = ColossusKit.horn(6);
+            primaryPitch = .5f;
+            echo = SoundEvents.DEEPSLATE_BREAK;
+            echoPitch = .3f;
+        } else if (boss instanceof Lamassu) {
+            primary = SoundEvents.BELL_BLOCK;
+            primaryPitch = .4f;
+            echo = SoundEvents.RAVAGER_ROAR;
+            echoPitch = .45f;
+        } else if (boss instanceof WorldTurtle) {
+            primary = SoundEvents.CONDUIT_ACTIVATE;
+            primaryPitch = .35f;
+            echo = SoundEvents.GENERIC_SPLASH;
+            echoPitch = .35f;
+        } else if (boss instanceof Anansi) {
+            primary = SoundEvents.NOTE_BLOCK_XYLOPHONE.value();
+            primaryPitch = .5f;
+            echo = SoundEvents.SPIDER_AMBIENT;
+            echoPitch = .3f;
+        } else if (boss instanceof BalorsEye) {
+            primary = SoundEvents.CHAIN_PLACE;
+            primaryPitch = .3f;
+            echo = SoundEvents.WARDEN_SONIC_CHARGE;
+            echoPitch = .4f;
         } else {
             primary = SoundEvents.RAID_HORN.value();
             primaryPitch = .65f;

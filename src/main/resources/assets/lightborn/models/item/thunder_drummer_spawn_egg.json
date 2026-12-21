@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "lightborn:item/thunder_drummer_spawn_egg"
+  }
+}

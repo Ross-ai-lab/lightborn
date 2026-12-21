@@ -7,6 +7,7 @@ import java.util.WeakHashMap;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
 
 /**
@@ -21,6 +22,9 @@ public abstract class BossRenderer<E extends Mob, M extends EntityModel<BossRend
 
     /** When each boss's current strike began, in its own age ticks. */
     private static final Map<Mob, Float> STRIKES = new WeakHashMap<>();
+
+    /** Which hand began it. */
+    private static final Map<Mob, Boolean> OFF = new WeakHashMap<>();
 
     protected BossRenderer(EntityRendererProvider.Context ctx, M model, float shadow) {
         super(ctx, model, shadow);
@@ -39,6 +43,9 @@ public abstract class BossRenderer<E extends Mob, M extends EntityModel<BossRend
         if (boss.isSwinging() && (began == null || age - began > strikeTicks())) STRIKES.put(boss, began = age);
         state.strike =
                 began == null || age - began > strikeTicks() ? 0 : Math.max(.001f, (age - began) / strikeTicks());
+        var swing = boss.getCurrentSwing();
+        if (swing != null) OFF.put(boss, swing.hand() == InteractionHand.OFF_HAND);
+        state.off = state.strike > 0 && OFF.getOrDefault(boss, false);
     }
 
     /** Ticks one strike takes on screen; a colossal body swings slower. */

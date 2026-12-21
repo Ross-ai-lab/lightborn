@@ -279,6 +279,31 @@ public final class BossPatterns {
                                 SoundEvents.GLASS_BREAK),
                         new Move("Halo Spokes", Shape.SPOKES),
                         new Move("Judgement Fall", Shape.METEOR));
+            case JACKAL_JUDGE ->
+                new Kit(
+                        new Theme(0xFFD35A, 0x7A5AC8, Blocks.SAND, SoundEvents.HUSK_AMBIENT, SoundEvents.SAND_BREAK),
+                        new Move("Khopesh Reap", Shape.CLEAVE),
+                        new Move("Grave Sands", Shape.VORTEX));
+            case THUNDER_DRUMMER ->
+                new Kit(
+                        new Theme(
+                                0xFFF27A,
+                                0x9FB4E8,
+                                Blocks.SNOW_BLOCK,
+                                SoundEvents.NOTE_BLOCK_BASEDRUM.value(),
+                                SoundEvents.LIGHTNING_BOLT_IMPACT),
+                        new Move("Thunder Leap", Shape.LEAP),
+                        new Move("Storm Spokes", Shape.SPOKES));
+            case WITCH_HUT ->
+                new Kit(
+                        new Theme(
+                                0x86E05A,
+                                0xF3EBD6,
+                                Blocks.BONE_BLOCK,
+                                SoundEvents.WITCH_AMBIENT,
+                                SoundEvents.BONE_BLOCK_BREAK),
+                        new Move("Bone Fence", Shape.RINGS),
+                        new Move("Lantern Skulls", Shape.MINES));
             default -> null;
         };
     }

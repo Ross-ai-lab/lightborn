@@ -141,6 +141,17 @@ SPELLS = {
     "guanyin": (5, ["totem_of_undying", "beacon", "gold_block", "sunflower"]),
     "event_horizon": (5, ["crying_obsidian", "obsidian", "amethyst_block", "ender_eye"]),
     "sky_anvil": (5, ["anvil", "lightning_rod", "copper_block", "amethyst_shard"]),
+    # The mythology spells (2026-12-22).
+    "kraken_grasp": (5, ["ink_sac"] * 2 + ["prismarine_shard", "nautilus_shell"]),
+    "sun_chariot": (5, ["saddle", "golden_carrot", "blaze_rod", "sunflower"]),
+    "fenrir_bite": (4, ["blue_ice"] * 2 + ["bone", "iron_chain"]),
+    "pandora_box": (4, ["chest", "gold_block", "fermented_spider_eye", "ghast_tear"]),
+    "trojan_horse": (4, ["oak_log"] * 2 + ["hay_block", "iron_sword"]),
+    "hydra_bloom": (3, ["big_dripleaf", "slime_ball", "vine"]),
+    "bifrost": (3, ["prismarine_crystals", "amethyst_shard", "feather"]),
+    "gorgon_aegis": (3, ["shield", "spider_eye", "stone"]),
+    "cornucopia": (2, ["bread", "apple", "carrot"]),
+    "cupid_arrow": (2, ["arrow", "poppy", "feather"]),
 }
 
 

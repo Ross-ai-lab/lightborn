@@ -40,6 +40,7 @@ final class UpgradeTables {
         petals();
         singularity();
         skybreaker();
+        myths();
         storm();
         frost();
         nature();
@@ -565,6 +566,123 @@ final class UpgradeTables {
                 perk("Chain Fracture", "Aftershock bolts arc to 2 extra monsters nearby."),
                 perk("Overcharged", "Monsters struck by the slam are slowed and weakened for 3 seconds."),
                 perk("Magnetize", "The embedded hammer pulls monsters within 8 blocks inward toward its shaft."));
+    }
+
+    // ---------------------------------------------------------------- The mythology spells (2026-12-22)
+
+    private static void myths() {
+        spell(
+                Spell.KRAKEN_GRASP,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Wider Pool", "The whirlpool and its arms reach 20% farther.", AREA, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Longer Hunt", "The arms hunt 30% longer.", DURATION, .30),
+                u("Farther Aim", "Opens 25% farther away.", REACH, .25),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                perk("Ink Cloud", "Monsters on the pool are blinded and weakened."),
+                perk("Dragged Under", "The last slam drowns any monster below 25% health. Not bosses."),
+                perk("Feeding Frenzy", "Each monster the arms kill makes them slam faster."));
+        spell(
+                Spell.SUN_CHARIOT,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Wider Track", "The team, its track and the sunburst reach 25% wider.", AREA, .25),
+                u("Longer Road", "Gallops 25% farther.", REACH, .25),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                u("Slow Embers", "The track burns 50% longer.", DURATION, .50),
+                perk("Second Lap", "The team turns and gallops back, half as strong, before it leaps."),
+                perk("Noon Blaze", "The sunburst strikes undead half as hard again, burns longer and weakens."),
+                perk("Golden Wake", "Standing on the track gives you Speed II and heals 1 health a second."));
+        spell(
+                Spell.FENRIR_BITE,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Wider Jaws", "The head is 25% larger, and so is its bite.", AREA, .25),
+                u("Farther Aim", "Rises 30% farther away.", REACH, .30),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                perk("Dread Howl", "As it rises, monsters within 8 blocks are slowed and weakened for 3 seconds."),
+                perk("Broken Chain", "A kill makes your next bite within 6 seconds free, with no wait."),
+                perk("Frostbitten Fangs", "Monsters that live through the bite are frozen solid for 2.5 seconds."),
+                perk("Pack Hunger", "Two smaller heads bite the two nearest other monsters for half."));
+        spell(
+                Spell.PANDORA_BOX,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Longer Curses", "Every curse lasts 40% longer.", DURATION, .40),
+                u("More Sorrows", "Nine sorrows fly out instead of seven.", COUNT, 2),
+                u("Farther Aim", "Sets the box down 30% farther away.", REACH, .30),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                perk("Hope Remains", "Hope also gives you 4 golden hearts for 20 seconds."),
+                perk("Misery Spreads", "A cursed monster that dies passes its curses to the two nearest."),
+                perk("Slammed Shut", "The lid slams when hope has gone, striking all within 5 blocks for double."));
+        spell(
+                Spell.TROJAN_HORSE,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Longer Wait", "Draws monsters 40% longer before it bursts.", DURATION, .40),
+                u("Finer Gift", "Draws and bursts 30% farther.", AREA, .30),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                perk("Splintered Oak", "The burst holds every monster it strikes for 2 seconds."),
+                perk("Greek Fire", "The burst sets every monster it strikes alight for 6 seconds."),
+                perk("Bigger Army", "Eight soldiers instead of five."),
+                perk("Hollow Victory", "Each kill by a soldier gives you 5 mana and heals 1 health."));
+        spell(
+                Spell.HYDRA_BLOOM,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Longer Bloom", "Blooms 30% longer.", DURATION, .30),
+                u("Longer Necks", "Spits 30% farther.", REACH, .30),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                u("Another Head", "Starts with four heads, and can grow seven.", COUNT, 1),
+                perk("Venom Sacs", "Its spit poisons for 4 seconds."),
+                perk("Two for One", "Each kill grows two heads."),
+                perk("Deep Roots", "Monsters within 4 blocks of it are held fast."));
+        spell(
+                Spell.BIFROST,
+                u("Longer Arch", "Reaches 30% farther.", REACH, .30),
+                u("Less Mana", "Costs 30% less mana.", COST, -.30),
+                u("Shorter Cooldown", "25% shorter cooldown.", COOLDOWN, -.25),
+                perk("Fleet of Foot", "Speed II until 6 seconds after you land."),
+                perk("Dazzling Arrival", "Monsters within 5 blocks of where you land are blinded for 3 seconds."),
+                perk("Clean Colours", "Setting out washes every harmful effect off you."),
+                perk("Rainbow's End", "Landing heals you 4 health and throws monsters within 5 blocks back."),
+                perk("Guarded Crossing", "Resistance II on the way over and for 3 seconds after."),
+                perk("Return Crossing", "Your next Bifrost within 8 seconds is free, with no wait."));
+        spell(
+                Spell.GORGON_AEGIS,
+                u("Lasts Longer", "Guards you 40% longer.", DURATION, .40),
+                u("Less Mana", "Costs 30% less mana.", COST, -.30),
+                u("Shorter Cooldown", "25% shorter cooldown.", COOLDOWN, -.25),
+                perk("Deep Stone", "Monsters stay stone for 4 seconds."),
+                perk("Circling Guard", "The shield circles you and guards you from every side."),
+                perk("Cold Stare", "A monster you look at within 10 blocks is slowed hard."),
+                perk("Shattered Statues", "When the stone breaks it bursts, striking all within 3 blocks."),
+                perk("Serpent Hair", "Her snakes poison monsters within 4 blocks of you."),
+                perk("Perfect Polish", "Arrows and other shots at the shield fly back at whoever loosed them."));
+        spell(
+                Spell.CORNUCOPIA,
+                u("Fuller Horn", "Four more foods.", COUNT, 4),
+                u("Less Mana", "Costs 30% less mana.", COST, -.30),
+                u("Wider Harvest", "Crops within 7 blocks grow.", AREA, .75),
+                u("Shorter Cooldown", "30% shorter cooldown.", COOLDOWN, -.30),
+                perk("Warm From the Oven", "The food comes out cooked and baked."),
+                perk("Feast Day", "You eat your fill as it pours, with Regeneration I for 10 seconds."),
+                perk("High Summer", "The crops ripen all the way."),
+                perk("Golden Apple", "The first thing out of the horn is a golden apple."),
+                perk("Shared Table", "You and every player within 8 blocks eat your fill at once."));
+        spell(
+                Spell.CUPID_ARROW,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Longer Love", "The charm lasts 40% longer.", DURATION, .40),
+                u("Farther Flight", "Flies 30% farther.", REACH, .30),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                perk("Tender Hearted", "The charmed monster mends as it fights: Regeneration II."),
+                perk(
+                        "Heartbreak",
+                        "When the charm ends it hurts: four times the arrow's damage, and double to monsters near it."),
+                perk("Double Date", "The arrow also strikes the nearest other monster within 8 blocks."),
+                perk("Blind Love", "The charmed monster's blows deal double."));
     }
 
     // ---------------------------------------------------------------- Nature

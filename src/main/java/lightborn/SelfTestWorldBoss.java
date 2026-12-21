@@ -129,7 +129,41 @@ final class SelfTestWorldBoss {
                                                                                 41,
                                                                                 47,
                                                                                 "aa8899aa-8899-4aaa-8bbb-223344556677",
-                                                                                release)))))))));
+                                                                                () -> testMyths(
+                                                                                        level, base, 0,
+                                                                                        release))))))))));
+    }
+
+    /** One of the mythology colossi: its slowest turn, the top of the deck an item is dropped on, and its test id. */
+    private record Myth(BossKind kind, float turn, double deck, String uuid) {}
+
+    private static final java.util.List<Myth> MYTHS = java.util.List.of(
+            new Myth(BossKind.NAGLFAR, Naglfar.TURN, 17.2, "bb112233-1122-4333-8444-556677889900"),
+            new Myth(BossKind.GREAT_MOAI, GreatMoai.TURN, 69.5, "bb223344-2233-4444-8555-667788990011"),
+            new Myth(BossKind.LAMASSU, Lamassu.TURN, 40, "bb334455-3344-4555-8666-778899001122"),
+            new Myth(BossKind.WORLD_TURTLE, WorldTurtle.TURN, 69, "bb445566-4455-4666-8777-889900112233"),
+            new Myth(BossKind.ANANSI, Anansi.TURN, 69, "bb556677-5566-4777-8888-990011223344"),
+            new Myth(BossKind.BALORS_EYE, BalorsEye.TURN, 41, "bb667788-6677-4888-8999-001122334455"));
+
+    /** The mythology colossi (2026-12-22), one after another from {@code index}, each held to every world boss rule. */
+    private static void testMyths(ServerLevel level, BlockPos base, int index, Runnable release) {
+        if (index >= MYTHS.size()) {
+            release.run();
+            return;
+        }
+        Myth m = MYTHS.get(index);
+        testColossus(
+                level,
+                base,
+                m.kind(),
+                m.kind().id,
+                m.turn(),
+                m.deck() - .5,
+                m.deck() + .5,
+                m.deck() - 1.5,
+                m.deck() + 3,
+                m.uuid(),
+                () -> testMyths(level, base, index + 1, release));
     }
 
     private static ArrayList<BlockPos> buildCauseway(ServerLevel level, BlockPos base, BlockPos hut) {
@@ -341,7 +375,10 @@ final class SelfTestWorldBoss {
                                                             ? n.picksFights()
                                                             : mob instanceof AstralSentinel s
                                                                     ? s.picksFights()
-                                                                    : mob instanceof AstralChoir c && c.picksFights();
+                                                                    : mob instanceof AstralChoir c
+                                                                            ? c.picksFights()
+                                                                            : mob instanceof Colossus g
+                                                                                    && g.picksFights();
             check(
                     prefix + "_is_peaceful_until_struck",
                     mob.getTarget() == null && !picks,
@@ -531,7 +568,9 @@ final class SelfTestWorldBoss {
             case CORAL_NAUTILUS -> CoralNautilusMoves.castFor(move, level, mob, target);
             case ASTRAL_SENTINEL -> AstralSentinelMoves.castFor(move, level, mob, target);
             case ASTRAL_CHOIR -> AstralChoirMoves.castFor(move, level, mob, target);
-            default -> {}
+            default -> {
+                if (mob instanceof Colossus giant) giant.move(move, level, target);
+            }
         }
     }
 

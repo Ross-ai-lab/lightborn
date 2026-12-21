@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "minecraft:item/stick",
+    "model": {
+      "type": "lightborn:glow",
+      "texture": "lightborn:textures/item/sun_disc.png",
+      "spin": 0,
+      "nudge": 0.3
+    }
+  }
+}

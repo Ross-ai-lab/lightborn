@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_block",
+    "minecraft:netherite_scrap",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:saddle",
+    "minecraft:golden_carrot",
+    "minecraft:blaze_rod",
+    "minecraft:sunflower"
+  ],
+  "result": {
+    "id": "lightborn:tome_sun_chariot",
+    "count": 1
+  }
+}

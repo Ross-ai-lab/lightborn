@@ -1223,6 +1223,119 @@ public enum Spell {
             true,
             "Forges a colossal storm warhammer overhead where you look (28 blocks). It slams down into a ring of"
                     + " cracked stone and radial lightning, then rains sky bolts for 2.5 seconds.",
+            Kind.ATTACK),
+    // The mythology spells (2026-12-22), each its own class run by SpellShow.
+    KRAKEN_GRASP(
+            "Kraken's Grasp",
+            "minecraft:prismarine",
+            90,
+            400,
+            4.8,
+            5,
+            true,
+            "Opens a black whirlpool where you look (26 blocks). Eight arms rise from it, draw monsters"
+                    + " in and slam the nearest one after another for 6 seconds, then all come down together for"
+                    + " double.",
+            Kind.ATTACK),
+    SUN_CHARIOT(
+            "Sun Chariot",
+            "minecraft:sunflower",
+            55,
+            360,
+            36.0,
+            5,
+            true,
+            "Two burning horses pull the sun up out of the ground and gallop 36 blocks ahead, running"
+                    + " monsters down and leaving a burning track. At the end they leap, and the sun bursts.",
+            Kind.ATTACK),
+    FENRIR_BITE(
+            "Fenrir's Bite",
+            "minecraft:blue_ice",
+            45,
+            200,
+            22.0,
+            4,
+            true,
+            "A giant ice wolf's jaws rise round the spot you look at (24 blocks) and snap shut. Monsters"
+                    + " below 35% health take double.",
+            Kind.ATTACK),
+    PANDORA_BOX(
+            "Pandora's Box",
+            "minecraft:chest",
+            60,
+            300,
+            3.5,
+            4,
+            true,
+            "Sets down a box (20 blocks) that opens: seven sorrows fly out, each striking a monster with"
+                    + " a curse of its own for 5 seconds. Hope comes out last and heals you 5 health.",
+            Kind.ATTACK),
+    TROJAN_HORSE(
+            "Trojan Horse",
+            "minecraft:hay_block",
+            70,
+            500,
+            3.2,
+            4,
+            true,
+            "Rolls out a great wooden horse (18 blocks) that monsters within 13 blocks cannot resist."
+                    + " After 4.5 seconds it bursts, and the five soldiers hidden inside run them down, three blows"
+                    + " each.",
+            Kind.ATTACK),
+    HYDRA_BLOOM(
+            "Hydra Bloom",
+            "minecraft:big_dripleaf",
+            45,
+            240,
+            1.7,
+            3,
+            true,
+            "Plants a three-headed flower (18 blocks) that spits at monsters within 14 blocks for 8"
+                    + " seconds. Each one it kills grows it another head, up to six.",
+            Kind.ATTACK),
+    BIFROST(
+            "Bifrost",
+            "minecraft:amethyst_shard",
+            30,
+            200,
+            0,
+            3,
+            true,
+            "A rainbow arches from your feet to the ground you look at, up to 40 blocks away, and carries"
+                    + " you over it. No fall harm when you land.",
+            Kind.UTILITY),
+    GORGON_AEGIS(
+            "Gorgon's Aegis",
+            "minecraft:shield",
+            30,
+            400,
+            0,
+            3,
+            true,
+            "A bronze shield with a gorgon's face hangs before you for 8 seconds. It halves every hit"
+                    + " from the front and turns the monster that struck it to stone for 2.5 seconds. Bosses are"
+                    + " only held in place.",
+            Kind.DEFENCE),
+    CORNUCOPIA(
+            "Cornucopia",
+            "minecraft:goat_horn",
+            40,
+            6000,
+            0,
+            2,
+            true,
+            "The horn of plenty pours out eight different foods, and crops within 4 blocks of it grow two" + " stages.",
+            Kind.FARMING),
+    CUPID_ARROW(
+            "Cupid's Arrow",
+            "minecraft:arrow",
+            15,
+            160,
+            5.5,
+            2,
+            true,
+            "A winged arrow (32 blocks). The monster it strikes loves you for 8 seconds and fights the"
+                    + " monsters round it. A boss takes triple damage instead.",
             Kind.ATTACK);
 
     /** What a spell is primarily for. Some defensive spells retaliate with damage. */

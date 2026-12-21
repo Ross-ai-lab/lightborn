@@ -46,6 +46,8 @@ public final class SummonSpells {
             case SPIRIT_WOLVES -> wolves(level, p, dmg, SpellUpgrades.special(spell)) && wolvesBranches(p, spell);
             case COLOSSUS -> GiantGolems.cast(level, p, dmg);
             case SOULS -> Souls.cast(p);
+            case KRAKEN_GRASP -> KrakenGrasp.cast(p, dmg);
+            case TROJAN_HORSE -> TrojanHorse.cast(p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not a summons");
         };
     }

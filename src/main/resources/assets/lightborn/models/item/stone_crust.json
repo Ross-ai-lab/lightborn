@@ -1,0 +1,212 @@
+{
+  "textures": {
+    "crust": "lightborn:block/myth_crust",
+    "particle": "#crust"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -0.4,
+        1,
+        3
+      ],
+      "to": [
+        16.4,
+        9,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            10,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            10,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            16,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            16,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        4,
+        -0.4
+      ],
+      "to": [
+        13,
+        15,
+        16.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            10,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            16,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            10,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            16,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            10,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#crust",
+          "uv": [
+            0,
+            0,
+            10,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

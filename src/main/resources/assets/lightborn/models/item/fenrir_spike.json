@@ -1,0 +1,293 @@
+{
+  "textures": {
+    "pelt": "lightborn:block/myth_icefur",
+    "dark": "lightborn:block/myth_icedark",
+    "rime": "lightborn:block/myth_rime",
+    "lit": "lightborn:block/myth_wolf_eye",
+    "ice": "minecraft:block/packed_ice",
+    "particle": "#pelt"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        6,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            8,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            8,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            8,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            8,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5.2,
+        5.6,
+        5.2
+      ],
+      "to": [
+        10.8,
+        11,
+        10.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            5.6000000000000005,
+            5.4
+          ]
+        },
+        "east": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            5.6000000000000005,
+            5.4
+          ]
+        },
+        "south": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            5.6000000000000005,
+            5.4
+          ]
+        },
+        "west": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            5.6000000000000005,
+            5.4
+          ]
+        },
+        "up": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            5.6000000000000005,
+            5.6000000000000005
+          ]
+        },
+        "down": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            5.6000000000000005,
+            5.6000000000000005
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.6,
+        10.6,
+        6.6
+      ],
+      "to": [
+        9.4,
+        16,
+        9.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rime",
+          "uv": [
+            0,
+            0,
+            2.8000000000000007,
+            5.4
+          ]
+        },
+        "east": {
+          "texture": "#rime",
+          "uv": [
+            0,
+            0,
+            2.8000000000000007,
+            5.4
+          ]
+        },
+        "south": {
+          "texture": "#rime",
+          "uv": [
+            0,
+            0,
+            2.8000000000000007,
+            5.4
+          ]
+        },
+        "west": {
+          "texture": "#rime",
+          "uv": [
+            0,
+            0,
+            2.8000000000000007,
+            5.4
+          ]
+        },
+        "up": {
+          "texture": "#rime",
+          "uv": [
+            0,
+            0,
+            2.8000000000000007,
+            2.8000000000000007
+          ]
+        },
+        "down": {
+          "texture": "#rime",
+          "uv": [
+            0,
+            0,
+            2.8000000000000007,
+            2.8000000000000007
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        7,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            6,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            6,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            6,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            6,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            6,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#ice",
+          "uv": [
+            0,
+            0,
+            6,
+            6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    }
+  ]
+}

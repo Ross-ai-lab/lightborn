@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_lazuli",
+    "minecraft:lapis_lazuli",
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:diamond",
+    "minecraft:shield",
+    "minecraft:spider_eye",
+    "minecraft:stone"
+  ],
+  "result": {
+    "id": "lightborn:tome_gorgon_aegis",
+    "count": 1
+  }
+}

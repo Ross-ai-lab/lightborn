@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_block",
+    "minecraft:gold_ingot",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:blue_ice",
+    "minecraft:blue_ice",
+    "minecraft:bone",
+    "minecraft:iron_chain"
+  ],
+  "result": {
+    "id": "lightborn:tome_fenrir_bite",
+    "count": 1
+  }
+}

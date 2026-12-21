@@ -171,6 +171,11 @@ final class RoamingBosses {
                 || biome.is(Biomes.PALE_GARDEN)
                 || biome.is(BiomeTags.IS_TAIGA)
                 || snowy) out.add(BossKind.STAINED_SERAPH);
+        if (dry || biome.is(BiomeTags.IS_SAVANNA)) out.add(BossKind.JACKAL_JUDGE);
+        if (high || biome.is(Biomes.CHERRY_GROVE) || biome.is(Biomes.BAMBOO_JUNGLE) || biome.is(Biomes.STONY_SHORE))
+            out.add(BossKind.THUNDER_DRUMMER);
+        if (gloom || biome.is(BiomeTags.IS_TAIGA) || biome.is(Biomes.SNOWY_PLAINS) || biome.is(Biomes.BIRCH_FOREST))
+            out.add(BossKind.WITCH_HUT);
         if (out.isEmpty()) out.add(BossKind.GORATH);
         return List.copyOf(out);
     }

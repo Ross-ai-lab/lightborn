@@ -17,7 +17,8 @@ import net.minecraft.world.entity.player.Player;
  * {@link ChaosSpells} (Hex until 2026-12-11),
  * {@link TravelSpells}, {@link FormSpells}, {@link SummonSpells} and {@link WorkSpells}, with the helpers they share in
  * {@link SpellKit}. A few spells with whole systems of their own keep their own class and are dispatched from their
- * school (Radiant Pulse, Treasure Thread, Flight, Cage, Taunt, Workbench, the Book of Souls). A new spell goes into the
+ * school (Radiant Pulse, Treasure Thread, Flight, Cage, Taunt, Workbench, the Book of Souls, and the ten mythology
+ * spells, which share {@link SpellShow}). A new spell goes into the
  * school it fits, and {@link #school} will not compile until it is placed.
  * <p>
  * This class fans the lifecycle out to the schools: casting, the server tick, clearing every effect, chunk loads, and
@@ -55,8 +56,15 @@ public final class SpellSchools {
                     TIME_STOP,
                     RUNIC_ORBIT,
                     ASTRAL_SIGIL -> School.ARCANE;
-            case FIREBALL, METEOR, EMBERWALK, FLAME_WALL, EMBER_FUSILLADE, POOR_MANS_ROSE, CINDERSEED, PHOENIX_DIVE ->
-                School.FIRE;
+            case FIREBALL,
+                    METEOR,
+                    EMBERWALK,
+                    FLAME_WALL,
+                    EMBER_FUSILLADE,
+                    POOR_MANS_ROSE,
+                    CINDERSEED,
+                    PHOENIX_DIVE,
+                    SUN_CHARIOT -> School.FIRE;
             case CHAIN_LIGHTNING,
                     BALL_LIGHTNING,
                     TEMPEST,
@@ -76,7 +84,8 @@ public final class SpellSchools {
                     EYE_OF_WINTER,
                     FROSTBOLT,
                     WINTERS_BREATH,
-                    RIMEWYRM -> School.FROST;
+                    RIMEWYRM,
+                    FENRIR_BITE -> School.FROST;
             case STONESKIN,
                     STONE_WALL,
                     EARTHSHATTER,
@@ -88,7 +97,9 @@ public final class SpellSchools {
                     PURIFY,
                     SINKHOLE,
                     WORLDROOT,
-                    PETAL_TEMPEST -> School.NATURE;
+                    PETAL_TEMPEST,
+                    HYDRA_BLOOM,
+                    GORGON_AEGIS -> School.NATURE;
             case MENDING_LIGHT,
                     SUNBEAM,
                     WISPS,
@@ -102,12 +113,23 @@ public final class SpellSchools {
                     LIGHT_BRIDGE,
                     SPIRIT_STEED,
                     GUANYIN -> School.LIGHT;
-            case SIPHON, CONTAGION, SOUL_LINK, DOOM, ENFEEBLE, FRIGHT, ECLIPSE, CAGE, TAUNT, BONESTORM, EVENT_HORIZON ->
-                School.CHAOS;
-            case BLINK, TETHER, TRANSPOSE, MOONGATE, HOMEWARD, UPDRAFT, COMET_DASH, FLIGHT -> School.TRAVEL;
+            case SIPHON,
+                    CONTAGION,
+                    SOUL_LINK,
+                    DOOM,
+                    ENFEEBLE,
+                    FRIGHT,
+                    ECLIPSE,
+                    CAGE,
+                    TAUNT,
+                    BONESTORM,
+                    EVENT_HORIZON,
+                    PANDORA_BOX,
+                    CUPID_ARROW -> School.CHAOS;
+            case BLINK, TETHER, TRANSPOSE, MOONGATE, HOMEWARD, UPDRAFT, COMET_DASH, FLIGHT, BIFROST -> School.TRAVEL;
             case WOLF_FORM, BEAR_FORM, SPIDER_FORM, BLAZE_FORM, WARDEN_FORM, SPIRIT_WALK, SHRINKING, GILLS, ASCENSION ->
                 School.FORM;
-            case SPIRIT_WOLVES, COLOSSUS, SOULS -> School.SUMMON;
+            case SPIRIT_WOLVES, COLOSSUS, SOULS, KRAKEN_GRASP, TROJAN_HORSE -> School.SUMMON;
             case VERDANT_SURGE,
                     REAP,
                     FELLING,
@@ -125,7 +147,8 @@ public final class SpellSchools {
                     SKIES,
                     OWL_SIGHT,
                     RADIANT_PULSE,
-                    TREASURE_THREAD -> School.WORK;
+                    TREASURE_THREAD,
+                    CORNUCOPIA -> School.WORK;
         };
     }
 
@@ -191,11 +214,13 @@ public final class SpellSchools {
         FormSpells.tick(server);
         SummonSpells.tick(server);
         WorkSpells.tick(server);
+        SpellShow.tick();
         SpellKit.tick(server);
     }
 
     /** Server stopping, or a self-test's clean slate: every running spell effect ends. */
     public static void clear() {
+        SpellShow.clear();
         SpellKit.clear();
         ArcaneSpells.clear();
         FireSpells.clear();
@@ -220,6 +245,9 @@ public final class SpellSchools {
         if (amount <= 0) return amount;
         amount = FrostSpells.sentryIncoming(target, amount);
         amount = ArcaneSpells.freedomIncoming(target, source, amount);
+        if (amount <= 0) return amount;
+        amount = CupidArrow.incoming(target, source, amount);
+        amount = GorgonAegis.incoming(target, source, amount);
         if (amount <= 0) return amount;
         amount = Workbench.incoming(target, source, amount);
         if (amount <= 0) return amount;

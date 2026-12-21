@@ -242,8 +242,19 @@ public final class Bosses {
             case CANOPY_SERPENT -> 36;
             case CINDER_MANTIS -> 36;
             case STAINED_SERAPH -> 38;
-            case CASTLE_CRAB, STAR_WHALE, TEMPLE_MAMMOTH, FORGE_COLOSSUS, CORAL_NAUTILUS -> Balance.WORLD_BOSS_HEALTH;
-            case ELDER_WORLD_TREE, ECLIPSE_LEVIATHAN, ASTRAL_SENTINEL, ASTRAL_CHOIR -> Balance.COSMIC_BOSS_HEALTH;
+            case JACKAL_JUDGE -> 38;
+            case THUNDER_DRUMMER -> 40;
+            case WITCH_HUT -> 42;
+            case CASTLE_CRAB,
+                    STAR_WHALE,
+                    TEMPLE_MAMMOTH,
+                    FORGE_COLOSSUS,
+                    CORAL_NAUTILUS,
+                    NAGLFAR,
+                    GREAT_MOAI,
+                    LAMASSU -> Balance.WORLD_BOSS_HEALTH;
+            case ELDER_WORLD_TREE, ECLIPSE_LEVIATHAN, ASTRAL_SENTINEL, ASTRAL_CHOIR, WORLD_TURTLE, ANANSI, BALORS_EYE ->
+                Balance.COSMIC_BOSS_HEALTH;
             default -> 0;
         };
         if (health > 0) {
@@ -278,7 +289,16 @@ public final class Bosses {
                     ELDER_WORLD_TREE,
                     ECLIPSE_LEVIATHAN,
                     ASTRAL_SENTINEL,
-                    ASTRAL_CHOIR -> 0;
+                    ASTRAL_CHOIR,
+                    JACKAL_JUDGE,
+                    THUNDER_DRUMMER,
+                    WITCH_HUT,
+                    NAGLFAR,
+                    GREAT_MOAI,
+                    LAMASSU,
+                    WORLD_TURTLE,
+                    ANANSI,
+                    BALORS_EYE -> 0;
             case BRAMBLEBACK -> .55;
             default -> 1;
         };

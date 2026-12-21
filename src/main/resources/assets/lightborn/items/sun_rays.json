@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "minecraft:item/stick",
+    "model": {
+      "type": "lightborn:glow",
+      "texture": "lightborn:textures/item/sun_rays.png",
+      "spin": -0.05,
+      "nudge": 0.1
+    }
+  }
+}

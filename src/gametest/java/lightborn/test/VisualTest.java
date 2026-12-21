@@ -193,6 +193,11 @@ public class VisualTest implements FabricClientGameTest {
             "elder_world_tree",
             "eclipse_leviathan",
             "expansion",
+            "myth_enemies",
+            "myth_bosses",
+            "myth_world",
+            "myth_cosmic",
+            "myth_spells",
             "boss_eggs",
             "boss",
             "encounter",
@@ -223,7 +228,7 @@ public class VisualTest implements FabricClientGameTest {
             .collect(Collectors.toSet());
 
     /** Where every field scene starts, and the loadout it starts with (set once, on the first field scene). */
-    private static Vec3 field;
+    static Vec3 field;
 
     private static ItemStack staff = ItemStack.EMPTY, fireball = ItemStack.EMPTY;
 
@@ -1066,7 +1071,7 @@ public class VisualTest implements FabricClientGameTest {
         look(server, server.overworld().getRespawnData().pos().below(), x, y, z, tx, ty, tz);
     }
 
-    private static void look(
+    static void look(
             MinecraftServer server, BlockPos o, double x, double y, double z, double tx, double ty, double tz) {
         ServerPlayer p = player(server);
         ServerLevel level = server.overworld();
@@ -1083,7 +1088,7 @@ public class VisualTest implements FabricClientGameTest {
      * survival with the staff and the Fireball tome, full-ish mana, on foot, first person, at {@code time}, with or
      * without night vision, and no title over the HUD.
      */
-    private static void fresh(ClientGameTestContext ctx, TestSingleplayerContext sp, int time, boolean nightVision) {
+    static void fresh(ClientGameTestContext ctx, TestSingleplayerContext sp, int time, boolean nightVision) {
         sp.getServer().runCommand("kill @e[tag=lightborn_lineup]");
         sp.getServer().runCommand("time set " + time);
         sp.getServer().runCommand("weather clear");
@@ -3305,6 +3310,13 @@ public class VisualTest implements FabricClientGameTest {
                 });
             }
 
+            // The mythology update (2026-12-22): MythScenes.
+            if (scene("myth_enemies")) MythScenes.enemies(ctx, sp);
+            if (scene("myth_bosses")) MythScenes.bosses(ctx, sp);
+            if (scene("myth_world")) MythScenes.world(ctx, sp);
+            if (scene("myth_cosmic")) MythScenes.cosmic(ctx, sp);
+            if (scene("myth_spells")) MythScenes.spells(ctx, sp);
+
             if (scene("serpent")) {
                 fresh(ctx, sp, 6000, false);
                 sp.getServer().runOnServer(server -> {
@@ -5021,7 +5033,7 @@ public class VisualTest implements FabricClientGameTest {
     }
 
     /** Spawns still, tagged monsters facing the player, the i-th at {@code at(i, player)}. */
-    private static void lineUp(
+    static void lineUp(
             TestSingleplayerContext sp,
             List<EntityType<? extends Mob>> kinds,
             java.util.function.BiFunction<Integer, ServerPlayer, Vec3> at) {
@@ -5071,7 +5083,7 @@ public class VisualTest implements FabricClientGameTest {
     }
 
     /** Casts a tome of {@code spell} from the off hand, with full mana and no cooldown, as a right-click would. */
-    private static void castGreater(TestSingleplayerContext sp, Spell spell) {
+    static void castGreater(TestSingleplayerContext sp, Spell spell) {
         castGreater(sp, spell, null);
     }
 
@@ -5102,7 +5114,7 @@ public class VisualTest implements FabricClientGameTest {
                 .size();
     }
 
-    private static ServerPlayer player(MinecraftServer server) {
+    static ServerPlayer player(MinecraftServer server) {
         return server.getPlayerList().getPlayers().get(0);
     }
 

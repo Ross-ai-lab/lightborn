@@ -46,11 +46,42 @@ BOSSES = {
     'coral_nautilus': ('', 'the Coral Nautilus', (0, 0)),
     'astral_sentinel': ('', 'the Astral Sentinel', (0, 0)),
     'astral_choir': ('', 'the Astral Choir', (0, 0)),
+    'jackal_judge': ('', 'the Jackal Judge', (0, 0)),
+    'thunder_drummer': ('', 'the Thunder Drummer', (0, 0)),
+    'witch_hut': ('', 'the Witch\'s Hut', (0, 0)),
+    'naglfar': ('', 'Naglfar', (0, 0)),
+    'great_moai': ('', 'the Great Moai', (0, 0)),
+    'lamassu': ('', 'the Lamassu', (0, 0)),
+    'world_turtle': ('', 'the World Turtle', (0, 0)),
+    'anansi': ('', 'Anansi', (0, 0)),
+    'balors_eye': ('', 'Balor\'s Eye', (0, 0)),
 }
 # World and Cosmic bosses' heads shimmer and glow full-bright (world_boss_glow).
 WORLD = {
     'castle_crab', 'star_whale', 'temple_mammoth', 'elder_world_tree', 'eclipse_leviathan',
     'forge_colossus', 'coral_nautilus', 'astral_sentinel', 'astral_choir',
+    'naglfar', 'great_moai', 'lamassu', 'world_turtle', 'anansi', 'balors_eye',
+}
+# The mythology bosses' faces (2026-12-22), eight pixels square, each letter a colour of its own palette.
+MYTH_FACES = {
+    'jackal_judge': ({'K': (24, 24, 36), 'G': (236, 188, 72), 'L': (36, 78, 170), 'E': (255, 240, 150)},
+                     ['KGLLLLGK', 'KLKKKKLK', 'GKKKKKKG', 'GEEKKEEG', 'LKKKKKKL', 'GKKKKKKG', 'LKKGGKKL', 'GKKKKKKG']),
+    'thunder_drummer': ({'W': (236, 240, 250), 'R': (184, 46, 34), 'H': (222, 210, 178), 'E': (255, 244, 120), 'D': (60, 12, 14), 'T': (250, 246, 226)},
+                        ['WHWWWWHW', 'WWRRRRWW', 'WRRRRRRW', 'RDDRRDDR', 'REERREER', 'RRRDDRRR', 'RTDDDDTR', 'RRDDDDRR']),
+    'witch_hut': ({'T': (164, 132, 64), 't': (120, 92, 42), 'L': (92, 64, 40), 'l': (66, 44, 28), 'Y': (255, 206, 90), 'D': (40, 18, 14), 'B': (232, 222, 192)},
+                  ['tTTtTTtT', 'TTtTTtTT', 'llllllll', 'LYYLLYYL', 'lYYDDYYl', 'LLLDDLLL', 'lBBDDBBl', 'LLLDDLLL']),
+    'naglfar': ({'D': (112, 72, 58), 'd': (74, 46, 42), 'B': (236, 226, 196), 'F': (110, 246, 226), 'I': (74, 74, 86)},
+                ['BdDIIDdB', 'BDDIIDDB', 'dIIDDIId', 'DFFDDFFD', 'dDDDDDDd', 'DIDDDDID', 'BFBFFBFB', 'dBFBBFBd']),
+    'great_moai': ({'S': (158, 66, 42), 's': (124, 46, 32), 'T': (118, 110, 94), 'C': (158, 148, 126), 'K': (52, 48, 44), 'E': (250, 244, 230), 'P': (60, 220, 212)},
+                   ['sSSsSSsS', 'TCCCCCCT', 'CCCCCCCC', 'KEPCCPEK', 'TTTCCTTT', 'TTCCCCTT', 'TTKKKKTT', 'TCCCCCCT']),
+    'lamassu': ({'G': (240, 196, 82), 'L': (40, 88, 172), 'F': (226, 206, 166), 'B': (66, 70, 96), 'b': (98, 102, 130), 'E': (150, 236, 255)},
+                ['GLGGGGLG', 'GLLLLLLG', 'GGGGGGGG', 'BFFFFFFB', 'bEEFFEEb', 'BFFFFFFB', 'bBbBbBbB', 'BGbBbBGb']),
+    'world_turtle': ({'S': (84, 114, 92), 's': (58, 86, 74), 'H': (140, 110, 50), 'h': (92, 70, 34), 'I': (228, 216, 184), 'K': (120, 104, 76), 'E': (255, 238, 150)},
+                     ['HhHHhHHh', 'sHHhhHHs', 'SSSSSSSS', 'sEESSEEs', 'SEESSEES', 'sSIIIISs', 'SIIIIIIS', 'sSIKKISs']),
+    'anansi': ({'G': (238, 190, 70), 'g': (190, 134, 36), 'K': (24, 18, 30), 'E': (255, 250, 196), 'R': (204, 44, 36), 'N': (34, 124, 66), 'B': (236, 226, 196)},
+               ['RGNGGNGR', 'GEGggGEG', 'gGEGGEGg', 'GEEggEEG', 'gEEGGEEg', 'GGgKKgGG', 'KGgRRgGK', 'KKBKKBKK']),
+    'balors_eye': ({'I': (88, 88, 100), 'i': (62, 62, 74), 'B': (190, 146, 84), 'W': (238, 222, 196), 'O': (255, 150, 32), 'P': (20, 8, 10), 'R': (150, 28, 20)},
+                   ['iIiIiIiI', 'IBiIIiBI', 'iIWOOWIi', 'RWOPPOWR', 'RWOPPOWR', 'iIWOOWIi', 'IBiIIiBI', 'iIiIiIiI']),
 }
 if len(sys.argv) > 1:
     BOSSES = {name: BOSSES[name] for name in sys.argv[1:]}
@@ -84,6 +115,20 @@ HEAD = {'from': [4, 4, 6], 'to': [12, 12, 14], 'faces': {
     'up': face([4, 0, 8, 4]), 'down': face([8, 0, 12, 4])}}
 PLAQUE = [plank([2, 2, 14], [14, 14, 16], 'oak'), plank([3, 3, 13.5], [13, 4, 14], 'ivory'),
           plank([3, 12, 13.5], [13, 13, 14], 'ivory'), plank([7, 1, 13], [9, 2, 16], 'teal')]
+
+
+def myth_face(boss):
+    """A face from MYTH_FACES: the front as drawn, its edge colours carried round the sides and back, its top row over the top."""
+    palette, rows = MYTH_FACES[boss]
+    sheet = Image.new('RGBA', (32, 32))
+    for y in range(8):
+        for x in range(8):
+            sheet.putpixel((8 + x, 8 + y), (*palette[rows[y][x]], 255))
+            for slot in (0, 16, 24):  # the sides and back: the two outer columns of the face, turn about
+                sheet.putpixel((slot + x, 8 + y), (*palette[rows[y][(x + y) % 2 if x < 7 else 0]], 255))
+            sheet.putpixel((8 + x, y), (*palette[rows[y % 2][x]], 255))
+            sheet.putpixel((16 + x, y), (*palette[rows[7][x]], 255))
+    return sheet
 
 
 def ancient_crest(boss):
@@ -322,6 +367,8 @@ def ancient_crest(boss):
 
 
 def mounted_face(boss, skin, ox, oy):
+    if boss in MYTH_FACES:
+        return myth_face(boss)
     if not skin:
         return ancient_crest(boss)
     body = Image.open(A / f'textures/entity/{skin}.png').convert('RGBA')

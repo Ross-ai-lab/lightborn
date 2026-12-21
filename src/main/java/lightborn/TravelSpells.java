@@ -74,6 +74,7 @@ public final class TravelSpells {
             }
             case COMET_DASH -> comet(level, p, dmg);
             case FLIGHT -> StaffFlight.cast(p);
+            case BIFROST -> Bifrost.cast(p);
             default -> throw new IllegalArgumentException(spell + " is not a travel spell");
         };
     }

@@ -208,6 +208,14 @@ final class SpellBalance {
         p(Spell.PETAL_TEMPEST, Aim.LOOK, 24, 0, "a petal cyclone cuts six times, then bursts for double");
         p(Spell.EVENT_HORIZON, Aim.LOOK, 28, .15, "black star pulls and crushes, then snaps into a supernova");
         p(Spell.SKY_ANVIL, Aim.LOOK, 28, .1, "storm warhammer slams a crater and rains lightning bolts");
+        // The mythology spells (2026-12-22)
+        p(Spell.KRAKEN_GRASP, Aim.GROUND, 26, .15, "a pool that draws in, slams one at a time, then all at once");
+        p(Spell.SUN_CHARIOT, Aim.LOOK, 32, .05, "runs a line down, burns the track, then bursts");
+        p(Spell.FENRIR_BITE, Aim.GROUND, 24, .05, "one bite after a breath; double on the badly hurt");
+        p(Spell.PANDORA_BOX, Aim.GROUND, 20, .15, "seven homing curses, then a heal");
+        p(Spell.TROJAN_HORSE, Aim.GROUND, 18, .15, "draws monsters off you, bursts, then soldiers strike");
+        p(Spell.HYDRA_BLOOM, Aim.GROUND, 18, 0, "a turret that grows with each kill");
+        p(Spell.CUPID_ARROW, Aim.LOOK, 32, .25, "turns one monster on the others; triple on a boss");
         // Chaos (owner, 2026-12-11)
     }
 

@@ -149,6 +149,7 @@ public final class WorkSpells {
             case TREASURE_THREAD -> {
                 return TreasureThread.cast(p);
             }
+            case CORNUCOPIA -> Cornucopia.cast(p);
             default -> throw new IllegalArgumentException(spell + " is not a work spell");
         }
         return true;

@@ -101,6 +101,18 @@ public final class ModEntities {
     public static EntityType<EclipseLeviathan> ECLIPSE_LEVIATHAN;
     public static EntityType<AstralSentinel> ASTRAL_SENTINEL;
     public static EntityType<AstralChoir> ASTRAL_CHOIR;
+    public static EntityType<Naglfar> NAGLFAR;
+    public static EntityType<GreatMoai> GREAT_MOAI;
+    public static EntityType<Lamassu> LAMASSU;
+    public static EntityType<WorldTurtle> WORLD_TURTLE;
+    public static EntityType<Anansi> ANANSI;
+    public static EntityType<BalorsEye> BALORS_EYE;
+    public static EntityType<AncientBoss> JACKAL_JUDGE;
+    public static EntityType<AncientBoss> THUNDER_DRUMMER;
+    public static EntityType<AncientBoss> WITCH_HUT;
+    public static EntityType<Jiangshi> JIANGSHI;
+    public static EntityType<Minotaur> MINOTAUR;
+    public static EntityType<Kelpie> KELPIE;
     public static EntityType<AncientBoss> WALKING_MAUSOLEUM;
     public static EntityType<WardAura> WARD_AURA;
     public static EntityType<RadiantPulse.Wave> RADIANT_WAVE;
@@ -223,6 +235,20 @@ public final class ModEntities {
                 AstralSentinel.HEIGHT);
         ASTRAL_CHOIR = colossus(
                 "astral_choir", AstralChoir::new, AstralChoir::attributes, AstralChoir.WIDTH, AstralChoir.HEIGHT);
+        NAGLFAR = colossus("naglfar", Naglfar::new, Naglfar::attributes, Naglfar.WIDTH, Naglfar.HEIGHT);
+        GREAT_MOAI = colossus("great_moai", GreatMoai::new, GreatMoai::attributes, GreatMoai.WIDTH, GreatMoai.HEIGHT);
+        LAMASSU = colossus("lamassu", Lamassu::new, Lamassu::attributes, Lamassu.WIDTH, Lamassu.HEIGHT);
+        WORLD_TURTLE = colossus(
+                "world_turtle", WorldTurtle::new, WorldTurtle::attributes, WorldTurtle.WIDTH, WorldTurtle.HEIGHT);
+        ANANSI = colossus("anansi", Anansi::new, Anansi::attributes, Anansi.WIDTH, Anansi.HEIGHT);
+        BALORS_EYE = colossus("balors_eye", BalorsEye::new, BalorsEye::attributes, BalorsEye.WIDTH, BalorsEye.HEIGHT);
+        JACKAL_JUDGE = mob("jackal_judge", AncientBoss::new, AncientBoss::attributes, 2.6f, 6.6f, 5.6f);
+        THUNDER_DRUMMER = mob("thunder_drummer", AncientBoss::new, AncientBoss::attributes, 3.2f, 6f, 4.8f);
+        WITCH_HUT = mob("witch_hut", AncientBoss::new, AncientBoss::attributes, 3.8f, 7.2f, 4.6f);
+        JIANGSHI = mob("jiangshi", Jiangshi::new, Jiangshi::createAttributes, .7f, 2.2f, 1.9f);
+        MINOTAUR =
+                mob("minotaur", Minotaur::new, Minotaur::createAttributes, 1.3f, 2.7f, 2.3f, Minotaur::checkSpawnRules);
+        KELPIE = mob("kelpie", Kelpie::new, Kelpie::createAttributes, 1.2f, 2f, 1.8f, Kelpie::checkSpawnRules);
         WALKING_MAUSOLEUM = mob("walking_mausoleum", AncientBoss::new, AncientBoss::attributes, 5.55f, 6.05f, 3.85f);
         DARKNESS_ZOMBIE = zombie("darkness_zombie", DarknessZombie::new, Zombie::createAttributes, 1f);
         VAMPIRE_ZOMBIE = zombie("vampire_zombie", VampireZombie::new, Zombie::createAttributes, 1f);
@@ -353,6 +379,9 @@ public final class ModEntities {
         egg("bat_zombie", BAT_ZOMBIE);
         egg("lantern_moth", LANTERN_MOTH);
         egg("shade_stalker", SHADE_STALKER);
+        egg("jiangshi", JIANGSHI);
+        egg("minotaur", MINOTAUR);
+        egg("kelpie", KELPIE);
         for (BossKind kind : BossKind.ALL) {
             EGGS.put(
                     kind.id,
@@ -388,6 +417,11 @@ public final class ModEntities {
         BiomeModifications.addSpawn(zombieBiomes, MobCategory.MONSTER, VAMPIRE_ZOMBIE, 60, 1, 3);
         BiomeModifications.addSpawn(zombieBiomes, MobCategory.MONSTER, GIANT_ZOMBIE, 35, 1, 1);
         BiomeModifications.addSpawn(zombieBiomes, MobCategory.MONSTER, SHADE_STALKER, 22, 1, 2);
+        // The mythology kinds (2026-12-22): the jiangshi walks the open night, the minotaur's own rule keeps it to dark
+        // caves below y 40, and the kelpie's to dry land beside water.
+        BiomeModifications.addSpawn(zombieBiomes, MobCategory.MONSTER, JIANGSHI, 22, 1, 3);
+        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, MINOTAUR, 12, 1, 1);
+        BiomeModifications.addSpawn(zombieBiomes, MobCategory.MONSTER, KELPIE, 30, 1, 1);
         // Bat zombies ask for the Overworld everywhere, but their own spawn rule keeps them to dark caves below y 40.
         BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, BAT_ZOMBIE, 30, 1, 3);
         // Lantern moths (2026-12-12) ask for the Overworld everywhere; their own rule keeps them to the open night sky.
@@ -498,6 +532,18 @@ public final class ModEntities {
             float width,
             float height,
             float eye) {
+        return mob(name, factory, attributes, width, height, eye, Monster::checkMonsterSpawnRules);
+    }
+
+    /** A ground monster with a spawn rule of its own. */
+    private static <T extends Monster> EntityType<T> mob(
+            String name,
+            EntityType.EntityFactory<T> factory,
+            Supplier<AttributeSupplier.Builder> attributes,
+            float width,
+            float height,
+            float eye,
+            SpawnPlacements.SpawnPredicate<T> rule) {
         ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, ModItems.id(name));
         return Registry.register(
                 BuiltInRegistries.ENTITY_TYPE,
@@ -508,7 +554,7 @@ public final class ModEntities {
                                 b -> b.spawnPlacement(
                                                 SpawnPlacementTypes.ON_GROUND,
                                                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                                                Monster::checkMonsterSpawnRules)
+                                                rule)
                                         .defaultAttributes(attributes))
                         .sized(width, height)
                         .eyeHeight(eye)

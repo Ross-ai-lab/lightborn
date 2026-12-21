@@ -12,6 +12,9 @@ public final class BossRenderState extends LivingEntityRenderState {
     /** 0 at rest; from just above 0 to 1 through a strike: wind-up, blow, recovery. */
     public float strike;
 
+    /** This strike is the off hand's: a boss with a second way of striking (a wing beat, an opening door) shows that. */
+    public boolean off;
+
     /** Placed living-fortress blocks carried by The Temple Mammoth (empty on every other boss). */
     public List<TempleMammothRenderer.FortressBlock> fortress = List.of();
 

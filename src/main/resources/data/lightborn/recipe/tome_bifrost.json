@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_lazuli",
+    "minecraft:lapis_lazuli",
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:diamond",
+    "minecraft:prismarine_crystals",
+    "minecraft:amethyst_shard",
+    "minecraft:feather"
+  ],
+  "result": {
+    "id": "lightborn:tome_bifrost",
+    "count": 1
+  }
+}

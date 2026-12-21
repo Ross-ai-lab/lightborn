@@ -169,6 +169,8 @@ public class LightbornClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.ASTRAL_SENTINEL, AstralSentinelRenderer::new);
         ModelLayerRegistry.registerModelLayer(AstralChoirModel.LAYER, AstralChoirModel::layer);
         EntityRendererRegistry.register(ModEntities.ASTRAL_CHOIR, AstralChoirRenderer::new);
+        GlowSheet.register();
+        registerMyths();
         EntityRendererRegistry.register(
                 ModEntities.WEAVER_SPIDER, ctx -> new MonsterKindRenderers.SpiderKind(ctx, "weaver_spider"));
         EntityRendererRegistry.register(
@@ -384,6 +386,7 @@ public class LightbornClient implements ClientModInitializer {
         LevelRenderEvents.COLLECT_SUBMITS.register(LighthouseView::submit);
         LevelRenderEvents.COLLECT_SUBMITS.register(EclipseLeviathanSkyView::submit);
         LevelRenderEvents.COLLECT_SUBMITS.register(AstralChoirSkyView::submit);
+        LevelRenderEvents.COLLECT_SUBMITS.register(MythSkyViews::submit);
         LevelRenderEvents.COLLECT_SUBMITS.register(MammothFortressView::submit);
         LevelRenderEvents.COLLECT_SUBMITS.register(NestSmokeView::submit);
         LevelRenderEvents.COLLECT_SUBMITS.register(PortalView::submit);
@@ -403,5 +406,52 @@ public class LightbornClient implements ClientModInitializer {
 
     static Minecraft mc() {
         return Minecraft.getInstance();
+    }
+
+    /** The mythology creatures (2026-12-22): three monsters and nine bosses, all drawn by two shared renderers. */
+    private static void registerMyths() {
+        ModelLayerRegistry.registerModelLayer(MythRenderer.layerOf("jiangshi"), MythMobs.JiangshiModel::layer);
+        EntityRendererRegistry.register(
+                ModEntities.JIANGSHI,
+                ctx -> new MythMobs.Renderer<>(ctx, "jiangshi", MythMobs.JiangshiModel::new, .4f, m -> 0));
+        ModelLayerRegistry.registerModelLayer(MythRenderer.layerOf("minotaur"), MythMobs.MinotaurModel::layer);
+        EntityRendererRegistry.register(
+                ModEntities.MINOTAUR,
+                ctx -> new MythMobs.Renderer<>(
+                        ctx, "minotaur", MythMobs.MinotaurModel::new, .8f, lightborn.Minotaur::mood));
+        ModelLayerRegistry.registerModelLayer(MythRenderer.layerOf("kelpie"), MythMobs.KelpieModel::layer);
+        EntityRendererRegistry.register(
+                ModEntities.KELPIE,
+                ctx -> new MythMobs.Renderer<>(ctx, "kelpie", MythMobs.KelpieModel::new, .75f, lightborn.Kelpie::mood));
+        ModelLayerRegistry.registerModelLayer(MythRoamers.JUDGE.layer(), MythRoamers.JudgeModel::layer);
+        EntityRendererRegistry.register(
+                ModEntities.JACKAL_JUDGE,
+                ctx -> new MythRenderer<>(ctx, MythRoamers.JUDGE, MythRoamers.JudgeModel::new));
+        ModelLayerRegistry.registerModelLayer(MythRoamers.DRUMMER.layer(), MythRoamers.DrummerModel::layer);
+        EntityRendererRegistry.register(
+                ModEntities.THUNDER_DRUMMER,
+                ctx -> new MythRenderer<>(ctx, MythRoamers.DRUMMER, MythRoamers.DrummerModel::new));
+        ModelLayerRegistry.registerModelLayer(MythRoamers.HUT.layer(), MythRoamers.HutModel::layer);
+        EntityRendererRegistry.register(
+                ModEntities.WITCH_HUT, ctx -> new MythRenderer<>(ctx, MythRoamers.HUT, MythRoamers.HutModel::new));
+        ModelLayerRegistry.registerModelLayer(MythGiants.NAGLFAR.layer(), MythGiants.NaglfarModel::layer);
+        EntityRendererRegistry.register(
+                ModEntities.NAGLFAR, ctx -> new MythRenderer<>(ctx, MythGiants.NAGLFAR, MythGiants.NaglfarModel::new));
+        ModelLayerRegistry.registerModelLayer(MythGiants.MOAI.layer(), MythGiants.MoaiModel::layer);
+        EntityRendererRegistry.register(
+                ModEntities.GREAT_MOAI, ctx -> new MythRenderer<>(ctx, MythGiants.MOAI, MythGiants.MoaiModel::new));
+        ModelLayerRegistry.registerModelLayer(MythGiants.LAMASSU.layer(), MythGiants.LamassuModel::layer);
+        EntityRendererRegistry.register(
+                ModEntities.LAMASSU, ctx -> new MythRenderer<>(ctx, MythGiants.LAMASSU, MythGiants.LamassuModel::new));
+        ModelLayerRegistry.registerModelLayer(MythCosmics.TURTLE.layer(), MythCosmics.TurtleModel::layer);
+        EntityRendererRegistry.register(
+                ModEntities.WORLD_TURTLE,
+                ctx -> new MythRenderer<>(ctx, MythCosmics.TURTLE, MythCosmics.TurtleModel::new));
+        ModelLayerRegistry.registerModelLayer(MythCosmics.ANANSI.layer(), MythCosmics.AnansiModel::layer);
+        EntityRendererRegistry.register(
+                ModEntities.ANANSI, ctx -> new MythRenderer<>(ctx, MythCosmics.ANANSI, MythCosmics.AnansiModel::new));
+        ModelLayerRegistry.registerModelLayer(MythCosmics.BALOR.layer(), MythCosmics.BalorModel::layer);
+        EntityRendererRegistry.register(
+                ModEntities.BALORS_EYE, ctx -> new MythRenderer<>(ctx, MythCosmics.BALOR, MythCosmics.BalorModel::new));
     }
 }

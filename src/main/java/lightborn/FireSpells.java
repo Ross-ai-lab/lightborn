@@ -69,6 +69,7 @@ public final class FireSpells {
             case POOR_MANS_ROSE -> false; // Arming pays up front; a fatal hit triggers the blast.
             case CINDERSEED -> cinderseed(level, p, dmg);
             case PHOENIX_DIVE -> phoenixDive(level, p, dmg);
+            case SUN_CHARIOT -> SunChariot.cast(p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not a fire spell");
         };
     }

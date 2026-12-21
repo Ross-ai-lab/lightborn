@@ -69,6 +69,12 @@ final class BossAbilities {
             case ECLIPSE_LEVIATHAN -> EclipseLeviathanMoves.cast(move, level, boss, target);
             case ASTRAL_SENTINEL -> AstralSentinelMoves.cast(move, level, boss, target);
             case ASTRAL_CHOIR -> AstralChoirMoves.cast(move, level, boss, target);
+            case JACKAL_JUDGE -> JackalJudgeMoves.cast(move, level, boss, target);
+            case THUNDER_DRUMMER -> ThunderDrummerMoves.cast(move, level, boss, target);
+            case WITCH_HUT -> WitchHutMoves.cast(move, level, boss, target);
+            case NAGLFAR, GREAT_MOAI, LAMASSU, WORLD_TURTLE, ANANSI, BALORS_EYE -> {
+                if (boss instanceof Colossus giant) giant.cast(move, level, target);
+            }
             default -> {} // Retired fights are discarded before they can act.
         }
     }

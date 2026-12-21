@@ -1,7 +1,7 @@
 # Lightborn
 
 A Minecraft Java mod for **Minecraft 26.3 on Fabric** that turns survival into *Path of Exile 2, in Minecraft*:
-112 spells in eleven schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
+122 spells in eleven schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
 chasing; a Chest of Light that is both your home's ward and a collection book; and a chained Light Dragon with a story
 of his own.
 
@@ -754,22 +754,24 @@ Frost):
 | School | Class | Spells |
 |---|---|---|
 | Arcane | `ArcaneSpells` | Arcane Bolt, Gravity Well, Trap, Mirror Ward, Rewind, Twincast, Mana Tempest, Time Stop, Runic Orbit, Astral Sigil |
-| Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall, Ember Fusillade, Poor Man's Rose, Cinderseed, Phoenix Dive |
-| Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash, Orb of Storms, Spark, Thunderpeal, Stormcloud, Tidal Wave |
-| Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb, Frostbolt, Winter's Breath, Rimewyrm |
-| Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify, Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal, Sinkhole, Worldroot, Petal Tempest |
+| Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall, Ember Fusillade, Poor Man's Rose, Cinderseed, Phoenix Dive, Sun Chariot |
+| Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash, Orb of Storms, Spark, Thunderpeal, Stormcloud, Tidal Wave, Skybreaker |
+| Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb, Frostbolt, Winter's Breath, Rimewyrm, Fenrir's Bite |
+| Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify, Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal, Sinkhole, Worldroot, Petal Tempest, Hydra Bloom, Gorgon's Aegis |
 | Light | `LightSpells` | Light, Incinerate, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Fire Infusion, Blade Ring, Ward, Light Bridge, Light Steed, 100-Type Guanyin Bodhisattva |
-| Chaos | `ChaosSpells` | Essence Drain, Contagion, Chain Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt, Bonestorm |
-| Travel | `TravelSpells` | Blink, Tether, Transpose, Moongate, Homeward, Jump, Comet Dash, Flying |
+| Chaos | `ChaosSpells` | Essence Drain, Contagion, Chain Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt, Bonestorm, Singularity, Pandora's Box, Cupid's Arrow |
+| Travel | `TravelSpells` | Blink, Tether, Transpose, Moongate, Homeward, Jump, Comet Dash, Flying, Bifrost |
 | Form | `FormSpells` | Wolf, Bear, Spider, Blaze and Warden Form, Spirit Walk, Shrinking, Gills, Gigantify |
-| Summon | `SummonSpells` | Spirit Wolves, Giant Golem, Book of Souls (and the thralls) |
-| Work | `WorkSpells` | Trees, Reap, Felling, Herd Call, Quickening, Excavate, Ore Sight, Forge Fire, Transmute, Light Bore, Wayglow, Gathering, Ender Pocket, Workbench, Skies, Owl Sight, Radiant Pulse, Treasure Thread |
+| Summon | `SummonSpells` | Spirit Wolves, Giant Golem, Book of Souls (and the thralls), Kraken's Grasp, Trojan Horse |
+| Work | `WorkSpells` | Trees, Reap, Felling, Herd Call, Quickening, Excavate, Ore Sight, Forge Fire, Transmute, Light Bore, Wayglow, Gathering, Ender Pocket, Workbench, Skies, Owl Sight, Radiant Pulse, Treasure Thread, Cornucopia |
 
 Five spells took Path of Exile 2's names (owner, 2026-11-23): Ice Nova (was Frost Nova), Arc (Chain Lightning),
 Comet (Meteor), Mana Tempest (Freedom) and Essence Drain (Siphon). Their ids stay FROST_NOVA, CHAIN_LIGHTNING,
 METEOR, WELLSPRING and SIPHON, so tomes in saved worlds still load. Helpers several schools share live in `SpellKit`. Spells that are whole systems keep their own class and are
 dispatched from their school: Radiant Pulse, Treasure Thread, Flying (`StaffFlight`), Cage, Taunt, Workbench, the
-Book of Souls (`Souls`) and Eclipse (`BossTrophies`). The casting engine (mana, cooldowns, hits, projectiles) stays in
+Book of Souls (`Souls`) and Eclipse (`BossTrophies`). **The ten mythology spells each have a class of their own on `SpellShow`**
+(2026-12-22): a cast that plays out over time is one object with a `step()` a tick, its numbers read at the cast, and every
+display it put up (`piece`) goes with it however it ends. Build a new spell with a show this way. The casting engine (mana, cooldowns, hits, projectiles) stays in
 `Spells`.
 
 ### Casting: tomes, staffs and the Spellstone
@@ -870,7 +872,7 @@ colour and its first tooltip line ("Legendary Nature spell"). The tier decides h
 - Every tome is found the same way. The Book of Souls stopped being given at the start (owner, 2026-11-18), and
   Eclipse stopped being Nyx's trophy (owner, 2026-11-22): it is a Legendary tome like any other.
 
-**Caps** (owner, 2026-12-11: "lift freely", raised from 25 and 12, before that 20 and 10): **no rarity holds more than 30 spells, and Mythic no more than 16**, and they rise again whenever a good spell needs the room. Under the old caps: Uncommon and Rare
+**Caps** (owner, 2026-12-11: "lift freely", raised from 25 and 12, before that 20 and 10): **no rarity holds more than 30 spells, and Mythic no more than 18**, and they rise again whenever a good spell needs the room. Under the old caps: Uncommon and Rare
 were full at 20, and Basic (the seventh shelf) and Mythic (the sixth) filled theirs on 2026-11-22, so a new spell could
 only be Legendary (17 of 20 since 2026-11-23: Spirit Walk moved to Basic in Haste's place, and Warden Form took The
 Dragon's Mythic place). The eighth shelf's Comet Dash, Doom and Lifebloom filled it to 20 on 2026-11-23 (five went
@@ -880,14 +882,15 @@ deletion the same day opened a Basic place. Then the caps rose and Cyclone (meas
 Chain Link (no damage) to Rare, the same day: **Basic 19, Uncommon 21, Rare 24, Legendary 19 of 25, Mythic 10 of 12** after the five new tomes.
 `spell_rarity_caps` fails the build otherwise.
 Light Bore moved from Uncommon to Rare to bring Uncommon to 20 when the cap was set (Moongate had just moved down).
+The mythology spells (2026-12-22) brought it to **Basic 21, Uncommon 26, Rare 28, Legendary 30 and Mythic 17**, and lifted the Mythic cap from 16 to 18. Legendary is full: the next one needs its cap lifted.
 
 | Tier | Rarity | Spells |
 |---|---|---|
-| 1 | Basic | Arcane Bolt, Reap, Herd Call, Gathering, Felling, Radiant Pulse, Transpose, Wayglow, Quickening, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Spirit Walk, Winter's Breath, Thunderpeal (24) |
-| 2 | Uncommon | Fireball, Water Splash, Light, Stoneskin, Excavate, Skies, Trees, Forge Fire, Homeward, Wisps, Halo Disc, Stone Wall, Light Bridge, Tether, Thornfield, Fire Infusion, Trap, Owl Sight, Moongate, Comet Dash, Cyclone, Spark, Frostbolt, Stormcloud (25) |
-| 3 | Rare | Ice Nova, Arc, Contagion, Blink, Ore Sight, Cage, Taunt, Treasure Thread, Jump, Book of Souls, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Ember Fusillade (25) |
-| 4 | Legendary | Gravity Well, Astral Sigil, Phoenix Dive, Petal Tempest, Spirit Wolves, Essence Drain, Mirror Ward, Earthshatter, Starfall, Twincast, Eclipse, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose, Sinkhole, Cinderseed, Tidal Wave, Runic Orbit (25) |
-| 5 | Mythic | Comet, Rimewyrm, Flying, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form, 100-Type Guanyin Bodhisattva, Worldroot (12) |
+| 1 | Basic | Arcane Bolt, Reap, Felling, Herd Call, Gathering, Radiant Pulse, Wayglow, Transpose, Quickening, Spirit Walk, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Winter's Breath, Thunderpeal (21) |
+| 2 | Uncommon | Fireball, Stoneskin, Light, Trees, Excavate, Forge Fire, Homeward, Skies, Water Splash, Wisps, Halo Disc, Stone Wall, Light Bridge, Owl Sight, Tether, Thornfield, Fire Infusion, Cyclone, Trap, Moongate, Comet Dash, Spark, Frostbolt, Stormcloud, Cornucopia, Cupid's Arrow (26) |
+| 3 | Rare | Ice Nova, Arc, Blink, Ore Sight, Contagion, Jump, Book of Souls, Treasure Thread, Cage, Taunt, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Ember Fusillade, Hydra Bloom, Bifrost, Gorgon's Aegis (28) |
+| 4 | Legendary | Gravity Well, Earthshatter, Essence Drain, Spirit Wolves, Mirror Ward, Eclipse, Starfall, Twincast, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose, Sinkhole, Cinderseed, Tidal Wave, Runic Orbit, Astral Sigil, Phoenix Dive, Petal Tempest, Fenrir's Bite, Pandora's Box, Trojan Horse (30) |
+| 5 | Mythic | Comet, Flying, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form, Worldroot, Rimewyrm, 100-Type Guanyin Bodhisattva, Singularity, Skybreaker, Kraken's Grasp, Sun Chariot (17) |
 
 The **shop band** column in the tables below is the tier's band (`Spell.shopTier`).
 
@@ -1549,6 +1552,30 @@ Nature's eleventh spell (2026-12-12), from the blade-petal storms of anime sword
 |---|---|---|
 | Petal Tempest | 30% wider cyclone and burst · 30% farther · Thorned Petals holds, not only slows | Pull of the Wind draws monsters to the heart · Sap Drinker heals 0.5 a cut · Second Bloom opens a smaller cyclone for 1.5 s at half |
 
+### The mythology spells
+
+Ten spells from ten myths (owner, 2026-12-22: "spread, leaning big"), shipped with the [mythology creatures](#mythology-monsters). Damage is the base number; each display model is named in `tools/make_myth_assets.py`.
+
+| Spell | School | Rarity | Mana | Cooldown | Damage | What it does | Tier III perks |
+|---|---|---|---|---|---|---|---|
+| Kraken's Grasp (`KRAKEN_GRASP`) | Summon | Mythic | 90 | 20 s | 4.8 | A black whirlpool opens where you look (26 blocks). An eye turns in it and eight arms rise, sway, draw monsters in and slam the nearest one after another for 6 s; then all come down at once for double, and sink. | Ink Cloud, Dragged Under, Feeding Frenzy |
+| Sun Chariot (`SUN_CHARIOT`) | Fire | Mythic | 55 | 18 s | 36.0 | A sun comes up behind two burning horses and their gold chariot. They gallop 36 blocks ahead, throw aside what they run down, leave a track that burns 5 s, then leap, and the sun bursts (0.8 of the damage, 7 blocks). | Second Lap, Noon Blaze, Golden Wake |
+| Fenrir's Bite (`FENRIR_BITE`) | Frost | Legendary | 45 | 10 s | 22.0 | The chained wolf's head comes up through the ground, a jaw to either side of the spot (24 blocks), holds a breath and claps shut. Double on anything below 35% health. | Broken Chain, Frostbitten Fangs, Pack Hunger |
+| Pandora's Box (`PANDORA_BOX`) | Chaos | Legendary | 60 | 15 s | 3.5 | A gold box rattles and opens (20 blocks): seven homing sorrows, each its own colour and curse (Wither, Poison, Weakness, Slowness, Blindness, Nausea, fire). Hope comes out last and heals you 5. | Hope Remains, Misery Spreads, Slammed Shut |
+| Trojan Horse (`TROJAN_HORSE`) | Summon | Legendary | 70 | 25 s | 3.2 | A wooden horse rolls out (18 blocks); monsters within 13 leave you and gather round it for 4.5 s. It bursts for half as much again, and five ghost soldiers run them down, three blows each. | Greek Fire, Bigger Army, Hollow Victory |
+| Hydra Bloom (`HYDRA_BLOOM`) | Nature | Rare | 45 | 12 s | 1.7 | A three-headed snapping flower (18 blocks) spits at monsters within 14 blocks for 8 s. Each kill grows another head, up to six. | Venom Sacs, Two for One, Deep Roots |
+| Bifrost (`BIFROST`) | Travel | Rare | 30 | 10 s | none | A rainbow arches up to 40 blocks to the ground you look at and carries you over it in 1.3 s, with no fall harm. It hangs 3 s, then melts from the end you left. | Rainbow's End, Guarded Crossing, Return Crossing |
+| Gorgon's Aegis (`GORGON_AEGIS`) | Nature | Rare | 30 | 20 s | none | A bronze shield with a gorgon's face, its snakes alive, floats before you 8 s. Hits from the front are halved, and the monster that struck turns to stone 2.5 s (a boss is only rooted). | Shattered Statues, Serpent Hair, Perfect Polish |
+| Cornucopia (`CORNUCOPIA`) | Work | Uncommon | 40 | 5 min | none | The horn of plenty pours out eight different foods, and crops within 4 blocks grow two stages. | High Summer, Golden Apple, Shared Table |
+| Cupid's Arrow (`CUPID_ARROW`) | Chaos | Uncommon | 15 | 8 s | 5.5 | A winged arrow (32 blocks). The monster it strikes loves you 8 s: a heart beats over it and it fights the monsters round it. A boss takes triple damage instead. | Heartbreak, Double Date, Blind Love |
+
+- **Turned to stone** is `Freeze.petrify`: Ice Nova's hold in a second shell, a cracked stone crust (`stone_crust`) the
+  creature shows through.
+- **Lured** monsters (Trojan Horse) lose their target every five ticks and walk to the horse. **Charmed** ones
+  (Cupid's Arrow) are pointed at the nearest other monster every tick, and never harm a player.
+- Checked by `SelfTestMyth`, which casts each one and plays it to its end; photographed by the VisualTest scene
+  `myth_spells`.
+
 ### Night Vision is scarce
 
 **Night Vision comes from almost nothing** (owner, 2026-11-23: "the whole game is about night; a lot of night vision
@@ -2197,6 +2224,19 @@ to its knees in bone claws, and a cloak of tatters (own model `ShadeStalkerModel
   from its prey; its claws carry no Darkness there. Torches, lanterns, a lit base and light spells win the fight.
 - Health 26, hit 5. It bursts into smoke and ink when it dies (0 to 2 ink sacs).
 
+### Mythology monsters
+
+Three monsters from three myths (owner, 2026-12-22: "creatures inspired by world myths, each from a different one"),
+each with its own body (`MythMobs`, skins from `tools/make_myth_art.py`), spawn egg and Book of Souls page.
+
+| Monster | Myth | Where | What it does | How to beat it |
+|---|---|---|---|---|
+| **Jiangshi** | China: the hopping corpse in a court robe, a paper charm over its face | Zombie country at night, in ones to threes (weight 22) | Hops at you with its arms straight out; its touch drains your strength (Weakness). Health 24, hit 5 | It hunts by breath: **crouch and keep still for a second** and it loses you. It crumbles by day |
+| **Minotaur** | Greece: the bull-headed giant of the maze, with a double axe | Overworld caves below y 40 (weight 12) | Paws the ground, then charges in a dead straight line (11). Health 52, hit 8 | **Step aside with a wall behind you**: it hits the wall, reels for 3 s and takes half as much again |
+| **Kelpie** | Scotland: the water horse of the lochs | Open ground within 6 blocks of water at night (weight 30) | Stands like a lost black horse. Come within 6 blocks and it rears and shows itself; its bite drags you to the water, where it holds your breath down. Health 30, hit 5 | **Fight it away from water**: 10 blocks off it dries out, slow and weak |
+
+They drop paper, leather or kelp, and now and then an emerald, a golden apple or a nautilus shell.
+
 ### Lantern Moth
 
 A night flier of the open sky (2026-12-12), built to the game's light-against-dark theme: a moth as wide as a door,
@@ -2388,9 +2428,9 @@ photographs one falling and one landed.
 
 ## 10. Bosses
 
-Lightborn has **thirty-two bosses**. Twenty-one roam the Overworld, and two of those also headline Cleanses. Five more —
-the Castle Crab, the Star Whale, the Temple Mammoth, the Forge Colossus and the Coral Nautilus — are [world bosses](#world-bosses) that arrive as rare events,
-and four — the Elder World-Tree, the Eclipse Leviathan, the Astral Sentinel and the Astral Choir — are [Cosmic bosses](#cosmic-bosses), the tier above them. The
+Lightborn has **forty-one bosses**. Twenty-four roam the Overworld, and two of those also headline Cleanses. Eight more —
+the Castle Crab, the Star Whale, the Temple Mammoth, the Forge Colossus, the Coral Nautilus, Naglfar, the Great Moai and the Lamassu — are [world bosses](#world-bosses) that arrive as rare events,
+and seven — the Elder World-Tree, the Eclipse Leviathan, the Astral Sentinel, the Astral Choir, the World Turtle, Anansi and Balor's Eye — are [Cosmic bosses](#cosmic-bosses), the tier above them. The
 Last Scribe and Bound Dragon appear in [the Dragon's tale](#orvane-the-last-scribe). Overworld bosses enrage at half
 health, move faster, and shorten the interval between abilities.
 
@@ -2475,7 +2515,7 @@ Lightkeeper hammers both stone arms down together, and the Terracotta Titan thro
 Serpent strikes with its neck instead (its renderer's `lean()` is 0, since tilting the whole body would lift its tail).
 A new boss with arms or a weapon gets the same: read `state.strike` in its model's `setupAnim`.
 
-All thirty-two have a spawn egg in the Lightborn Creative tab. The two story eggs run the Last Scribe and Bound Dragon
+All forty-one have a spawn egg in the Lightborn Creative tab. The two story eggs run the Last Scribe and Bound Dragon
 fights on open ground without changing journal progress or the Dragon's ending.
 
 | Boss | Body | Moves | Trophy |
@@ -2529,6 +2569,9 @@ Give Fallen Orrery and Walking Mausoleum seven blocks of room across and overhea
 | The Canopy Serpent | Jungles, sparse and bamboo jungles, mangrove swamps | A feathered cobra reared five blocks up, its long body lying along the ground behind it (rebuilt 2026-12-13, below): a gold-plated belly up its neck, scarlet and blue feather ruffs, a hood of feathers, a broad head with lit venom-green eye slashes and ivory fangs, and a fanned crest of scarlet, gold and blue feathers that rattles open. **Venom Spit**: three green circles round you; venom arcs onto each and pools there for three seconds (6, then 3 a second, poisons). **Constrict**: a scarlet band is drawn round it; its coils whip out and crush the band (8, slows), so stand close or stand clear. **Strike**: a green lane runs from it to you; it swings round to face down it, then lunges the length of the lane fangs first (9, poisons). |
 | The Cinder Mantis | Badlands, savannas, mountains, windswept hills, dark forests | A six-block volcanic obsidian praying mantis with molten carapace seams, arched furnace abdomen, glowing compound eyes, and twin serrated magma scythes. **Scissor Guillotine**: two fiery converging lanes snap inward (9, ignites, pulls in). **Ember Pounce**: leaps onto a marked magma circle leaving a burning cinder cross (9, burns). **Furnace Arcs**: three fanned magma blade waves sweep forward (5 each, burns). |
 | The Stained Seraph | Mountains, blooming lands, dark forests, pale gardens, taigas, snowy lands | A hovering alabaster gothic seraph with six stained-glass jewel wings (ruby, sapphire, emerald, amber), a gilded halo and a cathedral spear. **Prism Fan**: five jewel-colored beams fan across the ground (7, slows & glows). **Cathedral Rain**: six stained-glass prism spears hover overhead then plunge down (7). **Sanctum Ring**: an inward-closing glass halo leaving one wide golden safe arc (8). |
+| The Jackal Judge | Deserts, badlands, savannas | Egypt's weigher of hearts: a black jackal-headed giant six and a half blocks to its ears, in gold and lapis, a crook sword in one hand and a pair of scales in the other, a heart in one pan and a feather in the other. **Weighing**: a dark pan and a gold pan hang either side of you; the dark one falls first, so cross from one side to the other. **Burial Wraps**: three strips of linen are drawn along the ground, then snap out and drag in what they catch. **Sealed Tomb**: gold walls rise in a long box round you with one end open; get out before the lid. **Khopesh Reap** (cleave) and **Grave Sands** (vortex). |
+| The Thunder Drummer | Mountains, cherry groves, bamboo jungles, stony shores | Japan's storm drummer: a red horned spirit crouched on a thundercloud, wild white hair, eight drums on a gold hoop at its back. **On the Beat**: a ring closes on it three times, and the ground jolts as it arrives; be in the air each time. **Lightning Sticks**: two giant sticks stab in either side of you and a live wire snaps between them. **Rolling Drum**: a drum rolls out along its lane, and comes home again. **Thunder Leap** and **Storm Spokes**. |
+| The Witch's Hut | Dark forests, pale gardens, swamps, taigas, snowy plains, birch forests | Baba Yaga's house: a crooked log hut on two hen's legs, thatch to its ears, lit windows for eyes and a toothed door. **Hen Stomp**: a three-toed footprint is drawn where you stand, four times; keep walking. **Mortar and Pestle**: a giant pestle pounds one spot three times, wider each time. **Come Inside**: its door opens and firelight draws you up a cone for two seconds; run across it, not away. **Bone Fence** (rings) and **Lantern Skulls** (mines). |
 
 **Several bosses per biome** (owner, 2026-12-12: "not just 1 per biome"). Each boss has a set of homes that fits it, and most lands are home to two or three; a wild encounter picks one of them at random (`RoamingBosses.candidates`). A swamp can send Zomboid, the Weaver, the Tidebell or the Lamplighter; a taiga Zomboid, the Briar King, the Lamplighter or the Foxfire. The self-test checks that every roamer has a home and that each sampled biome (plains, swamp, forest, windswept hills, desert, snowy plains, cherry grove, beach, dark forest, taiga, jungle) has at least two.
 
@@ -2838,6 +2881,33 @@ above a ~78-block ground Crystal Nave Sanctuary (`AstralChoir`, `BossKind.ASTRAL
 `K = 4` scaled 7×, `bodyRadius() = 76`): four corner Choir Towers (open center `y 0..22`), elevated walkways (`y 38.5`),
 central hovering Prism Altar (`y 43.75`), and spinning Choir Crown. **Moves** (`AstralChoirMoves`): Choir Judgement,
 Prism Hail, Harmonic Waves, Aurora Breath, Wing Sweep, Bellfall, Sky Chord (siege), and Hymn Pulse (shake-off).
+
+#### The mythology giants (`1.0.60`)
+
+Six giants built on one shared base (2026-12-22). **`Colossus`** holds everything a world or Cosmic boss must do, so a
+new one writes only its shape, its moves and its sounds: peaceful until struck, slow, solid (`Body` boxes), ridable,
+crushing builds it walks through, breaking in to whoever hides, bucking riders, never a word of text. `ColossusKit` has
+the drawing and striking helpers: lanes, cones, rings, falling blocks, rolls, and the warning drawn before each.
+Each uses move 5 as its close slam, 6 to break a shelter open and 7 to throw riders.
+
+| Giant | Tier | Myth | Body, and where you can stand | Moves |
+|---|---|---|---|---|
+| **Naglfar** | World | Norse: the ship of dead men's nails | A 60-block ghost longship that crawls ashore on ten oars, dead men at the benches, a soul-fire dragon at its prow. Deck 17 up, crow's nest 45 | Ram, Ghost Volley, Oar Sweep, Dragon Prow, Anchor Drop; Broadside Roll throws riders |
+| **The Great Moai** | World | Rapa Nui: the statues that walked | A 69-block stone figure that walks by rocking from foot to foot, coral eyes, a red topknot. Shoulders 34 up, topknot 67 | Timber (it falls flat on its face), Topknot Toss, Walking Quake, Coral Gaze, Ahu Fall; Shudder throws riders |
+| **The Lamassu** | World | Mesopotamia: the winged bull of the city gates | 53 blocks to its crown, five-legged as they were carved, a glazed gate and a hanging garden in three terraces (34, 37 and 40 up) | Wing Gale, Clay Tablets, Five Hooves, Closing Gate, Bull Rush; Garden Burst throws riders |
+| **The World Turtle** | Cosmic | Hindu cosmology | About 125 blocks: a turtle, four elephants on its shell (42 up), and on their backs a 92-block world of land and sea (69 up) with a golden-topped mountain | Continental Drift, Falling Mountains, Turning Tide, Four Trumpets, Head Ram; Tide Wash throws riders |
+| **Anansi** | Cosmic | Akan (Ghana): the spider who owns every story | A 72-block spider in black, gold and woven kente, a gilded mask for a face, the story box on its back (69 up), under a web across the whole sky | Tripping Threads, Sky Web, Eight Steps, Open the Box (a python, a leopard or hornets), Cocoon; Silk Snap throws riders |
+| **Balor's Eye** | Cosmic | Ireland: the eye that burned what it saw | A ring of eight standing stones (walkway 41 up) round a floating iron-lidded eye (70 up), under the same eye filling the sky | Evil Eye, Burning Tears, Lid Slam, Sweeping Glare, Hook Chains; Blinding Flash throws riders |
+
+- **Two ways to strike.** A move swings the main hand for an ordinary blow and the off hand for the body's own trick
+  (the Moai's fall, the Lamassu's wings, the turtle's ram, Anansi's box, the lid); `BossRenderState.off` tells the model.
+- **The sky shows how the fight goes** (`MythSkyViews`): Anansi's web snaps strand by strand as he is hurt, and
+  Balor's eye opens from a slit to wide.
+- **Models** are built with `ModelKit` (`MythRoamers`, `MythGiants`, `MythCosmics`): up is up, in blocks, on the same
+  numbers as the solid shape on the server, and a box too big for its texture tile fails at once. One `MythRenderer`
+  draws them all. Skins: `tools/make_myth_art.py`; eggs, tomes and thrown pieces: `tools/make_myth_assets.py`.
+- **Look at them** with `-Shots myth_bosses,myth_world,myth_cosmic`; `LIGHTBORN_MYTH=naglfar,anansi` keeps to those,
+  `LIGHTBORN_MYTH_MOVES=0` skips the moves.
 
 #### Expansion spells (`1.0.59`)
 
@@ -3475,6 +3545,8 @@ Written after a batch where client tests took two hours, failing one stale line 
 
 - **No `textures/misc/white.png` in 26.3:** custom `LevelRenderEvents` opaque geometry must sample a real atlas tile (e.g. a boss's own materials atlas) or it renders purple-black checkerboard.
 - **26.3 API spellings:** colored wool/carpet/bed blocks are not static fields on `Blocks` — look up via `BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(...))`; `PoseStack` uses `rotateDegrees(Axis.YP, deg)` (not `mulPose(Quaternionf)`); `LocalPlayer.swing` takes `(hand, SwingAnimation.DEFAULT, false)`; day/night checks use `LightDragons.night(level)` and `server.runCommand("time set ...")` (no `ServerLevel.getDayTime`/`setDayTime`).
+- **One atlas per item model:** a model that mixes `item/` and `block/` textures fails to bake ("Multiple atlases used in model") and shows as a purple cube. Keep custom textures for box models in `textures/block/`.
+- **An item display shades its model like a lit object, and no model key stops it** (`shade` is gone in 26.3, `shade_direction_override` counts for blocks only): a flat glow held upright comes out at half brightness, brown instead of gold. For a round light use the item definition type `lightborn:glow` (`GlowSheet`): pure light that always faces the viewer.
 - **32-block particle cull:** default `ServerLevel.sendParticles` culls past 32 blocks — colossal boss telegraphs and giant-boss spell effects must pass `(particle, true, true, ...)` (`overrideLimiter`).
 - **Moving-platform interpolation (`END_CLIENT_TICK` only):** passive rider carry (`WorldBossBodies.ride`) must run in `END_CLIENT_TICK` without touching `player.xo/yo/zo/yRotO` — running it in `START_CLIENT_TICK` before `setOldPosAndRot()` wipes out `partialTick` interpolation and causes 20Hz camera vibration. Never use asymptotic exponential Y-damping on solid colossi (endless tiny upward creep lets un-carried items clip through rising roofs); use a bounded linear step that snaps to exact `ground`.
 - **Self-test dummies:** Fabric's `FakePlayer` overrides `isInvulnerableTo` to `true`, so survival-damage checks must subclass `FakePlayer` returning `false`, and `Spells.cast` tests must equip a staff (`ModItems.SCHOOL_STAFFS.get(...)`) in `MAIN_HAND`.

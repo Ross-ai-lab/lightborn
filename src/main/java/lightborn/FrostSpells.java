@@ -66,6 +66,7 @@ public final class FrostSpells {
             case FROSTWALK -> frostwalk(level, p);
             case WINTERS_BREATH -> wintersBreath(level, p, dmg);
             case RIMEWYRM -> rimewyrm(level, p, dmg);
+            case FENRIR_BITE -> FenrirBite.cast(p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not a frost spell");
         };
     }
