@@ -618,6 +618,8 @@ public final class ArcaneSpells {
             Spell.REWIND,
             Spell.HOMEWARD,
             Spell.FLIGHT,
+            Spell.SUN_CHARIOT, // one rider, one team
+            Spell.PANDORA_BOX, // its long wait is its price: an echo would double what falls out of nothing
             Spell.SPIRIT_STEED,
             Spell.SPIRIT_WOLVES,
             Spell.UPDRAFT,

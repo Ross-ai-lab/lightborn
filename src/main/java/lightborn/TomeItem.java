@@ -134,6 +134,8 @@ public class TomeItem extends Item {
                                         case POOR_MANS_ROSE -> " at the center of the blast";
                                         case GUANYIN -> " per palm";
                                         case RUNIC_ORBIT -> " per orb";
+                                        case SUN_CHARIOT ->
+                                            " to each it runs down, half as much again when fast, and double when it explodes";
                                         default -> "";
                                     })
                             .withStyle(ChatFormatting.RED);
@@ -158,6 +160,10 @@ public class TomeItem extends Item {
             out.accept(Component.literal(
                             Guanyin.UPKEEP_PER_SECOND + " mana/s  ·  " + Guanyin.PALM_MANA + " mana per palm (base)")
                     .withStyle(ChatFormatting.BLUE));
+        if (spell == Spell.SUN_CHARIOT)
+            out.accept(
+                    Component.literal(SunChariot.MANA + " mana/s riding  ·  " + SunChariot.FAST_MANA + " mana/s fast")
+                            .withStyle(ChatFormatting.BLUE));
         TomeAwakening.tooltip(stack, out);
         SpellUpgrades.tooltip(stack, out);
         out.accept(Component.literal(

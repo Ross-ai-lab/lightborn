@@ -317,6 +317,7 @@ public class Lightborn implements ModInitializer {
             CollectionLight.release(handler.player);
             Cleanse.onDisconnect(handler.player);
             StaffFlight.onDisconnect(handler.player);
+            SunChariot.onDisconnect(handler.player);
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             int sparks = newPlayer.getAttachedOrElse(ModData.SPARKS_AFTER_RESPAWN, 0);

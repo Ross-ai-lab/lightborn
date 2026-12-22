@@ -563,7 +563,8 @@ final class SpellBench {
             Mob m = lane.dummies.get(i);
             if (living(m)) move(lane, m, i);
         }
-        if (spell == Spell.GUANYIN && lane.counting) lane.spent += Math.max(0, lane.previousMana - Progression.mana(c));
+        if ((spell == Spell.GUANYIN || spell == Spell.SUN_CHARIOT) && lane.counting)
+            lane.spent += Math.max(0, lane.previousMana - Progression.mana(c));
         // Mana as Progression.tick gives it to a real player (a fake one is not in the player list).
         if (lane.clock % 5 == 0)
             Progression.setMana(c, (float) (Progression.mana(c) + Balance.manaRegenPerSecond(c) / 4.0));

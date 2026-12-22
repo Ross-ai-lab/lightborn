@@ -107,9 +107,11 @@ public final class StaffFlight {
                 : amount;
     }
 
-    /** Before a rider leaves the game: the staff is not saved, so the rider drifts down when they come back. */
+    /** Before a rider leaves the game: off the staff, or it is saved with them, and they drift down when they come back. */
     static void onDisconnect(ServerPlayer p) {
-        if (p.getVehicle() instanceof Mount) fall(p);
+        if (!(p.getVehicle() instanceof Mount)) return;
+        p.stopRiding();
+        fall(p);
     }
 
     static void fall(ServerPlayer p) {
@@ -221,7 +223,8 @@ public final class StaffFlight {
                 if (isLocalInstanceAuthoritative()) steer();
                 return;
             }
-            if (!(getFirstPassenger() instanceof ServerPlayer p) || !p.isAlive()) {
+            // No staff: the game brought it back out of the rider's own file, after a crash in flight.
+            if (!(getFirstPassenger() instanceof ServerPlayer p) || !p.isAlive() || staff().isEmpty()) {
                 discard();
                 return;
             }

@@ -178,9 +178,8 @@ final class MythScenes {
     static void spells(ClientGameTestContext ctx, TestSingleplayerContext sp) {
         for (var t : List.of(
                 new Take(Spell.KRAKEN_GRASP, -2f, 4, 13, false, 12, 40, 62, 148),
-                new Take(Spell.SUN_CHARIOT, 0f, 4, 15, false, 10, 18, 26, 53),
                 new Take(Spell.FENRIR_BITE, -4f, 3, 9, false, 9, 14, 18, 32),
-                new Take(Spell.PANDORA_BOX, 6f, 4, 9, false, 12, 26, 40, 60),
+                new Take(Spell.PANDORA_BOX, 16f, 0, 0, false, 12, 26, 44, 66),
                 new Take(Spell.TROJAN_HORSE, -2f, 5, 13, false, 16, 80, 116, 126),
                 new Take(Spell.HYDRA_BLOOM, 4f, 3, 8, false, 10, 24, 60),
                 new Take(Spell.BIFROST, 14f, 0, 0, false, 5, 14, 22),
@@ -203,10 +202,7 @@ final class MythScenes {
                                 .forEach(e -> {
                                     if (e instanceof Mob m) m.setNoAi(false);
                                 }));
-            float look = t.spell == Spell.KRAKEN_GRASP
-                            || t.spell == Spell.TROJAN_HORSE
-                            || t.spell == Spell.HYDRA_BLOOM
-                            || t.spell == Spell.PANDORA_BOX
+            float look = t.spell == Spell.KRAKEN_GRASP || t.spell == Spell.TROJAN_HORSE || t.spell == Spell.HYDRA_BLOOM
                     ? 8f
                     : t.spell == Spell.BIFROST ? 3f : t.pitch;
             ctx.getInput().lookAt(-90f, look);
@@ -223,8 +219,8 @@ final class MythScenes {
                         "lightborn_myth_spell_" + t.spell.name().toLowerCase(java.util.Locale.ROOT) + "_" + tick);
             }
         }
-        // From the side: the Chariot's team in profile, and the Aegis and Bifrost as others see them.
-        for (var s : List.of(Spell.SUN_CHARIOT, Spell.GORGON_AEGIS, Spell.CORNUCOPIA, Spell.BIFROST)) {
+        // As others see them. The Sun Chariot is photographed ridden, in SunChariotClientTest.
+        for (var s : List.of(Spell.GORGON_AEGIS, Spell.CORNUCOPIA, Spell.BIFROST)) {
             if (!kept(s.name().toLowerCase(java.util.Locale.ROOT))) continue;
             fresh(ctx, sp, 6000, false);
             sweep(sp);
@@ -232,11 +228,7 @@ final class MythScenes {
             ctx.waitTicks(2);
             castGreater(sp, s);
             ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
-            if (s == Spell.SUN_CHARIOT) {
-                sp.getServer().runOnServer(server -> look(server, BlockPos.containing(field), 14, 3, 11, 12, 1.6, 0));
-                ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
-                ctx.waitTicks(18);
-            } else if (s == Spell.GORGON_AEGIS) ctx.waitTicks(30);
+            if (s == Spell.GORGON_AEGIS) ctx.waitTicks(30);
             else {
                 boolean arch = s == Spell.BIFROST;
                 ctx.waitTicks(arch ? 34 : 22);

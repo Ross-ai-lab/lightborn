@@ -139,6 +139,8 @@
   "block.lightborn.rug": "Rug",
   "block.lightborn.shelf": "Shelf",
   "lightborn.flight.onboard": "The Light carries you.",
+  "lightborn.chariot.onboard": "Hold right-click: faster  ·  Left-click: explode  ·  Shift: step off",
+  "entity.lightborn.sun_chariot": "Sun Chariot",
   "item.lightborn.tome_radiant_pulse": "Tome of Radiant Pulse",
   "item.lightborn.tome_treasure_thread": "Tome of Treasure Thread",
   "item.lightborn.tome_flight": "Tome of Flying",

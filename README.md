@@ -714,7 +714,11 @@ palms. Every spell is built and judged by these rules:
   spawns.
   The helpers are `SpellKit.poseFromBase` (a model growing up out of a point), `SpellKit.span` (a model stretched
   from one point to another, for bolts) and `SpellKit.effectBlock` (a real block as a display). A pose sent with
-  interpolation duration 0 never reaches the client, so the helpers use at least 1. Item-model element angles take
+  interpolation duration 0 never reaches the client, so the helpers use at least 1. **A piece that holds still is drawn
+  still** (owner, 2026-12-22: Fenrir's jaws, the Kraken's arms and the rainbow "twitch like crazy"): saying "start gliding
+  now" every tick made the client play a held piece's last move again from the start, 20 times a second. The mixin
+  `DisplayHoldMixin` lets that word count only when the pose really changed, for every spell; `HeldPoseClientTest`
+  casts eight spells and fails if any resting piece moves. Item-model element angles take
   only 0, ±22.5 and ±45: one other angle and the whole model draws nothing.
 - **Build the big shapes from display entities**, not particles: `SpellKit.effectItem` puts a custom 3D model
   (`tools/make_textures.py` writes them from vanilla block textures) on an item display, posed and scaled every tick,
@@ -1251,7 +1255,8 @@ owner's brief; numbers are first passes.
 | Comet Dash | +20% damage · 30% farther · 30% less mana | 35% shorter cooldown · Dazing Strike (struck monsters are slowed hard for 2 seconds) · Momentum (speed II for 3 seconds after the dash) | Blazing Trail (struck monsters burn 4 s) · Second Wind (a second dash within 3 s is free) · Shockwave (where you stop, monsters within 3 struck for half and thrown) |
 | Lifebloom | 30% wider · 25% longer · 30% less mana | Regrowth (each pulse also gives Regeneration I for 3 seconds) · Mana Bloom (each pulse gives you 3 mana while you stand in the ring) · 35% shorter cooldown | Thornbloom (monsters within reach struck for 2 every 2 s) · Deep Roots (heals 4) · Seedfall (Absorption I 30 s for everyone near as it fades) |
 
-Twincast never twins Comet Dash, Doom or Lifebloom: a second would only replace the first.
+Twincast never twins Comet Dash, Doom or Lifebloom: a second would only replace the first. Nor the Sun Chariot (one
+rider, one team) or Pandora's Box.
 
 ### Spell balance
 
@@ -1559,16 +1564,28 @@ Ten spells from ten myths (owner, 2026-12-22: "spread, leaning big"), shipped wi
 | Spell | School | Rarity | Mana | Cooldown | Damage | What it does | Tier III perks |
 |---|---|---|---|---|---|---|---|
 | Kraken's Grasp (`KRAKEN_GRASP`) | Summon | Mythic | 90 | 20 s | 4.8 | A black whirlpool opens where you look (26 blocks). An eye turns in it and eight arms rise, sway, draw monsters in and slam the nearest one after another for 6 s; then all come down at once for double, and sink. | Ink Cloud, Dragged Under, Feeding Frenzy |
-| Sun Chariot (`SUN_CHARIOT`) | Fire | Mythic | 55 | 18 s | 36.0 | A sun comes up behind two burning horses and their gold chariot. They gallop 36 blocks ahead, throw aside what they run down, leave a track that burns 5 s, then leap, and the sun bursts (0.8 of the damage, 7 blocks). | Second Lap, Noon Blaze, Golden Wake |
+| Sun Chariot (`SUN_CHARIOT`) | Fire | Mythic | 20, then 10 a second (20 fast) | 18 s, from the end of the ride | 4.5 | You stand in the gold car and drive it (owner, 2026-12-22: "you ride the chariot yourself"). W gallops where you look at 17 blocks a second, Space leaps, it climbs a block and runs over water and lava. It throws aside what it runs down and hurts each once in 3 s (a second measured 1.4 times too strong), and leaves a track that burns 5 s. **Right-click held** goes 1.65 times as fast and hits half as hard again, for double mana. **Left-click** springs you off backwards while the team bolts on ahead and bursts there (double damage, 8 blocks). Shift, or an empty mana bar, ends the ride with no burst. | Second Lap, Noon Blaze, Golden Wake |
 | Fenrir's Bite (`FENRIR_BITE`) | Frost | Legendary | 45 | 10 s | 22.0 | The chained wolf's head comes up through the ground, a jaw to either side of the spot (24 blocks), holds a breath and claps shut. Double on anything below 35% health. | Broken Chain, Frostbitten Fangs, Pack Hunger |
-| Pandora's Box (`PANDORA_BOX`) | Chaos | Legendary | 60 | 15 s | 3.5 | A gold box rattles and opens (20 blocks): seven homing sorrows, each its own colour and curse (Wither, Poison, Weakness, Slowness, Blindness, Nausea, fire). Hope comes out last and heals you 5. | Hope Remains, Misery Spreads, Slammed Shut |
+| Pandora's Box (`PANDORA_BOX`) | Chaos | Legendary | 60 | 5 min | none | A gold box sets itself down in front of you, rattles and opens, and ten things fly out, drawn from **everything a survival world can give, each with the same chance** (owner, 2026-12-22: "one big pool of everything"). | Hope Remains, Missing Piece, Something Special |
 | Trojan Horse (`TROJAN_HORSE`) | Summon | Legendary | 70 | 25 s | 3.2 | A wooden horse rolls out (18 blocks); monsters within 13 leave you and gather round it for 4.5 s. It bursts for half as much again, and five ghost soldiers run them down, three blows each. | Greek Fire, Bigger Army, Hollow Victory |
 | Hydra Bloom (`HYDRA_BLOOM`) | Nature | Rare | 45 | 12 s | 1.7 | A three-headed snapping flower (18 blocks) spits at monsters within 14 blocks for 8 s. Each kill grows another head, up to six. | Venom Sacs, Two for One, Deep Roots |
 | Bifrost (`BIFROST`) | Travel | Rare | 30 | 10 s | none | A rainbow arches up to 40 blocks to the ground you look at and carries you over it in 1.3 s, with no fall harm. It hangs 3 s, then melts from the end you left. | Rainbow's End, Guarded Crossing, Return Crossing |
 | Gorgon's Aegis (`GORGON_AEGIS`) | Nature | Rare | 30 | 20 s | none | A bronze shield with a gorgon's face, its snakes alive, floats before you 8 s. Hits from the front are halved, and the monster that struck turns to stone 2.5 s (a boss is only rooted). | Shattered Statues, Serpent Hair, Perfect Polish |
-| Cornucopia (`CORNUCOPIA`) | Work | Uncommon | 40 | 5 min | none | The horn of plenty pours out eight different foods, and crops within 4 blocks grow two stages. | High Summer, Golden Apple, Shared Table |
+| Cornucopia (`CORNUCOPIA`) | Work | Uncommon | 40 | 5 min | none | The horn of plenty pours out six different foods. It no longer grows crops (owner, 2026-12-22: "too strong"; it poured eight and ripened crops within 4 blocks). | Clean Plate, Golden Apple, Shared Table |
 | Cupid's Arrow (`CUPID_ARROW`) | Chaos | Uncommon | 15 | 8 s | 5.5 | A winged arrow (32 blocks). The monster it strikes loves you 8 s: a heart beats over it and it fights the monsters round it. A boss takes triple damage instead. | Heartbreak, Double Date, Blind Love |
 
+- **The Sun Chariot is a vehicle, not a set of displays** (`SunTeam`, drawn whole by `SunTeamRenderer`): the rider's own
+  client steers it, as with Flying, so it answers at once and nothing on it lags behind the eyes. `SunChariot` keeps the
+  mana, the trampling, the track and the burst; `SunReins` sends the mouse. The click that cast it must be let go before
+  right-click means "faster". A fake player (self-test, bench) has no client, so its team hunts by itself for 4 s
+  and explodes at the nearest monster. **Give a bench rider a rider's sense**: one that lost its target, circled it or
+  ran off the 29-block lane measured the explosion as nothing (0.56 to 1.48 for the same spell).
+- **What a player rides is saved in the player's own file**, whatever the mount's `shouldBeSaved` says, and a kind built
+  with `noSave()` cannot be ridden at all. So the Sun Chariot and the Flying staff both put their rider down as they leave
+  the game, and a mount that comes back without its spell (after a crash) is gone on its first tick.
+- **What Pandora's Box can give** is `Collection.everything()`: every item in the creative tabs once, each with all its
+  forms (one potion, forty brews), without spawn eggs, operator items (`UNOBTAINABLE`) or the story's three keepsakes.
+  Twincast never echoes it: its long wait is its price.
 - **Turned to stone** is `Freeze.petrify`: Ice Nova's hold in a second shell, a cracked stone crust (`stone_crust`) the
   creature shows through.
 - **Lured** monsters (Trojan Horse) lose their target every five ticks and walk to the horse. **Charmed** ones
@@ -3469,6 +3486,22 @@ Install and play sends players to the newest release (2026-12-13: the latest was
 the 1.1.0 and 1.2.0 releases predate the version reset and are older than every 1.0.x from 1.0.3 on).
 Admin commands (cheats on):
 `/lightborn roll [count]` (rolled gear of any material, ignoring mined ore), `/lightborn boss`.
+
+### Commands in the owner's open game
+
+The owner's running single-player world takes commands without closing, typing or taking over the screen (proven
+2026-12-22: 23 `give` commands). Load a small Java agent into the game's `javaw` process with the vendored JDK 25:
+`java --add-modules jdk.attach`, then `VirtualMachine.attach(pid).loadAgent(jar, args)`; the jar's manifest names
+`Agent-Class`. The agent uses plain reflection, because its own class loader cannot see the game's classes:
+
+- Find `net.minecraft.client.Minecraft` in `Instrumentation.getAllLoadedClasses()`, then `getInstance()` and
+  `getSingleplayerServer()` (null means no world is open).
+- Run everything inside `((Executor) server).execute(...)`, so it happens on the server thread (not tried on the pause screen).
+- Commands: `server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "give <player> …")`.
+- **Read the inventory first and count free slots** (0 to 35): `give` drops what does not fit on the ground.
+- A changed agent needs a new class name, because the game keeps the first one loaded until it closes.
+
+It cannot load new mod code: a new Lightborn version still needs the game closed and started again.
 
 ### Creative search
 

@@ -1,10 +1,8 @@
 package lightborn;
 
-import static lightborn.SpellUpgrades.Stat.AREA;
 import static lightborn.SpellUpgrades.Stat.COUNT;
 
 import java.util.List;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,16 +14,14 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Cornucopia (Work, Uncommon, 2026-12-22). The horn of plenty tips over in front of you and pours out a meal, no two
- * things alike, and the crops round it ripen as it pours.
+ * things alike (owner, 2026-12-22: "too strong", so six foods, not eight, and it no longer grows crops).
  */
 final class Cornucopia extends SpellShow {
-    static final int TIP = 14, EVERY = 4, FOODS = 8, RIPEN = 4;
+    static final int TIP = 14, EVERY = 4, FOODS = 6;
     static final List<Item> TABLE = List.of(
             Items.BREAD,
             Items.APPLE,
@@ -51,8 +47,7 @@ final class Cornucopia extends SpellShow {
 
     private final Vec3 at, dir;
     private final int foods, first;
-    private final double area;
-    private final boolean oven, ripe, golden, feast, gift;
+    private final boolean oven, packed, golden, feast, gift, clean;
     private final Display.ItemDisplay horn;
     private int poured;
 
@@ -61,9 +56,9 @@ final class Cornucopia extends SpellShow {
         dir = ahead(p);
         at = p.position().add(dir.scale(3.6)).add(0, 1.5, 0);
         foods = SpellUpgrades.add(spell, COUNT, FOODS);
-        area = SpellUpgrades.scale(spell, AREA, RIPEN);
         oven = perk("Warm From the Oven");
-        ripe = perk("High Summer");
+        packed = perk("Packed Lunch");
+        clean = perk("Clean Plate");
         golden = perk("Golden Apple");
         feast = perk("Feast Day");
         gift = perk("Shared Table");
@@ -89,8 +84,10 @@ final class Cornucopia extends SpellShow {
         put(horn, at.add(0, Math.sin(age * .12) * .06, 0), facing(mouth).rotateZ((float) shake), size);
         if (age >= TIP && age < done && (age - TIP) % EVERY == 0) pour(mouth);
         if (age % 3 == 0) puff(dust(0xFFE08A, 1.2), at.add(mouth.scale(.9)), 4, .25, .2, .25, 0);
-        if (age == TIP) ripen();
-        if (age == done + 4 && (feast || gift)) feed();
+        if (age == done + 4) {
+            if (feast || gift) feed();
+            if (clean) SpellKit.cleanse(owner);
+        }
         return age < done + 20;
     }
 
@@ -107,6 +104,11 @@ final class Cornucopia extends SpellShow {
                 .subtract(dir.scale(.12)));
         food.setPickUpDelay(12);
         level.addFreshEntity(food);
+        if (packed)
+            Scheduler.later(12, () -> {
+                if (food.isAlive() && owner.level() == level)
+                    food.setPos(owner.getX(), owner.getY() + .4, owner.getZ());
+            });
         puff(
                 new ItemParticleOption(
                         ParticleTypes.ITEM, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(stack)),
@@ -117,25 +119,6 @@ final class Cornucopia extends SpellShow {
                 .1,
                 .06);
         sound(from, SoundEvents.CHICKEN_EGG, .8f, .8f + poured * .06f);
-    }
-
-    /** Crops within reach gain two stages, or all of them under High Summer. */
-    private void ripen() {
-        int grown = 0;
-        int r = (int) Math.round(area);
-        BlockPos c = BlockPos.containing(at);
-        for (BlockPos pos : BlockPos.betweenClosed(c.offset(-r, -3, -r), c.offset(r, 1, r))) {
-            var state = level.getBlockState(pos);
-            if (!(state.getBlock() instanceof CropBlock crop) || crop.isMaxAge(state) || !level.mayInteract(owner, pos))
-                continue;
-            if (!SeasonCompat.allows(level, pos, state)) continue;
-            int stage = ripe ? crop.getMaxAge() : Math.min(crop.getMaxAge(), crop.getAge(state) + 2);
-            level.setBlock(pos.immutable(), crop.getStateForAge(stage), Block.UPDATE_CLIENTS);
-            puff(ParticleTypes.HAPPY_VILLAGER, Vec3.atCenterOf(pos), 5, .3, .3, .3, 0);
-            grown++;
-        }
-        if (grown > 0) sound(at, SoundEvents.BONE_MEAL_USE, 1.4f, 1);
-        Spells.ring(level, at.add(0, -1.5, 0), area, dust(0xA6E05A, 1.2));
     }
 
     private void feed() {

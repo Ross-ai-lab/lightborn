@@ -187,6 +187,11 @@ public final class Collection {
     private static List<Category> categories = List.of();
     private static List<String> all = List.of();
     private static Map<String, Category> itemSets = Map.of();
+    /**
+     * Everything a survival world can give, not only what the Light gathers: each item once, with every form it comes
+     * in (one potion with its forty brews). Pandora's Box draws from it.
+     */
+    private static List<List<ItemStack>> everything = List.of();
 
     /** A set: its key, its one-word name, its icon (null = its creative tab's own icon) and its reward. */
     private static Object[] set(String key, String name, Item icon, String text, PlayerBonuses.Effect... effects) {
@@ -237,6 +242,21 @@ public final class Collection {
             var stack = new ItemStack(item);
             accept.accept(companionItemGroup(stack), stack);
         }
+        var forms = new LinkedHashMap<Item, List<ItemStack>>();
+        for (var tab : BuiltInRegistries.CREATIVE_MODE_TAB) {
+            if (tab.getType() != CreativeModeTab.Type.CATEGORY) continue; // the search tab repeats all the others
+            for (var stack : tab.getDisplayItems()) {
+                var item = stack.getItem();
+                // The story hands out its own keys, each at its own moment.
+                if (UNOBTAINABLE.contains(idOf(item))
+                        || item instanceof SpawnEggItem
+                        || item == DragonStory.LIGHT_KEY
+                        || item == DragonStory.SCRIBE_SEAL
+                        || item == DragonStory.SCALE) continue;
+                forms.computeIfAbsent(item, i -> new ArrayList<>()).add(stack.copy());
+            }
+        }
+        everything = forms.values().stream().map(List::copyOf).toList();
         var out = new ArrayList<Category>();
         for (Object[] spec : SETS) {
             String key = (String) spec[0];
@@ -341,6 +361,10 @@ public final class Collection {
     /** Every catalogue id, in order. */
     public static List<String> all() {
         return all;
+    }
+
+    static List<List<ItemStack>> everything() {
+        return everything;
     }
 
     public static String idOf(Item item) {

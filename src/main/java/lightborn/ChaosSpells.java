@@ -71,7 +71,7 @@ public final class ChaosSpells {
             case CAGE -> Cage.cast(p);
             case TAUNT -> Taunt.cast(p);
             case EVENT_HORIZON -> singularity(level, p, dmg);
-            case PANDORA_BOX -> PandoraBox.cast(p, dmg);
+            case PANDORA_BOX -> PandoraBox.cast(p);
             case CUPID_ARROW -> CupidArrow.cast(p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not a chaos spell");
         };

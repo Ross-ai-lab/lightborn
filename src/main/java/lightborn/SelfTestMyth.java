@@ -89,13 +89,42 @@ public final class SelfTestMyth {
 
     private static void chariot() {
         fresh();
-        var hit = tough(10, 0);
-        var aside = tough(10, 8);
+        var foe = tough(10, 0);
         boolean cast = cast(Spell.SUN_CHARIOT);
-        play(24);
-        boolean run = lost(hit) > 0 && hit.isOnFire() && lost(aside) == 0;
-        boolean over = play(170);
-        check("spell_sun_chariot_runs_down_its_lane_only", cast && run && over, lost(hit) + " and " + lost(aside));
+        float mana = Progression.mana(caster);
+        play(40);
+        float trampled = lost(foe), spent = mana - Progression.mana(caster);
+        boolean riding = SpellShow.running(SunChariot.class).stream().anyMatch(SunChariot::ridden);
+        // Two seconds at a gallop, on whatever staff the test holds.
+        boolean drains = spent > SunChariot.MANA * 1.2 && spent <= SunChariot.MANA * 2.01;
+        boolean over = play(SunChariot.HUNT + 40 + SunChariot.TRACK);
+        check(
+                "spell_sun_chariot_runs_monsters_down_and_drains_mana_then_bursts",
+                cast && riding && trampled > 0 && foe.isOnFire() && drains && lost(foe) > trampled && over,
+                "trampled " + trampled + " of " + lost(foe) + ", mana " + spent);
+        // The explosion alone: this one stands beside the team's road, out of reach of its hooves and wheels.
+        fresh();
+        cast(Spell.SUN_CHARIOT);
+        play(4);
+        var blast = SpellShow.running(SunChariot.class).getFirst();
+        var beside = tough(5, 5);
+        blast.explode();
+        play(SunChariot.BOLT + 2);
+        check("spell_sun_chariot_explodes_round_it", lost(beside) > 0, "lost " + lost(beside));
+        play(SunChariot.TRACK + 40);
+        fresh();
+        cast(Spell.SUN_CHARIOT);
+        play(6);
+        var ride = SpellShow.running(SunChariot.class).getFirst();
+        Progression.setMana(caster, 1);
+        play(6);
+        boolean ended = !ride.ridden();
+        over = play(SunChariot.TRACK + 40);
+        check(
+                "spell_sun_chariot_fades_when_the_mana_runs_out",
+                ended && over && ride.team().isRemoved(),
+                null);
+        TravelSpells.DASH_SAFE.remove(caster);
     }
 
     private static void fenrir() {
@@ -125,20 +154,40 @@ public final class SelfTestMyth {
 
     private static void pandora() {
         fresh();
-        var foe = tough(8, 0);
-        caster.setHealth(caster.getMaxHealth() - 8);
-        lookDown(8);
+        Collection.ensure(caster);
+        var all = Collection.everything();
+        long kinds = all.stream().map(f -> f.getFirst().getItem()).distinct().count();
+        boolean fair =
+                kinds == all.size() && all.size() > 1200; // each thing in the draw once, and the whole world in it
+        boolean clean = all.stream()
+                .flatMap(List::stream)
+                .noneMatch(s -> s.isEmpty()
+                        || s.getItem() instanceof net.minecraft.world.item.SpawnEggItem
+                        || Collection.UNOBTAINABLE.contains(Collection.idOf(s.getItem())));
+        var round = new AABB(caster.blockPosition()).inflate(10);
+        level.getEntitiesOfClass(ItemEntity.class, round).forEach(ItemEntity::discard);
         boolean cast = cast(Spell.PANDORA_BOX);
-        float before = caster.getHealth();
-        boolean over = play(260);
-        // The sorrows share themselves out over every monster in reach, the field's own husks too.
-        int curses = level.getEntitiesOfClass(Mob.class, foe.getBoundingBox().inflate(24)).stream()
-                .mapToInt(m -> m.getActiveEffects().size() + (m.isOnFire() ? 1 : 0))
-                .sum();
+        boolean over = play(120);
+        var out = level.getEntitiesOfClass(ItemEntity.class, round);
         check(
-                "spell_pandoras_box_curses_then_hope_heals",
-                cast && over && curses >= 5 && lost(foe) > 0 && caster.getHealth() > before,
-                curses + " curses, " + lost(foe) + " lost, healed " + (caster.getHealth() - before));
+                "spell_pandoras_box_gives_ten_things_from_everything",
+                cast && over && fair && clean && out.size() == PandoraBox.ITEMS,
+                out.size() + " out of " + all.size() + ": "
+                        + out.stream()
+                                .map(i -> Collection.idOf(i.getItem().getItem()))
+                                .toList());
+        out.forEach(ItemEntity::discard);
+        cast = castPerk(Spell.PANDORA_BOX, "Something Special");
+        over = play(120);
+        out = level.getEntitiesOfClass(ItemEntity.class, round);
+        check(
+                "pandoras_something_special_is_uncommon_or_better",
+                cast
+                        && over
+                        && out.stream()
+                                .anyMatch(i -> i.getItem().getRarity() != net.minecraft.world.item.Rarity.COMMON),
+                null);
+        out.forEach(ItemEntity::discard);
     }
 
     private static void trojan() {
@@ -228,8 +277,8 @@ public final class SelfTestMyth {
                 ? crop.getAge(level.getBlockState(soil.above()))
                 : -1;
         check(
-                "spell_cornucopia_pours_eight_foods_and_grows_crops",
-                cast && over && near.size() == 8 && kinds.size() == 8 && age == 2,
+                "spell_cornucopia_pours_six_foods_and_leaves_crops_alone",
+                cast && over && near.size() == 6 && kinds.size() == 6 && age == 0,
                 near.size() + " of " + kinds.size() + " kinds, wheat " + age);
         near.forEach(ItemEntity::discard);
         level.setBlockAndUpdate(soil.above(), Blocks.AIR.defaultBlockState());

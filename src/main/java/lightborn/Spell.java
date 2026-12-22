@@ -1240,13 +1240,14 @@ public enum Spell {
     SUN_CHARIOT(
             "Sun Chariot",
             "minecraft:sunflower",
-            55,
+            20,
             360,
-            36.0,
+            4.5,
             5,
             true,
-            "Two burning horses pull the sun up out of the ground and gallop 36 blocks ahead, running"
-                    + " monsters down and leaving a burning track. At the end they leap, and the sun bursts.",
+            "Ride the sun's own chariot. Its burning horses gallop where you look, run monsters down and"
+                    + " leave a burning track. Hold right-click to go faster, left-click to explode it, Shift to step"
+                    + " off.",
             Kind.ATTACK),
     FENRIR_BITE(
             "Fenrir's Bite",
@@ -1263,13 +1264,13 @@ public enum Spell {
             "Pandora's Box",
             "minecraft:chest",
             60,
-            300,
-            3.5,
+            6000,
+            0,
             4,
             true,
-            "Sets down a box (20 blocks) that opens: seven sorrows fly out, each striking a monster with"
-                    + " a curse of its own for 5 seconds. Hope comes out last and heals you 5 health.",
-            Kind.ATTACK),
+            "Sets down a box that opens, and ten random things fly out. It can be anything in the world, each"
+                    + " as likely as the next: a stick, a diamond, a music disc, a spell tome.",
+            Kind.UTILITY),
     TROJAN_HORSE(
             "Trojan Horse",
             "minecraft:hay_block",
@@ -1324,7 +1325,7 @@ public enum Spell {
             0,
             2,
             true,
-            "The horn of plenty pours out eight different foods, and crops within 4 blocks of it grow two" + " stages.",
+            "The horn of plenty pours out six different foods.",
             Kind.FARMING),
     CUPID_ARROW(
             "Cupid's Arrow",

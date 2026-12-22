@@ -47,7 +47,11 @@
     "FrostTintMixin",
     "ContainerScreenAccessor",
     "BenchSwitchMixin",
-    "MammothFortressInputMixin"
+    "MammothFortressInputMixin",
+    "SunReinsMixin",
+    "SunRiderMixin",
+    "SunRiderMixin$View",
+    "DisplayHoldMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -9,6 +9,7 @@ import lightborn.CreativeSearchClientTest;
 import lightborn.EconomyTest;
 import lightborn.ExpansionClientTest;
 import lightborn.FlightClientTest;
+import lightborn.HeldPoseClientTest;
 import lightborn.HomeClientTest;
 import lightborn.HomeMineClientTest;
 import lightborn.LightUpdateClientTest;
@@ -16,6 +17,7 @@ import lightborn.OwnerTuningClientTest;
 import lightborn.PhaseSixClientTest;
 import lightborn.SerpentQuestClientTest;
 import lightborn.StoryClientTest;
+import lightborn.SunChariotClientTest;
 import lightborn.WardDragonShowcaseClientTest;
 import lightborn.WeeklyShopDragonClientTest;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -44,7 +46,9 @@ public final class Suite implements FabricClientGameTest {
             new HomeClientTest(),
             new HomeMineClientTest(),
             new ChestWardClientTest(),
-            new FlightClientTest());
+            new FlightClientTest(),
+            new HeldPoseClientTest(),
+            new SunChariotClientTest());
 
     @Override
     public void runTest(ClientGameTestContext context) {

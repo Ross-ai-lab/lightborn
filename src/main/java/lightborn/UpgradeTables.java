@@ -585,14 +585,14 @@ final class UpgradeTables {
         spell(
                 Spell.SUN_CHARIOT,
                 u("More Damage", "+20% damage.", POWER, .20),
-                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Less Mana", "Costs 25% less mana, to call and to ride.", COST, -.25),
                 u("Wider Track", "The team, its track and the sunburst reach 25% wider.", AREA, .25),
-                u("Longer Road", "Gallops 25% farther.", REACH, .25),
+                u("Faster Horses", "Gallops 20% faster.", REACH, .20),
                 u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
                 u("Slow Embers", "The track burns 50% longer.", DURATION, .50),
-                perk("Second Lap", "The team turns and gallops back, half as strong, before it leaps."),
+                perk("Second Lap", "After it explodes, your next chariot within 6 seconds is free, with no wait."),
                 perk("Noon Blaze", "The sunburst strikes undead half as hard again, burns longer and weakens."),
-                perk("Golden Wake", "Standing on the track gives you Speed II and heals 1 health a second."));
+                perk("Golden Wake", "Its track heals you 1 health a second, riding or on foot, and gives Speed II."));
         spell(
                 Spell.FENRIR_BITE,
                 u("More Damage", "+20% damage.", POWER, .20),
@@ -606,15 +606,17 @@ final class UpgradeTables {
                 perk("Pack Hunger", "Two smaller heads bite the two nearest other monsters for half."));
         spell(
                 Spell.PANDORA_BOX,
-                u("More Damage", "+20% damage.", POWER, .20),
-                u("Less Mana", "Costs 25% less mana.", COST, -.25),
-                u("Longer Curses", "Every curse lasts 40% longer.", DURATION, .40),
-                u("More Sorrows", "Nine sorrows fly out instead of seven.", COUNT, 2),
-                u("Farther Aim", "Sets the box down 30% farther away.", REACH, .30),
+                u("Fuller Box", "Thirteen things instead of ten.", COUNT, 3),
+                u("Less Mana", "Costs 30% less mana.", COST, -.30),
+                perk("Magpie", "Everything flies straight to you."),
                 u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
-                perk("Hope Remains", "Hope also gives you 4 golden hearts for 20 seconds."),
-                perk("Misery Spreads", "A cursed monster that dies passes its curses to the two nearest."),
-                perk("Slammed Shut", "The lid slams when hope has gone, striking all within 5 blocks for double."));
+                perk("In Threes", "Things that stack come out three at a time."),
+                perk("Nothing Twice", "It gives you nothing you already carry."),
+                perk(
+                        "Hope Remains",
+                        "Hope comes out last: it heals 10 health and gives 4 golden hearts for 20 seconds."),
+                perk("Missing Piece", "One of them is something your Chest of Light still lacks."),
+                perk("Something Special", "One of them is always Uncommon or better."));
         spell(
                 Spell.TROJAN_HORSE,
                 u("More Damage", "+20% damage.", POWER, .20),
@@ -661,13 +663,13 @@ final class UpgradeTables {
                 perk("Perfect Polish", "Arrows and other shots at the shield fly back at whoever loosed them."));
         spell(
                 Spell.CORNUCOPIA,
-                u("Fuller Horn", "Four more foods.", COUNT, 4),
+                u("Fuller Horn", "Two more foods.", COUNT, 2),
                 u("Less Mana", "Costs 30% less mana.", COST, -.30),
-                u("Wider Harvest", "Crops within 7 blocks grow.", AREA, .75),
+                perk("Packed Lunch", "The food flies straight to you."),
                 u("Shorter Cooldown", "30% shorter cooldown.", COOLDOWN, -.30),
                 perk("Warm From the Oven", "The food comes out cooked and baked."),
                 perk("Feast Day", "You eat your fill as it pours, with Regeneration I for 10 seconds."),
-                perk("High Summer", "The crops ripen all the way."),
+                perk("Clean Plate", "The meal washes every harmful effect off you."),
                 perk("Golden Apple", "The first thing out of the horn is a golden apple."),
                 perk("Shared Table", "You and every player within 8 blocks eat your fill at once."));
         spell(

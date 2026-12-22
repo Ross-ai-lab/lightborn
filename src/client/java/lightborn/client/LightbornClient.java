@@ -78,6 +78,7 @@ public class LightbornClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.WARD_AURA, WardAuraRenderer::new);
         EntityRendererRegistry.register(ModEntities.RADIANT_WAVE, RadiantWaveRenderer::new);
         EntityRendererRegistry.register(lightborn.StaffFlight.TYPE, StaffMountRenderer::new);
+        EntityRendererRegistry.register(lightborn.SunTeam.TYPE, SunTeamRenderer::new);
         EntityRendererRegistry.register(lightborn.Taunt.TYPE, TotemRenderer::new);
         ClientChunkEvents.CHUNK_LOAD.register(SurfaceLights::loaded);
         ClientChunkEvents.CHUNK_UNLOAD.register(SurfaceLights::unloaded);
@@ -339,6 +340,7 @@ public class LightbornClient implements ClientModInitializer {
             // tick's start while current pos/yaw match the boss's end-of-tick pose (zero partialTick jitter!).
             if (client.player != null && !client.isPaused()) lightborn.WorldBossBodies.ride(client.player);
             LightArmsView.tick(client);
+            SunReins.tick(client);
             if (client.level != null) SurfaceLights.tick(client.level);
             ClientState.tick++;
             MusicDirector.tick();
