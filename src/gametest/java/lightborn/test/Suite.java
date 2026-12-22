@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lightborn.CastleClientTest;
 import lightborn.ChestWardClientTest;
 import lightborn.CreativeSearchClientTest;
 import lightborn.EconomyTest;
@@ -48,7 +49,8 @@ public final class Suite implements FabricClientGameTest {
             new ChestWardClientTest(),
             new FlightClientTest(),
             new HeldPoseClientTest(),
-            new SunChariotClientTest());
+            new SunChariotClientTest(),
+            new CastleClientTest());
 
     @Override
     public void runTest(ClientGameTestContext context) {

@@ -128,6 +128,7 @@ public final class SurfaceLights {
 
     /** A low overhang alone is outdoors. Buildings require a roof and walls; caves may have thick rock overhead. */
     private static boolean surface(LightChunkGetter source, LightChunk chunk, BlockPos pos) {
+        if (CrystalCastle.land(chunk, pos)) return false;
         var probe = pos.mutable();
         for (int y = pos.getY() + 1; y <= chunk.getMaxY(); y++) {
             probe.setY(y);

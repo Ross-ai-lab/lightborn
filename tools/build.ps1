@@ -11,7 +11,9 @@
 # Every run is watched (README.md, Testing rules): one heavy run at a time on this PC, game processes at below-normal
 # priority, a hard time limit per run, and a client heartbeat; a run that stalls or overruns gets a thread dump in
 # build\test-hang.txt, is killed with every child process, and the script fails saying where it stuck.
-param([switch]$Visual, [string]$Only, [string]$Shots, [switch]$Lean, [switch]$Bench, [switch]$GiantFollow)
+# -Castle plays whole games of the Crystal Castle by itself (SiegeTest) and must end in LIGHTBORN CASTLE PASS.
+# -CastleWorld builds a fresh Crystal Castle world and puts it in Game\saves (an older one there is kept under another name).
+param([switch]$Visual, [string]$Only, [string]$Shots, [switch]$Lean, [switch]$Bench, [switch]$GiantFollow, [switch]$Castle, [switch]$CastleWorld)
 if ($Shots -and -not $Only) { $Only = 'VisualTest' }
 if ($Only) { $Visual = $true }
 $ErrorActionPreference = 'Stop'
@@ -44,7 +46,7 @@ function Get-ForeignGameJava([int[]]$ours) {
     $projectGame = [regex]::Escape((Join-Path $root 'Game'))
     Get-CimInstance Win32_Process -Filter "Name='java.exe' OR Name='javaw.exe'" |
         Where-Object { $ours -notcontains $_.ProcessId } |
-        Where-Object { $_.CommandLine -match 'clientGameTest|run-selftest|runSelftest|run-spellbench|runSpellbench|runClientGameTest' -or $_.CommandLine -match $projectGame }
+        Where-Object { $_.CommandLine -match 'clientGameTest|run-selftest|runSelftest|run-spellbench|runSpellbench|runClientGameTest|run-castle|runCastle' -or $_.CommandLine -match $projectGame }
 }
 
 # Runs gradlew with the given arguments under the watchdog. Returns the exit code; throws on a stall or overrun.
@@ -141,6 +143,36 @@ try {
         }
         Get-Content -LiteralPath $report
         $report
+        return
+    }
+
+    if ($Castle -or $CastleWorld) {
+        New-Item -ItemType Directory -Force run-castle | Out-Null
+        Set-Content run-castle\eula.txt 'eula=true'
+        $name = if ($CastleWorld) { 'Crystal Castle' } else { 'world' }
+        [IO.File]::WriteAllLines((Join-Path $root 'run-castle\server.properties'), [string[]]@('pause-when-empty-seconds=0', 'max-tick-time=300000',
+            'level-type=lightborn\:crystal_castle', "level-name=$name", 'gamemode=adventure', 'view-distance=8', 'simulation-distance=8'), [Text.UTF8Encoding]::new($false))
+        Remove-TestDirectory "run-castle\$name"
+        $log = Join-Path $root 'run-castle\castle.log'
+        $env:LIGHTBORN_CASTLE = if ($CastleWorld) { 'make' } else { 'test' }
+        $gradleArgs = @('runCastle', '--no-daemon', '-q')
+        if ($Lean) { $gradleArgs += '-Plean' }
+        try { $null = Invoke-Watched 'castle' $gradleArgs $log 900 $null }
+        finally { Remove-Item Env:LIGHTBORN_CASTLE -ErrorAction SilentlyContinue }
+        if ($CastleWorld) {
+            if (-not (Select-String -Path $log -Pattern 'LIGHTBORN CASTLE MADE' -Quiet)) { throw "the castle world was not built; see $log" }
+            $save = Join-Path $root 'Game\saves\Crystal Castle'
+            if (Test-Path -LiteralPath $save) { Rename-Item -LiteralPath $save ('Crystal Castle ' + (Get-Date -Format 'yyyy-MM-dd HHmm')) }
+            Copy-Item -LiteralPath (Join-Path $root 'run-castle\Crystal Castle') -Destination $save -Recurse
+            Remove-Item -LiteralPath (Join-Path $save 'session.lock') -ErrorAction SilentlyContinue
+            "Crystal Castle -> $save"
+            return
+        }
+        Select-String -Path $log -Pattern 'CASTLE (wave|\d+ s|LIGHT|no room|foe)' | ForEach-Object { $_.Line -replace '^.*?CASTLE ', '' }
+        $line = Select-String -Path $log -Pattern 'LIGHTBORN CASTLE (PASS|FAIL).*' | Select-Object -Last 1
+        if (-not $line) { throw "the castle printed no result; see $log and $log.err" }
+        $line.Matches[0].Value
+        if ($line.Line -notmatch 'LIGHTBORN CASTLE PASS') { exit 1 }
         return
     }
 

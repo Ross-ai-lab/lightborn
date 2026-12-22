@@ -108,6 +108,7 @@ public class Lightborn implements ModInitializer {
         Lore.init();
         ChestLootRoll.init();
         TomeItem.initLoot();
+        CrystalCastle.init();
         // Owner rule: more zombies. Wherever zombies already spawn, a second entry of weight 190 (vanilla's is 95) in
         // packs of 4, so about 40% of monster spawns there are zombies instead of about 18%.
         BiomeModifications.addSpawn(
@@ -149,6 +150,7 @@ public class Lightborn implements ModInitializer {
                                 server.createCommandSourceStack().withSuppressedOutput(),
                                 "data modify storage lunareclipse.watching:config_options options.sighting_window set"
                                         + " value \"night\"");
+            CrystalCastle.start(server);
         });
 
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
@@ -173,6 +175,10 @@ public class Lightborn implements ModInitializer {
                     && (entity.entityTags().contains(FireSpells.ROCK_TAG)
                             || entity.entityTags().contains(WorkSpells.ORE_TAG))) {
                 if (!FireSpells.isLiveDisplay(entity)) entity.discard();
+                return;
+            }
+            if (entity.entityTags().contains(Siege.TAG)) {
+                if (Siege.leftover(entity)) entity.discard();
                 return;
             }
             Cage.onLoad(entity);
@@ -226,6 +232,10 @@ public class Lightborn implements ModInitializer {
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (CrystalCastle.on(server)) {
+                CrystalCastle.tick(server);
+                return;
+            }
             Scheduler.tick();
             Frostbite.tick();
             LightButterfly.tick(server);
@@ -279,6 +289,7 @@ public class Lightborn implements ModInitializer {
             Wilds.tick(server);
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            CrystalCastle.clear();
             DragonForm.clear(server);
             StoryBosses.clear();
             HollowDangers.clear();
@@ -307,7 +318,8 @@ public class Lightborn implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             PlayerBonuses.apply(handler.player);
             clearExperience(handler.player);
-            SpawnHut.onJoin(handler.player);
+            if (CrystalCastle.on(server)) Siege.current().join(handler.player);
+            else SpawnHut.onJoin(handler.player);
             retireHomeBuffs(handler.player);
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
@@ -355,6 +367,10 @@ public class Lightborn implements ModInitializer {
         if (Boolean.getBoolean("lightborn.spellbench")) {
             ServerLifecycleEvents.SERVER_STARTED.register(SpellBench::start);
         }
+        // The Crystal Castle played by itself (tools\build.ps1 -Castle), or only built, for the world the owner opens.
+        if (System.getProperty("lightborn.castle") != null) {
+            ServerLifecycleEvents.SERVER_STARTED.register(SiegeTest::start);
+        }
         LOG.info("Lightborn loaded: {} items", ModItems.MOD_ITEMS.size());
     }
 
@@ -390,6 +406,13 @@ public class Lightborn implements ModInitializer {
         Command.died(dead);
         Cleanse.onDeath(dead);
         ChaosSpells.onDeath(dead);
+        if (CrystalCastle.on(level)) {
+            // The castle pays in Light and mana (Siege.fight): no loot, no Sparks, no trophies.
+            if (dead instanceof Mob mob) Bosses.untrack(mob);
+            var by = killer(dead, source);
+            if (by != null) by.heal((float) by.getAttributeValue(ModAttributes.LIFE_ON_KILL));
+            return;
+        }
         if (dead.entityTags().contains(Bosses.ADD_TAG)) return;
         if (Souls.summoned(dead) || dead.getAttached(ModData.THRALL_MASTER) != null) return;
         MonsterInfo info = Monsters.info(dead);

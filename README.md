@@ -9,6 +9,7 @@ of his own.
 |---|---|
 | ![The Chest of Light's ward dome at night](screenshots/ward-dome.jpg) | ![The Light Dragon over his chest](screenshots/light-dragon.jpg) |
 | ![A Comet falling on its burning ring](screenshots/comet-falling.jpg) | ![The Chest of Light's collection](screenshots/chest-of-light.jpg) |
+| ![The Crystal Castle, before its first wave](screenshots/crystal-castle.jpg) | ![The Terracotta Titan walks down the lane of the Crystal Castle](screenshots/castle-boss.jpg) |
 
 ## What it plays like
 
@@ -23,6 +24,8 @@ of his own.
   come looking for you.
 - **Collect everything.** The Chest of Light keeps a collection of every item, monster spirit and trophy you find,
   with set bonuses, a daily shop and a travel map.
+- **The Crystal Castle.** A second game in a world of its own: build towers in a ruined castle, earn a spell after
+  every wave and hold a crystal against five of them, with a boss at the end.
 - **The Dragon.** A Light Dragon lies chained under the world. He visits at night, talks, sends you to hunt bosses and on
   quests, and his tale ends in a choice.
 
@@ -84,7 +87,8 @@ Server-authoritative throughout, so co-op later only needs both players to have 
 [16. The Hollow](#16-the-hollow) ·
 [17. Companion mods](#17-companion-mods) ·
 [18. Build and test](#18-build-and-test) ·
-[19. Later: the owner's to-do list](#19-later-the-owners-to-do-list) ·
+[19. The Crystal Castle](#19-the-crystal-castle) ·
+[20. Later: the owner's to-do list](#20-later-the-owners-to-do-list) ·
 
 ## 1. Vision: three equal thirds
 
@@ -3551,6 +3555,8 @@ Written after a batch where client tests took two hours, failing one stale line 
   hard limit (self-test 7 min, a chosen client run 15 min, the whole suite 40 min), and a client heartbeat that must
   tick within 7 min of launch and then at least every 3 min. A stalled or overrun run gets a thread dump in
   `build\test-hang.txt`, is killed with every child process, and fails naming the scene it stuck in.
+- **Never compile anything beside a self-test.** The slowed server fails timing checks that are fine (Contagion and
+  Worldroot's Thornspray, 2026-12-22). A failure from such a run is rerun alone before it is hunted.
 - **The AI runs builds in the background and never waits on one by hand** (owner, 2026-11-18: a frozen run was waited
   on for almost two hours). The watchdog ends every run; a run that has not reported is still going, not slow.
 - **A test that needs one upgrade names it:** `SpellTestKit.castPerk(Spell.X, "Perk Name")` finds its tier and place in the table
@@ -3579,7 +3585,67 @@ Written after a batch where client tests took two hours, failing one stale line 
 - **Moving-platform interpolation (`END_CLIENT_TICK` only):** passive rider carry (`WorldBossBodies.ride`) must run in `END_CLIENT_TICK` without touching `player.xo/yo/zo/yRotO` — running it in `START_CLIENT_TICK` before `setOldPosAndRot()` wipes out `partialTick` interpolation and causes 20Hz camera vibration. Never use asymptotic exponential Y-damping on solid colossi (endless tiny upward creep lets un-carried items clip through rising roofs); use a bounded linear step that snaps to exact `ground`.
 - **Self-test dummies:** Fabric's `FakePlayer` overrides `isInvulnerableTo` to `true`, so survival-damage checks must subclass `FakePlayer` returning `false`, and `Spells.cast` tests must equip a staff (`ModItems.SCHOOL_STAFFS.get(...)`) in `MAIN_HAND`.
 
-## 19. Later: the owner's to-do list
+## 19. The Crystal Castle
+
+A second game inside the mod, in a world of its own (owner, 2026-12-22, after *Dungeon Defenders*): hold a crystal in a
+ruined castle against five waves, with towers you build and spells you earn. It is the world type **Crystal Castle** in
+the world creation screen, and `tools\build.ps1 -CastleWorld` puts a ready world of that name in the owner's world list.
+Everything here lives in `Castle` (the map), `CrystalCastle` (the world's rules), `Siege` (the game), `SiegeTower`,
+`SiegeFoe`, `SiegeWaves` and `SiegeItem`; its art comes from `tools/make_castle_assets.py`.
+
+**The world.** A flat, walled castle and nothing else: 97 blocks square, unbreakable by hand (adventure mode), always
+the same violet dusk, with an unseen wall above the battlements so nobody leaves it, spells and flight included. The
+map is laid afresh each time the world opens and only blocks that differ are set, so whatever a spell scarred is whole
+again. Moon nights, the Dragon, the Hollow, world bosses and roamers never run here.
+
+**The map.** Three gates (north, west, east) each open on a sunken lane, nine blocks wide and six deep. The lanes meet
+in the court of the crystal, before a keep with a rose window. You start on the terrace in front of the keep and walk
+the ramparts between the lanes, over six bridges; stairs lead down.
+
+**A wave.** Build for as long as you like, then blow the War Horn. Signs over the gates say what comes through each.
+Monsters walk their lane to the crystal (500 health, whole again after every wave). Hold it and three spell books rise
+by the keep: take one, and it goes into your Spellstone. If the crystal breaks, the same wave starts over with towers,
+Light and spells exactly as they stood before it; leaving the world mid-wave does the same. Dying costs only the walk
+back.
+
+**What you carry.** The hotbar is laid out for you: staff, six towers, Builder's Hammer, War Horn. You begin with two
+basic spells, and a better staff comes after waves 2 and 4. The three books on offer are always spells you do not have,
+at least two of them attacks, and of higher tiers in later waves. Left out are spells that do nothing useful here, such
+as home wards, Taunt, Cage and Rewind (`Siege.LEFT_OUT`).
+
+**Light** pays for everything: 160 to start, some for each monster, and 30 + 15 for each wave number when a wave is
+held. Right-click with the hammer mends a damaged tower or raises a whole one a level (three levels; the second costs
+the price again, the third twice the price); sneak and right-click sells it, for everything between waves and three
+quarters during one. Towers mend by themselves after a wave.
+
+| Tower | Light | Stands | What it does |
+|---|---:|---|---|
+| Ballista | 40 | Ramparts | Shoots one monster at a time, from far away |
+| Frost Spire | 50 | Ramparts | Slows every monster near it and nips at them |
+| Ember Cannon | 70 | Ramparts | Lobs a fire bomb into the thick of them |
+| Storm Rod | 80 | Ramparts | Lightning leaps between up to four monsters |
+| Flame Trap | 45 | Lane | A strip of fire right across; nothing puts it out |
+| Barricade | 20 | Lane | Blocks a third of the lane; monsters stop to chop at it |
+
+| Wave | Gates | Who comes |
+|---:|---|---|
+| 1 | North | Zombies |
+| 2 | North, west | Zombies, Archers, Runners |
+| 3 | All | Darkness Zombies, Bombers (they go for barricades), the first Minotaur; everyone has 20% more health |
+| 4 | All | Vampire Zombies, Ember Archers, three Minotaurs; 50% more health |
+| 5 | All | All of them, still 50% tougher, and a boss from the north |
+
+**Rounds.** After the fifth wave the castle empties and round 2 begins: monsters have 60% more health and hit 30% harder
+each round, you start with 60 more Light, and you keep your spells. The boss changes with the round: the Terracotta
+Titan, the Jackal Judge, the Harvest Wight, the Thunder Drummer, then the first again.
+
+**Balance is measured, not guessed.** `tools\build.ps1 -Castle` lets the castle play itself in about a minute: nobody can
+get out, all three lanes are open, an undefended crystal falls and the wave comes back as it was, and five waves are won
+by a stand-in player. `LIGHTBORN_HERO` scales that player's spells. The rule: towers alone (0) must lose by wave 2, half
+a player (0.5) must come close to losing, a good one (1) wins. `CastleClientTest` is the same in a real window: building
+by hand, choosing a book, leaving in the middle of a wave and coming back, and the pictures to judge it by.
+
+## 20. Later: the owner's to-do list
 
 Work the owner has chosen to do later; take an item off when it is done.
 

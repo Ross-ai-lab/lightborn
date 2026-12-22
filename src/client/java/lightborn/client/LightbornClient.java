@@ -404,6 +404,10 @@ public class LightbornClient implements ClientModInitializer {
                 VanillaHudElements.MISC_OVERLAYS,
                 Identifier.fromNamespaceAndPath("lightborn", "tome_strip"),
                 (g, delta) -> TomeStripView.draw(g));
+        HudElementRegistry.attachElementAfter(
+                VanillaHudElements.HOTBAR,
+                Identifier.fromNamespaceAndPath("lightborn", "castle"),
+                (g, delta) -> CastleHud.draw(g));
     }
 
     static Minecraft mc() {

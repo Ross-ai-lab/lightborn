@@ -170,6 +170,7 @@ public final class DragonTalk {
             if (p != null && !p.getAttachedOrCreate(JOURNEY).enemies.contains(entity.getUUID())) entity.discard();
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            if (CrystalCastle.on(server)) return;
             var q = handler.player.getAttachedOrCreate(JOURNEY);
             for (var l : server.getAllLevels())
                 for (var e : l.getAllEntities())

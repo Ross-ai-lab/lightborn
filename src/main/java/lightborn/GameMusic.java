@@ -43,6 +43,8 @@ public final class GameMusic {
     }
 
     static String mood(ServerPlayer p) {
+        String castle = CrystalCastle.mood(p);
+        if (castle != null) return castle;
         if (ChestTravel.flying(p)) return "dragon";
         var arena = p.level().getServer().overworld().getAttached(DragonStory.ARENA);
         var gate = p.level().getServer().overworld().getAttached(DragonStory.PRISON);

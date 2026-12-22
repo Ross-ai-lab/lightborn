@@ -414,5 +414,15 @@
   "item.lightborn.tome_bifrost": "Bifrost",
   "item.lightborn.tome_gorgon_aegis": "Gorgon's Aegis",
   "item.lightborn.tome_cornucopia": "Cornucopia",
-  "item.lightborn.tome_cupid_arrow": "Cupid's Arrow"
+  "item.lightborn.tome_cupid_arrow": "Cupid's Arrow",
+  "generator.lightborn.crystal_castle": "Crystal Castle",
+  "biome.lightborn.crystal_castle": "Crystal Castle",
+  "item.lightborn.castle_ballista": "Ballista",
+  "item.lightborn.castle_frost": "Frost Spire",
+  "item.lightborn.castle_cannon": "Ember Cannon",
+  "item.lightborn.castle_storm": "Storm Rod",
+  "item.lightborn.castle_fire": "Flame Trap",
+  "item.lightborn.castle_wall": "Barricade",
+  "item.lightborn.castle_hammer": "Builder's Hammer",
+  "item.lightborn.castle_horn": "War Horn"
 }

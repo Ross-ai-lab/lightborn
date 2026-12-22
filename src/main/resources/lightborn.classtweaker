@@ -19,3 +19,7 @@ accessible field net/minecraft/world/entity/WalkAnimationState speedOld F
 accessible field net/minecraft/world/entity/WalkAnimationState speed F
 accessible field net/minecraft/world/entity/WalkAnimationState position F
 accessible field net/minecraft/world/entity/WalkAnimationState positionScale F
+accessible method net/minecraft/world/entity/Interaction setWidth (F)V
+accessible method net/minecraft/world/entity/Interaction setHeight (F)V
+accessible method net/minecraft/world/entity/Interaction setResponse (Z)V
+accessible field net/minecraft/world/entity/Mob targetSelector Lnet/minecraft/world/entity/ai/goal/GoalSelector;

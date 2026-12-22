@@ -36,6 +36,14 @@ loom {
 			programArg "--nogui"
 			runDir "run-selftest"
 		}
+		// The Crystal Castle (tools\build.ps1 -Castle): plays whole games by itself, or only builds the world.
+		castle {
+			server()
+			name "Crystal Castle server"
+			vmArg "-Dlightborn.castle=${System.getenv('LIGHTBORN_CASTLE') ?: 'test'}"
+			programArg "--nogui"
+			runDir "run-castle"
+		}
 		// The spell bench (tools\build.ps1 -Bench): fights every damaging spell, writes spell-bench.md, shuts down.
 		spellbench {
 			server()
