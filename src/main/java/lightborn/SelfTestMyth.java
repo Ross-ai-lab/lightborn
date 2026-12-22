@@ -16,6 +16,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.phys.AABB;
@@ -94,14 +96,16 @@ public final class SelfTestMyth {
         float mana = Progression.mana(caster);
         play(40);
         float trampled = lost(foe), spent = mana - Progression.mana(caster);
+        double thrown = foe.getDeltaMovement().horizontalDistance();
         boolean riding = SpellShow.running(SunChariot.class).stream().anyMatch(SunChariot::ridden);
         // Two seconds at a gallop, on whatever staff the test holds.
         boolean drains = spent > SunChariot.MANA * 1.2 && spent <= SunChariot.MANA * 2.01;
         boolean over = play(SunChariot.HUNT + 40 + SunChariot.TRACK);
         check(
                 "spell_sun_chariot_runs_monsters_down_and_drains_mana_then_bursts",
-                cast && riding && trampled > 0 && foe.isOnFire() && drains && lost(foe) > trampled && over,
+                cast && riding && trampled > 0 && !foe.isOnFire() && drains && lost(foe) > trampled && over,
                 "trampled " + trampled + " of " + lost(foe) + ", mana " + spent);
+        check("spell_sun_chariot_throws_far_what_it_runs_down", thrown > 2, "thrown at " + thrown);
         // The explosion alone: this one stands beside the team's road, out of reach of its hooves and wheels.
         fresh();
         cast(Spell.SUN_CHARIOT);
@@ -110,7 +114,10 @@ public final class SelfTestMyth {
         var beside = tough(5, 5);
         blast.explode();
         play(SunChariot.BOLT + 2);
-        check("spell_sun_chariot_explodes_round_it", lost(beside) > 0, "lost " + lost(beside));
+        check(
+                "spell_sun_chariot_explodes_far_harder_than_it_tramples",
+                lost(beside) > trampled * 5 && beside.getDeltaMovement().horizontalDistance() > 2,
+                "lost " + lost(beside) + " to the burst, " + trampled + " to the hooves");
         play(SunChariot.TRACK + 40);
         fresh();
         cast(Spell.SUN_CHARIOT);
@@ -170,13 +177,35 @@ public final class SelfTestMyth {
         boolean over = play(120);
         var out = level.getEntitiesOfClass(ItemEntity.class, round);
         check(
-                "spell_pandoras_box_gives_ten_things_from_everything",
+                "spell_pandoras_box_gives_five_things_from_everything",
                 cast && over && fair && clean && out.size() == PandoraBox.ITEMS,
                 out.size() + " out of " + all.size() + ": "
                         + out.stream()
                                 .map(i -> Collection.idOf(i.getItem().getItem()))
                                 .toList());
         out.forEach(ItemEntity::discard);
+        // Strong things come out seldom: 400 draws hold about 16 of them.
+        var mighty = all.stream().filter(f -> PandoraBox.strong(f.getFirst())).toList();
+        int strong = PandoraBox.countStrong(caster, 400);
+        boolean known = List.of(
+                        ModItems.TOMES.get(Spell.METEOR),
+                        ModItems.STARTER_STAFF,
+                        Items.TOTEM_OF_UNDYING,
+                        Items.DIAMOND_SWORD)
+                .stream()
+                .allMatch(i -> PandoraBox.strong(new ItemStack(i)));
+        check(
+                "pandoras_box_seldom_gives_strong_things",
+                strong <= 36
+                        && known
+                        && !PandoraBox.strong(new ItemStack(Items.STICK))
+                        && mighty.size() < all.size() / 2,
+                strong + " of 400 draws; " + mighty.size() + " strong of " + all.size() + "; Lightborn's ordinary: "
+                        + all.stream()
+                                .filter(f -> !PandoraBox.strong(f.getFirst()))
+                                .map(f -> Collection.idOf(f.getFirst().getItem()))
+                                .filter(i -> i.startsWith("lightborn:"))
+                                .toList());
         cast = castPerk(Spell.PANDORA_BOX, "Something Special");
         over = play(120);
         out = level.getEntitiesOfClass(ItemEntity.class, round);

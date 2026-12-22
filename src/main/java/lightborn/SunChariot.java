@@ -42,7 +42,9 @@ public final class SunChariot extends SpellShow {
     static final float SPEED = .85f;
     static final int TRACK = 100, BOLT = 8, BLOOM = 14;
     /** What it does beside its trample: spurred on it strikes harder, and the sun bursts harder still. */
-    static final double FAST_HIT = 1.5, BURST = 2, BURN = .03;
+    static final double TRAMPLE = 1 / 18.0, FAST_HIT = 1.5, BURN = .0075;
+    /** How hard it throws what it runs down, and what the sunburst strikes (owner, 2026-12-22: "triple its knockback"). */
+    static final double SHOVE = 3.3, BLAST = 2.7;
     /** Ticks before one monster can be thrown aside again, and before running it down hurts it again. */
     static final int FLING = 20, AGAIN = 60;
     /** How long a team with no player at the reins hunts before it bursts ({@link #hunt}). */
@@ -144,16 +146,18 @@ public final class SunChariot extends SpellShow {
         boolean fast = team.spurred && bolted == 0;
         if (prints.isEmpty() || prints.getLast().at().distanceToSqr(now) > .8)
             prints.add(new Print(SpellKit.floor(level, now.add(0, .5, 0), 5), age));
-        for (var e : near(now.add(way.scale(2)).add(0, 1, 0), lane + 1.2)) {
+        // Bolting, it throws nothing aside: what stands in its way is still there when the sun bursts.
+        for (var e : bolted > 0
+                ? List.<LivingEntity>of()
+                : near(now.add(way.scale(2)).add(0, 1, 0), lane + 1.2)) {
             if (flung.getOrDefault(e, 0) > age) continue;
             flung.put(e, age + FLING);
             if (struck.getOrDefault(e, 0) <= age) {
                 struck.put(e, age + AGAIN);
-                hit(e, dmg * (fast ? FAST_HIT : 1));
-                e.igniteForSeconds(5);
+                hit(e, dmg * TRAMPLE * (fast ? FAST_HIT : 1));
             }
             Vec3 aside = side.scale(e.position().subtract(now).dot(side) >= 0 ? 1 : -1);
-            if (!SpellKit.mighty(e)) SpellKit.fling(e, aside.add(way.scale(.5)), 1.1, .5);
+            if (!SpellKit.mighty(e)) SpellKit.fling(e, aside.add(way.scale(.5)), SHOVE, .5);
             puff(ParticleTypes.LAVA, SpellKit.chest(e), 6, .3, .3, .3, 0);
             sound(e.position(), SoundEvents.MACE_SMASH_GROUND, 1f, 1.2f);
         }
@@ -209,10 +213,12 @@ public final class SunChariot extends SpellShow {
         Vec3 under = SpellKit.floor(level, at, 5); // the ground it ran on; over a cliff, the height it left at
         for (var e : near(under, r)) {
             boolean dead = e.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD);
-            hit(e, dmg * BURST * (noon && dead ? 1.5 : 1));
-            e.igniteForSeconds(noon ? 10 : 5);
-            if (noon) e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 0), owner);
-            SpellKit.throwFrom(e, under, .9, .5);
+            hit(e, dmg * (noon && dead ? 1.5 : 1));
+            if (noon) {
+                e.igniteForSeconds(8);
+                e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 0), owner);
+            }
+            SpellKit.throwFrom(e, under, BLAST, .5);
         }
         puff(ParticleTypes.LAVA, at, 40, 1.5, 1, 1.5, 0);
         puff(ParticleTypes.FLAME, at, 160, 1.4, 1.4, 1.4, .35);

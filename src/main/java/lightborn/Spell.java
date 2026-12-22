@@ -1242,11 +1242,11 @@ public enum Spell {
             "minecraft:sunflower",
             20,
             360,
-            4.5,
+            18.0,
             5,
             true,
-            "Ride the sun's own chariot. Its burning horses gallop where you look, run monsters down and"
-                    + " leave a burning track. Hold right-click to go faster, left-click to explode it, Shift to step"
+            "Ride the sun's own chariot. Its burning horses gallop where you look, throw monsters far"
+                    + " aside and leave a burning track. Hold right-click to go faster, left-click to explode it, Shift to step"
                     + " off.",
             Kind.ATTACK),
     FENRIR_BITE(
@@ -1263,13 +1263,13 @@ public enum Spell {
     PANDORA_BOX(
             "Pandora's Box",
             "minecraft:chest",
-            60,
+            100,
             6000,
             0,
             4,
             true,
-            "Sets down a box that opens, and ten random things fly out. It can be anything in the world, each"
-                    + " as likely as the next: a stick, a diamond, a music disc, a spell tome.",
+            "Sets down a box that opens, and five random things fly out. It can be anything in the world, but"
+                    + " strong things (gear, tomes, totems) come out only now and then.",
             Kind.UTILITY),
     TROJAN_HORSE(
             "Trojan Horse",
@@ -1320,7 +1320,7 @@ public enum Spell {
     CORNUCOPIA(
             "Cornucopia",
             "minecraft:goat_horn",
-            40,
+            100,
             6000,
             0,
             2,

@@ -591,7 +591,7 @@ final class UpgradeTables {
                 u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
                 u("Slow Embers", "The track burns 50% longer.", DURATION, .50),
                 perk("Second Lap", "After it explodes, your next chariot within 6 seconds is free, with no wait."),
-                perk("Noon Blaze", "The sunburst strikes undead half as hard again, burns longer and weakens."),
+                perk("Noon Blaze", "The sunburst strikes undead half as hard again, sets monsters alight and weakens."),
                 perk("Golden Wake", "Its track heals you 1 health a second, riding or on foot, and gives Speed II."));
         spell(
                 Spell.FENRIR_BITE,
@@ -606,7 +606,7 @@ final class UpgradeTables {
                 perk("Pack Hunger", "Two smaller heads bite the two nearest other monsters for half."));
         spell(
                 Spell.PANDORA_BOX,
-                u("Fuller Box", "Thirteen things instead of ten.", COUNT, 3),
+                u("Fuller Box", "Seven things instead of five.", COUNT, 2),
                 u("Less Mana", "Costs 30% less mana.", COST, -.30),
                 perk("Magpie", "Everything flies straight to you."),
                 u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),

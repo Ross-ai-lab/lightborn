@@ -5,6 +5,8 @@ import static lightborn.SpellUpgrades.Stat.COUNT;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -15,16 +17,20 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 /**
- * Pandora's Box (Chaos, Legendary). A gold box sets itself down before you, rattles, and its lid flies up: ten things
- * leap out, each drawn from everything the world holds with the same chance for all, a stick as likely as a nether star
- * (owner, 2026-12-22: "one big pool of everything ... 10 items drop, complete random"; it cursed monsters before).
+ * Pandora's Box (Chaos, Legendary). A gold box sets itself down before you, rattles, and its lid flies up: five things
+ * leap out, drawn from everything the world holds. Ordinary things all share one chance; strong ones ({@link #strong})
+ * come out {@link #STRONG} of the time (owner, 2026-12-22: ten things at one chance for all gave "a ton of spells and op
+ * gear just from 2 rolls").
  */
 final class PandoraBox extends SpellShow {
-    static final int OPEN = 14, EVERY = 5, ITEMS = 10;
+    static final int OPEN = 14, EVERY = 5, ITEMS = 5;
+    /** The chance that one thing out of the box is a strong one: about one box in five holds any. */
+    static final double STRONG = .04;
 
     /** One thing in the air, trailing its own colour. */
     private record Gift(ItemEntity item, int born, int colour) {}
@@ -125,7 +131,7 @@ final class PandoraBox extends SpellShow {
         if (threes) stack.setCount(Math.min(3, stack.getMaxStackSize()));
         Vec3 from = stand.add(0, 1, 0);
         var item = new ItemEntity(level, from.x, from.y, from.z, stack);
-        // Up and over toward whoever opened it, fanned out so the ten land apart.
+        // Up and over toward whoever opened it, fanned out so they land apart.
         double fan = (given % 2 == 0 ? 1 : -1) * (.02 + given * .009);
         item.setDeltaMovement(face.scale(.05 + level.getRandom().nextDouble() * .06)
                 .add(right(face).scale(fan))
@@ -140,13 +146,34 @@ final class PandoraBox extends SpellShow {
         sound(from, SoundEvents.NOTE_BLOCK_CHIME.value(), 1.2f, .6f + given * .08f);
     }
 
-    /** One thing out of everything, every thing as likely as any other; one with many forms (a potion) then picks one. */
+    /**
+     * What makes a player stronger by itself: gear, staffs, spell tomes, totems, enchanted books, netherite, and
+     * whatever the game itself calls Rare or Epic (a nether star, a beacon, a boss's head).
+     */
+    static boolean strong(ItemStack s) {
+        return s.getItem() instanceof TomeItem
+                || s.getItem() instanceof StaffItem
+                || s.isDamageableItem()
+                || s.has(DataComponents.DEATH_PROTECTION)
+                || s.has(DataComponents.STORED_ENCHANTMENTS)
+                || !s.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
+                        .modifiers()
+                        .isEmpty()
+                || s.getRarity() == Rarity.RARE
+                || s.getRarity() == Rarity.EPIC
+                || Collection.idOf(s.getItem()).contains("netherite");
+    }
+
+    /** One thing out of the pool; one with many forms (a potion) then picks one. */
     private ItemStack draw(Predicate<ItemStack> wanted) {
         var all = Collection.everything();
         var pool = all.stream().filter(forms -> wanted.test(forms.getFirst())).toList();
         if (pool.isEmpty()) pool = all;
         if (pool.isEmpty()) return ItemStack.EMPTY;
         var rng = level.getRandom();
+        var halves = pool.stream().collect(Collectors.partitioningBy(forms -> strong(forms.getFirst())));
+        pool = halves.get(rng.nextDouble() < STRONG);
+        if (pool.isEmpty()) pool = halves.get(halves.get(false).isEmpty());
         ItemStack out = ItemStack.EMPTY;
         for (int tries = 0; tries < (fresh ? 30 : 1); tries++) {
             var forms = pool.get(rng.nextInt(pool.size()));
@@ -156,6 +183,15 @@ final class PandoraBox extends SpellShow {
                     && gifts.stream().noneMatch(g -> g.item().getItem().is(kind))) break;
         }
         return out;
+    }
+
+    /** For the self-test: how many of {@code draws} from an open box are strong. */
+    static int countStrong(ServerPlayer p, int draws) {
+        var b = new PandoraBox(p, p.position());
+        int n = 0;
+        for (int i = 0; i < draws; i++) if (strong(b.draw(s -> true))) n++;
+        b.stop();
+        return n;
     }
 
     private boolean fly(Gift g) {

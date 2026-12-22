@@ -548,12 +548,12 @@ final class SelfTestSpells {
             {90, 400}, // Kraken's Grasp (2026-12-22)
             {20, 360}, // Sun Chariot (2026-12-22)
             {45, 200}, // Fenrir's Bite (2026-12-22)
-            {60, 6000}, // Pandora's Box (2026-12-22)
+            {100, 6000}, // Pandora's Box (2026-12-22)
             {70, 500}, // Trojan Horse (2026-12-22)
             {45, 240}, // Hydra Bloom (2026-12-22)
             {30, 200}, // Bifrost (2026-12-22)
             {30, 400}, // Gorgon's Aegis (2026-12-22)
-            {40, 6000}, // Cornucopia (2026-12-22)
+            {100, 6000}, // Cornucopia (2026-12-22)
             {15, 160} // Cupid's Arrow (2026-12-22)
         };
         boolean balance = Math.abs(Balance.MANA_REGEN_SHARE - .04) < 1e-9; // owner, 2026-11-30: 4% of Max Mana a second

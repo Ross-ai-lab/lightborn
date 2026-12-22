@@ -134,8 +134,7 @@ public class TomeItem extends Item {
                                         case POOR_MANS_ROSE -> " at the center of the blast";
                                         case GUANYIN -> " per palm";
                                         case RUNIC_ORBIT -> " per orb";
-                                        case SUN_CHARIOT ->
-                                            " to each it runs down, half as much again when fast, and double when it explodes";
+                                        case SUN_CHARIOT -> " when it explodes, and a light knock to each it runs down";
                                         default -> "";
                                     })
                             .withStyle(ChatFormatting.RED);
