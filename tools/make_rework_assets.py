@@ -56,7 +56,7 @@ def ghost():
     head = [((3, 5, 5), (13, 15, 11), "pale"), ((4.4, 14.6, 5.4), (11.6, 17.4, 10.6), "pale"), ((2, 7, 5.6), (14, 13.4, 10.4), "pale"), ((4, 3.4, 5.2), (12, 5.4, 10.8), "pale")]
     for x in (0, 1):
         def m(a, b):
-            return (a, b) if x == 0 else (16 - b, 16 - a)
+            return (a, b) if x == 0 else (16 - b, 16 - a)  # noqa: B023 (m is only called inside this turn of the loop)
         a, b = m(3.6, 7)
         head += faces(a, 8.2, b, 12.4, "dark", .3)
         a, b = m(4.4, 6.2)
