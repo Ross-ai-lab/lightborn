@@ -246,6 +246,78 @@ final class MythScenes {
         sweep(sp);
     }
 
+    /**
+     * The spells reworked on 2026-12-22, each at its telling moments ({@code -Shots reworks}; {@code LIGHTBORN_MYTH}
+     * keeps to some). Whatever a frame cannot show is asked of the server.
+     */
+    static void reworks(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        record Beat(int tick, String name) {}
+        var beats = java.util.Map.of(
+                Spell.RUNIC_ORBIT,
+                        List.of(
+                                new Beat(14, "wheel"),
+                                new Beat(20, "ring"),
+                                new Beat(27, "volley"),
+                                new Beat(36, "strike")),
+                Spell.ENFEEBLE,
+                        List.of(
+                                new Beat(3, "poof"),
+                                new Beat(40, "chicken"),
+                                new Beat(110, "stroll"),
+                                new Beat(168, "back")),
+                Spell.FRIGHT,
+                        List.of(new Beat(3, "burst"), new Beat(7, "rush"), new Beat(13, "pass"), new Beat(60, "flee")),
+                Spell.ORB_OF_STORMS, List.of(new Beat(50, "fences"), new Beat(66, "shock"), new Beat(90, "hold")));
+        for (var spell : List.of(Spell.RUNIC_ORBIT, Spell.ENFEEBLE, Spell.FRIGHT, Spell.ORB_OF_STORMS)) {
+            String id = spell.name().toLowerCase(java.util.Locale.ROOT);
+            if (!kept(id)) continue;
+            for (boolean side : new boolean[] {false, true}) {
+                fresh(ctx, sp, 13000, true);
+                sweep(sp);
+                boolean pylons = spell == Spell.ORB_OF_STORMS, alive = spell != Spell.RUNIC_ORBIT;
+                lineUp(
+                        sp,
+                        List.<EntityType<? extends Mob>>of(EntityTypes.HUSK, EntityTypes.HUSK, EntityTypes.HUSK),
+                        (i, pl) -> pl.position().add((pylons ? 15 : 9) + i % 2 * 1.8, 0, (i - 1) * 2.2));
+                if (alive)
+                    sp.getServer()
+                            .runOnServer(server -> server.overworld()
+                                    .getAllEntities()
+                                    .forEach(e -> {
+                                        if (e instanceof Mob m) m.setNoAi(false);
+                                    }));
+                if (side)
+                    ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+                ctx.getInput().lookAt(-90f, 2f);
+                ctx.waitTicks(3);
+                int at = 0;
+                if (pylons)
+                    for (float yaw : new float[] {-118f, -62f, -90f}) {
+                        ctx.getInput().lookAt(yaw, yaw == -90f ? 6.6f : 11f);
+                        ctx.waitTicks(2);
+                        castGreater(sp, spell);
+                        ctx.waitTicks(2);
+                        at += 4;
+                    }
+                else castGreater(sp, spell);
+                if (pylons) ctx.getInput().lookAt(-90f, 4f);
+                boolean pressed = false;
+                for (var b : beats.get(spell)) {
+                    if (spell == Spell.RUNIC_ORBIT && b.tick > 14 && !pressed) {
+                        pressed = true;
+                        castGreater(sp, spell);
+                    }
+                    ctx.waitTicks(Math.max(1, b.tick - at));
+                    at = b.tick;
+                    quiet(ctx, sp);
+                    ctx.takeScreenshot("lightborn_rework_" + id + (side ? "_third_" : "_") + b.name);
+                }
+                ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+            }
+        }
+        sweep(sp);
+    }
+
     /** One boss alone on the field, facing the camera's side: its views in daylight, then its moves. */
     private static void boss(
             ClientGameTestContext ctx,

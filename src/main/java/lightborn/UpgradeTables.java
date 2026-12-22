@@ -170,15 +170,15 @@ final class UpgradeTables {
                 perk("Frozen Bosses", "Bosses are held too, for half as long."));
         spell(
                 Spell.RUNIC_ORBIT,
-                u("More Power", "+20% to each orb.", POWER, .20),
+                u("More Power", "+20% to each rune.", POWER, .20),
                 u("Less Mana", "Costs 25% less mana.", COST, -.25),
                 u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
-                u("One More Orb", "Four orbs circle you, not three.", COUNT, 1),
-                u("Longer Orbit", "The orbs circle 50% longer.", DURATION, .50),
-                perk("Seeking Orbs", "An orb flies at a monster within 6 blocks."),
-                perk("Orb Burst", "Each orb also strikes monsters within 2 blocks of its target for half."),
-                perk("Arcane Wake", "Struck monsters are slowed for 3 seconds."),
-                perk("Siphoning Orbs", "Each monster an orb strikes gives you 3 mana back."));
+                u("One More Rune", "Seven runes wheel round you, not six.", COUNT, 1),
+                u("Longer Orbit", "The runes wheel 50% longer.", DURATION, .50),
+                perk("Seeking Runes", "The volley bends toward monsters near its path."),
+                perk("Rune Burst", "Each hurled rune also strikes monsters within 2 blocks for half."),
+                perk("Arcane Wake", "Monsters struck by the volley are slowed for 3 seconds."),
+                perk("Siphoning Runes", "Each hurled rune that strikes gives you 2 mana back."));
         spell(
                 Spell.ASTRAL_SIGIL,
                 u("More Damage", "+20% damage.", POWER, .20),
@@ -343,17 +343,15 @@ final class UpgradeTables {
                 perk("Battering Winds", "Struck monsters are slowed hard for 2 seconds."));
         spell(
                 Spell.ORB_OF_STORMS,
-                u("More Damage", "+20% damage per strike.", POWER, .20),
+                u("More Damage", "+20% damage per shock.", POWER, .20),
                 u("Less Mana", "Costs 25% less mana.", COST, -.25),
                 u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
-                u("Wider Area", "Strikes reach 30% farther.", AREA, .30),
-                u("Lasts Longer", "The orb lasts 8 seconds.", DURATION, 1d / 3),
-                perk("Conduction", "Each strike slows its target for a second."),
-                perk(
-                        "Forked Storm",
-                        "Each strike also arcs to one monster up to 3 blocks beyond the aura for half damage."),
-                perk("Final Discharge", "The orb ends with a burst for half damage to nearby enemies."),
-                perk("Storm Surge", "Bonus strikes from other Storm spells deal full damage."));
+                u("Longer Fences", "Fences stretch 30% farther.", AREA, .30),
+                u("Lasts Longer", "Pylons stand 20 seconds.", DURATION, 1d / 3),
+                perk("Conduction", "Each shock slows its target for 2 seconds."),
+                perk("Forked Storm", "Each fence shock arcs to one more monster within 4 blocks for half."),
+                perk("Final Discharge", "A pylon ends with a clap that shocks monsters within 3.5 blocks."),
+                perk("Storm Surge", "Your other Storm spells make the fences strike all within 3 blocks."));
         spell(
                 Spell.SPARK,
                 u("Hotter Sparks", "+20% damage per spark.", POWER, .20),
@@ -1061,17 +1059,17 @@ final class UpgradeTables {
                 u("Lasts Longer", "Lasts 25% longer.", DURATION, .25),
                 u("Less Mana", "Costs 30% less mana.", COST, -.30),
                 u("Longer Reach", "Reaches 50% farther.", REACH, .50),
-                perk("Brittle", "The weakened monster takes 15% more harm."),
+                perk("Brittle", "The chicken takes 15% more harm."),
                 u("Shorter Cooldown", "40% shorter cooldown.", COOLDOWN, -.40),
-                perk("Heavy Limbs", "Slowness II instead of Slowness I."),
-                perk("Spreading Weakness", "Monsters within 4 blocks of it are weakened too."),
-                perk("Sapping", "Each time it strikes you, you get 5 mana back."),
-                perk("Disarm", "For its first 3 seconds it deals no harm at all."));
+                perk("Groggy", "When it turns back, it can hardly move for 4 seconds."),
+                perk("Whole Flock", "Up to two monsters within 4 blocks of it turn into chickens too."),
+                perk("Sitting Duck", "Your first hit on the chicken deals double."),
+                perk("Rotten Egg", "As it turns back it leaves an egg that bursts for 4 within 3 blocks."));
         spell(
                 Spell.FRIGHT,
-                u("Wider Area", "Reaches 35% farther.", AREA, .35),
+                u("Wider Face", "The ghost face is 35% wider.", AREA, .35),
                 u("Less Mana", "Costs 30% less mana.", COST, -.30),
-                u("Lasts Longer", "Lasts 50% longer.", DURATION, .50),
+                u("Lasts Longer", "Monsters flee 50% longer.", DURATION, .50),
                 perk("Marked Prey", "Frightened monsters glow while they run."),
                 u("Shorter Cooldown", "40% shorter cooldown.", COOLDOWN, -.40),
                 perk("Fleet Foot", "Speed I for 5 seconds."),

@@ -45,7 +45,15 @@ public final class SelfTestMyth {
             kraken();
             chariot();
             fenrir();
-            pandora();
+            // The box costs more than a bare hundred (owner, 2026-12-22): a caster needs mana from gear to open it.
+            var most = caster.getAttribute(ModAttributes.MAX_MANA);
+            double bare = most.getBaseValue();
+            most.setBaseValue(150);
+            try {
+                pandora();
+            } finally {
+                most.setBaseValue(bare);
+            }
             trojan();
             hydra();
             bifrost();

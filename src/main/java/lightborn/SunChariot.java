@@ -45,6 +45,8 @@ public final class SunChariot extends SpellShow {
     static final double TRAMPLE = 1 / 18.0, FAST_HIT = 1.5, BURN = .0075;
     /** How hard it throws what it runs down, and what the sunburst strikes (owner, 2026-12-22: "triple its knockback"). */
     static final double SHOVE = 3.3, BLAST = 2.7;
+    /** The sunburst's radius in blocks (owner, 2026-12-22: doubled from 8). */
+    static final double BLAST_REACH = 16;
     /** Ticks before one monster can be thrown aside again, and before running it down hurts it again. */
     static final int FLING = 20, AGAIN = 60;
     /** How long a team with no player at the reins hunts before it bursts ({@link #hunt}). */
@@ -209,7 +211,7 @@ public final class SunChariot extends SpellShow {
         team.discard();
         sun = piece("sun_disc", at);
         rays = piece("sun_rays", at);
-        double r = 8 * lane / 2.4;
+        double r = BLAST_REACH * lane / 2.4;
         Vec3 under = SpellKit.floor(level, at, 5); // the ground it ran on; over a cliff, the height it left at
         for (var e : near(under, r)) {
             boolean dead = e.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD);
@@ -231,7 +233,7 @@ public final class SunChariot extends SpellShow {
 
     /** The sun opens like a flower and goes out. */
     private void bloom() {
-        double k = (age - burst) / (double) BLOOM, wide = (3.4 + 13 * smooth(k * 1.6)) * (k > .6 ? (1 - k) / .4 : 1);
+        double k = (age - burst) / (double) BLOOM, wide = (3.4 + 26 * smooth(k * 1.6)) * (k > .6 ? (1 - k) / .4 : 1);
         put(sun, at, new Quaternionf(), wide * .7, wide * .7, 1);
         put(rays, at, new Quaternionf(), wide * 1.25, wide * 1.25, 1);
     }

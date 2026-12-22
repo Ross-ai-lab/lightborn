@@ -17,7 +17,7 @@ final class SelfTestStormSpells {
 
     static void run() {
         try {
-            orbOfStorms();
+            stormPylons();
             spark();
             ballLightning();
             cyclone();
@@ -28,31 +28,48 @@ final class SelfTestStormSpells {
         }
     }
 
-    private static void orbOfStorms() {
+    /** Two pylons join into a fence that shocks what stands in it; a fourth pylon takes down the first. */
+    private static void stormPylons() {
         faceFresh();
-        lookDown(5);
-        boolean cast = cast(Spell.ORB_OF_STORMS);
-        boolean aura = SpellKit.DISPLAYS.stream().anyMatch(d -> d.entityTags().contains("lightborn_storm_aura"));
-        var target = tough(5, 1);
-        var second = tough(7, -2);
-        var outside = tough(5, 7);
-        StormSpells.feedStormOrb(caster, Spell.CHAIN_LIGHTNING);
-        float bonus = target.getHealth(), secondBonus = second.getHealth();
-        StormSpells.feedStormOrb(caster, Spell.CHAIN_LIGHTNING);
-        boolean limited = target.getHealth() == bonus;
-        for (int i = 0; i < 20; i++) StormSpells.tickStormOrbs();
+        double shock = Spells.damage(caster, Spell.ORB_OF_STORMS);
+        boolean raised = pylon(7, -3.5);
+        var lone = tough(7, -5.5);
+        for (int i = 0; i < 20; i++) SpellShow.tick();
+        float zapped = 500 - lone.getHealth();
+        lone.discard();
+        raised &= pylon(7, 3.5);
+        // Midway along the fence as it really stands: a block on the field can stop a pylon short of its aim.
+        var posts = SpellShow.running(StormPylon.class);
+        var middle = posts.getFirst().where().lerp(posts.getLast().where(), .5).subtract(caster.position());
+        var crossing = tough(middle.x, middle.z);
+        var clear = tough(14, 0);
+        for (int i = 0; i < 8; i++) SpellShow.tick();
+        float fenced = 500 - crossing.getHealth(), spared = 500 - clear.getHealth();
         check(
-                "storm_orb_has_its_own_pulse_and_limits_bonus_strikes",
-                cast
-                        && aura
-                        && bonus < target.getMaxHealth()
-                        && secondBonus < second.getMaxHealth()
-                        && limited
-                        && target.getHealth() < bonus
-                        && second.getHealth() < secondBonus
-                        && outside.getHealth() == outside.getMaxHealth(),
-                bonus + " then " + target.getHealth());
+                "storm_pylons_zap_alone_and_fence_together",
+                raised
+                        && Math.abs(zapped - shock * StormPylon.ZAP_SHARE) < .05
+                        && Math.abs(fenced - shock) < .05
+                        && spared == 0,
+                "zap " + zapped + ", fence " + fenced + " of " + shock + ", clear of it " + spared + ", pylons at "
+                        + SpellShow.running(StormPylon.class).stream()
+                                .map(p -> p.where().subtract(caster.position()).toString())
+                                .toList());
+        boolean more = pylon(11, 3.5) && pylon(11, -3.5);
+        for (int i = 0; i < 2; i++) SpellShow.tick();
+        check(
+                "storm_pylons_stand_three_at_most",
+                more && SpellShow.running(StormPylon.class).size() == StormPylon.MOST,
+                SpellShow.running(StormPylon.class).size() + " stand");
         clean();
+        faceFresh();
+    }
+
+    private static boolean pylon(double dx, double dz) {
+        caster.setYRot((float) Math.toDegrees(Math.atan2(-dx, dz)));
+        caster.setYHeadRot(caster.getYRot());
+        lookDown(Math.hypot(dx, dz));
+        return cast(Spell.ORB_OF_STORMS);
     }
 
     private static void spark() {

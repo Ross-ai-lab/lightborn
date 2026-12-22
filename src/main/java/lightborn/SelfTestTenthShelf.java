@@ -2,6 +2,7 @@ package lightborn;
 
 import static lightborn.SelfTest.caster;
 import static lightborn.SelfTest.check;
+import static lightborn.SelfTest.level;
 import static lightborn.SpellTestKit.*;
 
 import net.minecraft.world.effect.MobEffects;
@@ -185,11 +186,11 @@ final class SelfTestTenthShelf {
                 lost(soaked) + " (a strike " + strike + ")");
         clean();
 
-        // Runic Orbit's Arcane Wake (tier III, third): struck monsters are slowed.
+        // Runic Orbit's Arcane Wake (tier III, second): monsters the volley strikes are slowed.
         faceFresh();
-        var woken = tough(2.4, 0);
+        var woken = tough(10, 0);
         cast = castPerk(Spell.RUNIC_ORBIT, "Arcane Wake");
-        for (int tick = 0; tick < 40 && ArcaneSpells.live("orbits") > 0; tick++) tickOrbits();
+        volley();
         check(
                 "runic_orbit_arcane_wake_slows",
                 cast && lost(woken) > 0 && woken.hasEffect(MobEffects.SLOWNESS),
@@ -197,29 +198,49 @@ final class SelfTestTenthShelf {
         clean();
     }
 
-    private static void tickOrbits() {
-        ArcaneSpells.tick(SelfTest.level.getServer());
+    /** Lets the runes rise, hurls them, and follows them until they are gone. */
+    private static boolean volley() {
+        for (int i = 0; i < RunicWheel.READY; i++) SpellShow.tick();
+        boolean hurled = RunicWheel.press(caster);
+        for (int i = 0; i < 60; i++) SpellShow.tick();
+        return hurled && SpellShow.running(RunicWheel.class).isEmpty();
     }
 
+    /** Every rune hurled strikes; one that met a shot is spent; and runes nobody hurls go by themselves. */
     private static void runicOrbit() {
         faceFresh();
-        // A monster stands on the orbit's path: the first orb to reach it strikes and is spent, the others keep
-        // circling, and each strikes it in turn as it comes round; with all three spent the orbit ends.
-        var target = tough(2.4, 0);
+        var target = tough(12, 0);
         boolean cast = cast(Spell.RUNIC_ORBIT);
-        double orb = Spells.damage(caster, Spell.RUNIC_ORBIT);
-        for (int tick = 0; tick < 4; tick++) tickOrbits();
-        float one = lost(target);
-        boolean circling = ArcaneSpells.live("orbits") == 1;
+        double rune = Spells.damage(caster, Spell.RUNIC_ORBIT);
+        boolean over = volley();
         check(
-                "runic_orbit_strikes_what_touches_it",
-                cast && Math.abs(one - orb) < .05 && circling,
-                one + " (an orb " + orb + "), still circling " + circling);
-        for (int tick = 0; tick < 80; tick++) tickOrbits();
+                "runic_orbit_hurls_every_rune",
+                cast && over && Math.abs(lost(target) - RunicWheel.RUNES * rune) < .1,
+                lost(target) + " (six runes " + RunicWheel.RUNES * rune + "), over " + over);
+        clean();
+
+        faceFresh();
+        var archer = tough(12, 0);
+        cast = cast(Spell.RUNIC_ORBIT);
+        for (int i = 0; i < RunicWheel.READY; i++) SpellShow.tick();
+        var arrow = net.minecraft.world.entity.EntityTypes.ARROW.create(
+                level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        arrow.setOwner(archer);
+        arrow.setPos(caster.getX() + 3.5, caster.getY() + 1.2, caster.getZ());
+        arrow.setDeltaMovement(-1, 0, 0);
+        level.addFreshEntity(arrow);
+        SpellShow.tick();
+        int left = SpellShow.running(RunicWheel.class).getFirst().left();
         check(
-                "runic_orbit_spends_every_orb_then_ends",
-                Math.abs(lost(target) - 3 * orb) < .1 && ArcaneSpells.live("orbits") == 0,
-                lost(target) + " (three orbs " + 3 * orb + "), orbits left " + ArcaneSpells.live("orbits"));
+                "runic_orbit_blocks_a_shot_with_a_rune",
+                cast && arrow.isRemoved() && left == RunicWheel.RUNES - 1,
+                "arrow gone " + arrow.isRemoved() + ", runes left " + left);
+        for (int i = 0; i < RunicWheel.LIFE + 60; i++) SpellShow.tick();
+        check(
+                "runic_orbit_hurls_itself_in_the_end",
+                Math.abs(lost(archer) - (RunicWheel.RUNES - 1) * rune) < .1
+                        && SpellShow.running(RunicWheel.class).isEmpty(),
+                lost(archer));
         clean();
     }
 }

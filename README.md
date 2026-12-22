@@ -677,17 +677,12 @@ palms. Every spell is built and judged by these rules:
     4 to 5 block rune circle at the hit were taken out (owner, 2026-12-13: too big a show for a basic spell). Any
     model display still spawns at zero size: a model left unposed draws full size for its first tick (the old dart
     showed as a giant purple block at the caster's face).
-  - **Runic Orbit** (Legendary, rebuilt 2026-12-13: its first look, small orbs and a dust trail, was "horribly simple
-    for a spell that is legendary"): a 5-block rune sigil (`runic_sigil`, eight runes round a hexagram) snaps open
-    flat under you in six ticks and turns, violet light streams up from its rim, and the crystals spiral up out of it
-    and grow, while the sigil folds away. Each crystal (`runic_orb`, a faceted violet gem 0.75 blocks tall round a
-    white-hot core) turns inside its own counter-spinning rune halo (`runic_halo`, 1.15 blocks, tilted), shedding
-    enchanting glyphs and a violet wake. The ring tilts with your gaze, low at the knees in front and high at the
-    head behind, so a crystal never crosses your own sight (the first level ring swung one through the middle of the
-    first-person view), and a crystal is a fifth smaller as it passes the front. A strike lunges the crystal into the
-    monster, where it shatters: a rune flash (`runic_flash`, 2.4 blocks, 4 with Orb Burst to show its reach) blooms
-    facing you and spins out, and six crystal shards (`runic_shard`) burst outward tumbling. Crystals left when the
-    time runs out flare and fold to nothing.
+  - **Runic Orbit** (Legendary, reworked 2026-12-22, `RunicWheel`): a 5-block rune sigil (`runic_sigil`) snaps open flat
+    under you and folds away while six dark amethyst slabs, each with its own burning letter (`rune_stone_0` to `_5`),
+    spiral up out of its rim. The wheel tilts with your gaze, low at the knees in front and high at the head behind, so
+    no rune crosses your own sight. On the second press they swing into a ring before your eyes, the sigil opening
+    within it for 8 ticks, then go as one corkscrew that tightens as it flies. A rune that strikes or blocks shatters
+    into a rune flash (`runic_flash`) and six tumbling shards (`runic_shard`).
   - **Spark**: each of the seven sparks is a tumbling spiky orb of electric yellow (`spark_orb`) round a white core.
   - **Frost Bomb** (Rare): a cluster of ice spires (`frost_bomb_spire`, glowing tips) grows out of the ground to one
     block (owner, 2026-12-13; it grew to about 3), swells at each pulse and shivers before the burst, when twelve ice
@@ -718,14 +713,14 @@ palms. Every spell is built and judged by these rules:
   still** (owner, 2026-12-22: Fenrir's jaws, the Kraken's arms and the rainbow "twitch like crazy"): saying "start gliding
   now" every tick made the client play a held piece's last move again from the start, 20 times a second. The mixin
   `DisplayHoldMixin` lets that word count only when the pose really changed, for every spell; `HeldPoseClientTest`
-  casts eight spells and fails if any resting piece moves. Item-model element angles take
+  casts nine spells and fails if any resting piece moves. Item-model element angles take
   only 0, ±22.5 and ±45: one other angle and the whole model draws nothing.
 - **Build the big shapes from display entities**, not particles: `SpellKit.effectItem` puts a custom 3D model
   (`tools/make_textures.py` writes them from vanilla block textures) on an item display, posed and scaled every tick,
   as Guanyin, Bonestorm's spikes and Frost Bomb's crystal are. Particles are the dust, sparks and trails around them.
 - **Every spell's look is its own** (owner, 2026-12-11: "don't copy paste effects, I want originality in the looks").
   A technique may be shared (display entities, scheduled poses); a finished effect, model or texture never is: a
-  rebuilt Thunderpeal does not borrow Tempest's vanilla lightning or the Orb of Storms' aura disc.
+  rebuilt Thunderpeal does not borrow Tempest's vanilla lightning.
 - **Reach anywhere for ideas**: anime (Hunter x Hunter and the rest), films, myth. Take the spectacle, never a
   recreation of someone's named character or look.
 - **Judge it in a screenshot.** Every new or rebuilt spell gets a shot in the VisualTest scene `new_spells`, looked at
@@ -759,11 +754,11 @@ Frost):
 |---|---|---|
 | Arcane | `ArcaneSpells` | Arcane Bolt, Gravity Well, Trap, Mirror Ward, Rewind, Twincast, Mana Tempest, Time Stop, Runic Orbit, Astral Sigil |
 | Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall, Ember Fusillade, Poor Man's Rose, Cinderseed, Phoenix Dive, Sun Chariot |
-| Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash, Orb of Storms, Spark, Thunderpeal, Stormcloud, Tidal Wave, Skybreaker |
+| Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash, Storm Pylons, Spark, Thunderpeal, Stormcloud, Tidal Wave, Skybreaker |
 | Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb, Frostbolt, Winter's Breath, Rimewyrm, Fenrir's Bite |
 | Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify, Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal, Sinkhole, Worldroot, Petal Tempest, Hydra Bloom, Gorgon's Aegis |
 | Light | `LightSpells` | Light, Incinerate, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Fire Infusion, Blade Ring, Ward, Light Bridge, Light Steed, 100-Type Guanyin Bodhisattva |
-| Chaos | `ChaosSpells` | Essence Drain, Contagion, Chain Link, Doom, Weaken, Fright, Eclipse, Cage, Taunt, Bonestorm, Singularity, Pandora's Box, Cupid's Arrow |
+| Chaos | `ChaosSpells` | Essence Drain, Contagion, Chain Link, Doom, Chicken Hex, Fright, Eclipse, Cage, Taunt, Bonestorm, Singularity, Pandora's Box, Cupid's Arrow |
 | Travel | `TravelSpells` | Blink, Tether, Transpose, Moongate, Homeward, Jump, Comet Dash, Flying, Bifrost |
 | Form | `FormSpells` | Wolf, Bear, Spider, Blaze and Warden Form, Spirit Walk, Shrinking, Gills, Gigantify |
 | Summon | `SummonSpells` | Spirit Wolves, Giant Golem, Book of Souls (and the thralls), Kraken's Grasp, Trojan Horse |
@@ -890,9 +885,9 @@ The mythology spells (2026-12-22) brought it to **Basic 21, Uncommon 26, Rare 28
 
 | Tier | Rarity | Spells |
 |---|---|---|
-| 1 | Basic | Arcane Bolt, Reap, Felling, Herd Call, Gathering, Radiant Pulse, Wayglow, Transpose, Quickening, Spirit Walk, Shrinking, Gills, Purify, Ender Pocket, Workbench, Weaken, Boulder, Frostwalk, Fright, Winter's Breath, Thunderpeal (21) |
+| 1 | Basic | Arcane Bolt, Reap, Felling, Herd Call, Gathering, Radiant Pulse, Wayglow, Transpose, Quickening, Spirit Walk, Shrinking, Gills, Purify, Ender Pocket, Workbench, Chicken Hex, Boulder, Frostwalk, Fright, Winter's Breath, Thunderpeal (21) |
 | 2 | Uncommon | Fireball, Stoneskin, Light, Trees, Excavate, Forge Fire, Homeward, Skies, Water Splash, Wisps, Halo Disc, Stone Wall, Light Bridge, Owl Sight, Tether, Thornfield, Fire Infusion, Cyclone, Trap, Moongate, Comet Dash, Spark, Frostbolt, Stormcloud, Cornucopia, Cupid's Arrow (26) |
-| 3 | Rare | Ice Nova, Arc, Blink, Ore Sight, Contagion, Jump, Book of Souls, Treasure Thread, Cage, Taunt, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Ember Fusillade, Hydra Bloom, Bifrost, Gorgon's Aegis (28) |
+| 3 | Rare | Ice Nova, Arc, Blink, Ore Sight, Contagion, Jump, Book of Souls, Treasure Thread, Cage, Taunt, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Storm Pylons, Bonestorm, Frost Bomb, Flame Wall, Ember Fusillade, Hydra Bloom, Bifrost, Gorgon's Aegis (28) |
 | 4 | Legendary | Gravity Well, Earthshatter, Essence Drain, Spirit Wolves, Mirror Ward, Eclipse, Starfall, Twincast, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose, Sinkhole, Cinderseed, Tidal Wave, Runic Orbit, Astral Sigil, Phoenix Dive, Petal Tempest, Fenrir's Bite, Pandora's Box, Trojan Horse (30) |
 | 5 | Mythic | Comet, Flying, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form, Worldroot, Rimewyrm, 100-Type Guanyin Bodhisattva, Singularity, Skybreaker, Kraken's Grasp, Sun Chariot (17) |
 
@@ -1204,10 +1199,10 @@ crash, logout or death still returns you; the body is a vanilla mannequin wearin
 | Purify | defence | - | 15 | 30 s | Basic | every harmful effect, fire and freezing gone, and no harmful effect takes hold for 8 s (owner, 2026-11-23; was 5). Its tome is the Tome of Purify (was "of Purity") |
 | Ender Pocket | utility | - | 100 | none | Basic | opens your ender chest (owner, 2026-11-23: 100 mana, no cooldown) |
 | Workbench | utility | - | 100 | 2 s | Basic | opens the station you used last (a crafting table at first) where you stand. The crafting table is always there; each other station (stonecutter, smithing table, grindstone, loom, cartography table, anvil, enchanting table) is an upgrade, and with one upgrade in use per tier a tome holds at most four stations (owner, 2026-11-23: "3 tiers + crafting bench"). The arrows beside the window, or the left and right keys, step among them (none drawn with the crafting table alone). Stepping keeps the screen open with no close between, and what is left in a station comes back to you as the real block gives it back (`Workbench`, `BenchView`). The enchanting table counts real bookshelves round you |
-| Weaken (was Enfeeble) | defence | - | 15 | 25 s | Basic | the monster you look at (24) deals half its harm and has Slowness I for 10 s. Renamed with its tome, and 25 s, on 2026-11-23 (owner); the enum and item keep `ENFEEBLE` / `tome_enfeeble` |
+| Chicken Hex (Weaken until 2026-12-22, Enfeeble before) | defence | - | 15 | 25 s (owner, 2026-11-23) | Basic | the monster you look at (24) is a chicken for 8 s: it keeps its health and loot, wanders, clucks and harms nobody (`ChickenHex` stops its mind as `Freeze` does and walks it about; `FormView` draws it, by the synced attachment `ModData.CHICKEN`, never saved). Bosses and giants are only weakened, as the old spell did: half harm and Slowness I for 10 s. The enum and item keep `ENFEEBLE` / `tome_enfeeble` |
 | Boulder | attack | 5.4 (owner retune 2026-12-11: was 7) | 30 | 6 s | Basic | a heavy cobblestone boulder thrown in a steep arc; it smashes every monster within 3.5 of where it lands (owner, 2026-12-10: 3.5 in play and 30 mana, was 5.3 and 15; it read 2.6x strong. Owner, 2026-11-29: within 3.5, was 2) and throws them back. 0.75 blocks across (owner, 2026-11-23: down from 1.26, then 0.88, "but still as heavy"), thrown slow (0.8, up 0.18) and falling hard (gravity 0.09), so it lands near |
 | Frostwalk | utility | - | 100 | 60 s | Basic | 60 s of Frost Walker: still water within 5 under your feet becomes frosted ice, which melts as vanilla's does. Owner, 2026-11-23: a quick jump fell through, so it is wider (was 3), freezes the water up to 4 below you in the air, and freezes round where you will be 3 ticks on. The ice is placed without the block's "placed" step (`FrostSpells.frost`): the Sounds mod plays a client sound from that step on the server thread, and dozens a tick crashed the sound engine |
-| Fright | defence | - | 40 | 40 s | Basic | every monster within 7 forgets you and runs from you for 3 s; no effect on bosses (owner, 2026-11-23) |
+| Fright | defence | - | 40 | 25 s (2026-12-22, with its rework; 40 s before) | Basic | a giant ghost face bursts out of you and rushes 18 blocks ahead, 3.5 wide either side and through walls; every monster it passes, and any within 3 of you at the cast, forgets you and runs for 6 s; no effect on bosses (owner, 2026-11-23). `GhostFace`: the face has the same features before and behind, so the caster sees it too. Until 2026-12-22 it was a ring at the feet: 7 blocks, 3 s |
 | Warden Form | attack | 41 (owner retune 2026-12-11: was 16) a boom (owner, 2026-12-10: 8 in play, was 10; it read 1.12x) | 100 | 5 min | Mythic | in The Dragon's place (owner, 2026-11-23: "remove dragon spell. add another form instead"). 30 s as a warden: +20 hearts (healed in), Resistance I, no knockback, melee half as hard again (owner, 2026-12-10: was twice as hard; it read 1.5x strong); right-click lets out a sonic boom along your gaze, 16 long and through walls as the warden's own, striking and throwing on every monster within 1.5 of the line (3 s between) |
 
 | Spell | I | II | III (perks) |
@@ -1223,13 +1218,13 @@ crash, logout or death still returns you; the body is a vanilla mannequin wearin
 | Purify | ward 50% longer · 30% less mana · 25% shorter cooldown | Fireproof Ward (fire Resistance for as long as the ward holds) · Ward Burst (monsters within 3 blocks are thrown back) · Mana Back (3 mana back for each harmful effect lifted) | Shared Purify (players within 8) · Mending Purity (a heart for each effect lifted) · Spark of Life (Regeneration I 5 s) |
 | Ender Pocket | 30% less mana · Gathering Pocket (dropped items within 8 go in first) · Stow Plants (seeds, saplings, flowers, crops) | Stow Potions (every potion in your pack (not your hotbar) goes in first) · Stow Blocks (every stack of blocks in your pack (not your hotbar) goes in first) · Stow Food (everything you can eat in your pack goes in first) | Stow Ores · Stow Monster Loot · Stow All (everything in the pack, never the hotbar) |
 | Workbench | Stonecutter · Smithing Table · Grindstone | Loom (A loom joins the stations) · Cartography Table (A cartography table joins the stations) · costs 40% less mana | Anvil · Enchanting Table · Safe Crafting (no creature harms you while a station is open) |
-| Weaken | 25% longer · 30% less mana · 50% farther | Brittle (the weakened monster takes 15% more harm) · 40% shorter cooldown · Heavy Limbs (slowness II instead of Slowness I) | Spreading Weakness (monsters within 4 too) · Sapping (5 mana each time it strikes you) · Disarm (no harm at all for its first 3 s) |
+| Chicken Hex | 25% longer · 30% less mana · 50% farther | Brittle (the chicken takes 15% more harm) · 40% shorter cooldown · Groggy (it can hardly move for 4 s after) | Whole Flock (two more monsters within 4) · Sitting Duck (your first hit on it deals double) · Rotten Egg (an egg bursts for 4 within 3 as it turns back) |
 | Boulder | +20% damage · 30% less mana · smashes 40% wider | 35% shorter cooldown · Quake (monsters round where it lands are slowed hard for 3 seconds) · Long Throw (it flies half again as far) | Rolling Boulder (rolls on and smashes once more) · Stunning Boulder (struck slowed hard 2 s) · Shatterstone (stones strike the 3 nearest within 5 for half) |
 | Frostwalk | 25% longer · 30% less mana · 35% wider | Warm Heart (cold never freezes you while it lasts) · 40% shorter cooldown · Ice Armour (resistance I while you stand on ice) | Ice Skates (Speed II on ice) · Lasting Ice (melts three times as slowly) · Chill Steps (monsters within 3 slowed) |
-| Fright | 35% farther · 30% less mana · 50% longer | Marked Prey (frightened monsters glow while they run) · 40% shorter cooldown · Fleet Foot (speed I for 5 seconds) | Cowering (half harm while afraid) · Scattering Blow (struck for 3 and thrown back) · Dread (Weakness and Slowness 5 s after) |
+| Fright | 35% wider · 30% less mana · 50% longer | Marked Prey (frightened monsters glow while they run) · 40% shorter cooldown · Fleet Foot (speed I for 5 seconds) | Cowering (half harm while afraid) · Scattering Blow (struck for 3 and thrown back) · Dread (Weakness and Slowness 5 s after) |
 
 Twincast never twins Sentinel, Mana Tempest, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, the
-six forms, Shrinking, Gills, Purify, Ender Pocket, Workbench or Frostwalk: a second cast would only repeat, refresh or
+six forms, Shrinking, Gills, Purify, Ender Pocket, Workbench, Frostwalk or Storm Pylons: a second cast would only repeat, refresh or
 reopen the first.
 
 **The eighth shelf** (owner, 2026-11-23: "create 5 new legendary spells. I will choose later to
@@ -1447,7 +1442,7 @@ The full-speed barrage spends 25 mana per second before regeneration. Steady Pra
 Quickening Hands shortens the ramp to 9 seconds, Centered Breath cuts the palm cost to 1.5, and Hundred Hands
 raises the peak to 20 palms a second.
 
-### Eye of Winter, Orb of Storms, Bonestorm, Frost Bomb, Flame Wall, Spark, Frostbolt, and Ember Fusillade
+### Eye of Winter, Storm Pylons, Bonestorm, Frost Bomb, Flame Wall, Spark, Frostbolt, and Ember Fusillade
 
 These eight tomes follow the standard crafting, shop and tiered drop rules. The table gives damage in play at neutral
 Spell Power, before crits and upgrades. The radius, reach and durations here are base values.
@@ -1455,7 +1450,7 @@ Spell Power, before crits and upgrades. The radius, reach and durations here are
 | Tome | Rarity | Mana | Cooldown | Damage and behavior |
 |---|---|---:|---:|---|
 | Eye of Winter | Legendary | 60 | 8 s | A luminous frost vortex advances straight at 0.093 blocks per tick for 6 s and stops at walls. Its rotating shards deal 2 health and slow (owner retune 2026-12-11: was 1.3; owner, 2026-12-10: was 2.75). Each monster hit has one 35% roll per cast to freeze for 2 s. Mighty enemies are rooted instead. |
-| Orb of Storms | Rare | 25 | 8 s | Place one stationary orb up to 20 blocks away. Its visible blue aura marks the six-block radius. For 6 s it strikes every monster within its six-block radius each second for 0.93 health each (owner retune 2026-12-11: was 0.73; owner, 2026-12-10: was 1.5). A different Storm cast within reach can trigger a half-power strike across the same area once a second. |
+| Storm Pylons | Rare | 18 | 2 s | Orb of Storms until 2026-12-22 (reworked: it was one more thing that zaps whatever is near). Each cast raises a pylon up to 24 blocks away, three at most, for 15 s; a fourth takes down the oldest. A fence of lightning joins every two within 14 blocks: a monster that crosses it takes 1.75 (3.5 on the tome; at 4 the bench read 1.18x strong, 2026-12-22) and is thrown back to the side it came from (once each 0.7 s; bosses are shocked, not thrown). Each pylon also zaps the nearest monster within 5 blocks once a second for half (`StormPylon`). |
 | Bonestorm | Rare | 30 | 6 s | A tap fires one spike. Hold for up to 5 s while 35 3D bone spikes gather in layers. On release or full charge they launch from those positions. Each spike deals 0.31 health (owner, 2026-12-10: was 0.7; it read 2.2x strong). Works with the staff and all five Spellstone controls. |
 | Frost Bomb | Rare | 25 | 6 s | An ice crystal rises from the aimed ground up to 20 blocks away. Three expanding waves deal a quarter of the burst damage and slow monsters within 3.5 blocks. The waves arrive at 1, 2 and 3 s. The bomb bursts for 3.6 health after 4 s (owner retune 2026-12-11: was 2.9; owner, 2026-12-10: was 4.5). |
 | Flame Wall | Rare | 55 (owner, 2026-12-10: was 30; it read 1.7x strong) | 9 s | A seven-block wall rises across the aimed ground up to 18 blocks away. It lasts 5 s and deals 2.15 (owner, 2026-12-10: was 2.5; it read 1.19x strong in the fight chains) health per second to monsters within 1.65 blocks of the flame line. **A real wall of fire** (owner, 2026-12-10): a monster burns the moment it touches the wall or steps across it between two ticks, then once a second while it stays in (`FlameWall.burned`); it burned only every twentieth tick, so a walker crossed between two burns and one standing where the wall rose walked out before the first, and the real-fight bench read it at 0 against a lone monster. Your arrows and spell shots passing through it catch fire. |
@@ -1468,7 +1463,7 @@ Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20%
 | Tome | Tier II | Tier III |
 |---|---|---|
 | Eye of Winter | 8 s duration · shards fly 40% farther · Slowness II | Frozen Wake slows monsters around the eye · Twin Eyes sends two reduced-power vortices · Last Flurry releases a ten-shard final spiral |
-| Orb of Storms | 30% wider · 8 s duration · each strike slows | Forked Storm arcs to one enemy within 3 blocks beyond the aura for half damage · Final Discharge bursts when the orb expires · Storm Surge makes bonus strikes full-power |
+| Storm Pylons | fences stretch 30% farther · pylons stand 20 s · Conduction slows | Forked Storm arcs each fence shock to one more monster for half · Final Discharge ends a pylon with a clap · Storm Surge makes your other Storm spells set the fences lashing at all within 3 blocks |
 | Bonestorm | 25% farther · one extra spike · each hit slows | Marrow Lance pierces once · Bone Shrapnel hits nearby enemies · Marrow Leech heals on direct hits |
 | Frost Bomb | 30% wider · 30% farther cast · Slowness II | Crystal Lock roots on the burst · Shatter Ring throws targets outward · Ice Aftershock bursts a second time |
 | Flame Wall | 40% wider · 7 s duration · the wall slows | Kindled Shots adds direct damage to shots through it · Cinder Wake leaves targets burning · Cross Wall adds a perpendicular wall |
@@ -1478,7 +1473,7 @@ Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20%
 
 ### Winter's Breath, Thunderpeal, Stormcloud, Sinkhole, Cinderseed, Tidal Wave, Runic Orbit, and Worldroot
 
-The tenth shelf (owner, 2026-12-11: "all schools should have 10 spells", so a player can roleplay a fire, frost, storm, nature or arcane mage with a full kit). Each spell does something no other spell does: a breath cone, a finisher that cashes in chill, a cloud that hunts one target, a wave that sweeps, a pit that holds then crushes, a fire that spreads from monster to monster, a hit that grows as health falls, crystals that circle you and strike what they touch, and a root that throws a crowd into the air. Runic Orbit took the slot of Overflow, a blast that spent all your mana (deleted 2026-12-13). Their damage was set by the real-fight bench (`SpellBench`). The table gives damage in play at neutral Spell Power, before crits and upgrades.
+The tenth shelf (owner, 2026-12-11: "all schools should have 10 spells", so a player can roleplay a fire, frost, storm, nature or arcane mage with a full kit). Each spell does something no other spell does: a breath cone, a finisher that cashes in chill, a cloud that hunts one target, a wave that sweeps, a pit that holds then crushes, a fire that spreads from monster to monster, a hit that grows as health falls, runes that guard you until you hurl them, and a root that throws a crowd into the air. Runic Orbit took the slot of Overflow, a blast that spent all your mana (deleted 2026-12-13). Their damage was set by the real-fight bench (`SpellBench`). The table gives damage in play at neutral Spell Power, before crits and upgrades.
 
 | Tome | Rarity | Mana | Cooldown | Damage and behavior |
 |---|---|---:|---:|---|
@@ -1488,7 +1483,7 @@ The tenth shelf (owner, 2026-12-11: "all schools should have 10 spells", so a pl
 | Sinkhole | Legendary | 35 | 8 s | The aimed ground (20 blocks) gives way 3.5 blocks round: monsters in it take 1.56 health and are held, and so is any monster that walks in while it is open (owner, 2026-12-13); 3 s after it opened it closes, and every held monster takes 6.25. |
 | Cinderseed | Legendary | 45 | 10 s | Plants a burning seed in the creature you look at (24 blocks). After 3 s it bursts within 3 blocks for 5 health and sets them burning for 3 s, then seeds the 2 nearest unseeded monsters within 6 blocks, whose seeds burst and spread in turn, three links deep. |
 | Tidal Wave | Legendary | 50 | 12 s | A wall of water 7 blocks wide rolls 16 blocks along your gaze at 0.55 blocks per tick and stops at walls. It strikes every creature once for 8.8 health, puts out its fire and sweeps it along (the mighty stand their ground). |
-| Runic Orbit | Legendary | 30 | 15 s | Three rune crystals circle you 2.4 blocks out for 10 s. Each strikes the first monster it touches for 6.5 health, then is spent, so 19.5 if all three land. A first draft, not yet set by the bench. |
+| Runic Orbit | Legendary | 30 | 15 s | Six great runes wheel round you for 10 s (reworked 2026-12-22; it was three crystals that struck once each). Each is a shield or a missile: one breaks on every monster's shot that comes at you, and **a second press hurls all that are left**, spiralling, 36 blocks where you look, for 3.25 (bench 0.98x, 2026-12-22) each to the first monster it meets. The second press is free and ignores the cooldown (`Spells.cast` hands it to `RunicWheel.press` before the cooldown check); a held button does not count as one. Unhurled runes go by themselves at the end. A rune that brushes a monster deals 30% and shoves it. |
 | Worldroot | Mythic | 70 | 20 s | A giant root bursts under the monster you look at (24 blocks), throwing it and every monster within 4 blocks into the air for 4.85 health, then slams them down 0.7 s later for 13.85. Monsters that were not lifted take half. |
 
 Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20% shorter cooldown**.
@@ -1501,10 +1496,10 @@ Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20%
 | Sinkhole | 30% wider · holds 50% longer · Grasping Earth holds survivors | Hungry Earth drags in monsters within 3 blocks of the rim · Second Collapse closes again · Mudslide slows |
 | Cinderseed | 30% wider bursts · seeds one more · Short Fuse bursts in 2 s | Spreading Blaze goes five links deep · Lingering Embers burn 6 s · Kindling Soul gives 2 mana a burst |
 | Tidal Wave | 30% farther · 30% wider · Riptide slows the swept | Crashing Surf crashes where it ends · Tidecaller sends a second wave · Lost at Sea makes monsters forget you |
-| Runic Orbit | one more crystal · circles 50% longer · Seeking Orbs flies at monsters within 6 blocks | Orb Burst strikes within 2 blocks for half · Arcane Wake slows · Siphoning Orbs gives 3 mana a monster |
+| Runic Orbit | one more rune · wheels 50% longer · Seeking Runes bends the volley toward monsters | Rune Burst strikes within 2 blocks for half · Arcane Wake slows · Siphoning Runes gives 2 mana a rune |
 | Worldroot | 30% wider · 30% farther · Rootbind holds the slammed | Thornspray strikes monsters within 8 · Taproot heals 1 a monster · Twin Roots bursts under a second monster |
 
-Their perk names are their own: Thunderpeal was first drafted as Thunderclap, which three Storm spells already use as a perk name, and eight drafted perk names that other spells already had were renamed the same way. Older perks that shared a name but did different things were split the same day: Tempest's Thunderclap is now Battering Winds, Orb of Storms' Final Discharge, Mending Light's Second Wind Restoring Light, Wellspring's Soothing Waters, and Gills' Undertow Heavy Water. A name two spells share now means the same effect on both (Smelting Bore, Wide Bore, Soft Landing, Trample, Searing Light, Static Shock); Doom's Rooted is its curse's name.
+Their perk names are their own: Thunderpeal was first drafted as Thunderclap, which three Storm spells already use as a perk name, and eight drafted perk names that other spells already had were renamed the same way. Older perks that shared a name but did different things were split the same day: Tempest's Thunderclap is now Battering Winds, Storm Pylons' Final Discharge, Mending Light's Second Wind Restoring Light, Wellspring's Soothing Waters, and Gills' Undertow Heavy Water. A name two spells share now means the same effect on both (Smelting Bore, Wide Bore, Soft Landing, Trample, Searing Light, Static Shock); Doom's Rooted is its curse's name.
 
 **Their particles start 2.5 blocks from the caster's eye** (the workspace rule in `Knowledge/modding.md`; the VisualTest
 scene `new_spells` photographs the new spells mid-cast, and its first shots showed a lance and Winter's Breath's
@@ -1564,9 +1559,9 @@ Ten spells from ten myths (owner, 2026-12-22: "spread, leaning big"), shipped wi
 | Spell | School | Rarity | Mana | Cooldown | Damage | What it does | Tier III perks |
 |---|---|---|---|---|---|---|---|
 | Kraken's Grasp (`KRAKEN_GRASP`) | Summon | Mythic | 90 | 20 s | 4.8 | A black whirlpool opens where you look (26 blocks). An eye turns in it and eight arms rise, sway, draw monsters in and slam the nearest one after another for 6 s; then all come down at once for double, and sink. | Ink Cloud, Dragged Under, Feeding Frenzy |
-| Sun Chariot (`SUN_CHARIOT`) | Fire | Mythic | 20, then 10 a second (20 fast) | 18 s, from the end of the ride | 18.0, the explosion | You stand in the gold car and drive it (owner, 2026-12-22: "you ride the chariot yourself"). W gallops where you look at 17 blocks a second, Space leaps, it climbs a block and runs over water and lava. It throws what it runs down some 24 blocks aside for a light knock (1, once in 3 s each) and leaves a track that burns 5 s; it sets nothing alight (owner, 2026-12-22: much less harm riding, double exploding, triple the knockback of both). **Right-click held** goes 1.65 times as fast and hits half as hard again, for double mana. **Left-click** springs you off backwards while the team bolts on ahead and bursts there (8 blocks). Bolting, it throws nothing aside, or its victims would be out of the burst's reach. Shift, or an empty mana bar, ends the ride with no burst. | Second Lap, Noon Blaze, Golden Wake |
+| Sun Chariot (`SUN_CHARIOT`) | Fire | Mythic | 20, then 10 a second (20 fast) | 18 s, from the end of the ride | 18.0, the explosion | You stand in the gold car and drive it (owner, 2026-12-22: "you ride the chariot yourself"). W gallops where you look at 17 blocks a second, Space leaps, it climbs a block and runs over water and lava. It throws what it runs down some 24 blocks aside for a light knock (1, once in 3 s each) and leaves a track that burns 5 s; it sets nothing alight (owner, 2026-12-22: much less harm riding, double exploding, triple the knockback of both). **Right-click held** goes 1.65 times as fast and hits half as hard again, for double mana. **Left-click** springs you off backwards while the team bolts on ahead and bursts there (16 blocks). Bolting, it throws nothing aside, or its victims would be out of the burst's reach. Shift, or an empty mana bar, ends the ride with no burst. | Second Lap, Noon Blaze, Golden Wake |
 | Fenrir's Bite (`FENRIR_BITE`) | Frost | Legendary | 45 | 10 s | 22.0 | The chained wolf's head comes up through the ground, a jaw to either side of the spot (24 blocks), holds a breath and claps shut. Double on anything below 35% health. | Broken Chain, Frostbitten Fangs, Pack Hunger |
-| Pandora's Box (`PANDORA_BOX`) | Chaos | Legendary | 100 | 5 min | none | A gold box sets itself down in front of you, rattles and opens, and five things fly out, drawn from **everything a survival world can give**. A thing is a strong one 4% of the time (`PandoraBox.strong`: gear, staffs, tomes, totems, enchanted books, netherite, anything Rare or Epic), about one box in five; within each half every thing has the same chance (owner, 2026-12-22: ten at one chance for all gave "a ton of spells and op gear"). | Hope Remains, Missing Piece, Something Special |
+| Pandora's Box (`PANDORA_BOX`) | Chaos | Legendary | 110 | 7 min | none | A gold box sets itself down in front of you, rattles and opens, and five things fly out, drawn from **everything a survival world can give**. A thing is a strong one 4% of the time (`PandoraBox.strong`: gear, staffs, tomes, totems, enchanted books, netherite, anything Rare or Epic), about one box in five; within each half every thing has the same chance (owner, 2026-12-22: ten at one chance for all gave "a ton of spells and op gear"). | Hope Remains, Missing Piece, Something Special |
 | Trojan Horse (`TROJAN_HORSE`) | Summon | Legendary | 70 | 25 s | 3.2 | A wooden horse rolls out (18 blocks); monsters within 13 leave you and gather round it for 4.5 s. It bursts for half as much again, and five ghost soldiers run them down, three blows each. | Greek Fire, Bigger Army, Hollow Victory |
 | Hydra Bloom (`HYDRA_BLOOM`) | Nature | Rare | 45 | 12 s | 1.7 | A three-headed snapping flower (18 blocks) spits at monsters within 14 blocks for 8 s. Each kill grows another head, up to six. | Venom Sacs, Two for One, Deep Roots |
 | Bifrost (`BIFROST`) | Travel | Rare | 30 | 10 s | none | A rainbow arches up to 40 blocks to the ground you look at and carries you over it in 1.3 s, with no fall harm. It hangs 3 s, then melts from the end you left. | Rainbow's End, Guarded Crossing, Return Crossing |

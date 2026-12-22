@@ -875,15 +875,16 @@ public enum Spell {
             "Opens a crafting table, wherever you are. Its upgrades add other stations (one in each tier), and the"
                     + " arrows or the left and right keys switch between them.",
             Kind.UTILITY),
-    ENFEEBLE(
-            "Weaken",
-            "minecraft:fermented_spider_eye",
+    ENFEEBLE( // Weaken until 2026-12-22 (owner chose it for a rework)
+            "Chicken Hex",
+            "minecraft:feather",
             15,
             500, // owner, 2026-11-23: 25 s
             0,
             1,
             true,
-            "The monster you look at, up to 24 blocks away, deals half its harm and moves slower for 10 seconds.",
+            "Turns the monster you look at, up to 24 blocks away, into a harmless chicken for 8 seconds. "
+                    + "Bosses only deal half their harm and slow down for 10 seconds.",
             Kind.DEFENCE),
     BOULDER(
             "Boulder",
@@ -911,11 +912,12 @@ public enum Spell {
             "Fright",
             "minecraft:goat_horn",
             40,
-            800, // owner, 2026-11-23: 40 s
+            500, // 2026-12-22, with its rework (owner, 2026-11-23: 40 s)
             0,
             1,
             true,
-            "Every monster within 7 blocks runs from you for 3 seconds. No effect on bosses.",
+            "A giant ghost face bursts out of you and rushes 18 blocks ahead, screaming. Every monster it passes "
+                    + "flees from you for 6 seconds. No effect on bosses.",
             Kind.DEFENCE),
     // In place of The Dragon (owner, 2026-11-23: "remove dragon spell. add another form instead").
     WARDEN_FORM(
@@ -975,15 +977,16 @@ public enum Spell {
             true,
             "A slow frost vortex flies straight for 6 seconds, shedding a spiral of ice shards. The shards slow their targets. Each monster hit has a 35% chance per cast to freeze for 2 seconds.",
             Kind.ATTACK),
-    ORB_OF_STORMS(
-            "Orb of Storms",
+    ORB_OF_STORMS( // Orb of Storms until 2026-12-22 (owner chose it for a rework)
+            "Storm Pylons",
             "minecraft:lightning_rod",
-            25,
-            160,
-            1.85, // owner retune 2026-12-11: was 1.45; owner, 2026-12-10: 0.73 a strike in play (was 1.5)
+            18, // a first draft for one of up to three pylons; the orb cost 25 every 8 s
+            40,
+            3.5, // 4.0 read 1.18x strong (bench, 2026-12-22)
             3,
             true,
-            "Place a storm orb where you aim. It strikes every monster within 6 blocks each second for 6 seconds. Casting other storm spells nearby calls extra strikes.",
+            "Raises a storm pylon where you look, up to three. Lightning fences join them for 15 seconds: monsters "
+                    + "that cross one are shocked and thrown back. Each pylon also zaps the nearest monster.",
             Kind.ATTACK),
     BONESTORM(
             "Bonestorm",
@@ -1127,12 +1130,11 @@ public enum Spell {
             "minecraft:amethyst_shard",
             30,
             300,
-            13.0, // 2026-12-13, first draft in Overflow's place: three orbs of 6.5 in play, about Overflow's 20.5 from
-            // a full bar
+            6.5, // 2026-12-22, with its rework: six runes for the old three crystals of 13
             4,
             true,
-            "Three violet rune-orbs circle you for 10 seconds. Each strikes the first monster that touches it, "
-                    + "then is spent.",
+            "Six great runes wheel round you for 10 seconds, and each breaks on one shot meant for you. Cast again "
+                    + "to hurl all that are left, spiralling, where you look.",
             Kind.ATTACK),
     WORLDROOT(
             "Worldroot",
@@ -1263,8 +1265,8 @@ public enum Spell {
     PANDORA_BOX(
             "Pandora's Box",
             "minecraft:chest",
-            100,
-            6000,
+            110,
+            8400,
             0,
             4,
             true,

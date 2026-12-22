@@ -507,7 +507,7 @@ TOMES = {
     "purify": ((70, 80, 110), (230, 240, 255), (255, 255, 255), ["..#..", ".#o#.", "#ooo#", "#ooo#", ".###."]),
     "ender_pocket": ((20, 40, 40), (60, 200, 170), (200, 255, 240), [".....", "#####", "#.o.#", "#####", "#####"]),
     "workbench": ((90, 60, 30), (220, 170, 100), (255, 230, 180), ["#####", "#o#o#", "#####", "#o#o#", "#####"]),
-    "enfeeble": ((50, 70, 30), (140, 190, 80), (220, 255, 160), ["..#..", "..#..", "#.#.#", ".###.", "..o.."]),
+    "enfeeble": ((120, 44, 38), (255, 250, 240), (255, 186, 52), ["##...", "o#..#", ".####", ".###.", "..o.."]),  # Chicken Hex
     "boulder": ((70, 70, 70), (180, 180, 180), (240, 240, 240), [".###.", "##o##", "#o###", "#####", ".###."]),
     "frostwalk": ((40, 80, 110), (190, 230, 255), (255, 255, 255), ["#.#.#", ".###.", "##o##", ".###.", "#.#.#"]),
     "fright": ((40, 30, 50), (170, 120, 200), (255, 230, 255), [".###.", "#o#o#", "#####", ".#.#.", "....."]),
@@ -517,7 +517,7 @@ TOMES = {
     "comet_dash": ((20, 30, 70), (255, 150, 50), (255, 240, 190), ["....#", "..o##", ".o##.", "o#...", "o...."]),
     "doom": ((40, 10, 50), (140, 40, 180), (220, 160, 255), [".###.", "#o#o#", "#####", ".#.#.", ".o.o."]),
     "eye_of_winter": ((21, 43, 82), (101, 208, 255), (226, 252, 255), ["..#..", ".#o#.", "#ooo#", ".#o#.", "..#.."]),
-    "orb_of_storms": ((39, 37, 82), (155, 137, 254), (238, 235, 255), [".###.", "#..#.", "#oo##", ".#..#", ".###."]),
+    "orb_of_storms": ((39, 37, 82), (155, 137, 254), (238, 245, 255), ["o...o", "#ooo#", "#...#", "#ooo#", "#...#"]),  # Storm Pylons
     "bonestorm": ((60, 48, 44), (216, 185, 152), (255, 249, 213), ["#.#.#", "#.#.#", ".ooo.", ".###.", "..#.."]),
     "frost_bomb": ((19, 65, 80), (90, 219, 235), (225, 255, 252), ["..#..", ".#o#.", "#ooo#", ".###.", "#.#.#"]),
     "frostbolt": ((26, 48, 71), (130, 214, 240), (236, 253, 255), ["....#", "...##", "..oo.", ".##..", "##..."]),
@@ -1500,14 +1500,14 @@ def school_staff_effects():
                 y = 8.5 + 4.6 * math.sin(angle) + 1.9 * math.cos(angle)
 
                 def points(offsets):
-                    return [(round((x + dx) * supersample), round((y + dy) * supersample)) for dx, dy in offsets]
+                    return [(round((x + dx) * supersample), round((y + dy) * supersample)) for dx, dy in offsets]  # noqa: B023 - used within this pass of the loop
 
                 def stroke(offsets, ink=color, width=.7):
-                    d.line(points(offsets), fill=ink + (190,), width=round(width * supersample))
+                    d.line(points(offsets), fill=ink + (190,), width=round(width * supersample))  # noqa: B023 - used within this pass of the loop
 
                 def dot(offset=(0, 0), ink=color, radius=.6):
                     dx, dy = offset
-                    d.ellipse(points([(dx - radius, dy - radius), (dx + radius, dy + radius)]), fill=ink + (190,))
+                    d.ellipse(points([(dx - radius, dy - radius), (dx + radius, dy + radius)]), fill=ink + (190,))  # noqa: B023 - used within this pass of the loop
 
                 if name == "ashbringer":
                     stroke([(-.5, 1), (0, 0), (.55, -.9)], (255, 152, 52))

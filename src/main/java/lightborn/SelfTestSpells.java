@@ -513,16 +513,16 @@ final class SelfTestSpells {
             {15, 600}, // Purify
             {100, 0}, // Ender Pocket (owner, 2026-11-23: 100 mana, no cooldown)
             {100, 40}, // Workbench (owner, 2026-11-23)
-            {15, 500}, // Weaken (owner, 2026-11-23: 25 s)
+            {15, 500}, // Chicken Hex, Weaken until 2026-12-22 (owner, 2026-11-23: 25 s)
             {30, 120}, // Boulder (owner, 2026-12-10: 30 mana, 6 s)
             {100, 1200}, // Frostwalk (owner, 2026-11-23)
-            {40, 800}, // Fright (owner, 2026-11-23: 40 mana, 40 s)
+            {40, 500}, // Fright (owner, 2026-11-23: 40 mana; 25 s with its rework, 2026-12-22)
             {100, 6000}, // Warden Form, in The Dragon's place (2026-11-23)
             {40, 300}, // Comet Dash (2026-11-23)
             {40, 900}, // Doom (owner, 2026-11-23: 40 mana, 45 s)
             {50, 900}, // Lifebloom
             {60, 160}, // Eye of Winter
-            {25, 160}, // Orb of Storms
+            {18, 40}, // Storm Pylons, Orb of Storms until 2026-12-22
             {30, 120}, // Bonestorm
             {25, 120}, // Frost Bomb
             {55, 180}, // Flame Wall (owner, 2026-12-10: 55 mana)
@@ -548,7 +548,7 @@ final class SelfTestSpells {
             {90, 400}, // Kraken's Grasp (2026-12-22)
             {20, 360}, // Sun Chariot (2026-12-22)
             {45, 200}, // Fenrir's Bite (2026-12-22)
-            {100, 6000}, // Pandora's Box (2026-12-22)
+            {110, 8400}, // Pandora's Box (2026-12-22)
             {70, 500}, // Trojan Horse (2026-12-22)
             {45, 240}, // Hydra Bloom (2026-12-22)
             {30, 200}, // Bifrost (2026-12-22)

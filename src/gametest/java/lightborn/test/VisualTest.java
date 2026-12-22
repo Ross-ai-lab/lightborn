@@ -198,6 +198,7 @@ public class VisualTest implements FabricClientGameTest {
             "myth_world",
             "myth_cosmic",
             "myth_spells",
+            "reworks",
             "boss_eggs",
             "boss",
             "encounter",
@@ -3316,6 +3317,7 @@ public class VisualTest implements FabricClientGameTest {
             if (scene("myth_world")) MythScenes.world(ctx, sp);
             if (scene("myth_cosmic")) MythScenes.cosmic(ctx, sp);
             if (scene("myth_spells")) MythScenes.spells(ctx, sp);
+            if (scene("reworks")) MythScenes.reworks(ctx, sp);
 
             if (scene("serpent")) {
                 fresh(ctx, sp, 6000, false);

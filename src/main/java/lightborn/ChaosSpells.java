@@ -49,8 +49,8 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Hexes: curses, fear and binding laid on monsters. Siphon, Contagion, Chain Link, Doom, Weaken and Fright
- * (Eclipse, Cage and Taunt live in their own classes and are dispatched from here).
+ * Hexes: curses, fear and binding laid on monsters. Siphon, Contagion, Chain Link, Doom and the fear
+ * Fright lays (Chicken Hex, Eclipse, Cage and Taunt live in their own classes and are dispatched from here).
  */
 public final class ChaosSpells {
     private ChaosSpells() {}
@@ -62,8 +62,8 @@ public final class ChaosSpells {
             case CONTAGION -> contagion(level, p, dmg, SpellUpgrades.scaleInt(spell, REACH, SPREAD));
             case SOUL_LINK -> soulLink(level, p);
             case DOOM -> doom(level, p);
-            case ENFEEBLE -> enfeeble(level, p);
-            case FRIGHT -> fright(level, p);
+            case ENFEEBLE -> ChickenHex.cast(level, p);
+            case FRIGHT -> GhostFace.cast(p);
             case ECLIPSE -> {
                 BossTrophies.eclipse(level, p);
                 yield true;
@@ -246,6 +246,7 @@ public final class ChaosSpells {
         tickInfections();
         tickLinks();
         tickEnfeebled();
+        ChickenHex.tick();
         tickFright();
         tickDoom();
         tickSingularities();
@@ -263,6 +264,7 @@ public final class ChaosSpells {
         LINKS.forEach(Link::drop);
         LINKS.clear();
         ENFEEBLED.clear();
+        ChickenHex.clear();
         AFRAID.clear();
         DOOMED.values().forEach(c -> SpellKit.drop(c.skull));
         DOOMED.clear();
@@ -283,6 +285,7 @@ public final class ChaosSpells {
                                 .sum();
             case "links" -> LINKS.size();
             case "enfeebled" -> ENFEEBLED.size();
+            case "chickens" -> ChickenHex.count();
             case "afraid" -> AFRAID.size();
             case "doomed" -> DOOMED.size();
             default -> -1;
@@ -290,21 +293,15 @@ public final class ChaosSpells {
     }
 
     /**
-     * Before armour: an enfeebled monster deals half (none while disarmed, and Sapping gives you mana back); a
-     * Brittle one takes more; a frightened monster with Cowering deals half.
+     * Before armour: a chicken harms nobody; a weakened boss deals half; a frightened monster with Cowering deals half.
      */
     static float weakenIncoming(LivingEntity target, DamageSource source, float amount) {
-        var weak = ENFEEBLED.get(target);
-        if (weak != null && weak.brittle() && target.level().getGameTime() < weak.until()) amount *= 1.15f;
+        amount = ChickenHex.incoming(target, source.getEntity(), amount);
+        if (amount <= 0) return amount;
         if (source.getEntity() instanceof LivingEntity attacker && attacker != target) {
             if (choked(attacker)) amount *= LINK_CHOKE;
-            var f = ENFEEBLED.get(attacker);
-            long now = attacker.level().getGameTime();
-            if (f != null && now < f.until()) {
-                if (now < f.disarmedUntil()) return 0;
-                amount *= .5f;
-                if (f.sapping() && target == f.owner()) Perks.mana(f.owner(), 5);
-            }
+            Long until = ENFEEBLED.get(attacker);
+            if (until != null && attacker.level().getGameTime() < until) amount *= .5f;
             if (attacker instanceof Mob m
                     && AFRAID.containsKey(m)
                     && AFRAID.get(m).cowering()
@@ -877,57 +874,28 @@ public final class ChaosSpells {
         return false;
     }
 
-    // ---------------------------------------------------------------- Weaken
+    // ---------------------------------------------------------------- Weaken, for what Chicken Hex cannot change
 
-    static final double ENFEEBLE_REACH = 24;
-    static final int ENFEEBLE_TICKS = 200, DISARM_TICKS = 60;
+    static final int ENFEEBLE_TICKS = 200;
 
-    record Feeble(ServerPlayer owner, long until, long disarmedUntil, boolean sapping, boolean brittle) {}
+    /** Weakened bosses, and the game time each is itself again. */
+    static final Map<LivingEntity, Long> ENFEEBLED = new IdentityHashMap<>();
 
-    static final Map<LivingEntity, Feeble> ENFEEBLED = new IdentityHashMap<>();
-
-    /** The monster looked at deals half its harm and moves slower for a while. */
-    static boolean enfeeble(ServerLevel level, ServerPlayer p) {
-        LivingEntity target = Spells.lookTarget(p, SpellUpgrades.scale(Spell.ENFEEBLE, REACH, ENFEEBLE_REACH));
-        if (target == null || !SpellKit.monster(p, target)) {
-            say(p, "Look at a monster to weaken it");
-            return false;
-        }
+    /** The boss deals half its harm and moves slower for a while (what the whole spell did until 2026-12-22). */
+    static void enfeeble(ServerLevel level, ServerPlayer p, LivingEntity e) {
         int ticks = SpellUpgrades.scaleInt(Spell.ENFEEBLE, DURATION, ENFEEBLE_TICKS);
-        long now = level.getGameTime();
-        List<LivingEntity> all = new ArrayList<>(List.of(target));
-        if (perk(p, Spell.ENFEEBLE, "Spreading Weakness"))
-            all.addAll(Perks.nearestMonsters(p, target, target.position(), 4, 16));
-        boolean disarm = perk(p, Spell.ENFEEBLE, "Disarm");
-        for (var e : all) {
-            ENFEEBLED.put(
-                    e,
-                    new Feeble(
-                            p,
-                            now + ticks,
-                            disarm ? now + DISARM_TICKS : 0,
-                            perk(p, Spell.ENFEEBLE, "Sapping"),
-                            perk(p, Spell.ENFEEBLE, "Brittle")));
-            e.addEffect(new MobEffectInstance(
-                    MobEffects.SLOWNESS, ticks, perk(p, Spell.ENFEEBLE, "Heavy Limbs") ? 1 : 0, false, true, true));
-            SpellKit.line(
-                    level,
-                    p.getEyePosition().add(p.getLookAngle().scale(2.5)),
-                    chest(e),
-                    new DustParticleOptions(0x6B8F3A, 1f),
-                    .4);
-            level.sendParticles(ParticleTypes.SMOKE, e.getX(), chest(e).y, e.getZ(), 16, .3, .4, .3, .02);
-        }
-        sound(level, target.position(), SoundEvents.EVOKER_CAST_SPELL, 1f, .6f);
-        return true;
+        ENFEEBLED.put(e, level.getGameTime() + ticks);
+        e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 0, false, true, true));
+        level.sendParticles(ParticleTypes.SMOKE, e.getX(), chest(e).y, e.getZ(), 16, .3, .4, .3, .02);
+        sound(level, e.position(), SoundEvents.EVOKER_CAST_SPELL, 1f, .6f);
     }
 
     static void tickEnfeebled() {
-        for (Iterator<Map.Entry<LivingEntity, Feeble>> it = ENFEEBLED.entrySet().iterator(); it.hasNext(); ) {
+        for (Iterator<Map.Entry<LivingEntity, Long>> it = ENFEEBLED.entrySet().iterator(); it.hasNext(); ) {
             var en = it.next();
             var e = en.getKey();
             long now = e.level().getGameTime();
-            if (e.isRemoved() || !e.isAlive() || now >= en.getValue().until()) {
+            if (e.isRemoved() || !e.isAlive() || now >= en.getValue()) {
                 it.remove();
                 continue;
             }
@@ -945,46 +913,12 @@ public final class ChaosSpells {
         }
     }
 
-    // ---------------------------------------------------------------- Fright
-
-    static final double FRIGHT_RADIUS = 7;
-    // owner, 2026-11-23: was 8
-    static final int FRIGHT_TICKS = 60, FLEET_TICKS = 100;
-    // and 3 s, was 4
+    // ---------------------------------------------------------------- Fright (cast by GhostFace; Doom's Terror uses it
+    // too)
 
     record Fear(ServerPlayer from, long until, boolean cowering, boolean dread) {}
 
     static final Map<Mob, Fear> AFRAID = new IdentityHashMap<>();
-
-    /** Every monster near runs from you for a while. Bosses stand. */
-    static boolean fright(ServerLevel level, ServerPlayer p) {
-        double r = SpellUpgrades.scale(Spell.FRIGHT, AREA, FRIGHT_RADIUS);
-        int ticks = SpellUpgrades.scaleInt(Spell.FRIGHT, DURATION, FRIGHT_TICKS);
-        int scared = 0;
-        boolean blow = perk(p, Spell.FRIGHT, "Scattering Blow");
-        for (var e : Perks.nearestMonsters(p, null, p.position(), r, 64)) {
-            if (blow) {
-                Spells.hit(p, e, Perks.flat(p, 3, Spell.FRIGHT, CastContext.current()), Spell.FRIGHT);
-                Vec3 away = e.position().subtract(p.position()).multiply(1, 0, 1);
-                away = away.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : away.normalize();
-                double keep = 1 - SpellKit.knockResist(e);
-                e.setDeltaMovement(away.scale(.8 * keep).add(0, .3 * keep, 0));
-                e.needsSync = true;
-            }
-            if (frighten(p, e, ticks, perk(p, Spell.FRIGHT, "Cowering"), perk(p, Spell.FRIGHT, "Dread"))) {
-                scared++;
-                if (perk(p, Spell.FRIGHT, "Marked Prey"))
-                    e.addEffect(new MobEffectInstance(MobEffects.GLOWING, ticks, 0, false, false, false));
-            }
-        }
-        if (perk(p, Spell.FRIGHT, "Fleet Foot"))
-            p.addEffect(new MobEffectInstance(MobEffects.SPEED, FLEET_TICKS, 0, false, false, true));
-        Spells.ring(level, p.position().add(0, .2, 0), r * .5, new DustParticleOptions(0x3A2A4A, 1.4f));
-        level.sendParticles(ParticleTypes.SCULK_SOUL, p.getX(), p.getY() + 1.2, p.getZ(), 12, .6, .4, .6, .05);
-        sound(level, p.position(), SoundEvents.WARDEN_ROAR, .4f, 1.6f);
-        if (scared == 0) say(p, "No monster near to frighten");
-        return true;
-    }
 
     /** Makes {@code e} run from {@code from} for {@code ticks}; false for bosses, which do not scare. */
     static boolean frighten(ServerPlayer from, LivingEntity e, int ticks, boolean cowering, boolean dread) {

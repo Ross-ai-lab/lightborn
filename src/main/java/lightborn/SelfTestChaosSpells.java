@@ -82,28 +82,63 @@ final class SelfTestChaosSpells {
         clean();
     }
 
-    /** The weakened monster deals half its harm. */
+    /** A hexed monster is a chicken that harms nobody and keeps its health; a boss is only weakened. */
     private static void enfeeble() {
         faceFresh();
         var zombie = mob(EntityTypes.ZOMBIE, 6, 0);
         boolean cast = cast(Spell.ENFEEBLE);
+        boolean chicken = ChickenHex.hexed(zombie) && zombie.hasAttached(ModData.CHICKEN);
         float harm = SpellSchools.incoming(caster, caster.damageSources().mobAttack(zombie), 10);
+        boolean whole = zombie.getHealth() == zombie.getMaxHealth();
+        clean();
         check(
-                "spell_enfeeble_halves_harm",
-                cast && ChaosSpells.live("enfeebled") == 1 && Math.abs(harm - 5) < 1e-3,
+                "spell_chicken_hex_makes_a_harmless_chicken",
+                cast && chicken && harm == 0 && whole && !zombie.hasAttached(ModData.CHICKEN),
+                "chicken=" + chicken + ", 10 became " + harm);
+        faceFresh();
+        var warden = mob(EntityTypes.WARDEN, 6, 0);
+        cast = cast(Spell.ENFEEBLE);
+        harm = SpellSchools.incoming(caster, caster.damageSources().mobAttack(warden), 10);
+        check(
+                "spell_chicken_hex_only_weakens_the_mighty",
+                cast && !ChickenHex.hexed(warden) && Math.abs(harm - 5) < 1e-3,
                 "10 became " + harm);
+        clean();
+        faceFresh();
+        var duck = tough(6, 0);
+        cast = castPerk(Spell.ENFEEBLE, "Sitting Duck");
+        float first = SpellSchools.incoming(duck, caster.damageSources().playerAttack(caster), 10),
+                second = SpellSchools.incoming(duck, caster.damageSources().playerAttack(caster), 10);
+        check("spell_chicken_hex_sitting_duck", cast && first == 20 && second == 10, first + " then " + second);
+        clean();
+        faceFresh();
+        var one = mob(EntityTypes.ZOMBIE, 6, 0);
+        var two = mob(EntityTypes.ZOMBIE, 6, 2);
+        var far = mob(EntityTypes.ZOMBIE, 6, 9);
+        cast = castPerk(Spell.ENFEEBLE, "Whole Flock");
+        check(
+                "spell_chicken_hex_whole_flock",
+                cast && ChickenHex.hexed(one) && ChickenHex.hexed(two) && !ChickenHex.hexed(far),
+                ChickenHex.count() + " chickens");
         clean();
     }
 
-    /** The monster near runs from you and forgets you. */
+    /** The face scares what is close at once and what it passes as it goes, and nothing behind the caster. */
     private static void fright() {
         faceFresh();
-        var zombie = mob(EntityTypes.ZOMBIE, 4, 0);
-        zombie.setNoAi(false);
-        zombie.setTarget(caster);
+        var near = mob(EntityTypes.ZOMBIE, 2.5, 0);
+        var ahead = mob(EntityTypes.ZOMBIE, 14, 1);
+        var behind = mob(EntityTypes.ZOMBIE, -8, 0);
+        near.setTarget(caster);
+        ahead.setTarget(caster);
         boolean cast = cast(Spell.FRIGHT);
-        boolean afraid = ChaosSpells.afraid(zombie) && zombie.getTarget() == null;
-        check("spell_fright_scatters", cast && afraid, "afraid=" + afraid);
+        boolean atOnce = ChaosSpells.afraid(near) && !ChaosSpells.afraid(ahead);
+        for (int i = 0; i < GhostFace.LIFE + 1; i++) SpellShow.tick();
+        boolean passed = ChaosSpells.afraid(ahead) && ahead.getTarget() == null && !ChaosSpells.afraid(behind);
+        check(
+                "spell_fright_rushes_ahead",
+                cast && atOnce && passed && SpellKit.live("displays") == 0,
+                "at once=" + atOnce + " passed=" + passed);
         clean();
     }
 

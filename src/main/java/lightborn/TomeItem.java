@@ -124,7 +124,7 @@ public class TomeItem extends Item {
                                         case SPIRIT_WOLVES -> " a bite";
                                         case LIGHTBRAND -> " extra per weapon hit";
                                         case EYE_OF_WINTER -> " per shard";
-                                        case ORB_OF_STORMS -> " per strike";
+                                        case ORB_OF_STORMS -> " per fence shock, half that when a pylon zaps";
                                         case BONESTORM -> " per spike";
                                         case SPARK -> " per spark";
                                         case FROSTBOLT -> " per pierce, 75% in the terrain burst";
@@ -133,7 +133,7 @@ public class TomeItem extends Item {
                                         case FLAME_WALL -> " each second inside the wall";
                                         case POOR_MANS_ROSE -> " at the center of the blast";
                                         case GUANYIN -> " per palm";
-                                        case RUNIC_ORBIT -> " per orb";
+                                        case RUNIC_ORBIT -> " per hurled rune";
                                         case SUN_CHARIOT -> " when it explodes, and a light knock to each it runs down";
                                         default -> "";
                                     })

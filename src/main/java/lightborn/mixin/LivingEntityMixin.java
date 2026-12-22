@@ -96,10 +96,12 @@ public abstract class LivingEntityMixin {
                         || lightborn.NatureSpells.warded((LivingEntity) (Object) this))) result.setReturnValue(false);
     }
 
-    /** Frozen solid ({@link Freeze}): vanilla's immobile path skips the whole AI step but keeps knockback and gravity. */
+    /** Frozen solid ({@link Freeze}) or a chicken ({@link lightborn.ChickenHex}): vanilla's immobile path skips the whole AI step but keeps knockback and gravity. */
     @Inject(method = "isImmobile", at = @At("RETURN"), cancellable = true)
     private void lightborn$frozenSolid(CallbackInfoReturnable<Boolean> result) {
-        if (!result.getReturnValueZ() && Freeze.frozen((LivingEntity) (Object) this)) result.setReturnValue(true);
+        var self = (LivingEntity) (Object) this;
+        if (!result.getReturnValueZ() && (Freeze.frozen(self) || lightborn.ChickenHex.hexed(self)))
+            result.setReturnValue(true);
     }
 
     /** Spider Form climbs any wall it walks into (both sides: the client moves its own player). */

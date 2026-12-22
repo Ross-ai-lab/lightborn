@@ -81,7 +81,8 @@ public final class HeldPoseClientTest implements FabricClientGameTest {
 
     /**
      * The spells themselves, cast for real: a piece whose pose has not changed for four ticks has finished gliding, so it
-     * must be drawn where it stands. Each spell must rest at least one piece, or the check saw nothing.
+     * must be drawn where it stands. A replayed move shows again every tick, so one slip alone is not counted: a server
+     * that stalls hands over many moves at once, and the last of them is a real glide. Each spell must rest at least one piece, or the check saw nothing.
      */
     private static void spells(ClientGameTestContext ctx, TestSingleplayerContext sp) {
         ctx.getInput().lookAt(-90f, 12f);
@@ -95,16 +96,20 @@ public final class HeldPoseClientTest implements FabricClientGameTest {
                 Spell.TROJAN_HORSE,
                 Spell.PANDORA_BOX,
                 Spell.CORNUCOPIA,
-                Spell.GORGON_AEGIS)) {
+                Spell.GORGON_AEGIS,
+                Spell.ORB_OF_STORMS)) {
             sp.getServer().runOnServer(s -> {
                 var p = s.getPlayerList().getPlayers().getFirst();
                 p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.STARTER_STAFF));
                 p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TOMES.get(spell)));
-                Progression.setMana(p, 100);
+                // More than the bare hundred: Pandora's Box costs 110 (owner, 2026-12-22).
+                p.getAttribute(ModAttributes.MAX_MANA).setBaseValue(150);
+                Progression.setMana(p, 150);
                 Spells.cast(p, p.getOffhandItem());
             });
             var stood = new HashMap<Integer, Matrix4f>();
             var rested = new HashMap<Integer, Integer>();
+            var slipped = new HashMap<Integer, Integer>();
             int held = 0, slips = 0;
             for (int tick = 0; tick < 190; tick++) {
                 ctx.waitTick();
@@ -122,6 +127,7 @@ public final class HeldPoseClientTest implements FabricClientGameTest {
                         now.put(d.getId(), goal);
                         if (!goal.equals(stood.get(d.getId()), 1e-5f)) {
                             rested.remove(d.getId());
+                            slipped.remove(d.getId());
                             continue;
                         }
                         if (rested.merge(d.getId(), 1, Integer::sum) < 4) continue;
@@ -129,7 +135,8 @@ public final class HeldPoseClientTest implements FabricClientGameTest {
                         var drawn =
                                 pose.get(d.calculateInterpolationProgress(0)).getMatrix();
                         d.calculateInterpolationProgress(1);
-                        if (!goal.equals(drawn, .01f)) off++;
+                        if (goal.equals(drawn, .01f)) slipped.remove(d.getId());
+                        else if (slipped.merge(d.getId(), 1, Integer::sum) > 1) off++;
                     }
                     stood.clear();
                     stood.putAll(now);

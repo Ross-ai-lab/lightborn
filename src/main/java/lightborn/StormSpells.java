@@ -66,7 +66,7 @@ public final class StormSpells {
                 yield chainLightning(level, p, dmg, SpellUpgrades.add(spell, COUNT, 4 + stormcaller));
             }
             case BALL_LIGHTNING -> ballLightning(level, p, dmg);
-            case ORB_OF_STORMS -> orbOfStorms(level, p, dmg);
+            case ORB_OF_STORMS -> StormPylon.cast(p, dmg);
             case SPARK -> spark(level, p, dmg);
             case TEMPEST -> tempest(level, p, dmg);
             case CYCLONE -> cyclone(level, p, dmg);
@@ -85,7 +85,6 @@ public final class StormSpells {
         tickTides();
         tickWaves();
         tickOrbs();
-        tickStormOrbs();
         tickSparks();
         tickGales();
         tickTempests();
@@ -97,8 +96,6 @@ public final class StormSpells {
         TIDES.clear();
         WAVES.clear();
         ORBS.clear();
-        STORM_ORBS.values().forEach(StormOrb::clear);
-        STORM_ORBS.clear();
         SPARKS.forEach(s -> drop(s.orb));
         SPARKS.clear();
         GALES.clear();
@@ -117,141 +114,6 @@ public final class StormSpells {
             case "tempests" -> TEMPESTS.size();
             default -> -1;
         };
-    }
-
-    private static final Map<ServerPlayer, StormOrb> STORM_ORBS = new HashMap<>();
-
-    private static final class StormOrb {
-        final ServerPlayer owner;
-        final ServerLevel level;
-        final CastContext.Cast cast = CastContext.current();
-        final Vec3 at;
-        final double damage, radius;
-        final int life;
-        final boolean slow, fork, clap, surge;
-        final Display.ItemDisplay core, aura;
-        int age, bonusReady;
-
-        StormOrb(ServerPlayer owner, Vec3 at, double damage) {
-            this.owner = owner;
-            this.level = owner.level();
-            this.at = at;
-            this.damage = damage;
-            radius = SpellUpgrades.scale(Spell.ORB_OF_STORMS, AREA, 6);
-            life = SpellUpgrades.scaleInt(Spell.ORB_OF_STORMS, DURATION, 120);
-            slow = perk(owner, Spell.ORB_OF_STORMS, "Conduction");
-            fork = perk(owner, Spell.ORB_OF_STORMS, "Forked Storm");
-            clap = perk(owner, Spell.ORB_OF_STORMS, "Final Discharge");
-            surge = perk(owner, Spell.ORB_OF_STORMS, "Storm Surge");
-            core = effectItem(level, at, Items.AMETHYST_SHARD, "storm_orb");
-            if (core != null) {
-                core.setBillboardConstraints(Display.BillboardConstraints.CENTER);
-                poseItem(core, new Quaternionf(), 1.12f, 1.12f, .25f);
-            }
-            aura = effectItem(level, at.add(0, -1.13, 0), Items.AMETHYST_SHARD, "storm_aura");
-            if (aura != null) {
-                aura.addTag("lightborn_storm_aura");
-                float width = (float) (radius * 2.08);
-                poseItem(aura, new Quaternionf().rotationX((float) (-Math.PI / 2)), width, width, .025f);
-            }
-        }
-
-        void clear() {
-            drop(core);
-            drop(aura);
-        }
-    }
-
-    static boolean orbOfStorms(ServerLevel level, ServerPlayer p, double damage) {
-        Vec3 base = groundAim(p, 20);
-        if (base == null) return false;
-        Vec3 at = base.add(0, 1.25, 0);
-        var previous = STORM_ORBS.put(p, new StormOrb(p, at, damage));
-        if (previous != null) previous.clear();
-        StoryGlow.near(level, at, 15, 8);
-        sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1, .8f);
-        return true;
-    }
-
-    static void feedStormOrb(ServerPlayer p, Spell spell) {
-        var orb = STORM_ORBS.get(p);
-        if (orb == null
-                || spell == Spell.ORB_OF_STORMS
-                || SpellSchools.school(spell) != SpellSchools.School.STORM
-                || orb.level != p.level()
-                || orb.age >= orb.life
-                || orb.age < orb.bonusReady
-                || p.position().distanceToSqr(orb.at) > orb.radius * orb.radius) return;
-        if (stormStrike(orb, orb.surge ? 1 : .5)) orb.bonusReady = orb.age + 20;
-    }
-
-    static void tickStormOrbs() {
-        for (var it = STORM_ORBS.values().iterator(); it.hasNext(); ) {
-            var orb = it.next();
-            var level = orb.level;
-            if (!orb.owner.isAlive() || orb.owner.level() != level || !level.hasChunkAt(BlockPos.containing(orb.at))) {
-                orb.clear();
-                it.remove();
-                continue;
-            }
-            orb.age++;
-            if (orb.core != null) {
-                float size = 1.12f + .13f * (float) Math.sin(orb.age * .3);
-                poseItem(orb.core, new Quaternionf().rotationZ(orb.age * -.13f), size, size, .24f);
-            }
-            if (orb.age % 3 == 1) StoryGlow.near(level, orb.at, 15, 6);
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, orb.at.x, orb.at.y, orb.at.z, 3, .3, .29, .3, .045);
-            if (orb.age % 4 == 0) stormAuraSparks(orb);
-            if (orb.age % 20 == 0) stormStrike(orb, 1);
-            if (orb.age < orb.life) continue;
-            if (orb.clap) {
-                for (var target : stormTargets(orb, orb.radius))
-                    Spells.hit(orb.owner, target, orb.damage * .5, Spell.ORB_OF_STORMS, orb.cast);
-                StoryGlow.near(level, orb.at, 15, 10);
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, orb.at.x, orb.at.y, orb.at.z, 28, .45, .45, .45, .18);
-            }
-            orb.clear();
-            it.remove();
-        }
-    }
-
-    private static void stormAuraSparks(StormOrb orb) {
-        for (int i = 0; i < 4; i++) {
-            double angle = orb.age * .23 + i * Math.PI / 2;
-            Vec3 left = stormAuraPoint(orb, angle, orb.radius);
-            Vec3 right = stormAuraPoint(orb, angle + .15, orb.radius * .96);
-            line(orb.level, left, right, ParticleTypes.ELECTRIC_SPARK, .22);
-        }
-    }
-
-    private static Vec3 stormAuraPoint(StormOrb orb, double angle, double radius) {
-        Vec3 at = orb.at.add(Math.cos(angle) * radius, -.9, Math.sin(angle) * radius);
-        BlockPos floor = SpellKit.standing(orb.level, at);
-        return floor == null ? at : new Vec3(at.x, floor.getY() + .16, at.z);
-    }
-
-    private static List<LivingEntity> stormTargets(StormOrb orb, double radius) {
-        Vec3 center = orb.at.add(0, -1.25, 0);
-        return Perks.nearestMonsters(orb.owner, null, center, radius, Integer.MAX_VALUE);
-    }
-
-    private static boolean stormStrike(StormOrb orb, double share) {
-        var targets = stormTargets(orb, orb.radius);
-        for (var enemy : targets) stormStrike(orb, enemy, share);
-        if (orb.fork && !targets.isEmpty()) {
-            Vec3 center = orb.at.add(0, -1.25, 0);
-            stormTargets(orb, orb.radius + 3).stream()
-                    .filter(e -> e.distanceToSqr(center) > orb.radius * orb.radius)
-                    .findFirst()
-                    .ifPresent(e -> stormStrike(orb, e, share * .5));
-        }
-        return !targets.isEmpty();
-    }
-
-    private static void stormStrike(StormOrb orb, LivingEntity enemy, double share) {
-        bolt(orb.level, orb.at, chest(enemy));
-        Spells.hit(orb.owner, enemy, orb.damage * share, Spell.ORB_OF_STORMS, orb.cast);
-        if (orb.slow) enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 0), orb.owner);
     }
 
     private static final DustParticleOptions SPARK_CORE = new DustParticleOptions(0xE2EFFF, .42f);
@@ -535,7 +397,7 @@ public final class StormSpells {
         dropLater(arc, 4);
     }
 
-    private static void bolt(ServerLevel level, Vec3 a, Vec3 b) {
+    static void bolt(ServerLevel level, Vec3 a, Vec3 b) {
         StoryGlow.near(level, a, 15, 12);
         StoryGlow.near(level, b, 15, 12);
         Vec3 d = b.subtract(a);

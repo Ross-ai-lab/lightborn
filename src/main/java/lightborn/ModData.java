@@ -78,6 +78,10 @@ public final class ModData {
     public static final AttachmentType<Boolean> BRANDED = AttachmentRegistry.<Boolean>create(
             id("lightbrand"), b -> b.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 
+    /** This monster is a chicken for now ({@link ChickenHex}), and every client draws it as one. */
+    public static final AttachmentType<Boolean> CHICKEN = AttachmentRegistry.<Boolean>create(
+            id("chicken"), b -> b.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+
     static final AttachmentType<LightSpells.InfusedShot> INFUSED_SHOT = AttachmentRegistry.create(id("infused_shot"));
 
     static final AttachmentType<Boolean> LIGHT_COMPLETE = AttachmentRegistry.<Boolean>create(
