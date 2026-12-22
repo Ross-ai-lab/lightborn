@@ -1,5 +1,5 @@
-"""Item art for the spells reworked on 2026-12-22: Runic Orbit's rune stones, Fright's ghost face, the Storm Pylons and
-their fence, and the tomes of the two that changed their name and shape. Run: py -3 -I tools/make_rework_assets.py
+"""Item art for the spells reworked on 2026-12-22: Crystal Orbit's crystals, Fright's ghost face, the Storm Rod and
+its fence, and the tomes of the two that changed their name and shape. Run: py -3 -I tools/make_rework_assets.py
 """
 
 import sys
@@ -12,34 +12,23 @@ import make_myth_assets as my  # noqa: E402
 
 B = my.B
 turn, both, model, paint = my.turn, my.both, my.model, my.paint
-TOMES = ("enfeeble", "orb_of_storms")
+TOMES = ("enfeeble", "orb_of_storms", "runic_orbit")
 
 
-def runes():
-    """Six slabs of dark amethyst, each with its own letter burning through both faces."""
-    slab = paint("rune_slab", art.flat(6, .5, .6, (30, 18, 58), (58, 36, 104), (92, 62, 150), (134, 100, 196)))
-    rim = paint("rune_rim", art.flame((112, 62, 220), (160, 112, 255), (206, 176, 255)))
-    lit = paint("rune_glyph", art.flame((206, 170, 255), (236, 220, 255), (255, 255, 255)))
-    t = {"slab": slab, "rim": rim, "lit": lit}
-    body = [((3, .6, 7), (13, 15.4, 9), "slab"), ((.6, 3, 7), (15.4, 13, 9), "slab"), ((1.8, 1.8, 6.9), (14.2, 14.2, 9.1), "slab"),
-            ((3, -.2, 7.3), (13, .8, 8.7), "rim"), ((3, 15.2, 7.3), (13, 16.2, 8.7), "rim"), ((-.2, 3, 7.3), (.8, 13, 8.7), "rim"), ((15.2, 3, 7.3), (16.2, 13, 8.7), "rim")]
-
-    def stem(x):
-        return (x - .7, 2.8, 6.3), (x + .7, 13.2, 9.7), "lit"
-
-    def twig(x, y, angle, half=2.6):
-        return (x - half, y - .6, 6.3), (x + half, y + .6, 9.7), "lit", turn(angle, "z", (x, y, 8))
-
-    letters = (
-        [stem(8), twig(9.8, 11, -45), twig(9.8, 7.6, -45)],
-        [stem(5.4), stem(10.6), twig(8, 8, 45, 3.2)],
-        [stem(8), twig(6.2, 11, 45), twig(9.8, 11, -45), twig(6.2, 5, -45), twig(9.8, 5, 45)],
-        [twig(8, 10.6, 45, 3.4), twig(8, 10.6, -45, 3.4), twig(8, 5.6, 45, 3.4), twig(8, 5.6, -45, 3.4)],
-        [stem(8), twig(8, 8, 45, 3.8), twig(8, 8, -45, 3.8)],
-        [stem(5.4), twig(7.6, 11, -45, 3), twig(7.6, 7, 45, 3), twig(9.4, 4.4, -45, 2)],
-    )
-    for i, letter in enumerate(letters):
-        model(f"rune_stone_{i}", t, body + letter, ("lit", "rim"))
+def crystals():
+    """A long amethyst gem: a burning heart in two shells of facets a turn apart, points at both ends, two chips beside it."""
+    deep = paint("orbit_deep", art.flat(5, .5, .5, (74, 34, 150), (116, 62, 214), (162, 104, 250), (204, 160, 255)), alpha=236)
+    pale = paint("orbit_pale", art.flat(4, .55, .5, (140, 86, 240), (178, 128, 255), (214, 180, 255), (246, 232, 255)), alpha=236)
+    heart = paint("orbit_heart", art.flame((206, 160, 255), (238, 214, 255), (255, 255, 255)))
+    t = {"deep": deep, "pale": pale, "heart": heart}
+    quarter = turn(45, "y", (8, 8, 8))
+    body = [((7.3, -3.4, 7.3), (8.7, 19.4, 8.7), "heart"),
+            ((6.5, -.8, 6.5), (9.5, 16.8, 9.5), "pale"), ((5.7, 1.8, 5.7), (10.3, 14.6, 10.3), "deep"), ((5, 4.6, 5), (11, 11.8, 11), "pale"),
+            ((6.6, .4, 6.6), (9.4, 15.8, 9.4), "deep", quarter), ((5.5, 3, 5.5), (10.5, 13.2, 10.5), "pale", quarter),
+            ((4.7, 6.6, 7.1), (11.3, 10, 8.9), "heart", quarter), ((7.1, 6.6, 4.7), (8.9, 10, 11.3), "heart", quarter)]
+    for x, y in ((13.6, 10.4), (2.4, 5.6)):
+        body += [((x - .8, y - 2.2, 7.2), (x + .8, y + 2.2, 8.8), "pale", turn(22.5, "z", (x, y, 8))), ((x - .35, y - 3.2, 7.65), (x + .35, y + 3.2, 8.35), "heart", turn(22.5, "z", (x, y, 8)))]
+    model("orbit_crystal", t, body, ("heart",))
 
 
 def ghost():
@@ -79,10 +68,10 @@ def ghost():
     model("ghost_wisp", t, [((4, 9, 6), (12, 16, 10), "pale"), ((5, 4, 6.6), (11.4, 9.4, 9.4), "pale"), ((6.4, 0, 7), (10.4, 4.4, 9), "pale"), ((7.4, -4, 7.4), (9.4, .4, 8.6), "pale")])
 
 
-def pylons():
+def rods():
     copper, dark = B + "cut_copper", B + "polished_deepslate"
-    t = {"copper": copper, "dark": dark, "rod": B + "copper_block", "coil": paint("pylon_coil", art.flame((92, 120, 255), (150, 190, 255), (232, 244, 255)))}
-    model("storm_pylon", t, [
+    t = {"copper": copper, "dark": dark, "rod": B + "copper_block", "coil": paint("rod_coil", art.flame((92, 120, 255), (150, 190, 255), (232, 244, 255)))}
+    model("storm_rod", t, [
         ((2, 0, 2), (14, 1.4, 14), "dark"), ((3.4, 1.4, 3.4), (12.6, 2.8, 12.6), "copper"), ((5.6, 2.8, 5.6), (10.4, 5, 10.4), "dark"),
         ((6.8, 4, 6.8), (9.2, 13.4, 9.2), "rod"), *[((5.4, y, 5.4), (10.6, y + .7, 10.6), "coil") for y in (5.8, 8, 10.2)],
         *[((5.9, y, 5.9), (10.1, y + .5, 10.1), "dark") for y in (7, 9.2, 11.4)], ((5.4, 12.6, 5.4), (10.6, 13.4, 10.6), "copper"),
@@ -92,9 +81,9 @@ def pylons():
 
 
 def main():
-    runes()
+    crystals()
     ghost()
-    pylons()
+    rods()
     mx.NEW_TOMES = TOMES
     mx.make_tomes()
     print("Wrote the reworked spells' models and tomes.")

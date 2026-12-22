@@ -590,8 +590,8 @@ final class SpellBench {
             boolean inReach =
                     aimKind == SpellBalance.Aim.MELEE || near != null && flat(c.position(), near.position()) <= reach;
             lane.pouring = inReach && !letGo && HELD.contains(spell);
-            // Runes are hurled by a second press, as soon as they have risen and there is something to hit.
-            if (spell == Spell.RUNIC_ORBIT && inReach && RunicWheel.wheeling(c)) RunicWheel.press(c);
+            // Crystals are hurled by a second press, as soon as they have risen and there is something to hit.
+            if (spell == Spell.RUNIC_ORBIT && inReach && CrystalOrbit.wheeling(c)) CrystalOrbit.press(c);
             if (spell != null && !running && !letGo && inReach) {
                 ItemStack tome = c.getOffhandItem();
                 if (!c.getCooldowns().isOnCooldown(tome) && Progression.mana(c) >= spell.mana) {

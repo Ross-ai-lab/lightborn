@@ -61,7 +61,7 @@ import org.joml.Vector3f;
 
 /**
  * Arcane spells: pure spellcraft that bends force, time and casting itself. Arcane Bolt, Gravity Well, Trap,
- * Mirror Ward, Rewind, Twincast, Freedom, Time Stop, Astral Sigil and Runic Orbit.
+ * Mirror Ward, Rewind, Twincast, Freedom, Time Stop, Astral Sigil and Crystal Orbit.
  */
 public final class ArcaneSpells {
     private ArcaneSpells() {}
@@ -79,7 +79,7 @@ public final class ArcaneSpells {
             case TWINCAST -> twincast(level, p);
             case WELLSPRING -> freedom(level, p);
             case TIME_STOP -> timeStop(level, p);
-            case RUNIC_ORBIT -> RunicWheel.cast(p, dmg);
+            case RUNIC_ORBIT -> CrystalOrbit.cast(p, dmg);
             case ASTRAL_SIGIL -> astralSigil(level, p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not an arcane spell");
         };
@@ -615,7 +615,7 @@ public final class ArcaneSpells {
             Spell.HOMEWARD,
             Spell.FLIGHT,
             Spell.SUN_CHARIOT, // one rider, one team
-            Spell.ORB_OF_STORMS, // an echo would raise its pylon on the first one's foot
+            Spell.ORB_OF_STORMS, // an echo would raise its rod on the first one's foot
             Spell.PANDORA_BOX, // its long wait is its price: an echo would double what falls out of nothing
             Spell.SPIRIT_STEED,
             Spell.SPIRIT_WOLVES,
@@ -809,7 +809,7 @@ public final class ArcaneSpells {
 
     static final List<Rune> RUNES = new ArrayList<>();
 
-    /** Sets a rune trap on the ground in your aim; a monster that steps on it sets it off. */
+    /** Sets a trap on the ground in your aim; a monster that steps on it sets it off. */
     static boolean runeSnare(ServerLevel level, ServerPlayer p, double dmg) {
         Vec3 eye = p.getEyePosition();
         double reach = RUNE_REACH;
@@ -833,7 +833,7 @@ public final class ArcaneSpells {
                 at,
                 dmg,
                 SpellUpgrades.scale(Spell.RUNE_SNARE, AREA, RUNE_BURST),
-                SpellUpgrades.perk(p, Spell.RUNE_SNARE, "Echo Rune") ? 2 : 1));
+                SpellUpgrades.perk(p, Spell.RUNE_SNARE, "Echo Trap") ? 2 : 1));
         level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + .1, at.z, 10, .4, .02, .4, .02);
         sound(level, at, SoundEvents.ENCHANTMENT_TABLE_USE, 1f, 1.3f);
         sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, .8f, .9f);
@@ -865,8 +865,8 @@ public final class ArcaneSpells {
 
     private static void burst(Rune r) {
         var p = r.owner;
-        boolean bind = SpellUpgrades.perk(p, Spell.RUNE_SNARE, "Binding Rune");
-        boolean sear = SpellUpgrades.perk(p, Spell.RUNE_SNARE, "Searing Rune");
+        boolean bind = SpellUpgrades.perk(p, Spell.RUNE_SNARE, "Binding Trap");
+        boolean sear = SpellUpgrades.perk(p, Spell.RUNE_SNARE, "Searing Trap");
         for (var e : r.level.getEntitiesOfClass(
                 LivingEntity.class, new AABB(r.pos, r.pos).inflate(r.radius, 2, r.radius), e -> monster(p, e))) {
             if (e.distanceToSqr(r.pos) > (r.radius + .5) * (r.radius + .5)) continue;
@@ -874,7 +874,7 @@ public final class ArcaneSpells {
             throwFrom(e, r.pos, .25, .75);
             if (bind) Perks.root(e, p, 60);
             if (sear) e.igniteForSeconds(4);
-            if (SpellUpgrades.perk(p, Spell.RUNE_SNARE, "Frost Rune")) Perks.chill(e, p, 60, Frostbite.FULL);
+            if (SpellUpgrades.perk(p, Spell.RUNE_SNARE, "Frost Trap")) Perks.chill(e, p, 60, Frostbite.FULL);
             daze(e, p, DAZE_TICKS);
         }
         r.level.sendParticles(
@@ -895,7 +895,7 @@ public final class ArcaneSpells {
         sound(r.level, r.pos, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.2f, .8f);
     }
 
-    /** The rune: a ring with a turning triangle in it and a bright heart, flat on the ground. */
+    /** The trap: a ring with a turning triangle in it and a bright heart, flat on the ground. */
     private static void drawRune(Rune r) {
         var ring = new DustParticleOptions(r.age >= RUNE_ARM ? 0xD9A8FF : 0x8A6AAA, .9f);
         Vec3 c = r.pos.add(0, .08, 0);
@@ -1163,7 +1163,7 @@ public final class ArcaneSpells {
     static final double SIGIL_HEIGHT = 7.5;
 
     /**
-     * A magic circle in the old anime sense: a runic ring on the ground and a smaller one in the sky turn against each
+     * A magic circle in the old anime sense: a ring of stars on the ground and a smaller one in the sky turn against each
      * other while the ground ring binds what stands in it; then a pillar of starlight crashes from sky to ground and
      * pulses, and the circles fold away.
      */
@@ -1183,7 +1183,7 @@ public final class ArcaneSpells {
             this.at = at;
             this.dmg = dmg;
             r = SpellUpgrades.scale(Spell.ASTRAL_SIGIL, AREA, 4);
-            bind = SpellUpgrades.perk(owner, Spell.ASTRAL_SIGIL, "Binding Runes");
+            bind = SpellUpgrades.perk(owner, Spell.ASTRAL_SIGIL, "Binding Stars");
             tithe = SpellUpgrades.perk(owner, Spell.ASTRAL_SIGIL, "Starlight Tithe");
             collapse = SpellUpgrades.perk(owner, Spell.ASTRAL_SIGIL, "Collapsing Sigil");
         }
@@ -1204,9 +1204,9 @@ public final class ArcaneSpells {
             return false;
         }
         var s = new Sigil(p, at, dmg);
-        var rune = net.minecraft.world.item.Items.AMETHYST_SHARD;
-        s.ground = SpellKit.effectItem(level, at.add(0, .07, 0), rune, "astral_sigil_ground");
-        s.sky = SpellKit.effectItem(level, at.add(0, SIGIL_HEIGHT, 0), rune, "astral_sigil_sky");
+        var shard = net.minecraft.world.item.Items.AMETHYST_SHARD;
+        s.ground = SpellKit.effectItem(level, at.add(0, .07, 0), shard, "astral_sigil_ground");
+        s.sky = SpellKit.effectItem(level, at.add(0, SIGIL_HEIGHT, 0), shard, "astral_sigil_sky");
         poseSigil(s);
         SIGILS.add(s);
         if (t != null && SpellUpgrades.perk(p, Spell.ASTRAL_SIGIL, "Twin Pillars")) {
@@ -1215,8 +1215,8 @@ public final class ArcaneSpells {
                     .orElse(null);
             if (other != null) {
                 var twin = new Sigil(p, other.position(), dmg * .5);
-                twin.ground = SpellKit.effectItem(level, twin.at.add(0, .07, 0), rune, "astral_sigil_ground");
-                twin.sky = SpellKit.effectItem(level, twin.at.add(0, SIGIL_HEIGHT, 0), rune, "astral_sigil_sky");
+                twin.ground = SpellKit.effectItem(level, twin.at.add(0, .07, 0), shard, "astral_sigil_ground");
+                twin.sky = SpellKit.effectItem(level, twin.at.add(0, SIGIL_HEIGHT, 0), shard, "astral_sigil_sky");
                 poseSigil(twin);
                 SIGILS.add(twin);
             }
@@ -1259,7 +1259,7 @@ public final class ArcaneSpells {
             poseSigil(s);
             int end = SIGIL_GATHER + SIGIL_PULSE * SIGIL_PULSES;
             if (s.age < SIGIL_GATHER) {
-                // The runes bind: monsters in the ground circle are slowed (held, with Binding Runes).
+                // Monsters in the ground circle are slowed (held, with Binding Stars).
                 if (s.age % 5 == 0)
                     for (LivingEntity e : Perks.nearestMonsters(s.owner, null, s.at, s.r, 32))
                         if (s.bind) Perks.root(e, s.owner, 8);

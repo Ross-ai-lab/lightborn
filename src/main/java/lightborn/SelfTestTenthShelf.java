@@ -10,7 +10,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 /**
  * The tenth shelf's spells (owner, 2026-12-11: Winter's Breath, Shatter, Thunderpeal, Stormcloud, Tidal Wave,
- * Sinkhole, Worldroot, Cinderseed, Unmake, and Runic Orbit in Overflow's place), each cast for real by the test player on the spell field, facing
+ * Sinkhole, Worldroot, Cinderseed, Unmake, and Crystal Orbit in Overflow's place), each cast for real by the test player on the spell field, facing
  * east. Crits are off throughout, so hits can be held to their sums.
  */
 final class SelfTestTenthShelf {
@@ -41,7 +41,7 @@ final class SelfTestTenthShelf {
             sinkhole();
             worldroot();
             cinderseed();
-            runicOrbit();
+            crystalOrbit();
             perks();
         } finally {
             crit.removeModifier(noCrit);
@@ -186,43 +186,43 @@ final class SelfTestTenthShelf {
                 lost(soaked) + " (a strike " + strike + ")");
         clean();
 
-        // Runic Orbit's Arcane Wake (tier III, second): monsters the volley strikes are slowed.
+        // Crystal Orbit's Arcane Wake (tier III, second): monsters the volley strikes are slowed.
         faceFresh();
         var woken = tough(10, 0);
         cast = castPerk(Spell.RUNIC_ORBIT, "Arcane Wake");
         volley();
         check(
-                "runic_orbit_arcane_wake_slows",
+                "crystal_orbit_arcane_wake_slows",
                 cast && lost(woken) > 0 && woken.hasEffect(MobEffects.SLOWNESS),
                 lost(woken));
         clean();
     }
 
-    /** Lets the runes rise, hurls them, and follows them until they are gone. */
+    /** Lets the crystals rise, hurls them, and follows them until they are gone. */
     private static boolean volley() {
-        for (int i = 0; i < RunicWheel.READY; i++) SpellShow.tick();
-        boolean hurled = RunicWheel.press(caster);
+        for (int i = 0; i < CrystalOrbit.READY; i++) SpellShow.tick();
+        boolean hurled = CrystalOrbit.press(caster);
         for (int i = 0; i < 60; i++) SpellShow.tick();
-        return hurled && SpellShow.running(RunicWheel.class).isEmpty();
+        return hurled && SpellShow.running(CrystalOrbit.class).isEmpty();
     }
 
-    /** Every rune hurled strikes; one that met a shot is spent; and runes nobody hurls go by themselves. */
-    private static void runicOrbit() {
+    /** Every crystal hurled strikes; one that met a shot is spent; and crystals nobody hurls go by themselves. */
+    private static void crystalOrbit() {
         faceFresh();
         var target = tough(12, 0);
         boolean cast = cast(Spell.RUNIC_ORBIT);
-        double rune = Spells.damage(caster, Spell.RUNIC_ORBIT);
+        double each = Spells.damage(caster, Spell.RUNIC_ORBIT);
         boolean over = volley();
         check(
-                "runic_orbit_hurls_every_rune",
-                cast && over && Math.abs(lost(target) - RunicWheel.RUNES * rune) < .1,
-                lost(target) + " (six runes " + RunicWheel.RUNES * rune + "), over " + over);
+                "crystal_orbit_hurls_every_crystal",
+                cast && over && Math.abs(lost(target) - CrystalOrbit.CRYSTALS * each) < .1,
+                lost(target) + " (six crystals " + CrystalOrbit.CRYSTALS * each + "), over " + over);
         clean();
 
         faceFresh();
         var archer = tough(12, 0);
         cast = cast(Spell.RUNIC_ORBIT);
-        for (int i = 0; i < RunicWheel.READY; i++) SpellShow.tick();
+        for (int i = 0; i < CrystalOrbit.READY; i++) SpellShow.tick();
         var arrow = net.minecraft.world.entity.EntityTypes.ARROW.create(
                 level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         arrow.setOwner(archer);
@@ -230,16 +230,16 @@ final class SelfTestTenthShelf {
         arrow.setDeltaMovement(-1, 0, 0);
         level.addFreshEntity(arrow);
         SpellShow.tick();
-        int left = SpellShow.running(RunicWheel.class).getFirst().left();
+        int left = SpellShow.running(CrystalOrbit.class).getFirst().left();
         check(
-                "runic_orbit_blocks_a_shot_with_a_rune",
-                cast && arrow.isRemoved() && left == RunicWheel.RUNES - 1,
-                "arrow gone " + arrow.isRemoved() + ", runes left " + left);
-        for (int i = 0; i < RunicWheel.LIFE + 60; i++) SpellShow.tick();
+                "crystal_orbit_blocks_a_shot_with_a_crystal",
+                cast && arrow.isRemoved() && left == CrystalOrbit.CRYSTALS - 1,
+                "arrow gone " + arrow.isRemoved() + ", crystals left " + left);
+        for (int i = 0; i < CrystalOrbit.LIFE + 60; i++) SpellShow.tick();
         check(
-                "runic_orbit_hurls_itself_in_the_end",
-                Math.abs(lost(archer) - (RunicWheel.RUNES - 1) * rune) < .1
-                        && SpellShow.running(RunicWheel.class).isEmpty(),
+                "crystal_orbit_hurls_itself_in_the_end",
+                Math.abs(lost(archer) - (CrystalOrbit.CRYSTALS - 1) * each) < .1
+                        && SpellShow.running(CrystalOrbit.class).isEmpty(),
                 lost(archer));
         clean();
     }

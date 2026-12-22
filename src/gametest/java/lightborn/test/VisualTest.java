@@ -1970,7 +1970,7 @@ public class VisualTest implements FabricClientGameTest {
                     moments.add(new Moment(Spell.BOULDER, "boulder_" + t, 2f, t, false));
                 for (int t : new int[] {4, 10})
                     moments.add(new Moment(Spell.COMET_DASH, "comet_dash_" + t, 4f, t, true));
-                // Runic Orbit (2026-12-13, rebuilt to Legendary): the sigil opening, the ring circling, and later
+                // Crystal Orbit (2026-12-13, rebuilt to Legendary): the crystals rising, the ring circling, and later
                 // strikes
                 // as the husks walk in.
                 for (int t : new int[] {5, 30, 80})

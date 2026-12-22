@@ -1187,7 +1187,7 @@ public final class WorkSpells {
         if (SpellUpgrades.perk(p, Spell.OWL_SIGHT, "Owl's Calm"))
             p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, ticks, 0, false, false, true));
         sound(level, p.getEyePosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 1.2f);
-        level.sendParticles(ParticleTypes.ENCHANT, p.getX(), p.getY() + .4, p.getZ(), 30, .5, .2, .5, .4);
+        level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + .4, p.getZ(), 30, .5, .2, .5, .4);
         tickOwl(p, OWLS.get(p));
         return true;
     }

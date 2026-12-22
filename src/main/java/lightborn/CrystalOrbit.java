@@ -23,25 +23,26 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 /**
- * Runic Orbit (Arcane, Legendary; reworked 2026-12-22 at the owner's choice: three crystals that each struck once and
- * were gone made it a lesser Blade Ring). Six great runes wheel round the caster. Each is a shield or a missile, never
- * both: a monster's shot that comes at the caster is met by the nearest rune, which breaks on it; a second cast draws
- * what is left into a ring before the caster's eyes and hurls it, spiralling, where the caster looks. Runes nobody
- * hurls go by themselves when the time is up, so waiting never wastes them.
+ * Crystal Orbit (Arcane, Legendary; reworked 2026-12-22 at the owner's choice: three crystals that each struck once and
+ * were gone made it a lesser Blade Ring). Six great crystals wheel round the caster. Each is a shield or a missile, never
+ * both: a monster's shot that comes at the caster is met by the nearest crystal, which breaks on it; a second cast draws
+ * what is left into a ring before the caster's eyes and hurls it, spiralling, where the caster looks. Crystals nobody
+ * hurls go by themselves when the time is up, so waiting never wastes them. It was Runic Orbit, with letters on stone
+ * slabs, until the owner recalled the ban the same day: no runes in Lightborn, in words or in art.
  */
-final class RunicWheel extends SpellShow {
-    static final int RUNES = 6, LIFE = 200, RISE = 8, GATHER = 8, READY = 12, BRUSH_WAIT = 20;
+final class CrystalOrbit extends SpellShow {
+    static final int CRYSTALS = 6, LIFE = 200, RISE = 8, GATHER = 8, READY = 12, BRUSH_WAIT = 20;
     static final double RADIUS = 2.5, SPEED = 1.35, FLIES = 36, GUARD = 4, BEND = 7, BRUSH = .3;
-    private static final double SIZE = .95, RING = 1.45, RING_AHEAD = 3.1;
+    private static final double SIZE = 1.15, RING = 1.45, RING_AHEAD = 3.1;
     private static final DustParticleOptions TRAIL = new DustParticleOptions(0xA070FF, 1f);
 
     private final int life;
     private final boolean seek, burst, wake, siphon;
     private final double radius;
-    private final Display.ItemDisplay[] runes;
+    private final Display.ItemDisplay[] crystals;
     private final Vec3[] at;
     private final Map<LivingEntity, Integer> brushed = new HashMap<>();
-    private Display.ItemDisplay sigil;
+    private Display.ItemDisplay flare;
     private long pressed;
     /** The age it was hurled at, 0 while it still wheels. */
     private int hurled;
@@ -49,19 +50,19 @@ final class RunicWheel extends SpellShow {
     private Vec3 heart, dir;
     private double flown, faceX, faceZ;
 
-    private RunicWheel(ServerPlayer p, double dmg) {
+    private CrystalOrbit(ServerPlayer p, double dmg) {
         super(Spell.RUNIC_ORBIT, p, dmg);
         life = SpellUpgrades.scaleInt(spell, DURATION, LIFE);
-        seek = perk("Seeking Runes");
-        burst = perk("Rune Burst");
+        seek = perk("Seeking Crystals");
+        burst = perk("Crystal Burst");
         wake = perk("Arcane Wake");
-        siphon = perk("Siphoning Runes");
+        siphon = perk("Siphoning Crystals");
         radius = RADIUS + .9 * (wheels(p) - 1); // a twinned wheel turns outside the first
-        runes = new Display.ItemDisplay[SpellUpgrades.add(spell, COUNT, RUNES)];
-        at = new Vec3[runes.length];
-        for (int i = 0; i < runes.length; i++) {
+        crystals = new Display.ItemDisplay[SpellUpgrades.add(spell, COUNT, CRYSTALS)];
+        at = new Vec3[crystals.length];
+        for (int i = 0; i < crystals.length; i++) {
             at[i] = p.position();
-            runes[i] = piece("rune_stone_" + i % RUNES, p.position());
+            crystals[i] = piece("orbit_crystal", p.position());
         }
         pressed = level.getGameTime();
         Vec3 look = p.getLookAngle();
@@ -70,27 +71,27 @@ final class RunicWheel extends SpellShow {
     }
 
     static boolean cast(ServerPlayer p, double dmg) {
-        var w = new RunicWheel(p, dmg);
-        runeSigil(w.level, p.position());
+        var w = new CrystalOrbit(p, dmg);
+        rising(w.level, p.position());
         w.sound(p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, .8f);
         w.sound(p.position(), SoundEvents.BEACON_ACTIVATE, .6f, 1.8f);
-        SpellKit.say(p, "Cast again to hurl the runes");
+        SpellKit.say(p, "Cast again to hurl the crystals");
         return true;
     }
 
     private static int wheels(ServerPlayer p) {
         int n = 0;
-        for (var w : running(RunicWheel.class)) if (w.owner == p && w.hurled == 0) n++;
+        for (var w : running(CrystalOrbit.class)) if (w.owner == p && w.hurled == 0) n++;
         return n;
     }
 
-    /** Whether {@code p} has runes wheeling that a second cast would hurl. */
+    /** Whether {@code p} has crystals wheeling that a second cast would hurl. */
     static boolean wheeling(ServerPlayer p) {
         return wheels(p) > 0;
     }
 
     /**
-     * A second cast: hurls every rune still wheeling, free and whatever the tome's cooldown. A button held down repeats
+     * A second cast: hurls every crystal still wheeling, free and whatever the tome's cooldown. A button held down repeats
      * itself, so only a fresh press counts.
      */
     static boolean press(ServerPlayer p) {
@@ -100,7 +101,7 @@ final class RunicWheel extends SpellShow {
         }
         boolean any = false;
         long now = p.level().getGameTime();
-        for (var w : running(RunicWheel.class)) {
+        for (var w : running(CrystalOrbit.class)) {
             if (w.owner != p || w.hurled != 0) continue;
             boolean held = now - w.pressed <= 5 && now != w.pressed;
             w.pressed = now;
@@ -113,13 +114,13 @@ final class RunicWheel extends SpellShow {
 
     int left() {
         int n = 0;
-        for (var r : runes) if (r != null) n++;
+        for (var r : crystals) if (r != null) n++;
         return n;
     }
 
     private void hurl() {
         hurled = age;
-        sigil = piece("runic_sigil", owner.getEyePosition());
+        flare = piece("crystal_flare", owner.getEyePosition());
         sound(owner.position(), SoundEvents.EVOKER_PREPARE_ATTACK, .8f, 1.6f);
         sound(owner.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, 1.3f);
     }
@@ -145,15 +146,15 @@ final class RunicWheel extends SpellShow {
 
     @Override
     void end() {
-        for (int i = 0; i < runes.length; i++)
-            if (runes[i] != null) puff(ParticleTypes.REVERSE_PORTAL, at[i], 8, .1, .1, .1, .06);
+        for (int i = 0; i < crystals.length; i++)
+            if (crystals[i] != null) puff(ParticleTypes.REVERSE_PORTAL, at[i], 8, .1, .1, .1, .06);
     }
 
     // ---------------------------------------------------------------- wheeling
 
-    /** Low before the caster's knees and high behind the head, so no rune ever crosses the caster's own sight. */
+    /** Low before the caster's knees and high behind the head, so no crystal ever crosses the caster's own sight. */
     private Vec3 post(int i) {
-        double a = age * .13 + i * Math.PI * 2 / runes.length, len = Math.max(1e-4, Math.hypot(faceX, faceZ));
+        double a = age * .13 + i * Math.PI * 2 / crystals.length, len = Math.max(1e-4, Math.hypot(faceX, faceZ));
         double front = (Math.cos(a) * faceX + Math.sin(a) * faceZ) / len, up = smooth(age / (double) RISE);
         double r = radius * (.5 + .5 * up);
         return owner.position()
@@ -168,13 +169,14 @@ final class RunicWheel extends SpellShow {
         faceX += (look.x - faceX) * .2;
         faceZ += (look.z - faceZ) * .2;
         double size = SIZE * spring(age / (double) RISE);
-        for (int i = 0; i < runes.length; i++) {
-            if (runes[i] == null) continue;
+        for (int i = 0; i < crystals.length; i++) {
+            if (crystals[i] == null) continue;
             at[i] = post(i);
             Vec3 out = at[i].subtract(owner.position()).multiply(1, 0, 1);
             var turn = facing(out.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : out.normalize())
-                    .rotateZ((float) (Math.sin(age * .09 + i) * .14));
-            put(runes[i], at[i], turn, size);
+                    .rotateZ((float) (Math.sin(age * .09 + i) * .22))
+                    .rotateY((float) (age * .1 + i));
+            put(crystals[i], at[i], turn, size);
             if ((age + i) % 3 == 0) puff(TRAIL, at[i], 1, .12, .2, .12, 0);
             for (var e : monsters(at[i], .8)) {
                 Integer last = brushed.get(e);
@@ -182,14 +184,14 @@ final class RunicWheel extends SpellShow {
                 brushed.put(e, age);
                 hit(e, dmg * BRUSH);
                 SpellKit.throwFrom(e, owner.position(), .5, .2);
-                puff(ParticleTypes.ENCHANT, at[i], 10, .3, .3, .3, .3);
+                puff(ParticleTypes.END_ROD, at[i], 4, .2, .2, .2, .06);
                 sound(at[i], SoundEvents.AMETHYST_BLOCK_HIT, 1f, .8f);
             }
         }
         if (age % 40 == 0) sound(owner.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, .35f, 1.5f);
     }
 
-    /** A monster's shot coming at the caster is met by the nearest rune, and both are gone. */
+    /** A monster's shot coming at the caster is met by the nearest crystal, and both are gone. */
     private void guard() {
         Vec3 mid = owner.position().add(0, owner.getBbHeight() * .5, 0);
         for (var shot : level.getEntitiesOfClass(
@@ -198,8 +200,8 @@ final class RunicWheel extends SpellShow {
             Vec3 v = shot.getDeltaMovement();
             if (v.lengthSqr() < .01 || v.dot(mid.subtract(shot.position())) <= 0) continue;
             int best = -1;
-            for (int i = 0; i < runes.length; i++)
-                if (runes[i] != null
+            for (int i = 0; i < crystals.length; i++)
+                if (crystals[i] != null
                         && (best < 0 || at[i].distanceToSqr(shot.position()) < at[best].distanceToSqr(shot.position())))
                     best = i;
             if (best < 0) return;
@@ -212,28 +214,33 @@ final class RunicWheel extends SpellShow {
 
     // ---------------------------------------------------------------- the volley
 
-    /** The runes swing round into a ring before the caster's eyes, a great sigil opening within it. */
+    /** The crystals swing round into a ring before the caster's eyes, a great star of light opening within it, and level their points. */
     private void gather(double k) {
         Vec3 look = owner.getLookAngle();
         heart = owner.getEyePosition().add(look.scale(RING_AHEAD));
         dir = look;
-        for (int i = 0; i < runes.length; i++) {
-            if (runes[i] == null) continue;
+        for (int i = 0; i < crystals.length; i++) {
+            if (crystals[i] == null) continue;
             at[i] = at[i].lerp(ring(i, RING), .3 + .7 * k * k);
-            put(runes[i], at[i], facing(dir).rotateZ((float) spin(i)), SIZE * .8);
+            put(crystals[i], at[i], aimed(i, k), SIZE);
         }
         double wide = RING * 1.9 * spring(k);
-        put(sigil, heart, facing(dir).rotateZ((float) (age * .2)), wide, wide, .02);
+        put(flare, heart, facing(dir).rotateZ((float) (age * .2)), wide, wide, .02);
         if (k >= 1) {
-            drop(sigil);
+            drop(flare);
             sound(owner.position(), SoundEvents.WARDEN_SONIC_BOOM, .45f, 1.9f);
             sound(owner.position(), SoundEvents.ILLUSIONER_CAST_SPELL, 1.1f, 1.3f);
             puff(ParticleTypes.REVERSE_PORTAL, heart, 40, .7, .7, .7, .25);
         }
     }
 
+    /** Turned from standing up (k 0) to pointing where the volley goes (k 1), spinning on its own length. */
+    private Quaternionf aimed(int i, double k) {
+        return facing(dir).rotateX((float) (Math.PI / 2 * k)).rotateY((float) (spin(i) * 1.6));
+    }
+
     private double spin(int i) {
-        return i * Math.PI * 2 / runes.length + (age - hurled) * .42;
+        return i * Math.PI * 2 / crystals.length + (age - hurled) * .42;
     }
 
     private Vec3 ring(int i, double r) {
@@ -262,8 +269,8 @@ final class RunicWheel extends SpellShow {
         heart = heart.add(dir.scale(SPEED));
         flown += SPEED;
         double r = .35 + (RING - .35) * (1 - smooth(t / 12.0));
-        for (int i = 0; i < runes.length; i++) {
-            if (runes[i] == null) continue;
+        for (int i = 0; i < crystals.length; i++) {
+            if (crystals[i] == null) continue;
             Vec3 from = at[i], to = ring(i, r);
             LivingEntity struck = null;
             for (var e : near(from.lerp(to, .5), SPEED + .6)) {
@@ -283,7 +290,7 @@ final class RunicWheel extends SpellShow {
                 continue;
             }
             at[i] = to;
-            put(runes[i], to, facing(dir).rotateZ((float) (spin(i) * 1.6)), SIZE * .8);
+            put(crystals[i], to, aimed(i, 1), SIZE);
             puff(TRAIL, from.lerp(to, .5), 3, .1, .1, .1, 0);
             if (age % 2 == 0) puff(ParticleTypes.END_ROD, from, 1, .02, .02, .02, .01);
         }
@@ -304,12 +311,12 @@ final class RunicWheel extends SpellShow {
     }
 
     private void spend(int i, Vec3 where, boolean wide) {
-        drop(runes[i]);
-        runes[i] = null;
+        drop(crystals[i]);
+        crystals[i] = null;
         shatter(level, where, owner.position(), wide);
     }
 
-    // ---------------------------------------------------------------- its sigil and its shards
+    // ---------------------------------------------------------------- its light and its shards
 
     /** A spell display that starts at zero size: an unposed model draws full size for its first tick. */
     private static Display.ItemDisplay hidden(ServerLevel level, Vec3 at, String model) {
@@ -318,52 +325,39 @@ final class RunicWheel extends SpellShow {
         return d;
     }
 
-    /**
-     * The summoning: a 5-block rune sigil (`runic_sigil`) snaps open flat under the caster in six ticks, turning,
-     * light streams up from its rim where the crystals rise, and it folds away by the time they are circling.
-     */
-    private static void runeSigil(ServerLevel level, Vec3 feet) {
-        var sigil = SpellKit.effectItem(level, feet.add(0, .06, 0), Items.AMETHYST_SHARD, "runic_sigil");
-        if (sigil == null) return;
-        SpellKit.poseItem(sigil, new Quaternionf().rotationX((float) (-Math.PI / 2)), 0, 0, .02f);
-        for (int t = 1; t <= 22; t++) {
+    /** The summoning: rings of light run out over the ground and streams of it rise where the crystals stand up. */
+    private static void rising(ServerLevel level, Vec3 feet) {
+        for (int t = 1; t <= RISE; t++) {
             int tick = t;
-            float open = tick <= 6 ? 1 - (1 - tick / 6f) * (1 - tick / 6f) : tick <= 14 ? 1 : 1 - (tick - 14) / 8f;
-            float size = 5f * open;
             Scheduler.later(tick, () -> {
-                if (sigil.isRemoved()) return;
-                var turn = new Quaternionf().rotationY(tick * .09f).rotateX((float) (-Math.PI / 2));
-                SpellKit.poseItem(sigil, turn, size, size, .02f);
-                if (tick <= RISE && tick % 2 == 0)
-                    for (int k = 0; k < 10; k++) {
-                        double a = k * Math.PI * 2 / 10 + tick * .2;
-                        level.sendParticles(
-                                ParticleTypes.REVERSE_PORTAL,
-                                feet.x + Math.cos(a) * RADIUS,
-                                feet.y + .2,
-                                feet.z + Math.sin(a) * RADIUS,
-                                0,
-                                0,
-                                1,
-                                0,
-                                .07);
-                    }
+                Spells.ring(level, feet.add(0, .12, 0), RADIUS * tick / RISE, TRAIL);
+                for (int k = 0; k < CRYSTALS; k++) {
+                    double a = k * Math.PI * 2 / CRYSTALS + tick * .13;
+                    level.sendParticles(
+                            ParticleTypes.REVERSE_PORTAL,
+                            feet.x + Math.cos(a) * RADIUS,
+                            feet.y + .2,
+                            feet.z + Math.sin(a) * RADIUS,
+                            0,
+                            0,
+                            1,
+                            0,
+                            .09);
+                }
             });
         }
-        SpellKit.dropLater(sigil, 23);
-        level.sendParticles(ParticleTypes.ENCHANT, feet.x, feet.y + .4, feet.z, 40, 1.6, .1, 1.6, .12);
     }
 
     /**
-     * A crystal's shatter: a rune flash (`runic_flash`, 2.4 blocks; 4 with Orb Burst, to show its wider reach) blooms
-     * facing the caster and spins out, six crystal shards (`runic_shard`) burst outward tumbling and shrink away, and
-     * light and glyphs spray from the heart.
+     * A crystal's shatter: a starburst (`crystal_flare`, 2.4 blocks; 4 with Crystal Burst, to show its wider reach) blooms
+     * facing the caster and spins out, six crystal shards (`crystal_shard`) burst outward tumbling and shrink away, and
+     * light sprays from the heart.
      */
     private static void shatter(ServerLevel level, Vec3 at, Vec3 caster, boolean burst) {
         Vec3 toward = caster.subtract(at);
         float face = (float) Math.atan2(toward.x, toward.z);
         float width = burst ? 4f : 2.4f;
-        var flash = hidden(level, at, "runic_flash");
+        var flash = hidden(level, at, "crystal_flare");
         if (flash != null) {
             for (int t = 1; t <= 10; t++) {
                 int tick = t;
@@ -381,7 +375,7 @@ final class RunicWheel extends SpellShow {
         for (int k = 0; k < 6; k++) {
             double a = k * Math.PI / 3 + rng.nextDouble() * .5;
             Vec3 dir = new Vec3(Math.cos(a), .35 + rng.nextDouble() * .5, Math.sin(a)).normalize();
-            var shard = hidden(level, at, "runic_shard");
+            var shard = hidden(level, at, "crystal_shard");
             if (shard == null) continue;
             float spinX = (float) (rng.nextDouble() * 2 - 1), spinZ = (float) (rng.nextDouble() * 2 - 1);
             for (int t = 1; t <= 9; t++) {
@@ -405,7 +399,6 @@ final class RunicWheel extends SpellShow {
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, at.x, at.y, at.z, 14, .1, .1, .1, .05);
         level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 3, .1, .1, .1, .08);
         level.sendParticles(new DustParticleOptions(0xD4B8FF, 1.3f), at.x, at.y, at.z, 16, .3, .3, .3, .05);
-        level.sendParticles(ParticleTypes.ENCHANT, at.x, at.y, at.z, 16, .5, .5, .5, .25);
         SpellKit.sound(level, at, SoundEvents.AMETHYST_CLUSTER_BREAK, 1f, 1.3f);
         SpellKit.sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.7f);
     }

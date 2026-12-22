@@ -66,7 +66,7 @@ public final class StormSpells {
                 yield chainLightning(level, p, dmg, SpellUpgrades.add(spell, COUNT, 4 + stormcaller));
             }
             case BALL_LIGHTNING -> ballLightning(level, p, dmg);
-            case ORB_OF_STORMS -> StormPylon.cast(p, dmg);
+            case ORB_OF_STORMS -> StormRod.cast(p, dmg);
             case SPARK -> spark(level, p, dmg);
             case TEMPEST -> tempest(level, p, dmg);
             case CYCLONE -> cyclone(level, p, dmg);

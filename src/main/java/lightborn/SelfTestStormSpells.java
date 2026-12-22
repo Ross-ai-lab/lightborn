@@ -17,7 +17,7 @@ final class SelfTestStormSpells {
 
     static void run() {
         try {
-            stormPylons();
+            stormRods();
             spark();
             ballLightning();
             cyclone();
@@ -28,44 +28,57 @@ final class SelfTestStormSpells {
         }
     }
 
-    /** Two pylons join into a fence that shocks what stands in it; a fourth pylon takes down the first. */
-    private static void stormPylons() {
+    /** Two rods join into a fence that shocks what stands in it; a third takes down the first, but for Third Rod. */
+    private static void stormRods() {
         faceFresh();
         double shock = Spells.damage(caster, Spell.ORB_OF_STORMS);
-        boolean raised = pylon(7, -3.5);
+        boolean raised = rod(7, -3.5);
         var lone = tough(7, -5.5);
         for (int i = 0; i < 20; i++) SpellShow.tick();
         float zapped = 500 - lone.getHealth();
         lone.discard();
-        raised &= pylon(7, 3.5);
-        // Midway along the fence as it really stands: a block on the field can stop a pylon short of its aim.
-        var posts = SpellShow.running(StormPylon.class);
+        raised &= rod(7, 3.5);
+        // Midway along the fence as it really stands: a block on the field can stop a rod short of its aim.
+        var posts = SpellShow.running(StormRod.class);
         var middle = posts.getFirst().where().lerp(posts.getLast().where(), .5).subtract(caster.position());
         var crossing = tough(middle.x, middle.z);
         var clear = tough(14, 0);
         for (int i = 0; i < 8; i++) SpellShow.tick();
         float fenced = 500 - crossing.getHealth(), spared = 500 - clear.getHealth();
         check(
-                "storm_pylons_zap_alone_and_fence_together",
+                "storm_rods_zap_alone_and_fence_together",
                 raised
-                        && Math.abs(zapped - shock * StormPylon.ZAP_SHARE) < .05
+                        && Math.abs(zapped - shock * StormRod.ZAP_SHARE) < .05
                         && Math.abs(fenced - shock) < .05
                         && spared == 0,
-                "zap " + zapped + ", fence " + fenced + " of " + shock + ", clear of it " + spared + ", pylons at "
-                        + SpellShow.running(StormPylon.class).stream()
+                "zap " + zapped + ", fence " + fenced + " of " + shock + ", clear of it " + spared + ", rods at "
+                        + SpellShow.running(StormRod.class).stream()
                                 .map(p -> p.where().subtract(caster.position()).toString())
                                 .toList());
-        boolean more = pylon(11, 3.5) && pylon(11, -3.5);
+        boolean more = rod(11, 3.5);
         for (int i = 0; i < 2; i++) SpellShow.tick();
+        int stand = SpellShow.running(StormRod.class).size();
+        caster.setYRot((float) Math.toDegrees(Math.atan2(-11, -3.5)));
+        caster.setYHeadRot(caster.getYRot());
+        more &= castWith(Spell.ORB_OF_STORMS, new int[] {0, 1, 0});
+        for (int i = 0; i < 2; i++) SpellShow.tick();
+        int third = SpellShow.running(StormRod.class).size();
+        for (int i = 0; i < 560; i++) SpellShow.tick();
+        int late = SpellShow.running(StormRod.class).size();
+        for (int i = 0; i < 60; i++) SpellShow.tick();
         check(
-                "storm_pylons_stand_three_at_most",
-                more && SpellShow.running(StormPylon.class).size() == StormPylon.MOST,
-                SpellShow.running(StormPylon.class).size() + " stand");
+                "storm_rods_stand_two_at_most_for_30_seconds",
+                more
+                        && stand == 2
+                        && third == 3
+                        && late > 0
+                        && SpellShow.running(StormRod.class).isEmpty(),
+                stand + " stand, " + third + " with Third Rod, " + late + " after 28 s");
         clean();
         faceFresh();
     }
 
-    private static boolean pylon(double dx, double dz) {
+    private static boolean rod(double dx, double dz) {
         caster.setYRot((float) Math.toDegrees(Math.atan2(-dx, dz)));
         caster.setYHeadRot(caster.getYRot());
         lookDown(Math.hypot(dx, dz));

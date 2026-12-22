@@ -37,6 +37,10 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -883,7 +887,11 @@ public final class ChaosSpells {
 
     /** The boss deals half its harm and moves slower for a while (what the whole spell did until 2026-12-22). */
     static void enfeeble(ServerLevel level, ServerPlayer p, LivingEntity e) {
-        int ticks = SpellUpgrades.scaleInt(Spell.ENFEEBLE, DURATION, ENFEEBLE_TICKS);
+        falter(level, e, SpellUpgrades.scaleInt(Spell.ENFEEBLE, DURATION, ENFEEBLE_TICKS));
+    }
+
+    /** What a boss suffers where a lesser creature would be a chicken or flee (Chicken Hex, Fright). */
+    static void falter(ServerLevel level, LivingEntity e, int ticks) {
         ENFEEBLED.put(e, level.getGameTime() + ticks);
         e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 0, false, true, true));
         level.sendParticles(ParticleTypes.SMOKE, e.getX(), chest(e).y, e.getZ(), 16, .3, .4, .3, .02);
@@ -946,7 +954,13 @@ public final class ChaosSpells {
             if ((now + m.getId()) % 10 == 0) {
                 Vec3 away = m.position().subtract(f.from().position()).multiply(1, 0, 1);
                 away = away.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : away.normalize();
-                m.getNavigation().moveTo(m.getX() + away.x * 10, m.getY(), m.getZ() + away.z * 10, 1.4);
+                Vec3 to = m.position().add(away.scale(10));
+                boolean runs = m.getNavigation().moveTo(to.x, to.y, to.z, 1.4) && m instanceof PathfinderMob;
+                // Villagers, frogs, piglins and their like walk where their brain says, and would turn back at once.
+                if (m.getBrain().checkMemory(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED))
+                    m.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(to, 1.2f, 1));
+                // Slimes, fish, birds and all that find no path: they bolt.
+                if (!runs) SpellKit.push(m, away.scale(.45).add(0, m.onGround() ? .3 : .05, 0));
                 if (m.level() instanceof ServerLevel l)
                     l.sendParticles(
                             ParticleTypes.SMOKE,

@@ -522,7 +522,7 @@ final class SelfTestSpells {
             {40, 900}, // Doom (owner, 2026-11-23: 40 mana, 45 s)
             {50, 900}, // Lifebloom
             {60, 160}, // Eye of Winter
-            {18, 40}, // Storm Pylons, Orb of Storms until 2026-12-22
+            {18, 40}, // Storm Rod, Orb of Storms until 2026-12-22
             {30, 120}, // Bonestorm
             {25, 120}, // Frost Bomb
             {55, 180}, // Flame Wall (owner, 2026-12-10: 55 mana)
@@ -536,7 +536,7 @@ final class SelfTestSpells {
             {35, 160}, // Sinkhole
             {45, 200}, // Cinderseed
             {50, 240}, // Tidal Wave
-            {30, 300}, // Runic Orbit (2026-12-13, in Overflow's place)
+            {30, 300}, // Crystal Orbit (2026-12-13, in Overflow's place)
             {70, 400}, // Worldroot
             {60, 300}, // Rimewyrm (2026-12-11)
             {55, 260}, // Astral Sigil (2026-12-11)

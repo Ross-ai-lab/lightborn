@@ -20,7 +20,7 @@ public final class RimeshellModel extends EntityModel<BossRenderState> {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(Identifier.fromNamespaceAndPath("lightborn", "rimeshell"), "main");
 
-    private static final int SHELL = 0, PLATE = 1, SKIN = 2, SNOW = 3, ICE = 4, CRYSTAL = 5, RUNE = 6, BONE = 7;
+    private static final int SHELL = 0, PLATE = 1, SKIN = 2, SNOW = 3, ICE = 4, CRYSTAL = 5, GLINT = 6, BONE = 7;
     private final ModelPart body, neck, head, heart;
     private final ModelPart[] legs = new ModelPart[4];
 
@@ -84,13 +84,13 @@ public final class RimeshellModel extends EntityModel<BossRenderState> {
         piece(shrine, "floor", BONE, -11, -2, -11, 22, 2, 22);
         piece(shrine, "roof", SNOW, -13, -24, -13, 26, 4, 26);
         piece(shrine, "roof2", ICE, -9, -28, -9, 18, 4, 18);
-        piece(shrine, "finial", RUNE, -1.5f, -36, -1.5f, 3, 8, 3);
+        piece(shrine, "finial", GLINT, -1.5f, -36, -1.5f, 3, 8, 3);
         var heart = pivot(shrine, "heart", 0, -11, 0);
         piece(heart, "core", CRYSTAL, -5, -8, -5, 10, 16, 10);
         piece(heart, "spike_x", CRYSTAL, -8, -1.5f, -1.5f, 16, 3, 3);
         piece(heart, "spike_z", CRYSTAL, -1.5f, -1.5f, -8, 3, 3, 16);
-        // Frost runes glowing round the shell's rim.
-        for (int k = 0; k < 6; k++) piece(body, "rune" + k, RUNE, -35 + k * 13, -6, -49, 6, 3, 1);
+        // Frost glints glowing round the shell's rim.
+        for (int k = 0; k < 6; k++) piece(body, "glint" + k, GLINT, -35 + k * 13, -6, -49, 6, 3, 1);
         // Neck and head, reaching forward from under the shell's front lip.
         var neck = body.addOrReplaceChild(
                 "neck", CubeListBuilder.create(), PartPose.offsetAndRotation(0, -4, -44, -.25f, 0, 0));
@@ -101,8 +101,8 @@ public final class RimeshellModel extends EntityModel<BossRenderState> {
         piece(head, "brow", PLATE, -12, -12, -20, 24, 4, 16);
         piece(head, "beak", BONE, -7, -4, -30, 14, 10, 9);
         piece(head, "beak_tip", BONE, -4, 2, -32, 8, 5, 4);
-        piece(head, "eye_l", RUNE, -12, -6, -17, 2, 4, 5);
-        piece(head, "eye_r", RUNE, 10, -6, -17, 2, 4, 5);
+        piece(head, "eye_l", GLINT, -12, -6, -17, 2, 4, 5);
+        piece(head, "eye_r", GLINT, 10, -6, -17, 2, 4, 5);
         for (int k = 0; k < 4; k++) piece(head, "icicle" + k, ICE, -6 + k * 3.5f, 7, -24, 2, 7 + (k % 2) * 4, 2);
         // A stub of a tail.
         piece(body, "tail", SKIN, -5, -2, 46, 10, 7, 12);

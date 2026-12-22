@@ -14,7 +14,12 @@ public final class Progression {
         return player.getAttributeValue(ModAttributes.MAX_MANA);
     }
 
+    /** What a creative player has to spend: more than any spell asks, whatever the size of the bar. */
+    static final float ENDLESS = 1_000_000;
+
     public static float mana(ServerPlayer player) {
+        // Creative mana never runs out (owner, 2026-12-22): a full bar of 100 could not pay for a 110-mana spell.
+        if (player.isCreative()) return ENDLESS;
         Float m = player.getAttached(ModData.MANA);
         return m == null ? (float) maxMana(player) : m;
     }

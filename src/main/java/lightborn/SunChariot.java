@@ -7,6 +7,7 @@ import static lightborn.SpellUpgrades.Stat.REACH;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.entity.FakePlayer;
@@ -47,6 +48,8 @@ public final class SunChariot extends SpellShow {
     static final double SHOVE = 3.3, BLAST = 2.7;
     /** The sunburst's radius in blocks (owner, 2026-12-22: doubled from 8). */
     static final double BLAST_REACH = 16;
+    /** How far off a monster the ride threw aside is still struck by the sunburst ({@link #burst}). */
+    static final double MARKED = 64;
     /** Ticks before one monster can be thrown aside again, and before running it down hurts it again. */
     static final int FLING = 20, AGAIN = 60;
     /** How long a team with no player at the reins hunts before it bursts ({@link #hunt}). */
@@ -136,6 +139,10 @@ public final class SunChariot extends SpellShow {
             Progression.setMana(owner, mana - cost);
         }
         trample();
+        if (age % 6 == 0)
+            for (var e : flung.keySet())
+                if (e.isAlive() && e.level() == level)
+                    puff(ParticleTypes.SMALL_FLAME, e.position().add(0, e.getBbHeight() + .3, 0), 3, .15, .1, .15, .01);
     }
 
     /** Runs down what is in front of the team, and marks its track. */
@@ -213,7 +220,21 @@ public final class SunChariot extends SpellShow {
         rays = piece("sun_rays", at);
         double r = BLAST_REACH * lane / 2.4;
         Vec3 under = SpellKit.floor(level, at, 5); // the ground it ran on; over a cliff, the height it left at
-        for (var e : near(under, r)) {
+        // The ride throws monsters far out of the blast's reach, so whatever it threw carries the sun's fire and is
+        // struck wherever it came down (owner, 2026-12-22: the harm comes before the knockback).
+        var all = new LinkedHashSet<>(near(under, r));
+        for (var e : flung.keySet())
+            if (e.isAlive()
+                    && e.level() == level
+                    && Spells.canHitArea(owner, e)
+                    && e.distanceToSqr(under) < MARKED * MARKED) all.add(e);
+        for (var e : all) {
+            if (e.distanceToSqr(under) > r * r) {
+                SpellKit.line(level, at, SpellKit.chest(e), dust(0xFFC23C, 1.8), .8);
+                puff(ParticleTypes.LAVA, SpellKit.chest(e), 12, .4, .4, .4, 0);
+                puff(ParticleTypes.FLAME, SpellKit.chest(e), 40, .3, .5, .3, .15);
+                sound(e.position(), SoundEvents.GENERIC_EXPLODE.value(), 1f, 1.3f);
+            }
             boolean dead = e.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD);
             hit(e, dmg * (noon && dead ? 1.5 : 1));
             if (noon) {

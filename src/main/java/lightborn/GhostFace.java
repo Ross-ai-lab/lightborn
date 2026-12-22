@@ -12,13 +12,18 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 /**
  * Fright (Chaos, Basic; reworked 2026-12-22 at the owner's choice: it was a dark ring at the feet, three seconds of
  * running and forty of waiting). A great ghost's face swells out of the caster and rushes ahead, screaming, through
- * walls and all. Every monster it passes forgets the caster and flees. Bosses do not scare.
+ * walls and all. Every living thing it passes forgets what it was about and flees: monsters, animals,
+ * villagers (owner, 2026-12-22: "all beings, including animals"). A boss is too mighty to run, so it falters instead:
+ * slow, and dealing half its harm. The caster's own pets, mounts and thralls know the face and stay.
  */
 final class GhostFace extends SpellShow {
     static final int LIFE = 22, FEAR = 120, FLEET = 100;
@@ -100,14 +105,28 @@ final class GhostFace extends SpellShow {
         return age < LIFE;
     }
 
+    /** Whatever has a mind and is not on the caster's side: no pets or mounts of anyone's, own thralls or story dragons. */
+    static boolean scares(ServerPlayer p, Mob e) {
+        return e.isAlive()
+                && !(e instanceof LightDragon d && d.role() != 1)
+                && !(e instanceof Taunt.Totem)
+                && !Monsters.isAtmosphericProp(e)
+                && SummonSpells.thrallOwner(e) != p
+                && !(e instanceof OwnableEntity own && own.getOwner() != null);
+    }
+
     private void scare(Vec3 at, double r) {
-        for (var e : monsters(at, r)) {
+        for (var e : level.getEntitiesOfClass(
+                Mob.class,
+                new AABB(at, at).inflate(r),
+                e -> scares(owner, e) && e.getBoundingBox().distanceToSqr(at) <= r * r)) {
             if (!met.add(e)) continue;
-            if (blow) {
+            if (blow && SpellKit.monster(owner, e)) { // it never harms a herd or a village
                 hit(e, Perks.flat(owner, 3, spell, cast));
                 SpellKit.throwFrom(e, owner.position(), .8, .3);
             }
-            if (!ChaosSpells.frighten(owner, e, fear, cower, dread)) continue;
+            if (Cage.mighty(e)) ChaosSpells.falter(level, e, fear);
+            else ChaosSpells.frighten(owner, e, fear, cower, dread);
             if (marked) e.addEffect(new MobEffectInstance(MobEffects.GLOWING, fear, 0, false, false, false));
             puff(ParticleTypes.SCULK_SOUL, SpellKit.chest(e), 5, .3, .4, .3, .04);
         }

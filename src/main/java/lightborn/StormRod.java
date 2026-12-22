@@ -1,7 +1,7 @@
 package lightborn;
 
 import static lightborn.SpellUpgrades.Stat.AREA;
-import static lightborn.SpellUpgrades.Stat.DURATION;
+import static lightborn.SpellUpgrades.Stat.COUNT;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,42 +19,41 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 /**
- * Storm Pylons (Storm, Rare; Orb of Storms until 2026-12-22, when the owner chose it for a rework: it was one more thing
- * that zaps whatever is near). Each cast raises a pylon, three at most, and a fence of lightning joins every two of
+ * Storm Rod (Storm, Rare; Orb of Storms until 2026-12-22, when the owner chose it for a rework: it was one more thing
+ * that zaps whatever is near). Each cast raises a rod, two at most (owner, 2026-12-22; Third Rod adds one), and a fence of lightning joins every two of
  * them that stand within reach. A monster that crosses a fence is shocked and thrown back to the side it came from. A
- * pylon on its own still picks off the nearest monster. A fourth cast takes down the oldest.
+ * rod on its own still picks off the nearest monster. A cast past the most takes down the oldest.
  */
-final class StormPylon extends SpellShow {
-    static final int MOST = 3, LIFE = 300, SHOCK_WAIT = 14, ZAP_EVERY = 20;
+final class StormRod extends SpellShow {
+    static final int MOST = 2, LIFE = 600, SHOCK_WAIT = 14, ZAP_EVERY = 20;
     static final double REACH = 24, FENCE = 14, ZAP = 5, ZAP_SHARE = .5, TALL = 2.4, SPACE = 1.5;
     private static final int RAILS = 3, KNOTS = 5;
 
-    private final int life;
     private final double fence;
     private final boolean slow, fork, discharge, surge;
     private final Vec3 at;
-    private final Display.ItemDisplay pylon, orb;
-    /** The fences to the pylons that stood here before this one. */
+    private final Display.ItemDisplay rod, orb;
+    /** The fences to the rods that stood here before this one. */
     private final List<Fence> fences = new ArrayList<>();
 
     private boolean gone, over;
     private int surged = -20;
 
     private final class Fence {
-        final StormPylon other;
+        final StormRod other;
         final Display.ItemDisplay[][] rails = new Display.ItemDisplay[RAILS][KNOTS];
         /** Which side of the fence each monster near it was last clear on. */
         final Map<LivingEntity, Integer> sides = new HashMap<>();
 
         final Map<LivingEntity, Integer> shocked = new HashMap<>();
 
-        Fence(StormPylon other) {
+        Fence(StormRod other) {
             this.other = other;
             for (var rail : rails) for (int k = 0; k < KNOTS; k++) rail[k] = piece("storm_strand", at);
         }
 
         void drop() {
-            for (var rail : rails) for (var d : rail) StormPylon.this.drop(d);
+            for (var rail : rails) for (var d : rail) StormRod.this.drop(d);
         }
 
         /** Every rail leaps to a new crooked line between the two posts. */
@@ -104,16 +103,15 @@ final class StormPylon extends SpellShow {
         }
     }
 
-    private StormPylon(ServerPlayer p, Vec3 at, double dmg) {
+    private StormRod(ServerPlayer p, Vec3 at, double dmg) {
         super(Spell.ORB_OF_STORMS, p, dmg);
         this.at = at;
-        life = SpellUpgrades.scaleInt(spell, DURATION, LIFE);
         fence = SpellUpgrades.scale(spell, AREA, FENCE);
         slow = perk("Conduction");
         fork = perk("Forked Storm");
         discharge = perk("Final Discharge");
         surge = perk("Storm Surge");
-        pylon = piece("storm_pylon", at);
+        rod = piece("storm_rod", at);
         orb = piece("storm_orb", at.add(0, TALL, 0));
         if (orb != null) orb.setBillboardConstraints(Display.BillboardConstraints.CENTER);
     }
@@ -122,8 +120,8 @@ final class StormPylon extends SpellShow {
         return at;
     }
 
-    static List<StormPylon> of(ServerPlayer p) {
-        var mine = running(StormPylon.class);
+    static List<StormRod> of(ServerPlayer p) {
+        var mine = running(StormRod.class);
         mine.removeIf(s -> s.owner != p || s.over);
         return mine;
     }
@@ -131,36 +129,36 @@ final class StormPylon extends SpellShow {
     static boolean cast(ServerPlayer p, double dmg) {
         Vec3 at = SpellKit.groundAim(p, REACH);
         if (at == null) {
-            SpellKit.say(p, "Look at the ground to raise a pylon");
+            SpellKit.say(p, "Look at the ground to raise a rod");
             return false;
         }
         var old = of(p);
         for (var s : old)
             if (s.at.distanceTo(at) < SPACE) {
-                SpellKit.say(p, "Too close to another pylon");
+                SpellKit.say(p, "Too close to another rod");
                 return false;
             }
-        if (old.size() >= MOST) old.removeFirst().over = true;
-        var s = new StormPylon(p, at, dmg);
+        while (old.size() >= SpellUpgrades.add(Spell.ORB_OF_STORMS, COUNT, MOST)) old.removeFirst().over = true;
+        var s = new StormRod(p, at, dmg);
         for (var o : old) if (o.at.distanceTo(at) <= s.fence) s.fences.add(s.new Fence(o));
         s.sound(at, SoundEvents.COPPER_PLACE, 1.4f, .7f);
         s.sound(at, SoundEvents.TRIDENT_THUNDER.value(), .5f, 1.7f);
         s.puff(ParticleTypes.ELECTRIC_SPARK, at.add(0, .4, 0), 24, .4, .3, .4, .2);
-        if (old.isEmpty()) SpellKit.say(p, "Raise another pylon to join them with a fence");
-        else if (s.fences.isEmpty()) SpellKit.say(p, "Too far from your other pylon for a fence");
+        if (old.isEmpty()) SpellKit.say(p, "Raise another rod to join them with a fence");
+        else SpellKit.say(p, s.fences.isEmpty() ? "Too far from your other rod for a fence" : "");
         return true;
     }
 
     @Override
     boolean step() {
         if (!owner.isAlive() || !level.hasChunkAt(BlockPos.containing(at))) return false;
-        if (over || age >= life) {
+        if (over || age >= LIFE) {
             if (discharge) burst();
             return false;
         }
-        double rise = spring(age / 7.0), sink = Math.min(1, (life - age) / 8.0);
-        pylon.setPos(at.x, at.y, at.z);
-        SpellKit.poseFromBase(pylon, new Quaternionf(), 1.25f, (float) (TALL * rise * sink), 1);
+        double rise = spring(age / 7.0), sink = Math.min(1, (LIFE - age) / 8.0);
+        rod.setPos(at.x, at.y, at.z);
+        SpellKit.poseFromBase(rod, new Quaternionf(), 1.25f, (float) (TALL * rise * sink), 1);
         double size = (.62 + .08 * Math.sin(age * .3)) * Math.min(1, age / 7.0) * sink;
         put(orb, at.add(0, TALL * rise * sink + .12, 0), new Quaternionf().rotationZ(age * -.13f), size, size, .2);
         if (age % 3 == 1) StoryGlow.near(level, at.add(0, TALL, 0), 15, 6);
@@ -199,7 +197,7 @@ final class StormPylon extends SpellShow {
         sound(e.position(), SoundEvents.LIGHTNING_BOLT_IMPACT, .7f, 1.5f);
     }
 
-    /** Final Discharge: the pylon goes with a clap. */
+    /** Final Discharge: the rod goes with a clap. */
     private void burst() {
         for (var e : monsters(at.add(0, 1, 0), 3.5)) shock(e, dmg * 1.5);
         puff(ParticleTypes.ELECTRIC_SPARK, at.add(0, 1, 0), 70, .8, .8, .8, .5);

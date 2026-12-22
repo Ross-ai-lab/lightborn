@@ -517,7 +517,7 @@ TOMES = {
     "comet_dash": ((20, 30, 70), (255, 150, 50), (255, 240, 190), ["....#", "..o##", ".o##.", "o#...", "o...."]),
     "doom": ((40, 10, 50), (140, 40, 180), (220, 160, 255), [".###.", "#o#o#", "#####", ".#.#.", ".o.o."]),
     "eye_of_winter": ((21, 43, 82), (101, 208, 255), (226, 252, 255), ["..#..", ".#o#.", "#ooo#", ".#o#.", "..#.."]),
-    "orb_of_storms": ((39, 37, 82), (155, 137, 254), (238, 245, 255), ["o...o", "#ooo#", "#...#", "#ooo#", "#...#"]),  # Storm Pylons
+    "orb_of_storms": ((39, 37, 82), (155, 137, 254), (238, 245, 255), ["o...o", "#ooo#", "#...#", "#ooo#", "#...#"]),  # Storm Rod
     "bonestorm": ((60, 48, 44), (216, 185, 152), (255, 249, 213), ["#.#.#", "#.#.#", ".ooo.", ".###.", "..#.."]),
     "frost_bomb": ((19, 65, 80), (90, 219, 235), (225, 255, 252), ["..#..", ".#o#.", "#ooo#", ".###.", "#.#.#"]),
     "frostbolt": ((26, 48, 71), (130, 214, 240), (236, 253, 255), ["....#", "...##", "..oo.", ".##..", "##..."]),
@@ -528,7 +528,7 @@ TOMES = {
     "sinkhole": ((48, 34, 22), (130, 96, 60), (214, 180, 120), ['#####', '#...#', '#.o.#', '#...#', '#####']),
     "worldroot": ((34, 46, 26), (110, 150, 70), (220, 240, 160), ['..#..', '.###.', '..#..', '.#.#.', '#...#']),
     "cinderseed": ((70, 24, 20), (240, 110, 40), (255, 225, 140), ['..#..', '.#o#.', '#ooo#', '.#o#.', '..#..']),
-    "runic_orbit": ((40, 22, 72), (170, 120, 255), (245, 235, 255), ['.o#o.', 'o...o', '#.#.#', 'o...o', '.o#o.']),
+    "runic_orbit": ((40, 22, 72), (170, 120, 255), (245, 235, 255), ['..o..', '.oo#.', 'oo###', '.o##.', '..#..']),  # Crystal Orbit
     "rimewyrm": ((20, 44, 70), (120, 205, 240), (240, 252, 255), ['.##..', '#..#.', '...#.', '..#..', '.#..#']),
     "astral_sigil": ((40, 20, 70), (190, 130, 255), (250, 235, 255), ['.###.', '#.#.#', '##o##', '#.#.#', '.###.']),
     "phoenix_dive": ((80, 22, 10), (250, 120, 30), (255, 230, 120), ['#...#', '##o##', '.###.', '..#..', '.#.#.']),
@@ -1848,7 +1848,24 @@ def refill_models():
         ([7.5, 2, 0], [8.5, 7, 6], "snow", tilt(8, 7, 3, -22.5)),
     ])
 
-    # The sigils: runes round a double ring, a hexagram inside (ground); a triangle in a ring of stars (sky).
+    # The sigils: a belt of constellations between two rings, a star of six points inside (ground) or a triangle in a
+    # ring of stars (sky). No letters or runes (owner, 2026-11-18).
+    belt = []
+    for k in range(26):
+        t, r = (k + .3 * math.sin(k * 5.1)) / 26 * 2 * math.pi - math.pi, .885 + .034 * math.sin(k * 2.4 + 1)
+        belt.append((r * math.cos(t), r * math.sin(t), (.011, .007, .015, .008)[k * 5 % 4]))
+
+    def stars(dx, dy):
+        glow = 0
+        for k, (x, y, big) in enumerate(belt):
+            ex, ey = abs(dx - x), abs(dy - y)
+            if ex + ey < .09:
+                glow = max(glow, 1.3 - math.hypot(ex, ey) / big, 1.1 - (ex * ey) ** .5 / (big * .3) - (ex + ey) / (big * 3.4))
+            if k % 5 != 4:  # a thin line joins each to the next, four and four
+                x2, y2, _ = belt[(k + 1) % 26]
+                glow = max(glow, .5 * line_glow(dx, dy, x, y, x2, y2, .009))
+        return max(0, glow)
+
     def sigil(name, inner):
         size = 256
         img = Image.new("RGBA", (size, size))
@@ -1859,17 +1876,8 @@ def refill_models():
                 dx, dy = (x - c) / c, (y - c) / c
                 r, a = math.hypot(dx, dy), math.atan2(dy, dx)
                 glow = max(0, 1 - abs(r - .97) * 70) + max(0, 1 - abs(r - .80) * 70) + .7 * max(0, 1 - abs(r - .42) * 80)
-                if .82 < r < .95:                                   # the rune band
-                    cell = (a + math.pi) / (2 * math.pi) * 24
-                    u, v = cell % 1, (r - .82) / .13
-                    k = int(cell) * 7919
-                    strokes = [(k >> s) & 1 for s in range(6)]
-                    if strokes[0] and abs(u - .5) < .06 and .15 < v < .85: glow += 1
-                    if strokes[1] and abs(v - .5) < .07 and .2 < u < .8: glow += 1
-                    if strokes[2] and abs(v - .2) < .07 and .25 < u < .75: glow += 1
-                    if strokes[3] and abs(u - v) < .08 and .15 < v < .85: glow += 1
-                    if strokes[4] and abs(u + v - 1) < .08 and .15 < v < .85: glow += 1
-                    if strokes[5] and math.hypot(u - .5, v - .75) < .11: glow += 1
+                if .82 < r < .95:
+                    glow += stars(dx, dy)
                 if r < .8:
                     glow += inner(dx, dy, r, a)
                 if glow < .05:
@@ -2057,9 +2065,8 @@ def refill_models():
     save(slash, "textures/item/brand_slash.png")
     item_model("brand_slash", "minecraft:item/generated")
 
-    # Runic Orbit (Legendary; owner, 2026-12-13: epic in how it looks and moves, not in size): a faceted rune crystal
-    # (a white-hot core in two violet shells turned on different axes), a rune halo that spins round each crystal, the
-    # rune sigil that snaps open under the caster, and a shard for the shatter when a crystal strikes.
+    # Crystal Orbit: a shard for the shatter when a crystal strikes, and the star of light it bursts into. No runes, in
+    # words or in art (owner, 2026-11-18). The crystals themselves come from make_rework_assets.py.
     shell = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16):
@@ -2069,116 +2076,34 @@ def refill_models():
             glint = (x, y) in ((12, 3), (11, 3), (12, 4))
             col = (int(105 + 115 * v), int(55 + 120 * v), 255, 215)
             shell.putpixel((x, y), (250, 240, 255, 255) if glint else (225, 190, 255, 255) if edge else col)
-    save(shell, "textures/item/runic_shell.png")
+    save(shell, "textures/item/crystal_shell.png")
     core = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16):
             d = math.hypot(x - 7.5, y - 7.5) / 10.6
             core.putpixel((x, y), (255, int(245 - 40 * d), 255, 255))
-    save(core, "textures/item/runic_core.png")
-    # A tall diamond-sectioned crystal with a wider belt and needle points, so it reads as a gem, not a cube.
-    model("runic_orb", {"core": "lightborn:item/runic_core", "sheath": "lightborn:item/runic_shell"}, [
-        ([7, 4, 7], [9, 12, 9], "core"),
-        ([6, 2, 6], [10, 14, 10], "sheath", tilt(8, 8, 8, 45, "y")),
-        ([5, 5.5, 5], [11, 10.5, 11], "sheath", tilt(8, 8, 8, 45, "y")),
-        ([7.25, 0, 7.25], [8.75, 16, 8.75], "sheath", tilt(8, 8, 8, 45, "y"))])
-    model("runic_shard", {"core": "lightborn:item/runic_core", "sheath": "lightborn:item/runic_shell"}, [
+    save(core, "textures/item/crystal_core.png")
+    model("crystal_shard", {"core": "lightborn:item/crystal_core", "sheath": "lightborn:item/crystal_shell"}, [
         ([7, 2, 7], [9, 14, 9], "sheath", tilt(8, 8, 8, 45, "y")),
         ([7.5, 5, 7.5], [8.5, 11, 8.5], "core")])
 
-    # Runes drawn as strokes in a unit box (x right, y up), angular like carved futhark staves.
-    RUNES = [
-        [((.5, 0), (.5, 1)), ((.5, .55), (.15, .95)), ((.5, .55), (.85, .95))],
-        [((.3, 0), (.3, 1)), ((.3, 1), (.75, .75)), ((.75, .75), (.3, .5))],
-        [((.5, 0), (.5, 1)), ((.15, .7), (.5, 1)), ((.85, .7), (.5, 1))],
-        [((.15, 0), (.85, 1)), ((.85, 0), (.15, 1))],
-        [((.3, 0), (.3, 1)), ((.3, .75), (.8, 1)), ((.3, .45), (.8, .7))],
-        [((.7, 1), (.3, .6)), ((.3, .6), (.7, .4)), ((.7, .4), (.3, 0))],
-        [((.5, 0), (.15, .5)), ((.15, .5), (.5, 1)), ((.5, 1), (.85, .5)), ((.85, .5), (.5, 0))],
-        [((.35, 0), (.35, 1)), ((.35, .8), (.75, .5)), ((.75, .5), (.35, .2))],
-    ]
-    GLOW, LINE, HOT = (150, 80, 255, 120), (196, 140, 255, 255), (246, 236, 255, 255)
-
-    def rune_disc(n, draw_fn):
-        """A drawn rune disc n pixels wide, drawn 4x large then shrunk, with faint pixels cleared so it stays crisp."""
-        big = n * 4
-        img = Image.new("RGBA", (big, big))
-        d = ImageDraw.Draw(img)
-        c = big / 2
-
-        def ring(r, w, col):
-            rr = r * (big / 2 - 2)
-            d.ellipse([c - rr, c - rr, c + rr, c + rr], outline=col, width=max(1, int(w * big)))
-
-        def stroke(a, b, w, col):
-            d.line([a, b], fill=col, width=max(1, int(w * big)))
-
-        def at(r, ang):
-            rr = r * (big / 2 - 2)
-            return c + math.cos(ang) * rr, c + math.sin(ang) * rr
-
-        def rune(k, ang, r0, r1, w):
-            """Rune k standing on the ring at angle ang, its foot at radius r0 and head at r1, upright outward."""
-            half = (r1 - r0) * .38
-            for (x0, y0), (x1, y1) in RUNES[k % len(RUNES)]:
-                pts = []
-                for x, y in ((x0, y0), (x1, y1)):
-                    r = r0 + y * (r1 - r0)
-                    side = (x - .5) * 2 * half
-                    px, py = at(r, ang)
-                    pts.append((px - math.sin(ang) * side * (big / 2), py + math.cos(ang) * side * (big / 2)))
-                for col, ww in ((GLOW, w * 2.2), (LINE, w), (HOT, w * .4)):
-                    stroke(pts[0], pts[1], ww, col)
-
-        draw_fn(ring, stroke, at, rune)
-        img = img.resize((n, n), Image.LANCZOS)
-        px = img.load()
-        for y in range(n):
-            for x in range(n):
-                r, g, b, a = px[x, y]
-                px[x, y] = (r, g, b, 0) if a < 50 else (r, g, b, min(255, int(a * 1.25)))
-        return img
-
-    def sigil(ring, stroke, at, rune):
-        for col, w in ((GLOW, .03), (LINE, .016), (HOT, .006)):
-            ring(.96, w, col)
-            ring(.6, w * .8, col)
-        ring(.88, .006, LINE)
-        for k in range(8):
-            rune(k, k * math.pi / 4 - math.pi / 2, .64, .84, .011)
-        tri = [[at(.56, -math.pi / 2 + j * 2 * math.pi / 3 + s * math.pi / 3) for j in range(3)] for s in (0, 1)]
-        for pts in tri:
-            for j in range(3):
-                for col, w in ((GLOW, .02), (LINE, .009), (HOT, .004)):
-                    stroke(pts[j], pts[(j + 1) % 3], w, col)
-        for col, w in ((GLOW, .025), (LINE, .012), (HOT, .005)):
-            ring(.2, w, col)
-        ring(.05, .05, HOT)
-
-    def halo(ring, stroke, at, rune):
-        for col, w in ((GLOW, .07), (LINE, .04), (HOT, .015)):
-            ring(.93, w, col)
-        ring(.7, .025, LINE)
-        for k in range(4):
-            rune(k * 2 + 1, k * math.pi / 2 + math.pi / 4, .72, .9, .03)
-
-    def flash(ring, stroke, at, rune):
-        for k in range(12):
-            ang = k * math.pi / 6
-            for col, w in ((GLOW, .03), (LINE, .014), (HOT, .006)):
-                stroke(at(.12, ang), at(.98 if k % 2 == 0 else .5, ang), w, col)
-        for col, w in ((GLOW, .035), (LINE, .02), (HOT, .008)):
-            ring(.62, w, col)
-        for k in range(6):
-            rune(k + 2, k * math.pi / 3 + math.pi / 6, .66, .88, .016)
-        ring(.1, .1, HOT)
-
-    save(rune_disc(128, sigil), "textures/item/runic_sigil.png")
-    item_model("runic_sigil", "minecraft:item/generated")
-    save(rune_disc(48, halo), "textures/item/runic_halo.png")
-    item_model("runic_halo", "minecraft:item/generated")
-    save(rune_disc(96, flash), "textures/item/runic_flash.png")
-    item_model("runic_flash", "minecraft:item/generated")
+    flare = Image.new("RGBA", (96, 96))
+    for y in range(96):
+        for x in range(96):
+            dx, dy = (x - 47.5) / 47.5, (y - 47.5) / 47.5
+            r, a = math.hypot(dx, dy), math.atan2(dy, dx)
+            g = max(0, 1 - r / .3) ** 1.5 * 1.6
+            for k in range(16):
+                # Eight long rays and eight short ones, each a needle that thins to nothing.
+                reach, base = (.98, .075) if k % 2 == 0 else (.62, .055)
+                off = (a - k * math.pi / 8 + math.pi) % (2 * math.pi) - math.pi
+                if r < reach and abs(off) < math.pi / 2:
+                    g += max(0, 1 - abs(math.sin(off)) * r / (base * (1 - r / reach) + .004)) * (1 - .5 * r / reach)
+            if g > .12:
+                g = min(1.0, g)
+                flare.putpixel((x, y), (int(150 + 105 * g), int(96 + 154 * g), 255, int(255 * min(1, g * 1.3))))
+    save(flare, "textures/item/crystal_flare.png")
+    item_model("crystal_flare", "minecraft:item/generated")
 
     # Spark: a ball of electric yellow, a spiky star of light round a white-hot core.
     volt = Image.new("RGBA", (16, 16))

@@ -274,11 +274,15 @@ final class MythScenes {
             for (boolean side : new boolean[] {false, true}) {
                 fresh(ctx, sp, 13000, true);
                 sweep(sp);
-                boolean pylons = spell == Spell.ORB_OF_STORMS, alive = spell != Spell.RUNIC_ORBIT;
+                boolean rods = spell == Spell.ORB_OF_STORMS, alive = spell != Spell.RUNIC_ORBIT;
                 lineUp(
                         sp,
-                        List.<EntityType<? extends Mob>>of(EntityTypes.HUSK, EntityTypes.HUSK, EntityTypes.HUSK),
-                        (i, pl) -> pl.position().add((pylons ? 15 : 9) + i % 2 * 1.8, 0, (i - 1) * 2.2));
+                        spell == Spell.FRIGHT
+                                ? List.<EntityType<? extends Mob>>of(
+                                        EntityTypes.COW, EntityTypes.VILLAGER, EntityTypes.HUSK)
+                                : List.<EntityType<? extends Mob>>of(
+                                        EntityTypes.HUSK, EntityTypes.HUSK, EntityTypes.HUSK),
+                        (i, pl) -> pl.position().add((rods ? 15 : 9) + i % 2 * 1.8, 0, (i - 1) * 2.2));
                 if (alive)
                     sp.getServer()
                             .runOnServer(server -> server.overworld()
@@ -291,16 +295,16 @@ final class MythScenes {
                 ctx.getInput().lookAt(-90f, 2f);
                 ctx.waitTicks(3);
                 int at = 0;
-                if (pylons)
-                    for (float yaw : new float[] {-118f, -62f, -90f}) {
-                        ctx.getInput().lookAt(yaw, yaw == -90f ? 6.6f : 11f);
+                if (rods)
+                    for (float yaw : new float[] {-118f, -62f}) {
+                        ctx.getInput().lookAt(yaw, 11f);
                         ctx.waitTicks(2);
                         castGreater(sp, spell);
                         ctx.waitTicks(2);
                         at += 4;
                     }
                 else castGreater(sp, spell);
-                if (pylons) ctx.getInput().lookAt(-90f, 4f);
+                if (rods) ctx.getInput().lookAt(-90f, 4f);
                 boolean pressed = false;
                 for (var b : beats.get(spell)) {
                     if (spell == Spell.RUNIC_ORBIT && b.tick > 14 && !pressed) {

@@ -142,10 +142,10 @@ final class UpgradeTables {
                 u("Shorter Cooldown", "25% shorter cooldown.", COOLDOWN, -.25),
                 u("Wider Area", "Bursts 40% wider.", AREA, .40),
                 u("More Traps", "Up to five traps wait at once instead of three.", COUNT, 2),
-                perk("Frost Rune", "The burst freezes monsters for 3 seconds: slowed hard and shaking with cold."),
-                perk("Binding Rune", "Monsters it bursts on are held fast for 3 seconds."),
-                perk("Searing Rune", "Monsters it bursts on are set alight."),
-                perk("Echo Rune", "A trap bursts twice before it is spent."));
+                perk("Frost Trap", "The burst freezes monsters for 3 seconds: slowed hard and shaking with cold."),
+                perk("Binding Trap", "Monsters it bursts on are held fast for 3 seconds."),
+                perk("Searing Trap", "Monsters it bursts on are set alight."),
+                perk("Echo Trap", "A trap bursts twice before it is spent."));
         spell(
                 Spell.WELLSPRING,
                 u("Lasts Longer", "Lasts 25% longer.", DURATION, .25),
@@ -170,15 +170,15 @@ final class UpgradeTables {
                 perk("Frozen Bosses", "Bosses are held too, for half as long."));
         spell(
                 Spell.RUNIC_ORBIT,
-                u("More Power", "+20% to each rune.", POWER, .20),
+                u("More Power", "+20% to each crystal.", POWER, .20),
                 u("Less Mana", "Costs 25% less mana.", COST, -.25),
                 u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
-                u("One More Rune", "Seven runes wheel round you, not six.", COUNT, 1),
-                u("Longer Orbit", "The runes wheel 50% longer.", DURATION, .50),
-                perk("Seeking Runes", "The volley bends toward monsters near its path."),
-                perk("Rune Burst", "Each hurled rune also strikes monsters within 2 blocks for half."),
+                u("One More Crystal", "Seven crystals wheel round you, not six.", COUNT, 1),
+                u("Longer Orbit", "The crystals wheel 50% longer.", DURATION, .50),
+                perk("Seeking Crystals", "The volley bends toward monsters near its path."),
+                perk("Crystal Burst", "Each hurled crystal also strikes monsters within 2 blocks for half."),
                 perk("Arcane Wake", "Monsters struck by the volley are slowed for 3 seconds."),
-                perk("Siphoning Runes", "Each hurled rune that strikes gives you 2 mana back."));
+                perk("Siphoning Crystals", "Each hurled crystal that strikes gives you 2 mana back."));
         spell(
                 Spell.ASTRAL_SIGIL,
                 u("More Damage", "+20% damage.", POWER, .20),
@@ -186,7 +186,7 @@ final class UpgradeTables {
                 u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
                 u("Wider Sigil", "The circles reach 30% farther round.", AREA, 0.3),
                 u("Farther Reach", "Opens 30% farther away.", REACH, 0.3),
-                perk("Binding Runes", "Monsters in the circle are held fast while it gathers, not only slowed."),
+                perk("Binding Stars", "Monsters in the circle are held fast while it gathers, not only slowed."),
                 perk("Starlight Tithe", "Each monster the pillar strikes gives you 1 mana."),
                 perk("Collapsing Sigil", "As the circles fold, monsters near them are pulled to the centre."),
                 perk("Twin Pillars", "A second sigil opens on the nearest other monster, half as strong."));
@@ -347,10 +347,10 @@ final class UpgradeTables {
                 u("Less Mana", "Costs 25% less mana.", COST, -.25),
                 u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
                 u("Longer Fences", "Fences stretch 30% farther.", AREA, .30),
-                u("Lasts Longer", "Pylons stand 20 seconds.", DURATION, 1d / 3),
+                u("Third Rod", "Three rods can stand at once, not two.", COUNT, 1),
                 perk("Conduction", "Each shock slows its target for 2 seconds."),
                 perk("Forked Storm", "Each fence shock arcs to one more monster within 4 blocks for half."),
-                perk("Final Discharge", "A pylon ends with a clap that shocks monsters within 3.5 blocks."),
+                perk("Final Discharge", "A rod ends with a clap that shocks monsters within 3.5 blocks."),
                 perk("Storm Surge", "Your other Storm spells make the fences strike all within 3 blocks."));
         spell(
                 Spell.SPARK,

@@ -6,6 +6,7 @@ import static lightborn.SelfTest.level;
 import static lightborn.SpellTestKit.*;
 
 import java.util.EnumSet;
+import java.util.List;
 import net.minecraft.world.entity.EntityTypes;
 
 /**
@@ -139,6 +140,22 @@ final class SelfTestChaosSpells {
                 "spell_fright_rushes_ahead",
                 cast && atOnce && passed && SpellKit.live("displays") == 0,
                 "at once=" + atOnce + " passed=" + passed);
+        clean();
+        // Everything with a mind runs: a cow, a villager, a slime. A pet stays, and a boss only falters.
+        faceFresh();
+        var herd = List.of(mob(EntityTypes.COW, 6, 1), mob(EntityTypes.VILLAGER, 9, -1), mob(EntityTypes.SLIME, 12, 1));
+        var pet = mob(EntityTypes.WOLF, 8, 0);
+        pet.tame(caster);
+        var warden = mob(EntityTypes.WARDEN, 13, 0);
+        cast = cast(Spell.FRIGHT);
+        for (int i = 0; i < GhostFace.LIFE + 1; i++) SpellShow.tick();
+        boolean all = herd.stream().allMatch(ChaosSpells::afraid);
+        boolean falters = !ChaosSpells.afraid(warden) && ChaosSpells.ENFEEBLED.containsKey(warden);
+        check(
+                "spell_fright_scares_animals_and_villagers",
+                cast && all && !ChaosSpells.afraid(pet) && falters,
+                "herd " + herd.stream().map(ChaosSpells::afraid).toList() + ", pet " + ChaosSpells.afraid(pet)
+                        + ", boss falters " + falters);
         clean();
     }
 

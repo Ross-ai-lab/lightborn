@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
-/** Rimeshell's body, with its shrine crystal, frost runes and eyes drawn full-bright through the eyes layer. */
+/** Rimeshell's body, with its shrine crystal, frost glints and eyes drawn full-bright through the eyes layer. */
 public final class RimeshellRenderer extends BossRenderer<AncientBoss, RimeshellModel> {
     private static final Identifier MATERIALS = MonsterKindRenderers.tex("rimeshell_materials");
     private static final Identifier GLOW = MonsterKindRenderers.tex("rimeshell_glow");

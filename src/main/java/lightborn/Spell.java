@@ -557,7 +557,7 @@ public enum Spell {
             11.5, // owner retune 2026-12-11: was 8
             2,
             true,
-            "Sets a rune trap on the ground you look at. When a monster steps on it, it bursts: every monster near it"
+            "Sets a magic trap on the ground you look at. When a monster steps on it, it bursts: every monster near it"
                     + " is struck, thrown up, blinded and dazed. Up to 3 traps wait until something sets them off.",
             Kind.ATTACK),
     // Owner, 2026-11-29: 25 a monster in play (base 50; it was 7, then 20), 80 mana, 35 s, no undead bonus (was 1.5x),
@@ -916,8 +916,8 @@ public enum Spell {
             0,
             1,
             true,
-            "A giant ghost face bursts out of you and rushes 18 blocks ahead, screaming. Every monster it passes "
-                    + "flees from you for 6 seconds. No effect on bosses.",
+            "A giant ghost face bursts out of you and rushes 18 blocks ahead, screaming. Everything it passes, "
+                    + "monster, animal or villager, flees from you for 6 seconds. Bosses only slow down and deal half damage.",
             Kind.DEFENCE),
     // In place of The Dragon (owner, 2026-11-23: "remove dragon spell. add another form instead").
     WARDEN_FORM(
@@ -978,15 +978,15 @@ public enum Spell {
             "A slow frost vortex flies straight for 6 seconds, shedding a spiral of ice shards. The shards slow their targets. Each monster hit has a 35% chance per cast to freeze for 2 seconds.",
             Kind.ATTACK),
     ORB_OF_STORMS( // Orb of Storms until 2026-12-22 (owner chose it for a rework)
-            "Storm Pylons",
+            "Storm Rod",
             "minecraft:lightning_rod",
-            18, // a first draft for one of up to three pylons; the orb cost 25 every 8 s
+            18, // for one of two rods; the orb cost 25 every 8 s
             40,
-            3.5, // 4.0 read 1.18x strong (bench, 2026-12-22)
+            3.7, // 3.5 read 0.93x (bench, two rods, 2026-12-22)
             3,
             true,
-            "Raises a storm pylon where you look, up to three. Lightning fences join them for 15 seconds: monsters "
-                    + "that cross one are shocked and thrown back. Each pylon also zaps the nearest monster.",
+            "Raises a storm rod where you look, for 30 seconds. Two can stand at once, joined by a lightning fence: "
+                    + "monsters that cross it are shocked and thrown back. Each rod also zaps the nearest monster.",
             Kind.ATTACK),
     BONESTORM(
             "Bonestorm",
@@ -1126,14 +1126,14 @@ public enum Spell {
                     + "sweeping it along and putting out its fire.",
             Kind.ATTACK),
     RUNIC_ORBIT(
-            "Runic Orbit",
+            "Crystal Orbit",
             "minecraft:amethyst_shard",
             30,
             300,
-            6.5, // 2026-12-22, with its rework: six runes for the old three crystals of 13
+            6.5, // 2026-12-22, with its rework: six crystals for the old three of 13
             4,
             true,
-            "Six great runes wheel round you for 10 seconds, and each breaks on one shot meant for you. Cast again "
+            "Six great crystals wheel round you for 10 seconds, and each breaks on one shot meant for you. Cast again "
                     + "to hurl all that are left, spiralling, where you look.",
             Kind.ATTACK),
     WORLDROOT(
@@ -1166,7 +1166,7 @@ public enum Spell {
             6.4, // 2026-12-11: Arcane's tenth spell, set by the real-fight bench (first draft 4.0)
             4,
             true,
-            "Two vast runic circles open where you look (28 blocks), one on the ground and one in the sky, slowing "
+            "Two vast circles of stars open where you look (28 blocks), one on the ground and one in the sky, slowing "
                     + "everything inside; a second later a pillar of starlight crashes between them, striking every "
                     + "monster within 4 blocks five times.",
             Kind.ATTACK),
@@ -1244,12 +1244,12 @@ public enum Spell {
             "minecraft:sunflower",
             20,
             360,
-            18.0,
+            25.0, // 18 read 0.73x of its target (bench, 2026-12-22, once the burst reached all it threw)
             5,
             true,
             "Ride the sun's own chariot. Its burning horses gallop where you look, throw monsters far"
-                    + " aside and leave a burning track. Hold right-click to go faster, left-click to explode it, Shift to step"
-                    + " off.",
+                    + " aside and leave a burning track. Hold right-click to go faster, left-click to explode it"
+                    + " (it strikes all you threw aside too), Shift to step off.",
             Kind.ATTACK),
     FENRIR_BITE(
             "Fenrir's Bite",

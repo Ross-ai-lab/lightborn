@@ -77,7 +77,7 @@ public final class Spells {
             return false;
         }
         if (spell == Spell.POOR_MANS_ROSE) return PoorMansRose.arm(player, tome);
-        if (spell == Spell.RUNIC_ORBIT && RunicWheel.wheeling(player)) return RunicWheel.press(player);
+        if (spell == Spell.RUNIC_ORBIT && CrystalOrbit.wheeling(player)) return CrystalOrbit.press(player);
         // Echo Step and Return Trip can bypass the cooldown once within their window.
         var mainHand = player.getMainHandItem();
         boolean echo = Perks.free(player, spell);
@@ -125,7 +125,7 @@ public final class Spells {
         // From the mana left after the cast, so mana a spell gave back as it landed (Mana Leech) is kept.
         Progression.setMana(player, (float) Math.max(0, Progression.mana(player) - cost));
         ArcaneSpells.afterCast(player, spell, tome, basePower, heldTicks); // Twincast
-        StormPylon.feed(player, spell);
+        StormRod.feed(player, spell);
         LightGearPerks.afterCast(player);
         if (echo) {
             Perks.spendFree(player, spell);

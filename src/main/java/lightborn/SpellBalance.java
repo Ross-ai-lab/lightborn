@@ -159,7 +159,7 @@ final class SpellBalance {
         p(Spell.CONTAGION, Aim.LOOK, 24, 0, "instant; leaps on a death (measured: pack monsters die)");
         p(Spell.SUNBEAM, Aim.LOOK, 24, 0, "held fire stream charging 1% to 100% over 6 s");
         p(Spell.BALL_LIGHTNING, Aim.LOOK, 16, 0, "slow orb zapping the nearest");
-        p(Spell.ORB_OF_STORMS, Aim.GROUND, 18, .15, "pylons joined by fences that shock and throw back");
+        p(Spell.ORB_OF_STORMS, Aim.GROUND, 18, .15, "rods joined by a fence that shock and throw back");
         p(Spell.BONESTORM, Aim.LOOK, 23, 0, "charged fan of bone spikes");
         p(Spell.FROST_BOMB, Aim.GROUND, 20, .08, "placed pulses and a delayed ice burst; slows");
         p(Spell.FLAME_WALL, Aim.GROUND, 18, .12, "placed narrow wall; kindles passing shots");
@@ -194,7 +194,7 @@ final class SpellBalance {
         p(Spell.SINKHOLE, Aim.GROUND, 20, .15, "holds a patch 3 s, then crushes it");
         p(Spell.CINDERSEED, Aim.LOOK, 24, 0, "delayed burst that seeds its neighbours, three times over");
         p(Spell.TIDAL_WAVE, Aim.LOOK, 16, .1, "a wave that sweeps monsters away");
-        p(Spell.RUNIC_ORBIT, Aim.LOOK, 24, .1, "six runes round you, each a shield or a missile");
+        p(Spell.RUNIC_ORBIT, Aim.LOOK, 24, .1, "six crystals round you, each a shield or a missile");
         p(Spell.WORLDROOT, Aim.LOOK, 24, .1, "lifts and slams; the fall counts");
         // The refill (2026-12-11)
         p(Spell.RIMEWYRM, Aim.LOOK, 24, 0, "an ice serpent hits what it passes, then coils and bursts");

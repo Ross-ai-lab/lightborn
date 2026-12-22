@@ -1,7 +1,7 @@
 """Paint Rimeshell's materials atlas: a glacier tortoise with a frozen shrine on its back.
 
 Eight 320x128 tiles on a 1280x256 sheet, in RimeshellModel's tile order. The glow atlas carries only the two lit
-tiles (the shrine crystal and the frost runes and eyes), drawn full-bright by the renderer's eyes layer.
+tiles (the shrine crystal and the frost glints and eyes), drawn full-bright by the renderer's eyes layer.
 """
 
 from pathlib import Path
@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "src/main/resources/assets/lightborn/textures/entity"
 SIZE = 320, 128
-SHELL, PLATE, SKIN, SNOW, ICE, CRYSTAL, RUNE, BONE = range(8)
+SHELL, PLATE, SKIN, SNOW, ICE, CRYSTAL, GLINT, BONE = range(8)
 PALETTES = {
     SHELL: ((44, 74, 96), (112, 156, 178)),    # old slate-blue shell, sea-worn
     PLATE: ((78, 120, 142), (170, 208, 222)),  # raised scutes, frosted
@@ -21,7 +21,7 @@ PALETTES = {
     SNOW: ((176, 196, 214), (250, 253, 255)),  # snowpack
     ICE: ((130, 206, 245), (232, 252, 255)),   # glacier ice
     CRYSTAL: ((60, 200, 255), (230, 255, 255)),  # the shrine's heart
-    RUNE: ((120, 220, 255), (255, 255, 255)),  # frost runes and eyes
+    GLINT: ((120, 220, 255), (255, 255, 255)),  # frost glints and eyes
     BONE: ((150, 146, 128), (232, 226, 204)),  # beak, claws, shrine pillars
 }
 
@@ -34,7 +34,7 @@ def tile(index):
     for y in range(SIZE[1]):
         for x in range(SIZE[0]):
             v = broad[y // 8][x // 8] * .6 + rng.random() * .25 + .1
-            if index in (CRYSTAL, RUNE):
+            if index in (CRYSTAL, GLINT):
                 v = .62 + v * .38
             if index == ICE:
                 # Long pale streaks through the ice, as in a glacier face.
@@ -54,11 +54,10 @@ def tile(index):
         for _ in range(260):
             x, y = rng.randrange(SIZE[0]), rng.randrange(SIZE[1])
             draw.ellipse((x, y, x + 3, y + 2), outline=(28, 34, 44, 255))
-    if index == RUNE:
-        for _ in range(26):
-            x, y = rng.randrange(8, SIZE[0] - 16), rng.randrange(8, SIZE[1] - 16)
-            draw.line([(x, y), (x + 6, y + 6), (x + 12, y)], fill=(255, 255, 255, 255), width=1)
-            draw.line([(x + 6, y + 6), (x + 6, y + 13)], fill=(255, 255, 255, 255), width=1)
+    if index == GLINT:
+        for _ in range(34):  # slivers of light in the ice, never letters
+            x, y = rng.randrange(4, SIZE[0] - 14), rng.randrange(4, SIZE[1] - 12)
+            draw.line([(x, y + 8), (x + 5, y)], fill=(255, 255, 255, 255), width=rng.choice((1, 1, 2)))
     if index == CRYSTAL:
         for _ in range(40):
             x, y = rng.randrange(SIZE[0]), rng.randrange(SIZE[1])
@@ -73,7 +72,7 @@ def main():
         point = (index % 4 * SIZE[0], index // 4 * SIZE[1])
         texels = tile(index)
         atlas.paste(texels, point)
-        if index in (CRYSTAL, RUNE):
+        if index in (CRYSTAL, GLINT):
             glow.paste(texels, point)
     atlas.save(OUT / "rimeshell_materials.png")
     glow.save(OUT / "rimeshell_glow.png")

@@ -3,7 +3,7 @@
     "copper": "minecraft:block/cut_copper",
     "dark": "minecraft:block/polished_deepslate",
     "rod": "minecraft:block/copper_block",
-    "coil": "lightborn:block/pylon_coil",
+    "coil": "lightborn:block/rod_coil",
     "particle": "#copper"
   },
   "elements": [

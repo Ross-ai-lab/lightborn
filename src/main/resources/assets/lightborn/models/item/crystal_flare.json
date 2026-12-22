@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "lightborn:item/runic_flash"
+    "layer0": "lightborn:item/crystal_flare"
   }
 }

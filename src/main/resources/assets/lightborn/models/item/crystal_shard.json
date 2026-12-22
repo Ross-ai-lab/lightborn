@@ -1,7 +1,7 @@
 {
   "textures": {
-    "core": "lightborn:item/runic_core",
-    "sheath": "lightborn:item/runic_shell",
+    "core": "lightborn:item/crystal_core",
+    "sheath": "lightborn:item/crystal_shell",
     "particle": "#core"
   },
   "elements": [

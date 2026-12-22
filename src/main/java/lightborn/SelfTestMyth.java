@@ -127,6 +127,21 @@ public final class SelfTestMyth {
                 lost(beside) > trampled * 5 && beside.getDeltaMovement().horizontalDistance() > 2,
                 "lost " + lost(beside) + " to the burst, " + trampled + " to the hooves");
         play(SunChariot.TRACK + 40);
+        // One the ride ran down and threw far out of reach is struck all the same.
+        fresh();
+        var far = tough(6, 0);
+        cast(Spell.SUN_CHARIOT);
+        // A few ticks at least: the reins take no explosion in the first instants of a ride.
+        for (int i = 0; i < 60 && (i < 6 || lost(far) == 0); i++) play(1);
+        float hooves = lost(far);
+        far.setPos(caster.getX() + 45, caster.getY(), caster.getZ());
+        SpellShow.running(SunChariot.class).getFirst().explode();
+        play(SunChariot.BOLT + 2);
+        check(
+                "spell_sun_chariot_explosion_finds_what_the_ride_threw",
+                hooves > 0 && lost(far) > hooves * 5,
+                hooves + " to the hooves, " + lost(far) + " after the burst");
+        play(SunChariot.TRACK + 40);
         fresh();
         cast(Spell.SUN_CHARIOT);
         play(6);
@@ -140,6 +155,15 @@ public final class SelfTestMyth {
                 ended && over && ride.team().isRemoved(),
                 null);
         TravelSpells.DASH_SAFE.remove(caster);
+        // In creative a spell dearer than the whole bar still goes off, and the bar stays full.
+        caster.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        float bar = (float) Progression.maxMana(caster);
+        boolean pays = Progression.mana(caster) > 100_000;
+        Progression.setMana(caster, Progression.mana(caster) - 500);
+        boolean full = caster.getAttached(ModData.MANA) == bar;
+        caster.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        Progression.setMana(caster, bar);
+        check("creative_mana_never_runs_out", pays && full, "pays " + pays + ", bar full " + full);
     }
 
     private static void fenrir() {
