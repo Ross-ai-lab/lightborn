@@ -491,7 +491,7 @@ public final class SiegeTower {
                 13,
                 AIM,
                 1.6,
-                "Two rockets that follow their target and burst."),
+                "Two rockets that follow their target. Flying monsters take far more."),
 
         ARCHER(
                 SUMMONER,
@@ -1031,6 +1031,8 @@ public final class SiegeTower {
     Vec3 aim;
     SiegeFoe mark;
     int age, kick, wait, second;
+    /** Ticks a Djinn's curse still keeps it from working. */
+    int dark;
     /** A blade's or spinner's pace, 0 to 1, and how far it has turned. */
     float pace, turned;
     /** Where a figure has leapt to, and how far into the leap it is. */
@@ -1425,7 +1427,10 @@ public final class SiegeTower {
         Vec3 m = middle();
         if (kind.solid() && health < kind.health(rank) * .5f && age % 8 == 0)
             siege.level.sendParticles(ParticleTypes.SMOKE, m.x, m.y + 1.8, m.z, 2, .3, .3, .3, .01);
-        if (!spent()) SiegeArms.act(this);
+        if (dark > 0) {
+            dark--;
+            if (age % 4 == 0) siege.level.sendParticles(ParticleTypes.WITCH, m.x, m.y + 1.6, m.z, 4, .4, .6, .4, 0);
+        } else if (!spent()) SiegeArms.act(this);
         if (head != null || !gems.isEmpty()) pose();
     }
 
@@ -1446,6 +1451,7 @@ public final class SiegeTower {
         for (var f : siege.foes) {
             if (!f.target()
                     || Siege.flat(f.mob.position(), foot) > range + f.mob.getBbWidth() * .5
+                    || !f.low(foot.y, range)
                     || !covers(f.mob.position())) continue;
             double go = kind == Kind.STRIKER ? -f.mob.getHealth() : f.toGo();
             if (go >= least) continue;

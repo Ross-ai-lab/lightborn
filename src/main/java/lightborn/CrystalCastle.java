@@ -6,6 +6,7 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.clock.WorldClocks;
@@ -39,6 +40,8 @@ public final class CrystalCastle {
         SiegeBody.init();
         Siege.init();
         SiegeItem.init();
+        CastleLevels.init();
+        CastlePackets.init();
     }
 
     public static boolean on(MinecraftServer server) {
@@ -64,7 +67,26 @@ public final class CrystalCastle {
                                 QuartPos.fromBlock(at.getX()),
                                 QuartPos.fromBlock(at.getY()),
                                 QuartPos.fromBlock(at.getZ()))
-                        .is(BIOME);
+                        .is(CrystalCastle::ours);
+    }
+
+    /** Whether a biome is one of the castle's own, whichever map stands. */
+    public static boolean ours(ResourceKey<Biome> biome) {
+        for (var m : CastleMap.values()) if (m.biome.equals(biome)) return true;
+        return false;
+    }
+
+    /** Lays a map with its own air over it. */
+    static void lay(ServerLevel level, CastleMap map) {
+        long began = System.nanoTime();
+        Castle.build(level, map);
+        var air = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(map.biome);
+        if (!level.getBiome(Castle.BASE).is(map.biome))
+            for (int x = -64; x < 64; x += 16)
+                for (int z = -64; z < 64; z += 16)
+                    for (int y = -64; y < 128; y += 64)
+                        FillBiomeCommand.fill(level, new BlockPos(x, y, z), new BlockPos(x + 15, y + 63, z + 15), air);
+        Lightborn.LOG.info("{} laid in {} ms", map.label, (System.nanoTime() - began) / 1_000_000);
     }
 
     static void start(MinecraftServer server) {
@@ -74,10 +96,8 @@ public final class CrystalCastle {
         for (int x = -4; x <= 3; x++) for (int z = -4; z <= 3; z++) level.setChunkForced(x, z, true);
         // Laid afresh every time the world opens: only blocks that differ are set, so whatever a spell scarred is whole
         // again, and a newer map simply takes the old one's place.
-        long began = System.nanoTime();
-        Castle.build(level);
+        lay(level, Siege.saved(level).map());
         level.setRespawnData(LevelData.RespawnData.of(Level.OVERWORLD, Castle.BASE, 180f, 0f));
-        Lightborn.LOG.info("Crystal Castle built in {} ms", (System.nanoTime() - began) / 1_000_000);
         Siege.open(level);
     }
 
@@ -117,6 +137,7 @@ public final class CrystalCastle {
     static void tick(MinecraftServer server) {
         Scheduler.tick();
         Frostbite.tick();
+        SchoolPerks.tick();
         Spells.tickProjectiles();
         WorkSpells.tickGlows();
         SpellSchools.tick(server);

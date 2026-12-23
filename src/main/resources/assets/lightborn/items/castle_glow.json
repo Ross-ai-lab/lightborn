@@ -6,7 +6,8 @@
       "type": "lightborn:glow",
       "texture": "lightborn:textures/item/castle_glow.png",
       "spin": 0.004,
-      "nudge": -1.6
+      "nudge": -1.6,
+      "fade": 9
     }
   }
 }

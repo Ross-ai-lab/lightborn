@@ -197,6 +197,8 @@ public final class Spells {
         try {
             boolean done = performNow(p, spell);
             if (done) CastPerks.after(p, spell);
+            if (done && spell != Spell.STORMCLOUD && SpellSchools.school(spell) == SpellSchools.School.STORM)
+                StormSpells.feedClouds(p);
             return done;
         } finally {
             CONTEXT.set(old);

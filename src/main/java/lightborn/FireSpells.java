@@ -226,7 +226,7 @@ public final class FireSpells {
         Vec3 center = direct == null ? at.subtract(ember.vel.normalize().scale(.08)) : at;
         double damage = ember.damage * (ember.heat == 2 ? 1.25 : 1);
         boolean burn = ember.heat > 0 || perk(p, Spell.EMBER_FUSILLADE, "Cinders");
-        boolean weak = perk(p, Spell.EMBER_FUSILLADE, "Scorch Mark");
+        boolean kindle = perk(p, Spell.EMBER_FUSILLADE, "Kindling");
         for (var enemy : level.getEntitiesOfClass(
                 LivingEntity.class,
                 new AABB(center, center).inflate(ember.radius),
@@ -240,19 +240,19 @@ public final class FireSpells {
                                     ClipContext.Fluid.NONE,
                                     p))
                             .getType()
-                    == HitResult.Type.MISS) hurtWithEmber(p, enemy, damage, burn, weak);
+                    == HitResult.Type.MISS) hurtWithEmber(p, enemy, damage, burn, kindle);
         }
-        if (direct != null) hurtWithEmber(p, direct, damage, burn, weak);
+        if (direct != null) hurtWithEmber(p, direct, damage, burn, kindle);
         StoryGlow.near(level, center, 15, 8);
         level.sendParticles(ParticleTypes.SMALL_FLAME, center.x, center.y, center.z, 11, .18, .16, .18, .055);
         level.sendParticles(ParticleTypes.SMOKE, center.x, center.y, center.z, 6, .14, .14, .14, .045);
         sound(level, center, SoundEvents.FIRECHARGE_USE, .48f, 1.4f);
     }
 
-    private static void hurtWithEmber(ServerPlayer p, LivingEntity enemy, double damage, boolean burn, boolean weak) {
+    private static void hurtWithEmber(ServerPlayer p, LivingEntity enemy, double damage, boolean burn, boolean kindle) {
         Spells.hit(p, enemy, damage);
         if (burn) enemy.igniteForSeconds(3);
-        if (weak) enemy.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60), p);
+        if (kindle) SchoolPerks.kindle(p, enemy, damage * 2);
     }
 
     private static final Map<ServerPlayer, FlameWall> FLAME_WALLS = new IdentityHashMap<>();
@@ -262,11 +262,12 @@ public final class FireSpells {
         final ServerPlayer owner;
         final ServerLevel level;
         final CastContext.Cast cast = CastContext.current();
-        final Vec3 at, normal, along;
+        Vec3 at;
+        final Vec3 normal, along;
         final int life, heat;
         final double damage, halfWidth;
         final AABB bounds;
-        final boolean slow, wake, cross;
+        final boolean slow, walks, cross;
         /** When each creature was last burned, by the wall's age: once a second while it stays in. */
         final Map<LivingEntity, Integer> burned = new IdentityHashMap<>();
 
@@ -283,7 +284,7 @@ public final class FireSpells {
             life = SpellUpgrades.scaleInt(Spell.FLAME_WALL, DURATION, 100);
             heat = perk(owner, Spell.FLAME_WALL, "Kindled Shots") ? 2 : 1;
             slow = perk(owner, Spell.FLAME_WALL, "Hot Foot");
-            wake = perk(owner, Spell.FLAME_WALL, "Cinder Wake");
+            walks = perk(owner, Spell.FLAME_WALL, "Walking Wall");
             cross = perk(owner, Spell.FLAME_WALL, "Cross Wall");
             bounds = new AABB(-halfWidth, -.15, -1.65, halfWidth, 2.5, 1.65);
         }
@@ -340,6 +341,7 @@ public final class FireSpells {
                 it.remove();
                 continue;
             }
+            if (wall.walks) walk(wall);
             if (wall.age % 3 == 1) {
                 showWall(wall, wall.along);
                 if (wall.cross) showWall(wall, wall.normal);
@@ -355,10 +357,22 @@ public final class FireSpells {
                 if (last != null && wall.age - last < 20) continue;
                 wall.burned.put(enemy, wall.age);
                 Spells.hit(wall.owner, enemy, wall.damage, Spell.FLAME_WALL, wall.cast);
-                if (wall.wake) enemy.igniteForSeconds(2);
                 if (wall.slow) enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0), wall.owner);
             }
         }
+    }
+
+    /** Walking Wall: it goes on away from whoever raised it, over the ground, until something stands in its way. */
+    private static void walk(FlameWall wall) {
+        Vec3 next = wall.at.add(wall.normal.scale(.09));
+        BlockPos chest = BlockPos.containing(next.add(0, 1.2, 0));
+        if (!wall.level
+                .getBlockState(chest)
+                .getCollisionShape(wall.level, chest)
+                .isEmpty()) return;
+        Vec3 floor = SpellKit.floor(wall.level, next.add(0, 1.1, 0), 4);
+        if (Math.abs(floor.y - wall.at.y) > 2.5) return;
+        wall.at = new Vec3(next.x, wall.at.y + Math.clamp(floor.y - wall.at.y, -.3, .3), next.z);
     }
 
     private static void showWall(FlameWall wall, Vec3 along) {
@@ -977,7 +991,14 @@ public final class FireSpells {
         final ServerLevel level;
         final CastContext.Cast cast = CastContext.current();
         final double dmg, radius;
-        final Vec3 start, bend, high, target;
+        final Vec3 target;
+        Vec3 start, bend, high;
+        /** Born Again: how many dives it has made. */
+        int dives = 1;
+
+        /** Its wings killed something on the way down: as good as the burst for {@code Born Again}. */
+        boolean slew;
+
         final Set<LivingEntity> seared = new HashSet<>();
         Vec3 pos, last;
         int age;
@@ -1011,6 +1032,14 @@ public final class FireSpells {
         LivingEntity t = Spells.lookTarget(p, reach);
         Vec3 target = t != null ? t.position() : SpellKit.groundAim(p, reach);
         if (target == null) target = p.getEyePosition().add(p.getLookAngle().scale(reach));
+        hatch(p, dmg, target);
+        SpellKit.sound(level, p.position(), SoundEvents.BLAZE_SHOOT, 1.2f, .6f);
+        SpellKit.sound(level, p.position(), SoundEvents.ENDER_DRAGON_FLAP, 1f, 1.4f);
+        return true;
+    }
+
+    private static Phoenix hatch(ServerPlayer p, double dmg, Vec3 target) {
+        ServerLevel level = p.level();
         var bird = new Phoenix(p, dmg, target);
         bird.body = SpellKit.effectItem(level, bird.start, Items.FIRE_CHARGE, "phoenix_body");
         bird.wingL = SpellKit.effectItem(level, bird.start, Items.FIRE_CHARGE, "phoenix_wing");
@@ -1019,12 +1048,29 @@ public final class FireSpells {
         for (var part : new Display.ItemDisplay[] {bird.body, bird.wingL, bird.wingR, bird.tail})
             if (part != null) SpellKit.poseItem(part, new Quaternionf(), 0, 0, 0);
         PHOENIXES.add(bird);
-        SpellKit.sound(level, p.position(), SoundEvents.BLAZE_SHOOT, 1.2f, .6f);
-        SpellKit.sound(level, p.position(), SoundEvents.ENDER_DRAGON_FLAP, 1f, 1.4f);
-        return true;
+        return bird;
+    }
+
+    /** Born Again: out of its own burst it climbs, turns and dives at the next monster. */
+    private static void rise(Phoenix b) {
+        var next = Perks.nearestMonsters(b.owner, null, b.target, 16, 1);
+        if (next.isEmpty()) return;
+        Vec3 to = next.getFirst().position();
+        CastContext.resume(b.cast, () -> {
+            var bird = hatch(b.owner, b.dmg, to);
+            bird.dives = b.dives + 1;
+            bird.start = b.target.add(0, .5, 0);
+            Vec3 way = to.subtract(b.target).multiply(1, 0, 1);
+            way = way.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : way.normalize();
+            bird.bend = b.target.add(way.scale(-5)).add(0, 9, 0);
+            bird.high = to.add(way.scale(-3)).add(0, 10, 0);
+            bird.pos = bird.last = bird.start;
+        });
+        SpellKit.sound(b.level, b.target, SoundEvents.BLAZE_SHOOT, 1f, .8f);
     }
 
     static void tickPhoenixes() {
+        var again = new ArrayList<Phoenix>();
         for (var it = PHOENIXES.iterator(); it.hasNext(); ) {
             var b = it.next();
             if (!b.owner.isAlive() || b.owner.level() != b.level) {
@@ -1054,13 +1100,11 @@ public final class FireSpells {
             if (b.age >= PHOENIX_RISE + PHOENIX_DIVE_TICKS) {
                 b.drop();
                 it.remove();
-                phoenixBurst(b, 1);
-                if (SpellUpgrades.perk(b.owner, Spell.PHOENIX_DIVE, "Ember Rain"))
-                    Scheduler.later(20, () -> {
-                        if (b.owner.isAlive() && b.owner.level() == b.level) phoenixBurst(b, .5);
-                    });
+                if (phoenixBurst(b, 1) && b.dives < 3 && SpellUpgrades.perk(b.owner, Spell.PHOENIX_DIVE, "Born Again"))
+                    again.add(b);
             }
         }
+        again.forEach(FireSpells::rise);
     }
 
     private static void searPath(Phoenix b) {
@@ -1072,6 +1116,7 @@ public final class FireSpells {
             if (SpellKit.distToSegment(e.getBoundingBox().getCenter(), b.last, b.pos) > 2.5) continue;
             b.seared.add(e);
             Spells.hit(b.owner, e, b.dmg * share, Spell.PHOENIX_DIVE, b.cast);
+            if (!e.isAlive()) b.slew = true;
             if (e.isAlive()) e.igniteForSeconds(4);
         }
     }
@@ -1139,12 +1184,16 @@ public final class FireSpells {
         return (float) Math.atan2(x.x * up.x + x.y * up.y + x.z * up.z, z.x * up.x + z.y * up.y + z.z * up.z);
     }
 
-    private static void phoenixBurst(Phoenix b, double share) {
+    /** True when the burst killed something. */
+    private static boolean phoenixBurst(Phoenix b, double share) {
         Vec3 at = b.target;
+        boolean killed = b.slew;
         boolean wild = SpellUpgrades.perk(b.owner, Spell.PHOENIX_DIVE, "Wildfire");
         for (LivingEntity m : Perks.nearestMonsters(b.owner, null, at, b.radius, 32)) {
+            if (wild) SchoolPerks.tinder(b.owner, m, b.dmg * .5, b.cast);
             Spells.hit(b.owner, m, b.dmg * share, Spell.PHOENIX_DIVE, b.cast);
-            if (m.isAlive()) m.igniteForSeconds(wild ? 8 : 4);
+            if (m.isAlive()) m.igniteForSeconds(4);
+            else killed = true;
         }
         if (share >= 1 && SpellUpgrades.perk(b.owner, Spell.PHOENIX_DIVE, "Rebirth Flame")) b.owner.heal(4);
         var ring = SpellKit.effectItem(b.level, at.add(0, .15, 0), Items.FIRE_CHARGE, "phoenix_burst");
@@ -1164,6 +1213,7 @@ public final class FireSpells {
         b.level.sendParticles(ParticleTypes.LAVA, at.x, at.y + .5, at.z, 12, b.radius * .3, .3, b.radius * .3, 0);
         SpellKit.sound(b.level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, .8f);
         SpellKit.sound(b.level, at, SoundEvents.BLAZE_DEATH, 1f, .7f);
+        return killed;
     }
 
     static void tickCinders() {

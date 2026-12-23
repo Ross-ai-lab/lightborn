@@ -177,7 +177,7 @@ final class UpgradeTables {
                 u("Longer Orbit", "The crystals wheel 50% longer.", DURATION, .50),
                 perk("Seeking Crystals", "The volley bends toward monsters near its path."),
                 perk("Crystal Burst", "Each hurled crystal also strikes monsters within 2 blocks for half."),
-                perk("Arcane Wake", "Monsters struck by the volley are slowed for 3 seconds."),
+                perk("Overflow", "Cast above 80% mana, the volley strikes half as hard again."),
                 perk("Siphoning Crystals", "Each hurled crystal that strikes gives you 2 mana back."));
         spell(
                 Spell.ASTRAL_SIGIL,
@@ -189,7 +189,7 @@ final class UpgradeTables {
                 perk("Binding Stars", "Monsters in the circle are held fast while it gathers, not only slowed."),
                 perk("Starlight Tithe", "Each monster the pillar strikes gives you 1 mana."),
                 perk("Collapsing Sigil", "As the circles fold, monsters near them are pulled to the centre."),
-                perk("Twin Pillars", "A second sigil opens on the nearest other monster, half as strong."));
+                perk("Overflow", "Cast above 80% mana, the pillar strikes half as hard again."));
     }
 
     // ---------------------------------------------------------------- Fire
@@ -242,7 +242,7 @@ final class UpgradeTables {
                 u("Lasts Longer", "The wall lasts 7 seconds.", DURATION, .40),
                 perk("Hot Foot", "The wall slows monsters it burns for 2 seconds."),
                 perk("Kindled Shots", "Arrows and spell shots kindled by the wall deal 25% more direct damage."),
-                perk("Cinder Wake", "Monsters struck by the wall stay on fire for 2 seconds."),
+                perk("Walking Wall", "The wall walks forward, away from you."),
                 perk("Cross Wall", "A second wall crosses the first at a right angle."));
         spell(
                 Spell.EMBER_FUSILLADE,
@@ -254,7 +254,7 @@ final class UpgradeTables {
                 perk("Quick Ignition", "The volley gathers in 2 seconds."),
                 perk("Seeking Volley", "Embers spread among visible monsters near your aim."),
                 perk("Cinders", "Hits ignite targets for 3 seconds."),
-                perk("Scorch Mark", "Hits inflict Weakness for 3 seconds."));
+                perk("Kindling", "The fourth ember to strike the same monster sets off a blast."));
         spell(
                 Spell.POOR_MANS_ROSE,
                 u("Hotter Bloom", "+20% blast damage.", POWER, .20),
@@ -293,7 +293,9 @@ final class UpgradeTables {
                 perk(
                         "Overload",
                         "The last creature struck bursts in a thunderclap, hitting all within 3 blocks for 60% of the damage."),
-                perk("Static Shock", "Every creature struck is stunned for 2 seconds: slowed hard and weakened."),
+                perk(
+                        "Building Charge",
+                        "Gives struck creatures a charge. At three charges lightning strikes it and leaps to two others."),
                 perk(
                         "Ball Lightning",
                         "A crackling orb stays at the first target for 3 seconds, zapping the nearest monster for a quarter of the damage each half second."));
@@ -318,7 +320,9 @@ final class UpgradeTables {
                 perk("Mana Spark", "1 mana back for each zap."),
                 perk("Homing Orb", "The orb drifts toward the nearest monster."),
                 perk("Thunderclap", "When it fades it bursts, striking monsters within 4 blocks for triple."),
-                perk("Stunning Arc", "Monsters it zaps are held fast for a second."));
+                perk(
+                        "Charging Arc",
+                        "Each zap gives a charge. At three charges lightning strikes it and leaps to two others."));
         spell(
                 Spell.CYCLONE,
                 u("More Damage", "+20% damage.", POWER, .20),
@@ -340,7 +344,9 @@ final class UpgradeTables {
                 perk("Storm Ward", "Resistance I while the storm rages."),
                 perk("Chain Bolts", "Each bolt leaps on to a monster within 5 blocks of the first, for half."),
                 perk("Charged Air", "Each bolt gives you 2 mana back."),
-                perk("Battering Winds", "Struck monsters are slowed hard for 2 seconds."));
+                perk(
+                        "Storm Charge",
+                        "Each bolt gives a charge. At three charges lightning strikes it and leaps to two others."));
         spell(
                 Spell.ORB_OF_STORMS,
                 u("More Damage", "+20% damage per shock.", POWER, .20),
@@ -371,8 +377,10 @@ final class UpgradeTables {
                 u("Wider Clap", "Reaches 35% farther round you.", AREA, 0.35),
                 u("Longer Daze", "Dazes 50% longer.", DURATION, 0.5),
                 perk("Thunder Ward", "You gain Resistance for 4 seconds."),
-                perk("Static Charge", "Struck monsters are shocked again a second later for half."),
-                perk("Rolling Thunder", "A second clap follows a second later at half power."),
+                perk(
+                        "Static Charge",
+                        "Gives struck monsters two charges. At three charges lightning strikes it and leaps to two others."),
+                perk("Gathering Thunder", "12% stronger for each monster struck, up to eight."),
                 perk("Shock Step", "You gain Speed II for 3 seconds."));
         spell(
                 Spell.STORMCLOUD,
@@ -383,7 +391,7 @@ final class UpgradeTables {
                 u("Farther Call", "Reaches creatures 30% farther away.", REACH, 0.3),
                 perk("Soaking Rain", "Each strike slows its target for 1.5 seconds."),
                 perk("Wandering Storm", "When its target dies the cloud moves on every time, not once."),
-                perk("Forked Bolts", "Each strike also hits one other monster within 4 blocks for half."),
+                perk("Fed by Thunder", "Cast another Storm spell and the cloud strikes twice at once."),
                 perk("Downpour", "Strikes every 0.75 seconds instead of every second."));
         spell(
                 Spell.TIDAL_WAVE,
@@ -394,7 +402,7 @@ final class UpgradeTables {
                 u("Wider Wave", "The wave is 30% wider.", AREA, 0.3),
                 perk("Riptide", "Swept monsters are slowed hard for 2 seconds when the wave breaks."),
                 perk("Crashing Surf", "The wave crashes where it ends for half damage within 3 blocks."),
-                perk("Tidecaller", "A second wave follows a second later at half damage."),
+                perk("Ebb Tide", "The water runs back and drags monsters to where the wave began."),
                 perk("Lost at Sea", "Struck monsters lose track of you."));
     }
 
@@ -412,7 +420,9 @@ final class UpgradeTables {
                 perk("Nova Dash", "Speed II for 3 seconds after."),
                 perk("Ice Prison", "What it hits stays frozen in its block of ice for 5 seconds."),
                 perk("Frost Armour", "Each monster it hits gives you 1 heart of ice shielding, up to 5 hearts."),
-                perk("Second Ring", "A second ring bursts from you a second later, shoving and freezing again."));
+                perk(
+                        "Breaking Point",
+                        "Your next hit on a frozen monster bursts the ice. Shards can set off the ice beside it."));
         spell(
                 Spell.SENTINEL,
                 u("More Damage", "+20% damage.", POWER, .20),
@@ -470,7 +480,9 @@ final class UpgradeTables {
                 perk("Deep Frost", "Pulses and the burst inflict Slowness II."),
                 perk("Crystal Lock", "The final burst roots monsters for 2 seconds."),
                 perk("Shatter Ring", "The final burst throws monsters away from the centre."),
-                perk("Ice Aftershock", "A second burst follows one second later at half damage."));
+                perk(
+                        "Icebreaker",
+                        "The pulses freeze monsters through, and the burst breaks them into flying shards."));
         spell(
                 Spell.FROSTBOLT,
                 u("More Damage", "+20% to the bolt and the burst.", POWER, .20),
@@ -481,7 +493,7 @@ final class UpgradeTables {
                 perk("Lingering Chill", "Slowness lasts 4 seconds."),
                 perk("Flash Freeze", "The terrain burst freezes enemies for 1.5 seconds."),
                 perk("Gathering Rime", "Each monster pierced makes the next direct hit 12% stronger, up to +60%."),
-                perk("Brittle Ice", "The bolt and its burst also inflict Weakness for 3 seconds."));
+                perk("Glass Cold", "The next hit on what the bolt strikes does 40% more, whoever lands it."));
         spell(
                 Spell.WINTERS_BREATH,
                 u("More Power", "+20% to the breath.", POWER, .20),
@@ -491,7 +503,7 @@ final class UpgradeTables {
                 u("Wider Breath", "The cone is 30% wider.", AREA, 0.3),
                 perk("Bitter Breath", "Chills for 4 seconds instead of 2, and deeper."),
                 perk("Frozen Breath", "Each creature struck has a 25% chance to freeze for 1.5 seconds."),
-                perk("Hoarfrost", "Struck creatures are weakened for 3 seconds."),
+                perk("Crack the Ice", "Frozen or frostbitten monsters burst: shards strike all within 3 blocks."),
                 perk("Ice Lungs", "Each creature struck gives you 1 mana back."));
         spell(
                 Spell.RIMEWYRM,
@@ -532,8 +544,10 @@ final class UpgradeTables {
                 u("Farther Reach", "Dives 30% farther away.", REACH, 0.3),
                 perk("Searing Wings", "Monsters its wings sweep past take twice as much."),
                 perk("Rebirth Flame", "The burst heals you 4 health."),
-                perk("Wildfire", "Everything the burst strikes burns 8 seconds instead of 4."),
-                perk("Ember Rain", "A second, half-strength burst follows a second later."));
+                perk("Wildfire", "When a monster it struck dies within 6 seconds, its fire leaps to two others."),
+                perk(
+                        "Born Again",
+                        "If the burst kills, the phoenix rises and dives at the next monster, up to three dives."));
     }
 
     /** Chaos's Mythic black-star spectacle spell: Singularity. */
@@ -548,7 +562,7 @@ final class UpgradeTables {
                 u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
                 perk("Event Horizon", "Monsters pulled inside the core take 40% more damage from the supernova."),
                 perk("Void Harvest", "Each monster hit by the supernova restores 4 mana and heals 1 health."),
-                perk("Twin Fracture", "Two seconds after the supernova, a second half-strength ring detonates."));
+                perk("Blood Star", "Costs 2 hearts. The supernova strikes 60% harder."));
     }
 
     /** Storm's Mythic sky-forged warhammer spectacle spell: Skybreaker. */
@@ -562,7 +576,9 @@ final class UpgradeTables {
                 u("Farther Aim", "Calls the hammer 25% farther away.", REACH, .25),
                 u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
                 perk("Chain Fracture", "Aftershock bolts arc to 2 extra monsters nearby."),
-                perk("Overcharged", "Monsters struck by the slam are slowed and weakened for 3 seconds."),
+                perk(
+                        "Lightning Rod",
+                        "The slam gives two charges. At three charges lightning strikes it and leaps to two others."),
                 perk("Magnetize", "The embedded hammer pulls monsters within 8 blocks inward toward its shaft."));
     }
 
@@ -783,7 +799,7 @@ final class UpgradeTables {
                 perk("Quake", "Monsters round where it lands are slowed hard for 3 seconds."),
                 perk("Long Throw", "It flies half again as far."),
                 perk("Rolling Boulder", "After it lands it rolls on and smashes once more."),
-                perk("Stunning Boulder", "What it strikes is slowed hard for 2 seconds."),
+                perk("Gathering Speed", "The farther it flies the harder it hits, up to twice as hard."),
                 perk(
                         "Shatterstone",
                         "It breaks into stones that strike the 3 monsters nearest, within 5 blocks, for half."));
@@ -807,8 +823,8 @@ final class UpgradeTables {
                 u("Longer Hold", "Holds monsters 50% longer before it closes.", DURATION, 0.5),
                 perk("Grasping Earth", "The crush holds survivors 2 more seconds."),
                 perk("Hungry Earth", "Monsters within 3 blocks of the rim are dragged in."),
-                perk("Second Collapse", "The ground closes again a second later for 40%."),
-                perk("Mudslide", "Crushed monsters are slowed for 3 seconds."));
+                perk("Blossoming Grave", "Each monster crushed to death leaves a flower that heals 2 hearts."),
+                perk("Swallowed Whole", "Monsters left under a quarter of their health are swallowed for good."));
         spell(
                 Spell.WORLDROOT,
                 u("More Power", "+20% to the root.", POWER, .20),
@@ -819,7 +835,9 @@ final class UpgradeTables {
                 perk("Rootbind", "The slammed are held for 3 seconds."),
                 perk("Thornspray", "The slam throws thorns at monsters within 8 blocks for a quarter."),
                 perk("Taproot", "The slam heals you 1 for each monster slammed."),
-                perk("Twin Roots", "A second root bursts under the next monster a second later at half power."));
+                perk(
+                        "Sleeping Root",
+                        "The root stays under the ground and bursts once more under the next monster to walk there."));
     }
 
     // ---------------------------------------------------------------- Light
@@ -884,7 +902,9 @@ final class UpgradeTables {
                 u("Lasts Longer", "Stars fall half as long again, and half as many more.", DURATION, .50),
                 perk("Stardazed", "Struck monsters lose track of you."),
                 perk("Shooting Star", "When the shower ends, a great star falls at its heart for triple damage."),
-                perk("Stardust", "Monsters a star strikes are slowed hard for 2 seconds."),
+                perk(
+                        "Stardust",
+                        "Each monster a star strikes heals you half a heart, or gives half a golden heart at full health."),
                 perk("Guiding Stars", "Each star falls on a monster in the area, if there is one."));
         spell(
                 Spell.SANCTUARY,
@@ -1006,7 +1026,7 @@ final class UpgradeTables {
                 perk(
                         "Pestilence Cloud",
                         "A sick monster that dies leaves a cloud for 5 seconds that sickens monsters inside it."),
-                perk("Rot", "Sick creatures are weakened and hit far softer."));
+                perk("Blood Feast", "Your hits on sick monsters heal you for a tenth of their harm."));
         spell(
                 Spell.ECLIPSE,
                 u("Lasts Longer", "Concealment lasts 25% longer.", DURATION, .25),
@@ -1053,7 +1073,7 @@ final class UpgradeTables {
                 u("Shorter Cooldown", "35% shorter cooldown.", COOLDOWN, -.35),
                 perk("Short Leash", "The chains drag twice as hard."),
                 perk("Anchor", "The monster at the centre is held all but still."),
-                perk("Choking Chains", "Chained monsters deal 30% less harm."));
+                perk("Shared Pain", "30% of the harm one chained monster takes strikes the others too."));
         spell(
                 Spell.ENFEEBLE,
                 u("Lasts Longer", "Lasts 25% longer.", DURATION, .25),
@@ -1075,7 +1095,7 @@ final class UpgradeTables {
                 perk("Fleet Foot", "Speed I for 5 seconds."),
                 perk("Cowering", "While afraid, they deal half their harm."),
                 perk("Scattering Blow", "Each is struck for 3 and thrown back as it flees."),
-                perk("Dread", "When the fear ends they stay weak and slow for 5 seconds."));
+                perk("Panic", "A frightened monster frightens every one it runs into."));
         // Doom (owner, 2026-11-23): every node is a curse the doomed creature always suffers, on top of one drawn at
         // random from the rest (ChaosSpells.Curse holds the same names).
         spell(

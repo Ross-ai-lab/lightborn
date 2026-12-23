@@ -303,7 +303,6 @@ public final class ChaosSpells {
         amount = ChickenHex.incoming(target, source.getEntity(), amount);
         if (amount <= 0) return amount;
         if (source.getEntity() instanceof LivingEntity attacker && attacker != target) {
-            if (choked(attacker)) amount *= LINK_CHOKE;
             Long until = ENFEEBLED.get(attacker);
             if (until != null && attacker.level().getGameTime() < until) amount *= .5f;
             if (attacker instanceof Mob m
@@ -541,13 +540,6 @@ public final class ChaosSpells {
             return;
         }
         INFECTED.put(e, new Infection(owner, dmg, spread));
-        rot(e, owner);
-    }
-
-    /** Rot: a sick creature is weakened while the plague lasts. */
-    private static void rot(LivingEntity e, ServerPlayer owner) {
-        if (SpellUpgrades.perk(owner, Spell.CONTAGION, "Rot"))
-            e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, PLAGUE_TICKS, 1), owner);
     }
 
     static boolean infected(LivingEntity e) {
@@ -665,7 +657,6 @@ public final class ChaosSpells {
             if (e.distanceTo(dead) > inf.spread) continue;
             INFECTED.put(e, new Infection(inf.owner, inf.dmg, inf.spread, inf.cast));
             SWARM_FROM.put(e, at);
-            rot(e, inf.owner);
             line(level, at, chest(e), new DustParticleOptions(0x6FBF2A, 0.7f), 0.5);
             caught++;
         }
@@ -683,7 +674,6 @@ public final class ChaosSpells {
                             new net.minecraft.world.phys.AABB(spot, spot).inflate(2.5, 1.5, 2.5),
                             e -> e instanceof Enemy && Spells.canHitArea(inf.owner, e) && !INFECTED.containsKey(e))) {
                         INFECTED.put(e, new Infection(inf.owner, inf.dmg, inf.spread, inf.cast));
-                        rot(e, inf.owner);
                     }
                 });
         }
@@ -703,8 +693,8 @@ public final class ChaosSpells {
     static final double LINK_REACH = 24, LINK_GATHER = 8, LINK_PULL = .12, LINK_CLOSE = 1.6, LINK_SEGMENT = .7;
     static final int LINK_MORE = 4, LINK_TICKS = 160, LINK_SEGMENTS = 14, LINK_SLOW = 1;
     static final float LINK_WIDTH = .6f;
-    /** Choking Chains: the chained deal this share of their harm. */
-    static final float LINK_CHOKE = .7f;
+    /** Shared Pain: this share of the harm one of the chained takes strikes each of the others. */
+    static final float LINK_SHARE = .3f;
 
     static final class Link {
         final ServerPlayer owner;
@@ -716,17 +706,17 @@ public final class ChaosSpells {
         final Map<LivingEntity, List<Display.ItemDisplay>> chains = new IdentityHashMap<>();
 
         final double pull;
-        final boolean anchor, choke;
+        final boolean anchor, shared;
         int ticks, age;
 
-        Link(ServerPlayer owner, LivingEntity centre, double pull, int ticks, boolean anchor, boolean choke) {
+        Link(ServerPlayer owner, LivingEntity centre, double pull, int ticks, boolean anchor, boolean shared) {
             this.owner = owner;
             this.level = owner.level();
             this.centre = centre;
             this.pull = pull;
             this.ticks = ticks;
             this.anchor = anchor;
-            this.choke = choke;
+            this.shared = shared;
         }
 
         void unchain(LivingEntity e) {
@@ -755,7 +745,7 @@ public final class ChaosSpells {
                 SpellUpgrades.perk(p, Spell.SOUL_LINK, "Short Leash") ? LINK_PULL * 2 : LINK_PULL,
                 SpellUpgrades.scaleInt(Spell.SOUL_LINK, DURATION, LINK_TICKS),
                 SpellUpgrades.perk(p, Spell.SOUL_LINK, "Anchor"),
-                SpellUpgrades.perk(p, Spell.SOUL_LINK, "Choking Chains"));
+                SpellUpgrades.perk(p, Spell.SOUL_LINK, "Shared Pain"));
         link.bound.addAll(Perks.nearestMonsters(
                 p,
                 centre,
@@ -872,10 +862,36 @@ public final class ChaosSpells {
         return n;
     }
 
-    /** Choking Chains: a monster held in such a chain deals less harm. */
-    private static boolean choked(LivingEntity e) {
-        for (var l : LINKS) if (l.choke && (l.centre == e || l.bound.contains(e))) return true;
-        return false;
+    private static boolean sharing;
+
+    /** Shared Pain: harm to one of the chained runs along the chains into the others. */
+    static void sharePain(LivingEntity hurt, float taken) {
+        if (sharing || taken < 1 || LINKS.isEmpty()) return;
+        for (var l : List.copyOf(LINKS)) {
+            if (!l.shared || l.centre != hurt && !l.bound.contains(hurt)) continue;
+            var others = new ArrayList<>(l.bound);
+            others.add(l.centre);
+            others.remove(hurt);
+            sharing = true;
+            try {
+                for (var o : others) {
+                    if (!o.isAlive()) continue;
+                    Perks.quietly(() -> Spells.hit(l.owner, o, taken * LINK_SHARE, Spell.SOUL_LINK));
+                    l.level.sendParticles(
+                            ParticleTypes.DAMAGE_INDICATOR,
+                            o.getX(),
+                            o.getY() + o.getBbHeight() * .6,
+                            o.getZ(),
+                            2,
+                            .2,
+                            .2,
+                            .2,
+                            .05);
+                }
+            } finally {
+                sharing = false;
+            }
+        }
     }
 
     // ---------------------------------------------------------------- Weaken, for what Chicken Hex cannot change
@@ -924,33 +940,36 @@ public final class ChaosSpells {
     // ---------------------------------------------------------------- Fright (cast by GhostFace; Doom's Terror uses it
     // too)
 
-    record Fear(ServerPlayer from, long until, boolean cowering, boolean dread) {}
+    record Fear(ServerPlayer from, long until, boolean cowering, boolean panic) {}
 
     static final Map<Mob, Fear> AFRAID = new IdentityHashMap<>();
 
     /** Makes {@code e} run from {@code from} for {@code ticks}; false for bosses, which do not scare. */
-    static boolean frighten(ServerPlayer from, LivingEntity e, int ticks, boolean cowering, boolean dread) {
+    static boolean frighten(ServerPlayer from, LivingEntity e, int ticks, boolean cowering, boolean panic) {
         if (!(e instanceof Mob m) || Cage.mighty(m)) return false;
-        AFRAID.put(m, new Fear(from, m.level().getGameTime() + ticks, cowering, dread));
+        AFRAID.put(m, new Fear(from, m.level().getGameTime() + ticks, cowering, panic));
         m.setTarget(null);
         return true;
     }
 
     static void tickFright() {
+        var caught = new IdentityHashMap<Mob, Fear>();
         for (Iterator<Map.Entry<Mob, Fear>> it = AFRAID.entrySet().iterator(); it.hasNext(); ) {
             var en = it.next();
             Mob m = en.getKey();
             Fear f = en.getValue();
             long now = m.level().getGameTime();
             if (m.isRemoved() || !m.isAlive() || f.from().isRemoved() || now >= f.until()) {
-                if (f.dread() && m.isAlive()) {
-                    m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0, false, true, true));
-                    m.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 0, false, true, true));
-                }
                 it.remove();
                 continue;
             }
             m.setTarget(null);
+            // Panic: whoever they run into runs too, for as long as they still will.
+            if (f.panic() && (now + m.getId()) % 5 == 0)
+                for (var o : m.level()
+                        .getEntitiesOfClass(
+                                Mob.class, m.getBoundingBox().inflate(1.6), o -> o != m && !AFRAID.containsKey(o)))
+                    if (GhostFace.scares(f.from(), o)) caught.put(o, f);
             if ((now + m.getId()) % 10 == 0) {
                 Vec3 away = m.position().subtract(f.from().position()).multiply(1, 0, 1);
                 away = away.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : away.normalize();
@@ -974,6 +993,8 @@ public final class ChaosSpells {
                             0);
             }
         }
+        caught.forEach(
+                (m, f) -> frighten(f.from(), m, (int) (f.until() - m.level().getGameTime()), f.cowering(), true));
     }
 
     static boolean afraid(LivingEntity e) {
@@ -1180,7 +1201,7 @@ public final class ChaosSpells {
         final CastContext.Cast cast;
         final double dmg, radius;
         final int buildTicks;
-        final boolean horizon, harvest, twin;
+        final boolean horizon, harvest, blood;
         final Display.ItemDisplay core, ringA, ringB;
         final Display.ItemDisplay[] shards = new Display.ItemDisplay[8];
         Display.ItemDisplay nova;
@@ -1197,7 +1218,7 @@ public final class ChaosSpells {
             this.buildTicks = Math.max(20, SpellUpgrades.scaleInt(Spell.EVENT_HORIZON, DURATION, 36));
             this.horizon = SpellUpgrades.perk(owner, Spell.EVENT_HORIZON, "Event Horizon");
             this.harvest = SpellUpgrades.perk(owner, Spell.EVENT_HORIZON, "Void Harvest");
-            this.twin = SpellUpgrades.perk(owner, Spell.EVENT_HORIZON, "Twin Fracture");
+            this.blood = SpellUpgrades.perk(owner, Spell.EVENT_HORIZON, "Blood Star") && SchoolPerks.pay(owner, 2);
             this.core = SpellKit.effectItem(level, center, Items.OBSIDIAN, "singularity_core");
             this.ringA = SpellKit.effectItem(level, center, Items.CRYING_OBSIDIAN, "singularity_ring");
             this.ringB = SpellKit.effectItem(level, center, Items.AMETHYST_BLOCK, "singularity_ring");
@@ -1330,7 +1351,7 @@ public final class ChaosSpells {
                     SpellKit.sound(s.level, s.center, SoundEvents.BEACON_DEACTIVATE, 1.8f, .4f);
                 }
                 if (s.age >= s.buildTicks) {
-                    detonateSingularity(s, s.dmg, true);
+                    detonateSingularity(s, s.dmg * (s.blood ? 1.6 : 1), true);
                     s.exploded = true;
                 }
             } else {
@@ -1383,11 +1404,7 @@ public final class ChaosSpells {
                             .05);
                     s.level.sendParticles(SING_GOLD, s.center.x, s.center.y, s.center.z, 6, 1.2, 1.5, 1.2, 0);
                 }
-                if (after == 40 && s.twin) {
-                    detonateSingularity(s, s.dmg * .5, false);
-                }
-                int maxAfter = s.twin ? 52 : 20;
-                if (after >= maxAfter) {
+                if (after >= 20) {
                     s.drop();
                     it.remove();
                 }

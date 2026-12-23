@@ -16,6 +16,11 @@ final class SelfTestStormSpells {
     private SelfTestStormSpells() {}
 
     static void run() {
+        // Crits off: a chance of 5% to strike half as hard again is no way to hold a hit to its sum.
+        var crit = caster.getAttribute(ModAttributes.SPELL_CRIT);
+        var noCrit = ModItems.id("selftest_storm_spells_no_crit");
+        crit.addOrReplacePermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                noCrit, -1, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
         try {
             stormRods();
             spark();
@@ -23,6 +28,7 @@ final class SelfTestStormSpells {
             cyclone();
             tempest();
         } finally {
+            crit.removeModifier(noCrit);
             clean();
             faceFresh();
         }

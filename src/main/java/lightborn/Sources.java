@@ -91,6 +91,11 @@ public final class Sources {
         for (BossKind boss : BossKind.ALL)
             if (BossHeads.BLOCKS.get(boss).asItem() == item)
                 return Component.literal("Dropped by " + boss.title + ", a boss");
+        if (item == Relics.FEATHER) return Component.literal("Lies in the middle of the Labyrinth");
+        if (item == Relics.GOOSE) return Component.literal("Sits on the giant's table, up the Beanstalk");
+        if (item == Relics.LAMP) return Component.literal("Lies in the Cave of Wonders, under a tiger's head of sand");
+        if (item == Relics.EYE) return Component.literal("Given by the Sphinx for three right answers");
+        if (item == Relics.EXCALIBUR) return Component.literal("Stuck in a stone, inside a ring of standing stones");
         if (item == ModItems.DARK_SHARD)
             return Component.literal("Paid by Dark Fountains; found in chests and sold in the shop");
         if (item == ModItems.SPARK)

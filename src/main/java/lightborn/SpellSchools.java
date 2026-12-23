@@ -233,6 +233,7 @@ public final class SpellSchools {
         FormSpells.clear();
         SummonSpells.clear();
         WorkSpells.clear();
+        SchoolPerks.clear();
     }
 
     /** Chunk load; true when the entity needs nothing more from the load hook. */

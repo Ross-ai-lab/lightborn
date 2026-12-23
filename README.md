@@ -25,8 +25,11 @@ of his own.
   come looking for you.
 - **Collect everything.** The Chest of Light keeps a collection of every item, monster spirit and trophy you find,
   with set bonuses, a daily shop and a travel map.
-- **The Crystal Castle.** A second game in a world of its own: 63 towers, traps and auras to build where you like in a
-  ruined castle, gems of Light and loot to run for, a new spell after every wave, and a boss at the end of five.
+- **Old places.** A labyrinth with its Minotaur, a beanstalk with a sleeping giant, a sword in a stone, a cave of wonders, a
+  sphinx with her riddles: each stands somewhere
+  in the Overworld and guards a relic found nowhere else.
+- **The Crystal Castle.** A second game in a world of its own: hold a crystal against five waves on one of four maps, at
+  one of four difficulties, with 63 towers, traps and auras to build where you like, and levels that stay yours.
 - **The Dragon.** A Light Dragon lies chained under the world. He visits at night, talks, sends you to hunt bosses and on
   quests, and his tale ends in a choice.
 
@@ -1004,7 +1007,7 @@ and after a restart they leave air. The Light Steed is never saved with the worl
 | Incinerate | +20% damage · 30% less mana · reach 36 | Blinding Beam (struck monsters lose track of you) · the beam is 75% wider · Solar Mana (1 mana back for each monster struck) | Prism (splits at the first creature into two side beams at half) · Kindling Light (sets on fire 3 s) · Sun's Gift (a pulse that strikes heals a quarter of a heart) |
 | Wisps | +20% damage · 30% less mana · 25% shorter cooldown | seven wisps instead of five · wisps last 50% longer · Glowing Wisps (struck monsters glow for 5 seconds) | Bursting Wisps (bursts r 2 for half) · Leeching Motes (2 mana a strike) · Splitting Light (a killing wisp splits in two) |
 | Halo Disc | +20% damage · 30% less mana · 40% farther | 35% shorter cooldown · the blade is half as wide again · Dazzling Halo (struck monsters are slowed hard for 2 seconds) | Twin Halos · Ricochet (darts to the nearest monster within 8 first) · Bleeding Edge (a fifth of the hit a second for 4 s) |
-| Starfall | +20% damage · 30% less mana · 25% shorter cooldown | the stars fall over a place 40% wider · stars fall half as long again, and half as many more · Stardazed (struck monsters lose track of you) | Shooting Star (a great star at the end, triple) · Stardust (struck monsters slowed hard 2 s) · Guiding Stars (each star on a monster) |
+| Starfall | +20% damage · 30% less mana · 25% shorter cooldown | the stars fall over a place 40% wider · stars fall half as long again, and half as many more · Stardazed (struck monsters lose track of you) | Shooting Star (a great star at the end, triple) · Stardust (half a heart for each monster struck, gold when you are whole, up to five) · Guiding Stars (each star on a monster) |
 | Stone Wall | 50% longer · 30% less mana · 25% shorter cooldown | eleven blocks wide instead of eight · rises up to 18 blocks away instead of 12 · Wall Ward (resistance I for 5 seconds as it rises) | Thorn Wall (monsters touching it struck twice a second) · Rising Wall (throws up and back, strikes monsters) · Ring Fort (a ring round you) |
 | Ward | 50% longer · 30% less mana · 25% shorter cooldown | the ward is 40% wider · Cleansing Ward (every second it lifts one harmful effect from each player inside) · Swift Ward (players inside move with Speed I) | Healing Ground (you and friends inside regenerate) · Smiting Edge (a monster thrust out is struck once) · Mana Spring (mana back twice as fast inside) |
 | Light Bridge | 50% farther · 30% less mana · 50% longer | three blocks wide instead of one · Warm Path (regeneration I for 10 seconds) · 50% shorter cooldown | Swift Bridge (Speed II on it) · Guard Rails (rails of light on both edges) · Featherfall (Slow Falling when you fall from near it) |
@@ -1056,7 +1059,7 @@ Passing lights fade quickly and use open space.
 | Wayglow | 50% farther · 30% less mana · 25% shorter cooldown | throws three motes in a spread instead of one · Gentle Light (each throw heals you a heart) · Feather Fall (slow Falling for 5 seconds when you throw, to mark a drop and take it) | Bright Motes (twice the size, easy to spot) · Flare (monsters within 16 of the landing glow 10 s) · Kindled Stride (breaking a mote gives a second of Speed I, adding up, at most a minute) |
 | Thornfield | +20% damage · 30% less mana · 25% wider | grows 25 seconds instead of 20 · Healing Roots (standing in your thicket, you heal 1 each second) · 35% shorter cooldown | Strangling Roots (monsters cannot move) · Venom Thorns (poison) · Last Bloom (bursts at the end for triple) |
 | Fire Infusion | +20% damage · 30% less mana · 50% longer | Searing Brand (branded blows set monsters alight for 3 seconds) · Brand Guard (resistance I while the brand burns) · 40% shorter cooldown | Cleave (monsters within 2.5 of the target struck too) · Radiant Thirst (a blow heals half a heart) · Mana Edge (2 mana a blow) |
-| Ball Lightning | +20% damage · 30% less mana · 50% longer | zaps 40% farther · zaps five monsters at a time instead of three · Mana Spark (1 mana back for each zap) | Homing Orb · Thunderclap (bursts at the end for triple within 4) · Stunning Arc (zapped monsters held a second) |
+| Ball Lightning | +20% damage · 30% less mana · 50% longer | zaps 40% farther · zaps five monsters at a time instead of three · Mana Spark (1 mana back for each zap) | Homing Orb · Thunderclap (bursts at the end for triple within 4) · Charging Arc (each zap gives a charge) |
 | Blade Ring | +20% damage · 30% less mana · 50% longer | the ring is 40% wider · five blades instead of three, so they cut more often · Bleeding Blades (the blades make monsters bleed for 3 seconds) | Parry (monsters' shots knocked out of the air) · Bladestorm (at the end the blades strike the nearest monsters for double) · Whirling Guard (cuts throw back) |
 | Rewind | waits 50% longer · 30% less mana · 25% shorter cooldown | Safe Return (resistance II for 3 seconds after it pulls you back) · Swift Return (speed II for 4 seconds after it pulls you back) · Shadow Return (invisible for 3 seconds after it pulls you back, and the monsters hunting you lose you) | Cleansing Return (harmful effects and fire gone) · Mana Rewind (mana back too) · Parting Shock (monsters within 4 of where you leave struck and thrown) |
 | Eclipse | 25% longer · 30% less mana · 15% shorter cooldown | Shadow Strength (strength I for 20 seconds) · Shadow Cloak (resistance I for 20 seconds) · Shadow Mana (15 mana back) | Shadow Strike (the spell that ends it strikes double) · Night Runner (Speed II while hidden) · Dark Mend (Regeneration I while hidden) |
@@ -1164,9 +1167,9 @@ neither has the stats to fill them):
 | Blizzard | +20% damage · 30% less mana · 40% wider | rages 50% longer · Snowblind (monsters in the storm as it gathers lose track of you) · 35% shorter cooldown | Hailstones (a hailstone a second for triple) · Whiteout (monsters in it lose the players they were after) · Eye of the Storm (centred on you, goes where you go) |
 | Mana Tempest | 25% longer · 15% shorter cooldown · Light Feet (Speed I) | Spell Ward (absorption I while it lasts) · Mana Surge (when it ends, your mana is full) · Free Fall (while it lasts you take no fall damage) | Swift Hands (cooldowns halved while it lasts) · Fierce Tempest (spells 25% harder while it lasts) · Second Wind (Regeneration I) |
 | Smite | +20% damage · 30% less mana · 50% farther | 35% shorter cooldown · Stunning Light (the smitten monster is rooted for 2 seconds) · Holy Ground (monsters within 3 blocks of the pillar are thrown back) | Execution (double against a monster below half health) · Soul Price (20 mana back if it kills) · Searing Light (burns 6 s and glows 10 s if it lives) |
-| Chain Link | 30% less mana · the chains hold 50% longer · reaches 50% farther | gathers from 40% farther · chains 2 more monsters · 35% shorter cooldown | Short Leash (drags twice as hard) · Anchor (the centre is held all but still) · Choking Chains (the chained deal 30% less harm) |
+| Chain Link | 30% less mana · the chains hold 50% longer · reaches 50% farther | gathers from 40% farther · chains 2 more monsters · 35% shorter cooldown | Short Leash (drags twice as hard) · Anchor (the centre is held all but still) · Shared Pain (30% of the harm one takes strikes the others) |
 | Time Stop | 25% longer · 30% less mana · 40% farther | Time Runner (speed II while time stands still) · 35% shorter cooldown · Timeless Rest (regeneration I while time stands still) | Stored Blows (harm done to the held lands again at half when time runs on) · Shattered Hour (every held monster struck for 10 as it ends) · Frozen Bosses (bosses held for half as long) |
-| Tempest | +20% damage · 30% less mana · 40% farther | rages 50% longer · strikes 2 more monsters each second · Storm Ward (resistance I while the storm rages) | Chain Bolts (each leaps to a monster within 5 for half) · Charged Air (2 mana a bolt) · Battering Winds (struck monsters slowed hard 2 s) |
+| Tempest | +20% damage · 30% less mana · 40% farther | rages 50% longer · strikes 2 more monsters each second · Storm Ward (resistance I while the storm rages) | Chain Bolts (each leaps to a monster within 5 for half) · Charged Air (2 mana a bolt) · Storm Charge (each bolt gives a charge) |
 | Giant Golem | +20% damage · 30% less mana · Reinforced Core (250 health) | Swift Golem (the golem moves with Speed II) · 35% shorter cooldown · Iron Will (Resistance I near your golem) | Guardian (monsters within 12 after you turn on it) · Stoneheart (Resistance II) · Earthshaker (slam reaches twice as far) |
 | Gigantify | 25% longer · 30% less mana · 15% shorter cooldown | Thick Skin (resistance II instead of I) · Fire Hide (fire Resistance while you are a giant) · Giant Heart (absorption II while you are a giant) | Titan's Stride (Speed II, Jump Boost II) · Radiant Form (Regeneration I) · Trample (monsters at your feet struck for 4 and thrown, twice a second) |
 | Golden Apple | effects 50% longer · 30% less mana · 15% shorter cooldown | Hearty Meal (it fills 6 hunger as well) · Cleansing Apple (it lifts every harmful effect too) · Golden Stride (speed I for 30 seconds) | Enchanted Golden Apple (Regeneration II 20 s, Absorption IV 2 min, Resistance and Fire Resistance 5 min) · Shared Apple (players within 8) · Golden Feast (hunger and saturation filled) |
@@ -1224,9 +1227,9 @@ crash, logout or death still returns you; the body is a vanilla mannequin wearin
 | Ender Pocket | 30% less mana · Gathering Pocket (dropped items within 8 go in first) · Stow Plants (seeds, saplings, flowers, crops) | Stow Potions (every potion in your pack (not your hotbar) goes in first) · Stow Blocks (every stack of blocks in your pack (not your hotbar) goes in first) · Stow Food (everything you can eat in your pack goes in first) | Stow Ores · Stow Monster Loot · Stow All (everything in the pack, never the hotbar) |
 | Workbench | Stonecutter · Smithing Table · Grindstone | Loom (A loom joins the stations) · Cartography Table (A cartography table joins the stations) · costs 40% less mana | Anvil · Enchanting Table · Safe Crafting (no creature harms you while a station is open) |
 | Chicken Hex | 25% longer · 30% less mana · 50% farther | Brittle (the chicken takes 15% more harm) · 40% shorter cooldown · Groggy (it can hardly move for 4 s after) | Whole Flock (two more monsters within 4) · Sitting Duck (your first hit on it deals double) · Rotten Egg (an egg bursts for 4 within 3 as it turns back) |
-| Boulder | +20% damage · 30% less mana · smashes 40% wider | 35% shorter cooldown · Quake (monsters round where it lands are slowed hard for 3 seconds) · Long Throw (it flies half again as far) | Rolling Boulder (rolls on and smashes once more) · Stunning Boulder (struck slowed hard 2 s) · Shatterstone (stones strike the 3 nearest within 5 for half) |
+| Boulder | +20% damage · 30% less mana · smashes 40% wider | 35% shorter cooldown · Quake (monsters round where it lands are slowed hard for 3 seconds) · Long Throw (it flies half again as far) | Rolling Boulder (rolls on and smashes once more) · Gathering Speed (up to twice as hard after 20 blocks in the air) · Shatterstone (stones strike the 3 nearest within 5 for half) |
 | Frostwalk | 25% longer · 30% less mana · 35% wider | Warm Heart (cold never freezes you while it lasts) · 40% shorter cooldown · Ice Armour (resistance I while you stand on ice) | Ice Skates (Speed II on ice) · Lasting Ice (melts three times as slowly) · Chill Steps (monsters within 3 slowed) |
-| Fright | 35% wider · 30% less mana · 50% longer | Marked Prey (frightened monsters glow while they run) · 40% shorter cooldown · Fleet Foot (speed I for 5 seconds) | Cowering (half harm while afraid) · Scattering Blow (monsters struck for 3 and thrown back) · Dread (Weakness and Slowness 5 s after) |
+| Fright | 35% wider · 30% less mana · 50% longer | Marked Prey (frightened monsters glow while they run) · 40% shorter cooldown · Fleet Foot (speed I for 5 seconds) | Cowering (half harm while afraid) · Scattering Blow (monsters struck for 3 and thrown back) · Panic (whoever they run into runs too) |
 
 Twincast never twins Sentinel, Mana Tempest, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, the
 six forms, Shrinking, Gills, Purify, Ender Pocket, Workbench, Frostwalk or Storm Rod: a second cast would only repeat, refresh or
@@ -1470,11 +1473,11 @@ Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20%
 | Eye of Winter | 8 s duration · shards fly 40% farther · Slowness II | Frozen Wake slows monsters around the eye · Twin Eyes sends two reduced-power vortices · Last Flurry releases a ten-shard final spiral |
 | Storm Rod | fences stretch 30% farther · Third Rod (three stand at once) · Conduction slows | Forked Storm arcs each fence shock to one more monster for half · Final Discharge ends a rod with a clap · Storm Surge makes your other Storm spells set the fences lashing at all within 3 blocks |
 | Bonestorm | 25% farther · one extra spike · each hit slows | Marrow Lance pierces once · Bone Shrapnel hits nearby enemies · Marrow Leech heals on direct hits |
-| Frost Bomb | 30% wider · 30% farther cast · Slowness II | Crystal Lock roots on the burst · Shatter Ring throws targets outward · Ice Aftershock bursts a second time |
-| Flame Wall | 40% wider · 7 s duration · the wall slows | Kindled Shots adds direct damage to shots through it · Cinder Wake leaves targets burning · Cross Wall adds a perpendicular wall |
+| Frost Bomb | 30% wider · 30% farther cast · Slowness II | Crystal Lock roots on the burst · Shatter Ring throws targets outward · Icebreaker freezes them through with the pulses and shatters them with the burst |
+| Flame Wall | 40% wider · 7 s duration · the wall slows | Kindled Shots adds direct damage to shots through it · Walking Wall walks away from you · Cross Wall adds a perpendicular wall |
 | Spark | two extra sparks · sparks last 7.5 s · Static Shock slows on hit | Fork on Hit arcs to a nearby monster for half damage · Live Wire speeds up bounced sparks · Ground Surge leaves a small delayed burst at each hit |
-| Frostbolt | 30% farther · 35% wider terrain burst · chill lasts 4 s | Flash Freeze freezes on terrain bursts · Gathering Rime gains damage for each enemy pierced · Brittle Ice also weakens struck enemies |
-| Ember Fusillade | 35% wider impact bursts · two extra embers, for ten total · gathers in 2 s | Seeking Volley splits among visible monsters near your aim · Cinders ignites targets · Scorch Mark weakens targets |
+| Frostbolt | 30% farther · 35% wider terrain burst · chill lasts 4 s | Flash Freeze freezes on terrain bursts · Gathering Rime gains damage for each enemy pierced · Glass Cold makes the next hit on the struck one do 40% more |
+| Ember Fusillade | 35% wider impact bursts · two extra embers, for ten total · gathers in 2 s | Seeking Volley splits among visible monsters near your aim · Cinders ignites targets · Kindling blasts at the fourth ember on one monster |
 
 ### Winter's Breath, Thunderpeal, Stormcloud, Sinkhole, Cinderseed, Tidal Wave, Crystal Orbit, and Worldroot
 
@@ -1495,16 +1498,30 @@ Each tree's first tier offers **20% more damage**, **25% less mana**, or a **20%
 
 | Tome | Tier II | Tier III |
 |---|---|---|
-| Winter's Breath | 30% farther · 30% wider · Bitter Breath chills longer and deeper | Frozen Breath may freeze · Hoarfrost weakens · Ice Lungs gives 1 mana a creature |
-| Thunderpeal | 35% wider · dazes 50% longer · Thunder Ward gives Resistance | Static Charge shocks again for half · Rolling Thunder peals a second time · Shock Step gives Speed II |
-| Stormcloud | 50% longer · 30% farther · Soaking Rain slows | Wandering Storm moves on every time · Forked Bolts strike a neighbour · Downpour strikes faster |
-| Sinkhole | 30% wider · holds 50% longer · Grasping Earth holds survivors | Hungry Earth drags in monsters within 3 blocks of the rim · Second Collapse closes again · Mudslide slows |
+| Winter's Breath | 30% farther · 30% wider · Bitter Breath chills longer and deeper | Frozen Breath may freeze · Crack the Ice shatters the frozen and the frostbitten · Ice Lungs gives 1 mana a creature |
+| Thunderpeal | 35% wider · dazes 50% longer · Thunder Ward gives Resistance | Static Charge gives two charges (at three, lightning strikes and leaps to two others) · Gathering Thunder is 12% stronger for each monster struck, up to eight · Shock Step gives Speed II |
+| Stormcloud | 50% longer · 30% farther · Soaking Rain slows | Wandering Storm moves on every time · Fed by Thunder strikes twice at once when you cast another Storm spell · Downpour strikes faster |
+| Sinkhole | 30% wider · holds 50% longer · Grasping Earth holds survivors | Hungry Earth drags in monsters within 3 blocks of the rim · Blossoming Grave grows a healing flower on each it kills, up to five · Swallowed Whole takes what is left under a quarter of its health |
 | Cinderseed | 30% wider bursts · seeds one more · Short Fuse bursts in 2 s | Spreading Blaze goes five links deep · Lingering Embers burn 6 s · Kindling Soul gives 2 mana a burst |
-| Tidal Wave | 30% farther · 30% wider · Riptide slows the swept | Crashing Surf crashes where it ends · Tidecaller sends a second wave · Lost at Sea makes monsters forget you |
-| Crystal Orbit | One More Crystal · wheels 50% longer · Seeking Crystals bends the volley toward monsters | Crystal Burst strikes within 2 blocks for half · Arcane Wake slows · Siphoning Crystals gives 2 mana a crystal |
-| Worldroot | 30% wider · 30% farther · Rootbind holds the slammed | Thornspray strikes monsters within 8 · Taproot heals 1 a monster · Twin Roots bursts under a second monster |
+| Tidal Wave | 30% farther · 30% wider · Riptide slows the swept | Crashing Surf crashes where it ends · Ebb Tide runs back and drags monsters to where the wave began · Lost at Sea makes monsters forget you |
+| Crystal Orbit | One More Crystal · wheels 50% longer · Seeking Crystals bends the volley toward monsters | Crystal Burst strikes within 2 blocks for half · Overflow strikes half as hard again when cast above 80% mana · Siphoning Crystals gives 2 mana a crystal |
+| Worldroot | 30% wider · 30% farther · Rootbind holds the slammed | Thornspray strikes monsters within 8 · Taproot heals 1 a monster · Sleeping Root waits 15 s and bursts under the next monster there, at 75% |
 
-Their perk names are their own: Thunderpeal was first drafted as Thunderclap, which three Storm spells already use as a perk name, and eight drafted perk names that other spells already had were renamed the same way. Older perks that shared a name but did different things were split the same day: Tempest's Thunderclap is now Battering Winds, Storm Rod's Final Discharge, Mending Light's Second Wind Restoring Light, Wellspring's Soothing Waters, and Gills' Undertow Heavy Water. A name two spells share now means the same effect on both (Smelting Bore, Wide Bore, Soft Landing, Trample, Searing Light, Static Shock); Doom's Rooted is its curse's name.
+Their perk names are their own: Thunderpeal was first drafted as Thunderclap, which three Storm spells already use as a perk name, and eight drafted perk names that other spells already had were renamed the same way. Older perks that shared a name but did different things were split the same day: Tempest's Thunderclap became Battering Winds (Storm Charge since 2026-12-23), Storm Rod's Final Discharge, Mending Light's Second Wind Restoring Light, Wellspring's Soothing Waters, and Gills' Undertow Heavy Water. A name two spells share now means the same effect on both (Smelting Bore, Wide Bore, Soft Landing, Trample, Searing Light, Static Shock); Doom's Rooted is its curse's name.
+
+**Each school plays with an idea of its own** (owner, 2026-12-11; done 2026-12-23). Nine tier III upgrades were one idea, "it strikes
+again a second later at half", and a dozen more were a plain slow or weaken; 27 were replaced (`SchoolPerks`, checked by
+`SelfTestSchoolPerks`). An upgrade that repeats the hit, or only slows or weakens, is not a tier III upgrade.
+
+| School | Its idea | The upgrades |
+|---|---|---|
+| Storm | **Charge**: struck monsters gather it, 10 s long and from any Storm spell; the third discharges as lightning that leaps to two others for half | Static Charge, Storm Charge, Charging Arc, Building Charge (Chain Lightning), Lightning Rod (Sky Anvil), and Gathering Thunder, Fed by Thunder, Ebb Tide |
+| Frost | **Shatter**: frozen or frostbitten monsters break into shards that strike all within 3 blocks | Breaking Point (Frost Nova: the next hit bursts the ice, and one block can set off the next), Icebreaker, Crack the Ice, Glass Cold |
+| Fire | It **spreads** from what it kills | Wildfire, Born Again, Kindling, Walking Wall |
+| Nature | The ground keeps what falls, and **flowers** | Blossoming Grave (2 hearts for whoever walks through), Swallowed Whole, Sleeping Root, Gathering Speed |
+| Chaos | **Pain has a price**, yours or theirs | Blood Star (Event Horizon: 2 hearts for 60% more; never the last ones), Shared Pain, Blood Feast (Contagion: a tenth of your harm to the sick heals you, up to 1 heart a hit), Panic |
+| Light | **Radiance**: healing with no room left turns to golden hearts, up to five | Stardust |
+| Arcane | **Overflow**: cast above 80% mana, half as strong again | Overflow (Crystal Orbit, Astral Sigil) |
 
 **Their particles start 2.5 blocks from the caster's eye** (the workspace rule in `Knowledge/modding.md`; the VisualTest
 scene `new_spells` photographs the new spells mid-cast, and its first shots showed a lance and Winter's Breath's
@@ -1523,7 +1540,7 @@ rule above. **Schools may grow past ten spells** and shelf caps may rise as need
 | Tome | Tier II | Tier III |
 |---|---|---|
 | Rimewyrm | 30% wider burst · 30% farther · Hoarfrost Trail slows what it passes | Frozen Coil holds the prey and the burst holds the pack 3 s · Twin Wyrms sends a smaller wyrm at the nearest other monster for half · Glacial Heart gives Resistance I 5 s |
-| Astral Sigil | 30% wider · 30% farther · Binding Stars holds, not only slows | Starlight Tithe gives 1 mana a monster struck · Collapsing Sigil pulls the pack to the centre · Twin Pillars opens a second sigil on the nearest other monster for half |
+| Astral Sigil | 30% wider · 30% farther · Binding Stars holds, not only slows | Starlight Tithe gives 1 mana a monster struck · Collapsing Sigil pulls the pack to the centre · Overflow strikes half as hard again when cast above 80% mana |
 
 Rimewyrm's segments face along the path they came from (an item display draws its model turned half round, so the
 facing uses the opposite yaw and pitch); its first head showed as the missing-model cube because it mixed a mod
@@ -1539,7 +1556,7 @@ Fire's eleventh spell (2026-12-12), made in the autopilot run after the visual a
 
 | Tome | Tier II | Tier III |
 |---|---|---|
-| Phoenix Dive | 30% wider burst · 30% farther · Searing Wings doubles what the dive deals | Rebirth Flame heals 4 · Wildfire burns 8 s · Ember Rain bursts again at half strength a second later |
+| Phoenix Dive | 30% wider burst · 30% farther · Searing Wings doubles what the dive deals | Rebirth Flame heals 4 · Wildfire leaps to two others from what dies within 6 s · Born Again rises after a kill and dives at the next, up to three dives |
 
 Display items are lit from above, so the phoenix overhead shows its dim underside (about 40% bright, olive instead of
 gold, noon or night): every tick its wings are traced with flame particles, which are always full-bright. The wings
@@ -2443,6 +2460,37 @@ gear. Unclaimed, it burns out at dawn. The player then waits one in-game day bef
 Nothing in the world changes: the crater is particles and the star a display. The VisualTest scene `fallen_star`
 photographs one falling and one landed.
 
+### Old places and their relics
+
+Five places out of the old stories stand in the Overworld (2026-12-23, `MythPlaces`), and each holds one thing found
+nowhere else. They ask for more than a fight: a way through, a light foot, courage, honest hands, a quick mind.
+
+| Place | What waits there | Its relic |
+|---|---|---|
+| **The Labyrinth** (`MythLabyrinth`) | A maze 45 blocks wide behind a bull's head gate, its walls 7 high; of 24 plans it takes the one with the longest way in. The Minotaur (110 health) knows where you are and comes by the shortest way; you hear a heartbeat when he is near, and a red thread shows the way you came. Taking the relic makes him run faster | **Feather of Daedalus**: jump again in the air |
+| **The Beanstalk** (`MythBeanstalk`) | A stalk 76 blocks high. A dewdrop on each great leaf throws you up to the next (vines are the slow way). On the cloud a giant five times a man's size sleeps. Walking, running, falls and spells add to the bar at the top, crouching does not; when it is full he wakes (220 health) | **Golden Goose**, on his table: lays 2 Sparks every 5 minutes |
+| **The Sword in the Stone** (`MythSword`) | Eight standing stones under a thread of light. Crouch at the rock to pull: four knights step out of the stones, then four more with their captain. Run or fall and it starts over | **Excalibur**: a netherite-strong sword that never breaks; right-click sends a crescent of light 16 blocks on, for 12 to everything it cuts, every 2.5 s |
+| **The Cave of Wonders** (`MythCave`) | A tiger's head of sand; stairs go 20 blocks down its throat to a hall heaped with gold, a few diamond and emerald blocks among it. "Touch nothing but the lamp." Break one block of the hall and the roof crumbles: 11 seconds, then lava rises a block every 1.7 s, and at the top the mouth shuts for good. What you grabbed is yours | **Lamp of Wonders**: right-click for three wishes, each back after 3 days |
+| **The Sphinx** (`MythSphinx`) | Three riddles out of twelve. Every answer hangs over a stone of its own colour; stand on one for a second and a half. A wrong one wakes three guardians, then she asks another | **Eye of the Sphinx**: crouch, and every creature within 28 blocks shows through walls |
+
+The Feather, the Goose and the Eye work from anywhere in the inventory. With each relic but the lamp lie 8 to 10 Sparks, a Legendary and a Rare
+piece of gear; the giant leaves the same again if he falls, by blade or off his cloud.
+
+**The wishes** (`Wishes`): *Riches* (12 Sparks and a Legendary piece of gear), *Power* (no mana spent for a minute), *Life* (full
+health, bad effects gone, 10 golden hearts for 5 minutes), *Peace* (every monster within 32 blocks turns to sand; no boss,
+nothing over 100 health, nothing with a name), *Home* (straight to your bed).
+
+**Where they stand.** One in every square of 640 blocks, its kind and spot drawn from the seed, the five kinds in turn so
+neighbours differ. A place is built when a player first comes within 144 blocks, a few thousandths of a second each tick, and only on
+fairly level dry ground where no structure stands and nobody has spent more than a minute (the chunk's inhabited
+time), so nothing a player built is ever touched; that is how old worlds get them too. Where the ground is too wild for a
+maze or a stalk, the ring of stones takes its place, or nothing does. As one is built, a line over the hotbar says where:
+"A maze of old stone stands to the north-east...". The same line stays in the chat in gold, with the distance.
+
+What a place calls up (the beast, the giant, the knights) carries a tag, lives only while a player is within 72 blocks, and
+comes back fresh, so nothing piles up in the save. `MythPlacesClientTest` builds all five, takes the lamp, wishes and sinks the cave, answers the Sphinx wrong and right, finds a way through the maze, rides
+the dewdrops up, sneaks past the giant and wakes him, wins the sword and jumps on the feather. Art: `tools/make_relic_assets.py`.
+
 ## 10. Bosses
 
 Lightborn has **forty-one bosses**. Twenty-four roam the Overworld, and two of those also headline Cleanses. Eight more —
@@ -2932,11 +2980,11 @@ Each uses move 5 as its close slam, 6 to break a shelter open and 7 to throw rid
   star (`singularity_core`) inside twin counter-rotating tilted accretion rings (`singularity_ring`) and eight orbiting
   obsidian shards (`singularity_shard`), pulling and crushing monsters within 9 blocks for 1.8 s before snapping shut in
   a white-violet-gold supernova (`singularity_nova`, Wither + Darkness). Tier III perks: Event Horizon, Void Harvest,
-  Twin Fracture.
+  Blood Star.
 - **Skybreaker** (`SKY_ANVIL`, Storm, Tier 5 Mythic, 65 mana, 16 s cooldown, base 28.0): opens an overhead tempest
   forge-ring (`skybreaker_ring`), forges a colossal storm warhammer (`skybreaker_hammer`), slams it down into eight
   tilted ground-crater slabs with a shock ring (`skybreaker_shock`) and six radial lightning cracks (`skybreaker_arc`),
-  and leaves it embedded raining sky-to-target lightning bolts for 2.5 s. Tier III perks: Chain Fracture, Overcharged,
+  and leaves it embedded raining sky-to-target lightning bolts for 2.5 s. Tier III perks: Chain Fracture, Lightning Rod,
   Magnetize.
 
 ## 11. The Light Dragon
@@ -3589,22 +3637,52 @@ Written after a batch where client tests took two hours, failing one stale line 
 ## 19. The Crystal Castle
 
 A second game inside the mod, in a world of its own, played by the rules of *Dungeon Defenders* (owner, 2026-12-22 and
-2026-12-23): hold a crystal in a ruined castle against five waves, with towers you build on the floor and spells you earn.
+2026-12-23): hold a crystal against five waves, on one of four maps, with towers you build on the floor and spells you earn.
 It is the world type **Crystal Castle** in the world creation screen, and `tools\build.ps1 -CastleWorld` puts a ready
-world of that name in the owner's world list (an older one there is renamed, never deleted). Code: `Castle` (the map),
-`CrystalCastle` (the world's rules), `Siege` (the game), `SiegeTower` (every tower's numbers and looks), `SiegeArms`
-(what each one does), `SiegeShot`, `SiegeBody` (their unseen bodies), `SiegeFoe`, `SiegeWaves`, `SiegeLoot`, `SiegeItem`,
-and on screen `CastleHud` and `TowerMenu`. Art: `tools/make_castle_assets.py` (map pieces and the first six towers) and
+world of that name in the owner's world list (an older one there is renamed, never deleted). Code: `CastleMap` (the four maps'
+roads, stairs and bridges), `Castle` (lays any of them), `CastleThemes` (what each is made of), `CrystalCastle` (the world's rules), `Siege` (the game), `SiegeTower` (every tower's numbers and looks), `SiegeArms`
+(what each one does), `SiegeShot`, `SiegeBody` (their unseen bodies), `SiegeFoe`, `SiegeFlight` (what flies), `SiegeWaves`, `SiegeLoot`, `SiegeItem`,
+`CastleLevels` (experience and skills), `CastlePackets`, and on screen `CastleHud` and the build menu's three pages: `TowerMenu`,
+`CastleSkillMenu`, `CastleGameMenu`. Art: `tools/make_castle_assets.py` (map pieces and the first six towers) and
 `tools/make_tower_assets.py` (the 57 others, shots, auras, gems).
 
-**The world.** A flat, walled castle and nothing else: 97 blocks square, unbreakable by hand (adventure mode), always
+**The world.** One walled map and nothing else: 97 blocks square, unbreakable by hand (adventure mode), always
 the same violet dusk, with an unseen wall above the battlements so nobody leaves it, spells and flight included. The
 map is laid afresh each time the world opens and only blocks that differ are set, so whatever a spell scarred is whole
 again. Moon nights, the Dragon, the Hollow, world bosses and roamers never run here.
 
-**The map.** Three gates (north, west, east) each open on a sunken lane, nine blocks wide and six deep. The lanes meet
-in the court of the crystal, before a keep with a rose window. You start on the terrace in front of the keep and walk
-the ramparts between the lanes, over six bridges; stairs lead down.
+**Four maps, four difficulties** (owner, 2026-12-23: "different theme each time" and "make 1 map playable on all
+difficulties"). The **New game** page of the build menu (**B**; it opens by itself on the first visit, and the map table by the
+keep opens it too) picks both. A new game takes the towers and the wave; spells, loot and levels stay.
+
+| Map | Roads | Its own twist | Monster health |
+|---|---|---|---:|
+| Ruined Castle | Three, meeting before the keep | None: the classic | x0.85 |
+| Crystal Cave | Two long ones that cross once | Every 14 s a stalactite falls on a monster and stuns it | x1.2 |
+| Sky Islands | Four short ones, the crystal in the middle | A monster knocked off the edge loses 40% of its health (a big one 10%) and climbs back; a player is carried home | x0.68 |
+| Sunken City | One very long one for everybody | Every 22 s a wave of water slows them all | x1.45 |
+
+The last column makes the four about equally hard: a short road gives towers less time. All maps share the size, two
+heights (roads at 0, the terrace six blocks up) and the look of the enemy gates, so a gate is known at a glance. The Sky
+Islands are dug out to 27 blocks below, with clouds at 24. Each map has its own biome for sky, fog and sound
+(`data/lightborn/worldgen/biome/castle_*.json`).
+
+| Difficulty | Monster health | Their blows | Loot | Experience |
+|---|---:|---:|---|---:|
+| Easy | x0.6 | x0.7 | as usual | x0.7 |
+| Medium | x1 | x1 | as usual | x1 |
+| Hard | x1.3 | x1.25 | one step rarer | x1.6 |
+| Nightmare | x1.8 | x1.6 | two steps rarer | x2.6 |
+
+Measured with the stand-in player on the Ruined Castle (waves lost before all five were won): Hard without a skill point 5,
+with 8 points 2; Nightmare with 20 points 7, with 40 points 1; Nightmare in the cave with 30 points 0. At x1.6 and x2.7
+neither could be won.
+
+**Castle levels** (owner: "keep everything, level up"). Every monster gives experience, more on harder games; level *n*
+to *n*+1 takes 120 + 60(*n*-1). Each level is a point for one of ten skills, ten points deep, and all points can be taken
+back for free: Strong Towers (+4% harm each), Fast Towers (3%), Far Sight (2% reach), Thick Walls (4% less damage), More
+Room (3 space), Full Purse (20 Light at the start), Strong Spells (6%), Deep Mana (15), Big Heart (1), Quick Feet (3%).
+They belong to the player and outlive death, new games and other maps.
 
 **Building.** Towers stand anywhere flat, on the floor of the lanes and the court as much as on the ramparts. The first
 version allowed them on the ramparts only, and the owner's verdict was right: that is not *Dungeon Defenders*. Only the
@@ -3626,8 +3704,8 @@ Enemy arrows hurt towers, a Reflection Beam sends them back.
 
 **A wave.** Build for as long as you like, then blow the War Horn. Signs over the gates say what comes through each.
 Monsters walk their lane to the crystal (500 health, whole again after every wave). Hold it and three spell books rise
-by the keep: take one, and it goes into your Spellstone. If the crystal breaks, the same wave starts over with towers,
-Light and spells exactly as they stood before it; leaving the world mid-wave does the same. Dying costs only the walk
+by the keep: take one, and it goes into your Spellstone. If the crystal breaks, the same wave starts over with towers
+and spells exactly as they stood before it, and 30 more Light each of the first five times, so nobody stays stuck; leaving the world mid-wave does the same. Dying costs only the walk
 back.
 
 **Light** pays for everything: 160 to start. Every monster leaves gems of it that fly to you from five blocks away
@@ -3657,16 +3735,30 @@ here, such as home wards, Taunt, Cage and Rewind (`Siege.LEFT_OUT`).
 
 A price is in Light, then space (a beam takes more the longer it is). Names, prices and space are those of the original
 ([its wiki](https://dungeondefenders.wiki.gg/wiki/Defenses)); damage and reach are this mod's own, measured by the castle
-test. Two things differ on purpose: the Summoner's creatures share the one space, and the SAM Unit shoots at the ground,
-because nothing flies here.
+test. One thing differs on purpose: the Summoner's creatures share the one space.
 
 | Wave | Gates | Monsters | Who comes | Health |
 |---:|---|---:|---|---|
 | 1 | North | 24 | Zombies | +10% |
-| 2 | North, west | 48 | Zombies, Archers, Runners, Bombers | +35% |
-| 3 | All | 81 | Runners, Zombies, Bombers, Darkness Zombies, Archers, Minotaurs | +90% |
-| 4 | All | 100 | Darkness Zombies, Vampire Zombies, Zombies, Bombers, Ember Archers, Runners, Minotaurs | +170% |
-| 5 | All | 101 | Darkness Zombies, Vampire Zombies, Ember Archers, a boss, Bombers, Runners, Minotaurs | +280% |
+| 2 | North, west | 49 | Zombies, Archers, Runners, Bombers, **Phantoms** | +35% |
+| 3 | All | 79 | Runners, Zombies, Bombers, Darkness Zombies, Archers, **Black Knights**, a **Dark Mage**, **Climbing Spiders**, Minotaurs | +90% |
+| 4 | All | 96 | Darkness Zombies, Vampire Zombies, Zombies, Bombers, Ember Archers, Runners, Phantoms, a mage, **Djinns**, Knights, Minotaurs, **Battering Rams** | +170% |
+| 5 | All | 81 | All of these, a boss and a **Giant** | +280% |
+
+The monsters that want an answer of their own (2026-12-23); the first time each comes, the chat says what to do:
+
+| Monster | What it does |
+|---|---|
+| Phantom | Flies over the walls, circles the crystal and dives at it or at you. Only what shoots reaches it; the SAM Unit hits flyers 2.5 times as hard |
+| Black Knight | Its shield lets three tenths of a shot from the front through |
+| Battering Ram | Three times the damage to walls |
+| Dark Mage | Heals the ones round it a fifth, and raises up to nine of the dead (these leave no Light) |
+| Climbing Spider | Climbs out of the road onto the terrace and hunts you, not the crystal |
+| Djinn | Hangs before a tower and puts it to sleep for 12 s |
+| Giant | A minotaur nearly twice the size; its steps shake towers |
+
+On a map with one, two or four roads the same packs share out the roads there are (`SiegeWaves.road`). From round 2 on more of
+them come sooner.
 
 **Rounds.** After the fifth wave the castle empties and round 2 begins: monsters have 60% more health and hit 30% harder
 each round, you start with 60 more Light, and you keep your spells. The boss changes with the round: the Terracotta
@@ -3676,18 +3768,17 @@ Titan, the Jackal Judge, the Harvest Wight, the Thunder Drummer, then the first 
 three lanes are open, towers may stand on the floor, an undefended crystal falls and the wave comes back as it was, every
 one of the 63 towers does its work alone against ten monsters (the `RANGE` lines: harm, harm per 100 Light and per
 space), and five waves are won by a stand-in player. `LIGHTBORN_PLANS` names what it builds and how good that player is,
-such as `mixed:1,mixed:0.5,squire,monk:0.5` (`mixed`, `terrace` for the first six towers on the ramparts, or a hero), and
+such as `mixed:1,mixed:0.5,squire,monk:0.5,cave:0.8,sky,sea:1:1:3` (`mixed`, a map's name for a sensible plan there, a fourth number for so many rounds, a difficulty with the skill points spent as in `mixed:1:hard+8`, `terrace` for the first six towers on the ramparts, or a hero), and
 `LIGHTBORN_NORANGE` skips the single towers. The rule for `mixed`, a sensible plan with walls: towers alone (0) lose by wave 4, half a player (0.5) and a good one (1) win; what a blow does to a tower grows each wave (`Siege.wreck`), so walls must be mended or doubled later on. `CastleClientTest` is the same in a real window: building by hand,
 the menu, a picture of every tower at rest and at work, the chests, a book, leaving in the middle of a wave and coming
-back.
+back. `CastleMapsClientTest` starts a game on every other map from the menu, and takes eight pictures of each, the new monsters
+and the skill page. Last it puts 81 monsters on one road and logs `SMOOTH` lines, the frames a second and the server's tick (64 to 80
+frames and 14.5 ms with 79 in view, 2026-12-23); `LIGHTBORN_MAPS=smooth` runs that part alone. It also looks out from right beside the
+crystal: its light (`castle_glow`, drawn by `GlowSheet`) is laid over the picture, not added to it, so it must be bright and
+thin and fade for a viewer inside it. Painted dark and dense it hid the whole castle from whoever stood there.
 
 ## 20. Later: the owner's to-do list
 
 Work the owner has chosen to do later; take an item off when it is done.
 
-- **A perk pass: each school gets a signature flavour** (owner, 2026-12-11). Perks are growing faster than their
-  variety. Four tier III perks are one idea, "it strikes again a second later at half" (Thunderpeal's Rolling
-  Thunder, Tidal Wave's Tidecaller, Sinkhole's Second Collapse, Worldroot's Twin Roots), and
-  many others are a plain slow or weaken. Give each school perks that play with its own idea (Frost with freezing and
-  shattering, Chaos with paying a price, Storm with chaining and charge), and rework the repeats so no two perks on one
-  shelf share a mechanic.
+Nothing waits at the moment.

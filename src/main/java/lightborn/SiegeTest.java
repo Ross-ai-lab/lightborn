@@ -88,7 +88,8 @@ final class SiegeTest {
         while (!next.isEmpty() && out == null) {
             var at = next.poll();
             if (!seen.add(at)) continue;
-            if (Math.max(Math.abs(at.getX()), Math.abs(at.getZ())) > Castle.HALF + 6 || at.getY() < 0) out = at;
+            if (Math.max(Math.abs(at.getX()), Math.abs(at.getZ())) > Castle.HALF + 6
+                    || at.getY() < (Castle.map == CastleMap.SKY ? CastleThemes.CLOUDS - 12 : 0)) out = at;
             for (var d : Direction.values()) {
                 var to = at.relative(d);
                 // Above y 58 the game itself carries a player home.
@@ -96,17 +97,18 @@ final class SiegeTest {
                 if (level.getBlockState(to).getCollisionShape(level, to).isEmpty()) next.add(to);
             }
         }
+        String on = Castle.map.name().toLowerCase(java.util.Locale.ROOT);
         check(
-                "nobody_gets_out",
+                "nobody_gets_out_" + on,
                 out == null,
                 out == null ? seen.size() + " open blocks, all inside" : "a way out at " + out);
-        for (var lane : Castle.Lane.values()) {
+        for (var lane : Castle.lanes()) {
             String shut = "";
             for (int i = 0; i + 1 < lane.corners(); i++) {
                 Vec3 a = lane.corner(i), b = lane.corner(i + 1);
-                for (double k = i == 0 ? 0 : 0; k <= a.distanceTo(b); k++) {
+                for (double k = 0; k <= a.distanceTo(b); k++) {
                     Vec3 p = a.lerp(b, k / a.distanceTo(b));
-                    if (Math.hypot(p.x - Castle.CRYSTAL.x, p.z - Castle.CRYSTAL.z) < 5) break;
+                    if (Math.hypot(p.x - Castle.crystal().x, p.z - Castle.crystal().z) < 5) break;
                     for (int o = -1; o <= 1; o++)
                         for (int y = 0; y < 7; y++) {
                             boolean x = lane.corner(i).x != lane.corner(i + 1).x;
@@ -118,7 +120,7 @@ final class SiegeTest {
                 }
             }
             check(
-                    "lane_open_" + lane.name().toLowerCase(java.util.Locale.ROOT),
+                    "lane_open_" + on + "_" + lane.name,
                     shut.isEmpty(),
                     shut.isEmpty() ? "three wide and seven high" : shut);
         }
@@ -151,7 +153,7 @@ final class SiegeTest {
                     check("undefended_crystal_falls", game.wins() == 0 && game.wave == 1, "after " + ticks / 20 + " s");
                     check(
                             "lost_wave_comes_back_as_it_was",
-                            game.save.equals(before)
+                            game.save.equals(before.richer(Siege.RETRY))
                                     && game.towers.size() == 1
                                     && game.crystal == Siege.CRYSTAL
                                     && game.foes.isEmpty(),
@@ -203,11 +205,31 @@ final class SiegeTest {
 
     private static int rest;
 
-    /** "squire:0.5:2" is the Squire's defenses, a player half as good as the usual one, monsters twice as tough. */
+    /** How many rounds the plan is to win. */
+    private static int rounds;
+
+    /** The difficulty it is played at, and the skill points the player has spent. */
+    private static Siege.Challenge hard; // No value here: the first plan is read before this line would run.
+
+    private static int points;
+
+    /**
+     * "squire:0.5:2:3" is the Squire's defenses, a player half as good as the usual one, monsters twice as tough, three
+     * rounds one after the other. "cave", "sky" and "sea" are plans for those maps. In place of the toughness a difficulty
+     * may stand, with the skill points its player has spent: "mixed:1:hard+8".
+     */
     private static String next(ArrayDeque<String> plans) {
         var parts = plans.poll().split(":");
+        rounds = parts.length > 3 ? Integer.parseInt(parts[3]) : 1;
         heroShare = parts.length > 1 ? Double.parseDouble(parts[1]) : 1;
-        Siege.trial = parts.length > 2 ? Double.parseDouble(parts[2]) : 1;
+        hard = Siege.Challenge.MEDIUM;
+        points = 0;
+        Siege.trial = 1;
+        if (parts.length > 2 && Character.isLetter(parts[2].charAt(0))) {
+            var how = parts[2].split("\\+");
+            hard = Siege.Challenge.valueOf(how[0].toUpperCase(java.util.Locale.ROOT));
+            points = how.length > 1 ? Integer.parseInt(how[1]) : 0;
+        } else if (parts.length > 2) Siege.trial = Double.parseDouble(parts[2]);
         return parts[0];
     }
 
@@ -227,11 +249,28 @@ final class SiegeTest {
                     Math.round(f.toGo()));
     }
 
+    /** The map a plan is for. */
+    private static CastleMap place() {
+        return CastleMap.named(plan.toUpperCase(java.util.Locale.ROOT));
+    }
+
     private static void again() {
-        game.restore(Siege.Save.fresh(1));
+        game.restore(Siege.Save.fresh(
+                1, part < 2 ? CastleMap.CASTLE : place(), part < 2 ? Siege.Challenge.MEDIUM : hard, 0));
         game.forget();
         STANDS.clear();
+        roads = null;
+        if (part >= 2) shut();
         game.kit(game.pilot);
+        CastleLevels.forget(game.pilot);
+        if (part < 2 || points == 0) return;
+        CastleLevels.gain(game.pilot, 200_000);
+        var skills = List.of(
+                CastleLevels.Skill.POWER,
+                CastleLevels.Skill.HASTE,
+                CastleLevels.Skill.MAGIC,
+                CastleLevels.Skill.STURDY);
+        for (int i = 0; i < points; i++) CastleLevels.learn(game.pilot, skills.get(i % skills.size()));
     }
 
     // ---------------------------------------------------------------- the ground, and what each tower does
@@ -256,7 +295,7 @@ final class SiegeTest {
             if (t.want == null ? why != null : why == null || !why.contains(t.want))
                 no.add(t.x + " " + t.y + " " + t.z + ": " + why);
         }
-        for (var at : Castle.CHESTS)
+        for (var at : Castle.chests())
             if (!game.level.getBlockState(at).isAir()
                     || !game.level.getBlockState(at.below()).isFaceSturdy(game.level, at.below(), Direction.UP))
                 no.add("no room for the chest at " + at);
@@ -415,7 +454,16 @@ final class SiegeTest {
                 if (game.wins() > 0) {
                     Lightborn.LOG.info("CASTLE wave 5 held in {} s, crystal fell to {}", waveTicks / 20, least);
                     STORY.append("5:").append(least).append(" lost ").append(lost);
-                    check("five_waves_won_" + plan, true, "lost " + lost + " waves on the way");
+                    check(
+                            "five_waves_won_" + plan + "_" + (game.round - 1),
+                            true,
+                            "lost " + lost + " waves on the way");
+                    if (game.round <= rounds) {
+                        STORY.append(" | round ").append(game.round).append(": ");
+                        game.forget();
+                        STANDS.clear();
+                        return;
+                    }
                     next();
                     return;
                 }
@@ -512,7 +560,8 @@ final class SiegeTest {
                     Lightborn.LOG.info("CASTLE wave {} LOST after {} s", game.wave, waveTicks / 20);
                     waveTicks = -1;
                     heroShare *= 1.25;
-                    if (lost > 3) {
+                    // On the harder games a wave may take many tries: each one brings Light and a wiser player.
+                    if (lost > (hard.ordinal() >= Siege.Challenge.HARD.ordinal() ? 9 : 3)) {
                         STORY.append("stuck");
                         if (plan.equals("mixed")) check("five_waves_won_" + plan, false, "stuck on wave " + game.wave);
                         part = 4;
@@ -613,7 +662,49 @@ final class SiegeTest {
         return out;
     }
 
+    private static List<Place> roads;
+
+    /** For any map: down every road from the crystal outwards, a wall with shooters behind it, then more of both. */
+    private static List<Place> roads() {
+        if (roads != null) return roads;
+        var out = new ArrayList<Place>();
+        record Step(SiegeTower.Kind kind, double back, int across, boolean up) {}
+        for (var step : List.of(
+                new Step(SiegeTower.Kind.SPIKES, 17, 0, false),
+                new Step(SiegeTower.Kind.MISSILE, 13, -2, false),
+                new Step(SiegeTower.Kind.MISSILE, 13, 2, false),
+                new Step(SiegeTower.Kind.HARPOON, 10, 0, false),
+                new Step(SiegeTower.Kind.FIREBALL, 15, 2, false),
+                new Step(SiegeTower.Kind.SPIKES, 17, 3, false),
+                new Step(SiegeTower.Kind.ENSNARE, 20, 0, false),
+                new Step(SiegeTower.Kind.LIGHTNING, 11, -2, false),
+                new Step(SiegeTower.Kind.SPIKES, 17, -3, false),
+                new Step(SiegeTower.Kind.MINE, 22, 0, false),
+                new Step(SiegeTower.Kind.MISSILE, 30, 7, true),
+                new Step(SiegeTower.Kind.CANNON, 34, -7, true),
+                new Step(SiegeTower.Kind.LIGHTNING, 26, 7, true)))
+            for (var lane : Castle.lanes()) {
+                double left = step.back;
+                for (int i = lane.corners() - 1; i > 0; i--) {
+                    Vec3 a = lane.corner(i), way = lane.corner(i - 1).subtract(a);
+                    if (left > way.length() && i > 1) {
+                        left -= way.length();
+                        continue;
+                    }
+                    way = way.normalize();
+                    Vec3 at = a.add(way.scale(left)).add(-way.z * step.across, 0, way.x * step.across);
+                    int x = (int) Math.floor(at.x), z = (int) Math.floor(at.z);
+                    // Two roads that end as one need it once.
+                    if (out.stream().noneMatch(p -> p.kind == step.kind && Math.hypot(p.x - x, p.z - z) < 3))
+                        out.add(new Place(step.kind, x, z, step.up));
+                    break;
+                }
+            }
+        return roads = out;
+    }
+
     private static List<Place> places() {
+        if (place() != CastleMap.CASTLE) return roads();
         if (plan.equals("mixed")) return MIXED;
         if (plan.equals("terrace")) return TERRACE;
         return only(SiegeTower.Hero.valueOf(plan.toUpperCase(java.util.Locale.ROOT)));
@@ -624,7 +715,7 @@ final class SiegeTest {
         Vec3 c = Vec3.atBottomCenterOf(at);
         double least = Double.MAX_VALUE;
         float yaw = 180;
-        for (var lane : Castle.Lane.values())
+        for (var lane : Castle.lanes())
             for (int i = 1; i < lane.corners(); i++) {
                 double d = SpellKit.distToSegment(c.multiply(1, 0, 1), lane.corner(i - 1), lane.corner(i));
                 if (d >= least) continue;

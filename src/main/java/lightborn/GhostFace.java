@@ -32,7 +32,7 @@ final class GhostFace extends SpellShow {
 
     private final int fear;
     private final double wide;
-    private final boolean blow, cower, dread, marked;
+    private final boolean blow, cower, panic, marked;
     private final Vec3 start, dir;
     private final Set<LivingEntity> met = new HashSet<>();
     private final Display.ItemDisplay face, jaw;
@@ -45,7 +45,7 @@ final class GhostFace extends SpellShow {
         wide = SpellUpgrades.scale(spell, AREA, WIDE);
         blow = perk("Scattering Blow");
         cower = perk("Cowering");
-        dread = perk("Dread");
+        panic = perk("Panic");
         marked = perk("Marked Prey");
         dir = ahead(p);
         start = p.position().add(dir.scale(1.6));
@@ -126,7 +126,7 @@ final class GhostFace extends SpellShow {
                 SpellKit.throwFrom(e, owner.position(), .8, .3);
             }
             if (Cage.mighty(e)) ChaosSpells.falter(level, e, fear);
-            else ChaosSpells.frighten(owner, e, fear, cower, dread);
+            else ChaosSpells.frighten(owner, e, fear, cower, panic);
             if (marked) e.addEffect(new MobEffectInstance(MobEffects.GLOWING, fear, 0, false, false, false));
             puff(ParticleTypes.SCULK_SOUL, SpellKit.chest(e), 5, .3, .4, .3, .04);
         }

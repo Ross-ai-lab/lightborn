@@ -26,7 +26,7 @@ public abstract class DarkerNightsMixin {
         if (level == null || level.dimension() != Level.OVERWORLD || lightborn.DragonStory.nightLifted(level)) return;
         // The Crystal Castle keeps its own night, lit to be played in.
         if (minecraft.player != null
-                && level.getBiome(minecraft.player.blockPosition()).is(lightborn.CrystalCastle.BIOME)) return;
+                && level.getBiome(minecraft.player.blockPosition()).is(lightborn.CrystalCastle::ours)) return;
         long time = Math.floorMod(level.getOverworldClockTime(), 24000);
         // Ease over dusk and dawn so there is no brightness jump at the night boundary.
         float night = Math.min(Math.clamp((time - 12000) / 1000f, 0, 1), Math.clamp((24000 - time) / 1000f, 0, 1));

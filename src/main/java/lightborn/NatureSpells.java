@@ -748,7 +748,9 @@ public final class NatureSpells {
         final Vec3 at;
         final double r, dmg;
         final int hold;
-        final boolean quicksand, again, mud, grasp;
+        final boolean quicksand, bloom, whole, grasp;
+        /** Flowers grown on its dead. */
+        int graves;
         /** The pit (a round black hole in the ground) and the rim of earth that crumbles into it. */
         Display.ItemDisplay pit;
 
@@ -766,8 +768,8 @@ public final class NatureSpells {
             r = SpellUpgrades.scale(Spell.SINKHOLE, SpellUpgrades.Stat.AREA, 3.5);
             hold = SpellUpgrades.scaleInt(Spell.SINKHOLE, SpellUpgrades.Stat.DURATION, 60);
             quicksand = SpellUpgrades.perk(owner, Spell.SINKHOLE, "Hungry Earth");
-            again = SpellUpgrades.perk(owner, Spell.SINKHOLE, "Second Collapse");
-            mud = SpellUpgrades.perk(owner, Spell.SINKHOLE, "Mudslide");
+            bloom = SpellUpgrades.perk(owner, Spell.SINKHOLE, "Blossoming Grave");
+            whole = SpellUpgrades.perk(owner, Spell.SINKHOLE, "Swallowed Whole");
             grasp = SpellUpgrades.perk(owner, Spell.SINKHOLE, "Grasping Earth");
         }
     }
@@ -798,7 +800,6 @@ public final class NatureSpells {
             if (k.age < k.hold) continue;
             crush(k, 1);
             slamShut(k);
-            if (k.again) Scheduler.later(20, () -> crush(k, .4));
             it.remove();
         }
     }
@@ -826,9 +827,13 @@ public final class NatureSpells {
     private static void crush(Sink k, double power) {
         for (LivingEntity e : Perks.nearestMonsters(k.owner, null, k.at, k.r + .5, 32)) {
             Spells.hit(k.owner, e, k.dmg * power, Spell.SINKHOLE, k.cast);
+            // Swallowed Whole: the ground keeps what is nearly dead.
+            if (k.whole && e.isAlive() && !SpellKit.mighty(e) && e.getHealth() < e.getMaxHealth() * .25)
+                Perks.quietly(() ->
+                        Spells.hit(k.owner, e, e.getHealth() + e.getAbsorptionAmount() + 5, Spell.SINKHOLE, k.cast));
+            if (k.bloom && !e.isAlive() && ++k.graves <= 5) SchoolPerks.blossom(k.level, e.position());
             if (!e.isAlive()) continue;
             if (k.grasp) Perks.root(e, k.owner, 40);
-            if (k.mud) e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), k.owner);
         }
         var earth = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState());
         k.level.sendParticles(earth, k.at.x, k.at.y + .4, k.at.z, 80, k.r * .5, .3, k.r * .5, .2);
@@ -948,19 +953,9 @@ public final class NatureSpells {
         }
         double r = SpellUpgrades.scale(s, SpellUpgrades.Stat.AREA, ROOT_RADIUS);
         var cast = CastContext.current();
-        List<LivingEntity> first = rootBurst(level, p, at, r, dmg, cast);
-        if (SpellUpgrades.perk(p, s, "Twin Roots")) {
-            LivingEntity second = Perks.nearestMonsters(p, null, at, 12, 16).stream()
-                    .filter(e -> !first.contains(e))
-                    .findFirst()
-                    .orElse(null);
-            if (second != null) {
-                Vec3 there = second.position();
-                Scheduler.later(20, () -> {
-                    if (p.isAlive()) rootBurst(level, p, there, r, dmg * .5, cast);
-                });
-            }
-        }
+        rootBurst(level, p, at, r, dmg, cast);
+        if (SpellUpgrades.perk(p, s, "Sleeping Root"))
+            SchoolPerks.sleep(p, level, at, 300, () -> rootBurst(level, p, at, r, dmg * .75, cast));
         return true;
     }
 
@@ -1650,7 +1645,8 @@ public final class NatureSpells {
         boolean quake;
 
         final double dmg, radius;
-        final boolean rolls, stuns, shatters;
+        final boolean rolls, gathers, shatters;
+        double flown;
         Vec3 pos, vel;
         int life = 80, bounces, age;
         float spin;
@@ -1663,7 +1659,7 @@ public final class NatureSpells {
                 double dmg,
                 double radius,
                 boolean rolls,
-                boolean stuns,
+                boolean gathers,
                 boolean shatters) {
             this.owner = owner;
             this.level = owner.level();
@@ -1673,7 +1669,7 @@ public final class NatureSpells {
             this.dmg = dmg;
             this.radius = radius;
             this.rolls = rolls;
-            this.stuns = stuns;
+            this.gathers = gathers;
             this.shatters = shatters;
         }
     }
@@ -1697,7 +1693,7 @@ public final class NatureSpells {
                 dmg,
                 SpellUpgrades.scale(Spell.BOULDER, AREA, BOULDER_RADIUS),
                 perk(p, Spell.BOULDER, "Rolling Boulder"),
-                perk(p, Spell.BOULDER, "Stunning Boulder"),
+                perk(p, Spell.BOULDER, "Gathering Speed"),
                 perk(p, Spell.BOULDER, "Shatterstone"));
         made.quake = perk(p, Spell.BOULDER, "Quake");
         BOULDERS.add(made);
@@ -1896,7 +1892,8 @@ public final class NatureSpells {
                 }
             if (struck != null || hit.getType() != HitResult.Type.MISS) {
                 Vec3 at = struck != null ? struck.position() : hit.getLocation();
-                smash(b, at, b.dmg, b.radius);
+                // Gathering Speed: up to twice as hard, after twenty blocks in the air.
+                smash(b, at, b.dmg * (b.gathers ? 1 + Math.min(1, b.flown / 20) : 1), b.radius);
                 if (b.quake)
                     for (var e : Perks.nearestMonsters(b.owner, null, at, b.radius + QUAKE, 32))
                         e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1, false, true, true));
@@ -1916,6 +1913,7 @@ public final class NatureSpells {
                 continue;
             }
             b.pos = next;
+            b.flown += b.vel.length();
             b.vel = b.vel.add(0, -BOULDER_GRAVITY, 0).scale(.99);
             b.spin += .35f;
             float rock = b.pos.distanceTo(b.owner.getEyePosition()) < 3 ? 0 : BOULDER_SIZE * 2.2f;
@@ -1986,7 +1984,6 @@ public final class NatureSpells {
                 e.setDeltaMovement(away.scale(.9 * keep).add(0, .35 * keep, 0));
                 e.needsSync = true;
             }
-            if (b.stuns) e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 3, false, true, true));
         }
         if (b.shatters)
             for (var e : Perks.nearestMonsters(b.owner, null, at, 5, 3)) {

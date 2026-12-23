@@ -998,6 +998,7 @@ final class SelfTestSpells {
         SelfTestStormSpells.run();
         SelfTestFrostSpells.run();
         SelfTestTenthShelf.run();
+        SelfTestSchoolPerks.run();
         SelfTestStoneSpells.run();
         SelfTestNatureSpells.run();
         SelfTestLightSpells.run();
@@ -1085,6 +1086,19 @@ final class SelfTestSpells {
             caster.setYHeadRot(-90f);
             caster.setXRot(0f);
             caster.setDeltaMovement(Vec3.ZERO);
+            // The world's own creatures wander: one before the caster takes the spell meant for the dummy behind it.
+            for (Mob stray : level.getEntitiesOfClass(Mob.class, new AABB(base).inflate(26, 8, 26))) {
+                boolean wild = stray instanceof net.minecraft.world.entity.animal.Animal
+                                && !(stray instanceof net.minecraft.world.entity.TamableAnimal)
+                        || stray instanceof net.minecraft.world.entity.monster.Monster && !stray.isNoAi();
+                if (DUMMIES.contains(stray) || !wild || SummonSpells.thrallOwner(stray) != null) continue;
+                Lightborn.LOG.info(
+                        "SELFTEST stray {} at {} blocks, monster {}",
+                        stray.getType().toShortString(),
+                        Math.round(stray.distanceTo(caster)),
+                        Monsters.isMonster(stray));
+                stray.discard();
+            }
         };
         Runnable sweep = () -> {
             for (Mob m : DUMMIES) m.discard();
@@ -1202,7 +1216,11 @@ final class SelfTestSpells {
             boolean first = ChaosSpells.infected(a) && ChaosSpells.infected(b) && !ChaosSpells.infected(c);
             a.kill(level);
             boolean spread = ChaosSpells.infected(c);
-            check("spell_contagion", cast && first && spread, "cast=" + cast + " first=" + first + " spread=" + spread);
+            check(
+                    "spell_contagion",
+                    cast && first && spread,
+                    "cast=" + cast + " first=" + first + " spread=" + spread + " looked at "
+                            + Spells.lookTarget(caster, 24));
         });
         at(135, () -> {
             long sick = DUMMIES.stream().filter(m -> m.isAlive() && hurt(m)).count();
@@ -1428,57 +1446,65 @@ final class SelfTestSpells {
             SpellSchools.clear();
             ready.run();
         });
-        // Thunderpeal's Rolling Thunder (tier III, second; owner, 2026-12-11): a second peal a second later, at half.
+        // Upgrades that need real time (2026-12-23, {@link SchoolPerks}). Phoenix Dive's Wildfire: what it marked dies,
+        // and its fire flies to the next. Fright's Panic: whoever a frightened monster stands against runs too.
+        Object[] late = new Object[4];
+        double[] before = new double[4];
         at(264, () -> {
             ready.run();
-            keep[3] = dummy(EntityTypes.HUSK, 2, 0, false);
-            ok[3] = SpellTestKit.castPerk(Spell.THUNDERPEAL, "Rolling Thunder");
-            Mob h = (Mob) keep[3];
-            num[3] = h.getMaxHealth() - h.getHealth();
+            late[0] = dummy(EntityTypes.HUSK, 3, 0, false);
+            late[1] = dummy(EntityTypes.HUSK, 6, 0, false);
+            late[2] = dummy(EntityTypes.HUSK, 3, 8, false);
+            late[3] = dummy(EntityTypes.HUSK, 4, 8, false);
+            SchoolPerks.tinder(caster, (Mob) late[0], 8, null);
+            Spells.hit(caster, (Mob) late[0], 100000, Spell.PHOENIX_DIVE);
+            ChaosSpells.frighten(caster, (Mob) late[2], 60, false, true);
         });
         at(290, () -> {
-            Mob h = (Mob) keep[3];
-            double after = h.getMaxHealth() - h.getHealth();
             check(
-                    "thunderpeal_rolling_thunder_peals_twice",
-                    ok[3] && num[3] > 0 && after > num[3] * 1.4,
-                    "first " + num[3] + ", after the second " + after);
+                    "phoenix_wildfire_leaps_from_the_dead",
+                    !((Mob) late[0]).isAlive() && lostOf(late[1]) >= 8,
+                    "first alive " + ((Mob) late[0]).isAlive() + ", the next lost " + lostOf(late[1]));
+            check(
+                    "fright_panic_spreads",
+                    ChaosSpells.afraid((Mob) late[2]) && ChaosSpells.afraid((Mob) late[3]),
+                    ChaosSpells.afraid((Mob) late[2]) + "/" + ChaosSpells.afraid((Mob) late[3]));
             sweep.run();
             SpellSchools.clear();
             ready.run();
         });
-        // Delayed tier III perks (owner, 2026-12-11): each adds a second strike a second later at its share.
-        Object[] late = new Object[3];
-        double[] before = new double[3];
-        // Sinkhole's Second Collapse (second): the ground closes again for 40% of the crush.
+        // Worldroot's Sleeping Root: it waits where it sank, and bursts again under whoever stands there.
         at(324, () -> {
             ready.run();
-            caster.setXRot(15f);
             late[1] = dummy(EntityTypes.HUSK, 6, 0, false);
-            ok[1] = SpellTestKit.castPerk(Spell.SINKHOLE, "Second Collapse");
+            ok[1] = SpellTestKit.castPerk(Spell.WORLDROOT, "Sleeping Root");
         });
-        at(394, () -> before[1] = lostOf(late[1]));
+        at(356, () -> before[1] = lostOf(late[1]));
         at(424, () -> {
             check(
-                    "sinkhole_second_collapse_closes_again",
-                    ok[1] && before[1] > 0 && lostOf(late[1]) > before[1] * 1.2,
-                    "after the crush " + before[1] + ", after the second " + lostOf(late[1]));
+                    "worldroot_sleeping_root_wakes",
+                    ok[1] && before[1] > 0 && Math.abs(lostOf(late[1]) - 1.75 * before[1]) < .05 * before[1],
+                    "after the slam " + before[1] + ", after it woke " + lostOf(late[1]));
             sweep.run();
         });
-        // Tidal Wave's Tidecaller (second): a second wave at half.
+        // Tidal Wave's Ebb Tide: the wave rolls out at once, then the water runs back in its own time.
         at(428, () -> {
             ready.run();
-            late[2] = dummy(EntityTypes.HUSK, 3, 0, false);
-            ok[2] = SpellTestKit.castPerk(Spell.TIDAL_WAVE, "Tidecaller");
+            late[2] = dummy(EntityTypes.HUSK, 10, 0, false);
+            before[2] = ((Mob) late[2]).getX();
+            ok[2] = SpellTestKit.castPerk(Spell.TIDAL_WAVE, "Ebb Tide");
+            for (int i = 0; i < 80; i++) StormSpells.tickTides();
+            ((Mob) late[2]).setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
         });
-        at(444, () -> before[2] = lostOf(late[2]));
-        at(474, () -> {
+        // A dummy stands where it is put, so what counts is which way the water pushes it.
+        at(438, () -> {
+            double push = ((Mob) late[2]).getDeltaMovement().x;
             check(
-                    "tidal_wave_tidecaller_sends_a_second_wave",
-                    ok[2] && before[2] > 0 && Math.abs(lostOf(late[2]) - 1.5 * before[2]) < .05 * before[2],
-                    "first " + before[2] + ", after the second " + lostOf(late[2]));
-            sweep.run();
+                    "tidal_wave_ebb_tide_drags_back",
+                    ok[2] && lostOf(late[2]) > 0 && push < -.3,
+                    "pushed " + push + ", the wave took " + lostOf(late[2]));
         });
+        at(474, sweep);
         // Worldroot's Thornspray (first): the slam throws thorns at monsters within 8 of the root for a quarter, so
         // one 6 blocks off, beyond the root's reach of 4, is struck only by them. The rooted one takes them too:
         // 0.35 lifted + 1 slammed + 0.25 thorns.

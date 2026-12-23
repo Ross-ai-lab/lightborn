@@ -199,6 +199,7 @@ public final class Monsters {
         if (Bosses.attacker(target, source) != null) amount *= Balance.BOSS_DAMAGE_FACTOR;
         amount = ArcaneSpells.wardSoak(target, source, amount);
         amount = Perks.incoming(target, source, amount);
+        amount = SchoolPerks.incoming(target, amount);
         amount = Bosses.modifyDamage(target, amount);
         MonsterInfo info = info(target);
         if (info != null) amount /= (float) overflow(target);

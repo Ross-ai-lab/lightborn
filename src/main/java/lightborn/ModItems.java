@@ -229,6 +229,7 @@ public final class ModItems {
 
         DARK_SHARD = register("dark_shard", Item::new, new Item.Properties().rarity(Rarity.RARE));
         SPARK = register("spark", Item::new, new Item.Properties().rarity(Rarity.UNCOMMON));
+        Relics.register();
         Spellstone.init();
         STARTER_STAFF = registerTrophyStaff("simple_staff", new Item.Properties().stacksTo(1));
         var cheatKey = ResourceKey.create(Registries.ITEM, id("creative_staff"));

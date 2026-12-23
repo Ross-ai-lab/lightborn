@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -21,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
  * Every tower of the Crystal Castle on one page, a row for each hero of Dungeon Defenders and the castle's own on top.
  * Point at one to read what it does; a click puts it into the hotbar slot marked below and back into your hand.
  */
-final class TowerMenu extends Screen {
+final class TowerMenu extends CastlePage {
     private static final int CELL = 19, NAMES = 62;
     private static final int PALE = 0xFFE9D8FF,
             DIM = 0xFF9C8BB8,
@@ -47,7 +46,7 @@ final class TowerMenu extends Screen {
     private int slot;
 
     TowerMenu() {
-        super(Component.literal("Choose a tower"));
+        super("Choose a tower", 0);
         for (var hero : SiegeTower.Hero.values()) {
             var row = new ArrayList<SiegeTower.Kind>();
             for (var k : SiegeTower.Kind.values()) if (k.hero == hero) row.add(k);
@@ -71,7 +70,7 @@ final class TowerMenu extends Screen {
     }
 
     private int top() {
-        return Math.max(4, (height - 20 - rows.size() * CELL - 28) / 2);
+        return Math.max(20, (height - 20 - rows.size() * CELL - 28) / 2 + 8);
     }
 
     private int bar() {
@@ -100,6 +99,7 @@ final class TowerMenu extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
+        if (tab(event.x(), event.y())) return true;
         var kind = at(event.x(), event.y());
         if (kind != null) {
             take(kind);
@@ -116,11 +116,6 @@ final class TowerMenu extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (LightbornClient.castleTowers.matches(event)
-                || Minecraft.getInstance().options.keyInventory.matches(event)) {
-            onClose();
-            return true;
-        }
         for (int i = 1; i <= 6; i++)
             if (Minecraft.getInstance().options.keyHotbarSlots[i].matches(event)) {
                 slot = i;
@@ -130,18 +125,11 @@ final class TowerMenu extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
-        g.fill(0, 0, width, height, 0xB00A0614);
-    }
-
-    @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
         int x = left(), y = top(), light = Siege.light(Minecraft.getInstance().player);
         var over = at(mx, my);
         int w = NAMES + across() + panel() + 14, h = bar() + 26 - y;
-        g.fill(x - 8, y - 4, x + w, y + h, 0xF0170E28);
-        g.fill(x - 8, y - 4, x + w, y - 3, 0xFF9A6BFF);
-        g.fill(x - 8, y + h - 1, x + w, y + h, 0xFF4A2C8C);
+        panel(g, x - 8, y - 4, x + w, y + h, mx, my);
         g.text(font, getTitle().copy().withStyle(ChatFormatting.BOLD), x, y + 4, GOLD, true);
         String has = light + " Light";
         g.text(font, has, x + NAMES + across() - font.width(has) - 3, y + 4, CYAN, true);
@@ -212,10 +200,5 @@ final class TowerMenu extends Screen {
             g.text(font, line, x, Math.min(ly, bar() + 7), GOLD, true);
             ly += 10;
         }
-    }
-
-    @Override
-    public boolean isPauseScreen() {
-        return false;
     }
 }

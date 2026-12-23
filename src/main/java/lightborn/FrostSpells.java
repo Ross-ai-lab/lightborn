@@ -9,7 +9,6 @@ import static lightborn.SpellUpgrades.Stat.DURATION;
 import static lightborn.SpellUpgrades.Stat.REACH;
 import static lightborn.Spells.ring;
 import static lightborn.Spells.sound;
-import static lightborn.Spells.withSpell;
 
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
@@ -117,7 +116,7 @@ public final class FrostSpells {
     private static final DustParticleOptions WINTER_TRACE = new DustParticleOptions(0xD0F0FF, .48f);
     private static final List<WinterEye> WINTER_EYES = new ArrayList<>();
     private static final List<FrostBomb> FROST_BOMBS = new ArrayList<>();
-    private static final int FROST_BOMB_TICKS = 80;
+    static final int FROST_BOMB_TICKS = 80;
     private static final int WINTER_EYE_TICKS = 120;
     private static final double WINTER_EYE_SPEED = .31 * .30;
 
@@ -315,7 +314,7 @@ public final class FrostSpells {
         if (!enemy.isAlive()) return;
         int chill = perk(p, Spell.FROSTBOLT, "Lingering Chill") ? 80 : 40;
         enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, chill, 1), p);
-        if (perk(p, Spell.FROSTBOLT, "Brittle Ice")) enemy.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60), p);
+        if (perk(p, Spell.FROSTBOLT, "Glass Cold")) SchoolPerks.glass(enemy, 80, .4f);
         if (bolt.heat > 0) enemy.igniteForSeconds(3);
     }
 
@@ -326,7 +325,7 @@ public final class FrostSpells {
         final Display.ItemDisplay core;
         final Vec3 at;
         final double damage, radius;
-        final boolean deep, lock, scatter, aftershock;
+        final boolean deep, lock, scatter, breaker;
         int age;
 
         FrostBomb(ServerPlayer owner, Vec3 at, double damage) {
@@ -338,7 +337,7 @@ public final class FrostSpells {
             deep = perk(owner, Spell.FROST_BOMB, "Deep Frost");
             lock = perk(owner, Spell.FROST_BOMB, "Crystal Lock");
             scatter = perk(owner, Spell.FROST_BOMB, "Shatter Ring");
-            aftershock = perk(owner, Spell.FROST_BOMB, "Ice Aftershock");
+            breaker = perk(owner, Spell.FROST_BOMB, "Icebreaker");
             core = effectItem(level, at, Items.PACKED_ICE, "frost_bomb_spire");
         }
     }
@@ -383,12 +382,6 @@ public final class FrostSpells {
             it.remove();
             frostBombPulse(b, 1, true);
             frostBombNeedles(b);
-            if (b.aftershock)
-                Scheduler.later(20, () -> {
-                    if (b.owner.isAlive()
-                            && b.owner.level() == b.level
-                            && b.level.hasChunkAt(BlockPos.containing(b.at))) frostBombPulse(b, .5, false);
-                });
         }
     }
 
@@ -435,6 +428,12 @@ public final class FrostSpells {
         for (var enemy : Perks.nearestMonsters(b.owner, null, b.at, b.radius, 64)) {
             Spells.hit(b.owner, enemy, b.damage * share, Spell.FROST_BOMB, b.cast);
             enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 35, b.deep ? 1 : 0), b.owner);
+            if (b.breaker) {
+                // The pulses freeze them through, and the burst breaks them.
+                if (!burst) Frostbite.add(enemy, b.owner, 50);
+                else if (SchoolPerks.brittle(enemy))
+                    SchoolPerks.shatter(b.owner, enemy, b.damage * .5, Spell.FROST_BOMB, b.cast);
+            }
             if (burst && b.lock) Perks.root(enemy, b.owner, 40);
             if (burst && b.scatter) {
                 Vec3 away = enemy.position().subtract(b.at).multiply(1, 0, 1).normalize();
@@ -471,11 +470,6 @@ public final class FrostSpells {
     static final int NOVA_FREEZE_TICKS = 60, ICE_PRISON_TICKS = 100;
 
     static void frostNova(ServerLevel level, ServerPlayer p, double dmg, double radius) {
-        frostNova(level, p, dmg, radius, true);
-    }
-
-    /** {@code first}: the cast itself, not Second Ring's echo, which never echoes again. */
-    private static void frostNova(ServerLevel level, ServerPlayer p, double dmg, double radius, boolean first) {
         sound(level, p, SoundEvents.GLASS_BREAK, 1.2f, 0.6f);
         sound(level, p, SoundEvents.POWDER_SNOW_BREAK, 1.5f, 0.8f);
         Vec3 c = p.position();
@@ -501,6 +495,7 @@ public final class FrostSpells {
             Freeze.freeze(level, p, e, freeze); // after the shove: it slides back as a block of ice
             if (e instanceof net.minecraft.world.entity.monster.Enemy) struck++;
             if (SpellUpgrades.perk(p, Spell.FROST_NOVA, "Glacial Mana")) Perks.mana(p, 1);
+            if (SpellUpgrades.perk(p, Spell.FROST_NOVA, "Breaking Point")) SchoolPerks.prime(e, freeze);
         }
         if (struck > 0 && SpellUpgrades.perk(p, Spell.FROST_NOVA, "Frost Armour")) {
             float shield = Math.min(10, 2 * struck);
@@ -508,11 +503,6 @@ public final class FrostSpells {
                     MobEffects.ABSORPTION, 200, Math.max(0, (int) Math.ceil(shield / 4) - 1)));
             p.setAbsorptionAmount(Math.max(p.getAbsorptionAmount(), shield));
         }
-        if (first && SpellUpgrades.perk(p, Spell.FROST_NOVA, "Second Ring"))
-            Scheduler.later(20, () -> {
-                if (p.isAlive() && p.level() == level)
-                    withSpell(Spell.FROST_NOVA, () -> frostNova(level, p, 0, radius, false));
-            });
     }
 
     // ---------------------------------------------------------------- Sentinel
@@ -1315,18 +1305,18 @@ public final class FrostSpells {
         double half = Math.toRadians(SpellUpgrades.scale(s, SpellUpgrades.Stat.AREA, BREATH_HALF_ANGLE));
         boolean deep = SpellUpgrades.perk(p, s, "Bitter Breath"),
                 freezing = SpellUpgrades.perk(p, s, "Frozen Breath"),
-                hoarfrost = SpellUpgrades.perk(p, s, "Hoarfrost"),
+                crack = SpellUpgrades.perk(p, s, "Crack the Ice"),
                 lungs = SpellUpgrades.perk(p, s, "Ice Lungs");
         Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
         for (LivingEntity e : level.getEntitiesOfClass(
                 LivingEntity.class, p.getBoundingBox().inflate(reach + 1), e -> Spells.canHitArea(p, e))) {
             if (!inCone(eye, look, SpellKit.chest(e), reach + e.getBbWidth() / 2, half) || !p.hasLineOfSight(e))
                 continue;
+            if (crack && SchoolPerks.brittle(e)) SchoolPerks.shatter(p, e, dmg, s, CastContext.current());
             Spells.hit(p, e, dmg, s);
             if (!e.isAlive()) continue;
             Perks.chill(e, p, deep ? 80 : 40, deep ? 40 : 25);
             if (freezing && level.getRandom().nextFloat() < .25f) Freeze.freeze(level, p, e, 30);
-            if (hoarfrost) e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0), p);
             if (lungs) Perks.mana(p, 1);
         }
         Vec3 right = look.cross(new Vec3(0, 1, 0));

@@ -22,6 +22,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -79,6 +80,36 @@ public final class Siege {
         WON
     }
 
+    /** How hard a game is, chosen before it begins (owner, 2026-12-23), and what it pays for that. */
+    public enum Challenge {
+        EASY("Easy", "Weaker monsters. Good to learn.", 0xFF7CD66A, .6, .7, 0, .7),
+        MEDIUM("Medium", "A fair fight.", 0xFFFFD86B, 1, 1, 0, 1),
+        HARD("Hard", "Strong monsters, better loot.", 0xFFFF9A4A, 1.3, 1.25, 1, 1.6),
+        NIGHTMARE("Nightmare", "For a high castle level. The best loot.", 0xFFFF5A5A, 1.8, 1.6, 2, 2.6);
+        public final String label, words;
+        public final int hue;
+        /** Monster health, how hard they hit, how much rarer the loot is, and the experience. */
+        final double health, blows;
+
+        final int loot;
+        public final double learning;
+
+        Challenge(String label, String words, int hue, double health, double blows, int loot, double learning) {
+            this.label = label;
+            this.words = words;
+            this.hue = hue;
+            this.health = health;
+            this.blows = blows;
+            this.loot = loot;
+            this.learning = learning;
+        }
+
+        static Challenge named(String name) {
+            for (var c : values()) if (c.name().equals(name)) return c;
+            return MEDIUM;
+        }
+    }
+
     static final int WAVES = 5, START_LIGHT = 160;
     static final float CRYSTAL = 500;
 
@@ -102,7 +133,15 @@ public final class Siege {
      * chests still shut and {@code purse} the Light in each.
      */
     record Save(
-            int round, int wave, int light, List<Built> towers, List<String> offer, List<Integer> chests, int purse) {
+            int round,
+            int wave,
+            int light,
+            List<Built> towers,
+            List<String> offer,
+            List<Integer> chests,
+            int purse,
+            CastleMap map,
+            Challenge challenge) {
         static final Codec<Save> CODEC = RecordCodecBuilder.create(i -> i.group(
                         Codec.INT.fieldOf("round").forGetter(Save::round),
                         Codec.INT.fieldOf("wave").forGetter(Save::wave),
@@ -110,11 +149,36 @@ public final class Siege {
                         Built.CODEC.listOf().fieldOf("towers").forGetter(Save::towers),
                         Codec.STRING.listOf().fieldOf("offer").forGetter(Save::offer),
                         Codec.INT.listOf().optionalFieldOf("chests", List.of()).forGetter(Save::chests),
-                        Codec.INT.optionalFieldOf("purse", 0).forGetter(Save::purse))
+                        Codec.INT.optionalFieldOf("purse", 0).forGetter(Save::purse),
+                        Codec.STRING
+                                .xmap(CastleMap::named, CastleMap::name)
+                                .optionalFieldOf("map", CastleMap.CASTLE)
+                                .forGetter(Save::map),
+                        Codec.STRING
+                                .xmap(Challenge::named, Challenge::name)
+                                .optionalFieldOf("challenge", Challenge.MEDIUM)
+                                .forGetter(Save::challenge))
                 .apply(i, Save::new));
 
+        Save richer(int more) {
+            return new Save(round, wave, light + more, towers, offer, chests, purse, map, challenge);
+        }
+
         static Save fresh(int round) {
-            return new Save(round, 1, START_LIGHT + 60 * (round - 1), List.of(), List.of(), List.of(), 0);
+            return fresh(round, CastleMap.CASTLE, Challenge.MEDIUM, 0);
+        }
+
+        static Save fresh(int round, CastleMap map, Challenge challenge, int more) {
+            return new Save(
+                    round,
+                    1,
+                    START_LIGHT + 60 * (round - 1) + more,
+                    List.of(),
+                    List.of(),
+                    List.of(),
+                    0,
+                    map,
+                    challenge);
         }
     }
 
@@ -142,6 +206,10 @@ public final class Siege {
     /** Marks the click boxes round the offered books: never kept in a saved world. */
     static final String TAG = "lightborn_siege";
 
+    /** On a player: which castle game is on, as {@code map * 10 + challenge}, for the menu. */
+    public static final AttachmentType<Integer> GAME = AttachmentRegistry.<Integer>create(
+            ModItems.id("siege_game"), b -> b.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+
     private static Siege game;
 
     /** What this player has to build with, or -1 where no siege is played; asked on either side. */
@@ -158,12 +226,22 @@ public final class Siege {
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> touched(player, hand, entity));
         AttackEntityCallback.EVENT.register(
                 (player, level, hand, entity, hit) -> touched(player, InteractionHand.MAIN_HAND, entity));
+        // The map table by the books opens the page where a game is chosen.
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (!(player instanceof ServerPlayer p)
+                    || game == null
+                    || !level.getBlockState(hit.getBlockPos()).is(Blocks.CARTOGRAPHY_TABLE))
+                return InteractionResult.PASS;
+            if (hand == InteractionHand.MAIN_HAND && ServerPlayNetworking.canSend(p, CastlePackets.Choose.TYPE))
+                ServerPlayNetworking.send(p, new CastlePackets.Choose());
+            return InteractionResult.SUCCESS;
+        });
         // A chest of Light opens at a touch and shows no slots.
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (!(player instanceof ServerPlayer)
                     || game == null
                     || !level.getBlockState(hit.getBlockPos()).is(Blocks.CHEST)
-                    || !Castle.CHESTS.contains(hit.getBlockPos())) return InteractionResult.PASS;
+                    || !Castle.chests().contains(hit.getBlockPos())) return InteractionResult.PASS;
             if (hand == InteractionHand.MAIN_HAND) game.loot.open(hit.getBlockPos());
             return InteractionResult.SUCCESS;
         });
@@ -181,12 +259,17 @@ public final class Siege {
         return game == null || !game.offers(box);
     }
 
+    /** The game this world remembers. */
+    static Save saved(ServerLevel level) {
+        return level.getAttachedOrElse(SAVE, Save.fresh(1));
+    }
+
     static void open(ServerLevel level) {
         game = new Siege(level);
         for (var b : level.getAttachedOrElse(BODIES, List.<BlockPos>of()))
             if (level.getBlockState(b).is(Blocks.BARRIER)
                     || level.getBlockState(b).is(SiegeBody.BLOCK)) level.setBlock(b, Blocks.AIR.defaultBlockState(), 3);
-        game.restore(level.getAttachedOrElse(SAVE, Save.fresh(1)));
+        game.restore(saved(level));
     }
 
     static void close() {
@@ -211,7 +294,14 @@ public final class Siege {
 
     Phase phase = Phase.BUILD;
     int round = 1, wave = 1, light;
+    CastleMap map = CastleMap.CASTLE;
+    Challenge challenge = Challenge.MEDIUM;
     float crystal = CRYSTAL;
+    /** Light lent after each failed try at a wave, the first five times. */
+    static final int RETRY = 30;
+
+    private int tries;
+
     /** The state before the wave being fought. */
     Save save;
 
@@ -241,7 +331,7 @@ public final class Siege {
 
     /** How much more health the monsters have: from the third wave on, and a lot in later rounds. */
     double toughness() {
-        return (1 + .6 * (round - 1)) * TOUGH[Math.clamp(wave, 1, WAVES)] * trial;
+        return (1 + .6 * (round - 1)) * TOUGH[Math.clamp(wave, 1, WAVES)] * map.tough * challenge.health * trial;
     }
 
     /** Only the castle test turns this: how the waves would go with monsters so much tougher. */
@@ -249,7 +339,40 @@ public final class Siege {
 
     /** How much harder they hit the crystal and the towers in later rounds. */
     double fury() {
-        return 1 + .3 * (round - 1);
+        return (1 + .3 * (round - 1)) * challenge.blows;
+    }
+
+    /** The most points anyone here has in a skill: what helps the towers helps them all. */
+    int skill(CastleLevels.Skill skill) {
+        int most = 0;
+        for (var p : players()) most = Math.max(most, CastleLevels.rank(p, skill));
+        return most;
+    }
+
+    /** The start of a round, on this map and as hard as now. */
+    Save fresh(int round) {
+        return Save.fresh(round, map, challenge, 20 * skill(CastleLevels.Skill.PURSE));
+    }
+
+    /** Another game: the towers and the wave go, the ground changes; spells, things and levels stay. */
+    void anew(CastleMap to, Challenge hard) {
+        tries = 0;
+        boolean moves = to != Castle.map;
+        map = to;
+        challenge = hard;
+        var start = fresh(1);
+        if (moves) {
+            sweep();
+            CrystalCastle.lay(level, to);
+        }
+        restore(start);
+        refresh();
+        for (var p : level.getServer().getPlayerList().getPlayers()) {
+            p.stopRiding();
+            home(p);
+            level.playSound(null, p.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, .25f, 1.4f);
+        }
+        title(to.label, hard.label + ". " + to.tip, ChatFormatting.LIGHT_PURPLE);
     }
 
     /** What a blow does to a tower, more each wave: later on a wall must be mended or doubled, not just stand there. */
@@ -277,7 +400,9 @@ public final class Siege {
                 built,
                 phase == Phase.PICK ? books.stream().map(b -> b.spell.name()).toList() : List.of(),
                 List.copyOf(loot.chests),
-                loot.purse);
+                loot.purse,
+                map,
+                challenge);
         level.setAttached(SAVE, save);
     }
 
@@ -294,6 +419,7 @@ public final class Siege {
         foes.clear();
         queue.clear();
         going.clear();
+        graves.clear();
         for (var q : List.copyOf(shots)) q.drop();
         shots.clear();
         loot.sweep();
@@ -315,6 +441,9 @@ public final class Siege {
         round = from.round();
         wave = from.wave();
         light = from.light();
+        map = from.map();
+        challenge = from.challenge();
+        if (map != Castle.map) CrystalCastle.lay(level, map);
         crystal = CRYSTAL;
         for (var b : from.towers()) {
             try {
@@ -355,6 +484,13 @@ public final class Siege {
         clearBooks();
         showSigns();
         keep();
+        for (var k : round == 1 ? SiegeWaves.news(map, wave) : List.<SiegeFoe.Kind>of())
+            for (var p : level.getServer().getPlayerList().getPlayers())
+                p.sendSystemMessage(Component.literal("New: " + k.one + ". ")
+                        .withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
+                        .append(Component.literal(k.tip)
+                                .withStyle(
+                                        s -> s.withColor(ChatFormatting.WHITE).withBold(false))));
     }
 
     // ---------------------------------------------------------------- the player's hand
@@ -382,7 +518,7 @@ public final class Siege {
     /** The way to the nearest lane: where a tower looks when nobody has said. */
     static float lookout(BlockPos at) {
         Vec3 c = Vec3.atBottomCenterOf(at), best = null;
-        for (var lane : Castle.Lane.values()) {
+        for (var lane : Castle.lanes()) {
             Vec3 near = Castle.nearest(lane, c);
             if (best == null || near.distanceToSqr(c) < best.distanceToSqr(c)) best = near;
         }
@@ -440,13 +576,13 @@ public final class Siege {
             for (int y = 0; y < (kind.shape == SiegeTower.Shape.BODY ? 3 : 2); y++)
                 if (!taken(b.above(y)).isEmpty()) return "Something is in the way";
             Vec3 c = Vec3.atBottomCenterOf(b);
-            if (b.getY() < 3 && kind != SiegeTower.Kind.HEALING && flat(c, Castle.CRYSTAL) < 5.4)
+            if (b.getY() < 3 && kind != SiegeTower.Kind.HEALING && flat(c, Castle.crystal()) < 5.4)
                 return "Too close to the crystal";
-            for (var lane : Castle.Lane.values())
+            for (var lane : Castle.lanes())
                 if (b.getY() < 3 && flat(c, lane.corner(0)) < 11) return "Too close to the gate";
             for (var a : Castle.ALTARS) if (a.distanceTo(c) < 2) return "Keep the books clear";
             if (Castle.BASE.distSqr(b) < 4) return "Keep this spot clear: you arrive here";
-            for (var chest : Castle.CHESTS)
+            for (var chest : Castle.chests())
                 if (chest.getY() == b.getY() && flat(Vec3.atBottomCenterOf(chest), c) < 1.8)
                     return "Chests of Light stand here";
         }
@@ -509,7 +645,7 @@ public final class Siege {
     }
 
     int room() {
-        return ROOM + MORE_ROOM * (round - 1);
+        return ROOM + MORE_ROOM * (round - 1) + 3 * skill(CastleLevels.Skill.ROOM);
     }
 
     /** Why this one cannot be paid for, or null. */
@@ -692,11 +828,14 @@ public final class Siege {
         phase = Phase.FIGHT;
         clock = straggle = 0;
         crystal = CRYSTAL;
-        queue.addAll(SiegeWaves.queue(wave, round));
+        queue.addAll(SiegeWaves.queue(map, wave, round));
         horn(SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(2).value());
         level.playSound(
-                null, BlockPos.containing(Castle.CRYSTAL), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 60, 1);
-        title("Wave " + wave, SiegeWaves.summary(wave), wave == WAVES ? ChatFormatting.RED : ChatFormatting.GOLD);
+                null, BlockPos.containing(Castle.crystal()), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 60, 1);
+        title(
+                "Wave " + wave,
+                SiegeWaves.summary(map, wave, round),
+                wave == WAVES ? ChatFormatting.RED : ChatFormatting.GOLD);
         for (var t : List.copyOf(towers))
             if (t.kind.present()) {
                 t.remove();
@@ -725,6 +864,8 @@ public final class Siege {
             if (!foe.over()) continue;
             foes.remove(foe);
             loot.reward(foe);
+            learn(foe.kind.light * (foe.raised ? 0 : 1));
+            if (!foe.flies()) graves.add(new Grave(foe.mob.position(), age));
             var by = foe.slayer();
             Vec3 c = SpellKit.chest(foe.mob);
             level.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 5, .2, .3, .2, .05);
@@ -732,15 +873,97 @@ public final class Siege {
             for (var p : players()) if (p.isAlive()) Progression.setMana(p, Progression.mana(p) + (p == by ? 4 : 1.5f));
         }
         for (var foe : List.copyOf(foes)) foe.tick();
+        graves.removeIf(g -> age - g.since > 300);
+        twist();
         // The last few, if they hide: they glow until found.
         if (queue.isEmpty() && foes.size() <= 4 && ++straggle == 400) foes.forEach(f -> f.mob.setGlowingTag(true));
         if (crystal <= 0) fall();
         else if (queue.isEmpty() && foes.isEmpty()) held();
     }
 
+    /** Experience for everyone here: more in a harder game and in later rounds. */
+    private void learn(double amount) {
+        for (var p : level.getServer().getPlayerList().getPlayers())
+            CastleLevels.gain(p, amount * challenge.learning * (1 + .25 * (round - 1)));
+    }
+
+    /** Where a monster fell a moment ago: a Dark Mage can raise it there. */
+    record Grave(Vec3 at, int since) {}
+
+    final List<Grave> graves = new ArrayList<>();
+
+    /** Up to so many of the fallen near a place, taken out of their graves. */
+    List<Vec3> unearth(Vec3 near, double range, int most) {
+        var out = new ArrayList<Vec3>();
+        for (var g : List.copyOf(graves))
+            if (out.size() < most && g.at.distanceTo(near) < range) {
+                graves.remove(g);
+                out.add(g.at);
+            }
+        return out;
+    }
+
+    /** What only this map does while a wave is fought. */
+    private void twist() {
+        if (clock % 40 != 0 || clock < 200) return;
+        if (map == CastleMap.CAVE && clock % 280 == 0) {
+            // Over the thickest crowd, and never over the crystal.
+            SiegeFoe under = null;
+            int most = 0;
+            for (var f : foes) {
+                if (f.flies() || flat(f.mob.position(), Castle.crystal()) < 7 || !f.target()) continue;
+                int n = near(f.mob.position(), 3.5).size();
+                if (n <= most) continue;
+                most = n;
+                under = f;
+            }
+            if (under != null) stalactite(under.mob.position().multiply(1, 0, 1));
+        }
+        if (map == CastleMap.SEA && clock % 440 == 0 && !foes.isEmpty()) {
+            for (var f : foes) {
+                f.mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 2, false, false, false));
+                Vec3 c = SpellKit.chest(f.mob);
+                level.sendParticles(ParticleTypes.BUBBLE_POP, c.x, c.y, c.z, 14, .5, .8, .5, .05);
+                level.sendParticles(ParticleTypes.SPLASH, c.x, c.y, c.z, 10, .5, .6, .5, .1);
+            }
+            for (var p : players())
+                level.playSound(
+                        null, p.blockPosition(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.AMBIENT, .25f, 1.6f);
+            tell("A wave rolls over them: they are slow now", ChatFormatting.AQUA);
+        }
+    }
+
+    /** A stalactite breaks loose: dust first, then the fall. */
+    private void stalactite(Vec3 at) {
+        double top = CastleThemes.ceiling((int) Math.floor(at.x), (int) Math.floor(at.z)) - 3;
+        var stone = new net.minecraft.core.particles.BlockParticleOption(
+                ParticleTypes.BLOCK, Blocks.DRIPSTONE_BLOCK.defaultBlockState());
+        var d = SpellKit.effectItem(level, new Vec3(at.x, top, at.z), Items.STICK, "castle_stalactite");
+        SpellKit.sound(level, at.add(0, top * .5, 0), SoundEvents.DRIPSTONE_BLOCK_BREAK, 3, .5f);
+        during(46, k -> {
+            double y = k < 30 ? top : top - (k - 30) * (k - 30) * top / 225.0;
+            if (k < 30 && k % 3 == 0) level.sendParticles(stone, at.x, top, at.z, 8, .6, .2, .6, 0);
+            if (k < 30 && k % 3 == 0) level.sendParticles(stone, at.x, .3, at.z, 5, 1.6, .1, 1.6, 0);
+            if (d != null) {
+                d.setPos(at.x, y + 2, at.z);
+                SpellKit.poseItem(d, new Quaternionf(), 3, 3, 3);
+            }
+            if (k != 45) return;
+            SpellKit.drop(d);
+            level.sendParticles(stone, at.x, .8, at.z, 90, 1.4, .8, 1.4, .15);
+            level.sendParticles(ParticleTypes.EXPLOSION, at.x, .8, at.z, 3, .8, .3, .8, 0);
+            SpellKit.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1, .7f);
+            for (var f : near(at, 3.5)) {
+                f.take(24 * toughness(), SiegeFoe.Harm.PLAIN);
+                f.afflict(SiegeFoe.Ill.STUN, 30);
+            }
+        });
+    }
+
     /** The wave is beaten. */
     private void held() {
         int bonus = 60 + 25 * wave;
+        learn(40 * wave + (wave >= WAVES ? 150 : 0));
         loot.call();
         crystal = CRYSTAL;
         towers.forEach(SiegeTower::mend);
@@ -754,6 +977,7 @@ public final class Siege {
         title("Wave " + wave + " held", "Open the chests of Light, then choose a spell", ChatFormatting.AQUA);
         arm(wave);
         wave++;
+        tries = 0;
         phase = Phase.PICK;
         offer(roll(wave - 1));
         if (books.isEmpty()) build();
@@ -777,7 +1001,7 @@ public final class Siege {
                 ChatFormatting.LIGHT_PURPLE);
         for (int i = 0; i < 14; i++) {
             double a = i * 2.4, r = 5 + i % 4 * 4;
-            Vec3 at = Castle.CRYSTAL.add(Math.cos(a) * r, 14 + i % 5 * 2, Math.sin(a) * r);
+            Vec3 at = Castle.crystal().add(Math.cos(a) * r, 14 + i % 5 * 2, Math.sin(a) * r);
             int hue = new int[] {0xFF7AE0, 0x8AD8FF, 0xFFE08A, 0xB08AFF}[i % 4];
             Scheduler.later(10 + i * 9, () -> {
                 level.sendParticles(
@@ -795,7 +1019,7 @@ public final class Siege {
         // The next round is what the world remembers from here on; the towers stand through the fireworks.
         phase = Phase.WON;
         clock = 0;
-        level.setAttached(SAVE, Save.fresh(round + 1));
+        level.setAttached(SAVE, fresh(round + 1));
     }
 
     /** The crystal breaks: a moment to see it, then the same wave again. */
@@ -804,7 +1028,7 @@ public final class Siege {
         clock = 0;
         queue.clear();
         dropCrystal();
-        Vec3 c = Castle.CRYSTAL.add(0, 4, 0);
+        Vec3 c = Castle.crystal().add(0, 4, 0);
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, true, c.x, c.y, c.z, 3, 1, 1, 1, 0);
         level.sendParticles(new DustParticleOptions(0xE58AFF, 3), true, true, c.x, c.y, c.z, 200, 3, 3, 3, 0);
         level.sendParticles(ParticleTypes.END_ROD, true, true, c.x, c.y, c.z, 120, .5, 1.5, .5, .5);
@@ -812,13 +1036,19 @@ public final class Siege {
             level.playSound(null, p.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 2, .5f);
             level.playSound(null, p.blockPosition(), SoundEvents.WITHER_BREAK_BLOCK, SoundSource.PLAYERS, .8f, .6f);
         }
-        title("The crystal broke", "Wave " + wave + " again: everything is as it was before it", ChatFormatting.RED);
+        // Whoever is stuck gets a little more to build with each time, so no wave holds anybody up for good.
+        int gift = tries++ < 5 ? RETRY : 0;
+        if (gift > 0) save = save.richer(gift);
+        title(
+                "The crystal broke",
+                "Wave " + wave + " again, all as it was" + (gift > 0 ? ", and " + gift + " more Light" : ""),
+                ChatFormatting.RED);
     }
 
     void hurtCrystal(float amount, Entity by) {
         if (!fighting()) return;
         crystal = Math.max(0, crystal - amount);
-        Vec3 c = Castle.CRYSTAL.add(0, 3, 0);
+        Vec3 c = Castle.crystal().add(0, 3, 0);
         if (sinceHurt > 5) {
             level.playSound(
                     null, BlockPos.containing(c), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 4, .7f);
@@ -844,7 +1074,9 @@ public final class Siege {
 
     List<SiegeFoe> near(Vec3 at, double range) {
         return foes.stream()
-                .filter(f -> f.mob.isAlive() && flat(f.mob.position(), at) <= range + f.mob.getBbWidth() * .5)
+                .filter(f -> f.mob.isAlive()
+                        && flat(f.mob.position(), at) <= range + f.mob.getBbWidth() * .5
+                        && f.low(at.y, range))
                 .toList();
     }
 
@@ -930,6 +1162,10 @@ public final class Siege {
     /** What Tower Buff Beams, Nature Pylons and Empowering Shrines give the towers and players near them. */
     private void help() {
         for (var t : towers) {
+            double might = 1 + .04 * skill(CastleLevels.Skill.POWER),
+                    haste = 1 + .03 * skill(CastleLevels.Skill.HASTE),
+                    sight = 1 + .02 * skill(CastleLevels.Skill.SIGHT),
+                    guard = 1 - .04 * skill(CastleLevels.Skill.STURDY);
             t.might = t.haste = t.sight = t.guard = 1;
             for (var o : towers) {
                 if (o == t) continue;
@@ -944,6 +1180,10 @@ public final class Siege {
                     t.guard = Math.min(t.guard, .75 - .1 * o.rank);
                 }
             }
+            t.might *= might;
+            t.haste *= haste;
+            t.sight *= sight;
+            t.guard *= guard;
         }
         for (var p : players()) {
             double most = 0;
@@ -1152,6 +1392,9 @@ public final class Siege {
             p.setAttached(MET, true);
             kit(p);
             home(p);
+            // A first visit begins with the choice of a map and how hard it is.
+            if (ServerPlayNetworking.canSend(p, CastlePackets.Choose.TYPE))
+                Scheduler.later(30, () -> ServerPlayNetworking.send(p, new CastlePackets.Choose()));
             p.connection.send(new ClientboundSetTitlesAnimationPacket(20, 90, 30));
             p.connection.send(new ClientboundSetSubtitleTextPacket(
                     Component.literal("Build towers, then blow the War Horn").withStyle(ChatFormatting.WHITE)));
@@ -1438,8 +1681,8 @@ public final class Siege {
     /** Over each gate the next wave uses: what is coming. */
     private void showSigns() {
         clearSigns();
-        for (var lane : Castle.Lane.values()) {
-            String who = SiegeWaves.sign(wave, lane);
+        for (var lane : Castle.lanes()) {
+            String who = SiegeWaves.sign(map, wave, round, lane);
             if (who.isEmpty()) continue;
             var d = text(
                     lane.sign(),
@@ -1468,14 +1711,14 @@ public final class Siege {
 
     private void crystalDisplay() {
         dropCrystal();
-        heart = SpellKit.effectItem(level, Castle.CRYSTAL.add(0, 4.4, 0), Items.STICK, "castle_crystal");
-        halo = SpellKit.effectItem(level, Castle.CRYSTAL.add(0, 4.4, 0), Items.STICK, "castle_crystal_shards");
-        shine = SpellKit.effectItem(level, Castle.CRYSTAL.add(0, 4.6, 0), Items.STICK, "castle_glow");
+        heart = SpellKit.effectItem(level, Castle.crystal().add(0, 4.4, 0), Items.STICK, "castle_crystal");
+        halo = SpellKit.effectItem(level, Castle.crystal().add(0, 4.4, 0), Items.STICK, "castle_crystal_shards");
+        shine = SpellKit.effectItem(level, Castle.crystal().add(0, 4.6, 0), Items.STICK, "castle_glow");
         for (var d : new Display.ItemDisplay[] {heart, halo, shine}) if (d != null) d.setViewRange(4);
         for (int x = -1; x <= 1; x++)
             for (int z = -1; z <= 1; z++)
                 for (int y = 1; y < 8; y++) {
-                    var b = BlockPos.containing(Castle.CRYSTAL).offset(x, y, z);
+                    var b = BlockPos.containing(Castle.crystal()).offset(x, y, z);
                     if (level.getBlockState(b).isAir())
                         level.setBlock(b, Blocks.BARRIER.defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
@@ -1489,9 +1732,9 @@ public final class Siege {
         float shake = sinceHurt < 6 ? .12f : 0;
         double bob = Math.sin(age * .05) * .18;
         var r = level.getRandom();
-        heart.setPos(Castle.CRYSTAL.add((r.nextFloat() - .5) * shake, 4.4 + bob, (r.nextFloat() - .5) * shake));
+        heart.setPos(Castle.crystal().add((r.nextFloat() - .5) * shake, 4.4 + bob, (r.nextFloat() - .5) * shake));
         SpellKit.poseItem(heart, new Quaternionf().rotationY(turn), 5, 5, 5);
-        halo.setPos(Castle.CRYSTAL.add(0, 4.4 - bob, 0));
+        halo.setPos(Castle.crystal().add(0, 4.4 - bob, 0));
         SpellKit.poseItem(halo, new Quaternionf().rotationY(-turn * 1.6f).rotateX(.16f), 5, 5, 5);
         // Its light breathes, flares at every blow and shrinks as it fails.
         float wide = (sinceHurt < 8 ? 18 : 15) * (.55f + .45f * left) * (1 + .04f * (float) Math.sin(age * .06));
@@ -1500,9 +1743,9 @@ public final class Siege {
             double a = r.nextDouble() * Math.PI * 2;
             level.sendParticles(
                     ParticleTypes.END_ROD,
-                    Castle.CRYSTAL.x + Math.cos(a) * 2.2,
+                    Castle.crystal().x + Math.cos(a) * 2.2,
                     1.2,
-                    Castle.CRYSTAL.z + Math.sin(a) * 2.2,
+                    Castle.crystal().z + Math.sin(a) * 2.2,
                     0,
                     0,
                     1,
@@ -1510,7 +1753,7 @@ public final class Siege {
                     .09);
         }
         if (left < .5f && age % 6 == 0)
-            level.sendParticles(ParticleTypes.CRIT, Castle.CRYSTAL.x, 4, Castle.CRYSTAL.z, 5, .9, 1.6, .9, .1);
+            level.sendParticles(ParticleTypes.CRIT, Castle.crystal().x, 4, Castle.crystal().z, 5, .9, 1.6, .9, .1);
     }
 
     private static final DustParticleOptions WARNING = new DustParticleOptions(0xFF3B30, 1.6f);
@@ -1518,8 +1761,8 @@ public final class Siege {
     /** Beads of red light run down every lane the next wave will use. */
     private void showLanes() {
         if (age % 3 != 0) return;
-        for (var lane : Castle.Lane.values()) {
-            if (SiegeWaves.sign(wave, lane).isEmpty()) continue;
+        for (var lane : Castle.lanes()) {
+            if (SiegeWaves.sign(map, wave, round, lane).isEmpty()) continue;
             double from = 0, bead = age * .35 % 11;
             for (int i = 0; i + 1 < lane.corners(); i++) {
                 Vec3 a = lane.corner(i), b = lane.corner(i + 1);
@@ -1538,7 +1781,8 @@ public final class Siege {
         crystalBar.setColor(crystal < CRYSTAL * .35f ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PINK);
         crystalBar.setName(Component.literal("Crystal  " + Math.round(crystal) + " / " + Math.round(CRYSTAL))
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
-        String name = (round > 1 ? "Round " + round + "  ·  " : "") + "Wave " + wave + " of " + WAVES + "  ·  ";
+        String name = challenge.label + "  ·  " + (round > 1 ? "Round " + round + "  ·  " : "") + "Wave " + wave
+                + " of " + WAVES + "  ·  ";
         int left = queue.size() + foes.size();
         name += switch (phase) {
             case BUILD ->
@@ -1550,7 +1794,7 @@ public final class Siege {
             case WON -> "the crystal stands";
             case FIGHT -> left + (left == 1 ? " monster left" : " monsters left");
         };
-        int all = SiegeWaves.queue(wave, round).size();
+        int all = SiegeWaves.queue(map, wave, round).size();
         waveBar.setProgress(phase == Phase.FIGHT ? Math.clamp(left / (float) Math.max(1, all), 0, 1) : 1);
         waveBar.setColor(phase == Phase.FIGHT ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.WHITE);
         waveBar.setName(Component.literal(name));
@@ -1596,7 +1840,7 @@ public final class Siege {
                 refresh();
             }
             case WON -> {
-                if (++clock > 220) restore(Save.fresh(round + 1));
+                if (++clock > 220) restore(fresh(round + 1));
             }
             case BUILD -> showLanes();
             case PICK -> showBooks();
@@ -1623,17 +1867,26 @@ public final class Siege {
             int units = units() * 1000 + room();
             Integer told = p.getAttached(UNITS);
             if (told == null || told != units) p.setAttached(UNITS, units);
+            int which = map.ordinal() * 10 + challenge.ordinal();
+            Integer said = p.getAttached(GAME);
+            if (said == null || said != which) p.setAttached(GAME, which);
             if (p.level() != level || !p.isAlive()) continue;
             // Nobody leaves the castle, whatever carried them.
             boolean free = p.isCreative() || p.isSpectator();
-            if (!free && (!Castle.inside(p.getX(), p.getZ()) || p.getY() < -2 || p.getY() > 44)) {
+            int deep = map == CastleMap.SKY ? -14 : -2;
+            if (!free && (!Castle.inside(p.getX(), p.getZ()) || p.getY() < deep || p.getY() > 44)) {
                 p.stopRiding();
                 p.setDeltaMovement(Vec3.ZERO);
                 home(p);
                 p.sendSystemMessage(
-                        Component.literal("There is no way out of the castle").withStyle(ChatFormatting.GRAY), true);
+                        Component.literal(map == CastleMap.SKY ? "The clouds carry you back up" : "There is no way out")
+                                .withStyle(ChatFormatting.GRAY),
+                        true);
             }
-            if (age % 20 == 0) keepKit(p);
+            if (age % 20 == 0) {
+                keepKit(p);
+                CastleLevels.apply(p);
+            }
             var held = p.getMainHandItem().getItem();
             var ghost = ghosts.computeIfAbsent(p.getUUID(), id -> new Ghost());
             if (held instanceof SiegeItem s && s.tower != null && phase != Phase.FALLEN && phase != Phase.WON)
@@ -1694,7 +1947,7 @@ public final class Siege {
         crystal = 1_000_000;
         light = 1_000_000;
         clock = 0;
-        queue.add(new SiegeWaves.Coming(Integer.MAX_VALUE, Castle.Lane.NORTH, SiegeFoe.Kind.ZOMBIE, null));
+        queue.add(new SiegeWaves.Coming(Integer.MAX_VALUE, Castle.lanes().getFirst(), SiegeFoe.Kind.ZOMBIE, null));
     }
 
     /** Everyone still to come, now. */

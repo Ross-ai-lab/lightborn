@@ -548,6 +548,7 @@ final class SelfTest {
                 "items_registered",
                 count
                         == 37
+                                + 5 /* the relics of the old places */
                                 + BossHeads.BLOCKS.size()
                                 + Spell.values().length
                                 + ModEntities.EGGS.size() /* + the Spellstone, Dark Shard Ore, Spark Ore */,

@@ -186,14 +186,18 @@ final class SelfTestTenthShelf {
                 lost(soaked) + " (a strike " + strike + ")");
         clean();
 
-        // Crystal Orbit's Arcane Wake (tier III, second): monsters the volley strikes are slowed.
+        // Crystal Orbit's Overflow (tier III, second): cast with the mana brimming, the volley strikes half as hard
+        // again.
         faceFresh();
-        var woken = tough(10, 0);
-        cast = castPerk(Spell.RUNIC_ORBIT, "Arcane Wake");
+        var woken = tough(12, 0);
+        cast = castPerk(Spell.RUNIC_ORBIT, "Overflow");
         volley();
         check(
-                "crystal_orbit_arcane_wake_slows",
-                cast && lost(woken) > 0 && woken.hasEffect(MobEffects.SLOWNESS),
+                "crystal_orbit_overflow_strikes_harder",
+                cast
+                        && Math.abs(lost(woken)
+                                        - 1.5 * CrystalOrbit.CRYSTALS * Spells.damage(caster, Spell.RUNIC_ORBIT))
+                                < .1,
                 lost(woken));
         clean();
     }

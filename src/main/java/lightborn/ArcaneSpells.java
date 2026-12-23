@@ -1203,24 +1203,15 @@ public final class ArcaneSpells {
             SpellKit.say(p, "Look at a monster or the ground for the sigil");
             return false;
         }
-        var s = new Sigil(p, at, dmg);
+        // Overflow: a brimming caster's pillar is brighter by half.
+        boolean over = SpellUpgrades.perk(p, Spell.ASTRAL_SIGIL, "Overflow") && SchoolPerks.brimming(p);
+        if (over) SpellKit.atFeet(p, ParticleTypes.WITCH, ParticleTypes.END_ROD, 20);
+        var s = new Sigil(p, at, dmg * (over ? 1.5 : 1));
         var shard = net.minecraft.world.item.Items.AMETHYST_SHARD;
         s.ground = SpellKit.effectItem(level, at.add(0, .07, 0), shard, "astral_sigil_ground");
         s.sky = SpellKit.effectItem(level, at.add(0, SIGIL_HEIGHT, 0), shard, "astral_sigil_sky");
         poseSigil(s);
         SIGILS.add(s);
-        if (t != null && SpellUpgrades.perk(p, Spell.ASTRAL_SIGIL, "Twin Pillars")) {
-            LivingEntity other = Perks.nearestMonsters(p, t, t.position(), 16, 1).stream()
-                    .findFirst()
-                    .orElse(null);
-            if (other != null) {
-                var twin = new Sigil(p, other.position(), dmg * .5);
-                twin.ground = SpellKit.effectItem(level, twin.at.add(0, .07, 0), shard, "astral_sigil_ground");
-                twin.sky = SpellKit.effectItem(level, twin.at.add(0, SIGIL_HEIGHT, 0), shard, "astral_sigil_sky");
-                poseSigil(twin);
-                SIGILS.add(twin);
-            }
-        }
         sound(level, at, SoundEvents.BEACON_ACTIVATE, 1.2f, 1.4f);
         sound(level, at, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.5f, .6f);
         return true;

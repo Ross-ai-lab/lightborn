@@ -678,7 +678,8 @@ public final class StormSpells {
                 for (var e : prey) {
                     zigzag(o.level, o.pos, chest(e));
                     Spells.hit(o.owner, e, o.dmg, Spell.BALL_LIGHTNING, o.cast);
-                    if (SpellUpgrades.perk(o.owner, Spell.BALL_LIGHTNING, "Stunning Arc")) Perks.root(e, o.owner, 20);
+                    if (SpellUpgrades.perk(o.owner, Spell.BALL_LIGHTNING, "Charging Arc"))
+                        SchoolPerks.charge(o.owner, e, 1, o.dmg * 3, Spell.BALL_LIGHTNING, o.cast);
                     if (SpellUpgrades.perk(o.owner, Spell.BALL_LIGHTNING, "Mana Spark")) Perks.mana(o.owner, 1);
                 }
                 if (!prey.isEmpty()) sound(o.level, o.pos, SoundEvents.LIGHTNING_BOLT_IMPACT, .35f, 2f);
@@ -895,7 +896,7 @@ public final class StormSpells {
                 SpellUpgrades.scaleInt(Spell.TEMPEST, DURATION, TEMPEST_TICKS),
                 SpellUpgrades.perk(p, Spell.TEMPEST, "Chain Bolts"),
                 SpellUpgrades.perk(p, Spell.TEMPEST, "Charged Air"),
-                SpellUpgrades.perk(p, Spell.TEMPEST, "Battering Winds")));
+                SpellUpgrades.perk(p, Spell.TEMPEST, "Storm Charge")));
         if (SpellUpgrades.perk(p, Spell.TEMPEST, "Storm Ward"))
             p.addEffect(new MobEffectInstance(
                     MobEffects.RESISTANCE,
@@ -957,7 +958,7 @@ public final class StormSpells {
         }
         Spells.hit(t.owner, e, dmg, Spell.TEMPEST, t.cast);
         e.igniteForSeconds(3);
-        if (t.clap) e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 3), t.owner);
+        if (t.clap) SchoolPerks.charge(t.owner, e, 1, dmg, Spell.TEMPEST, t.cast);
         if (t.charged) Perks.mana(t.owner, 2);
     }
 
@@ -972,26 +973,18 @@ public final class StormSpells {
         double r = SpellUpgrades.scale(s, SpellUpgrades.Stat.AREA, CLAP_RADIUS);
         int dazed = SpellUpgrades.scaleInt(s, SpellUpgrades.Stat.DURATION, 40);
         boolean charge = SpellUpgrades.perk(p, s, "Static Charge"),
-                rolling = SpellUpgrades.perk(p, s, "Rolling Thunder");
+                gathering = SpellUpgrades.perk(p, s, "Gathering Thunder");
         var cast = CastContext.current();
         List<LivingEntity> struck = Perks.nearestMonsters(p, null, p.position(), r, 32);
+        // Gathering Thunder: a crowd makes it louder.
+        double power = dmg * (gathering ? 1 + .12 * Math.min(8, struck.size()) : 1);
         for (LivingEntity e : struck) {
-            Spells.hit(p, e, dmg, s);
+            Spells.hit(p, e, power, s);
             SpellKit.throwFrom(e, p.position(), 1.1, .35);
             SpellKit.daze(e, p, dazed);
-            if (charge)
-                Scheduler.later(20, () -> {
-                    if (e.isAlive()) Spells.hit(p, e, dmg * .5, s, cast);
-                });
+            if (charge) SchoolPerks.charge(p, e, 2, dmg, s, cast);
         }
         clap(p, level, p.position(), r, struck);
-        if (rolling)
-            Scheduler.later(20, () -> {
-                if (!p.isAlive()) return;
-                List<LivingEntity> again = Perks.nearestMonsters(p, null, p.position(), r, 32);
-                for (LivingEntity e : again) Spells.hit(p, e, dmg * .5, s, cast);
-                clap(p, level, p.position(), r, again);
-            });
         if (SpellUpgrades.perk(p, s, "Thunder Ward")) p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 80, 0));
         if (SpellUpgrades.perk(p, s, "Shock Step")) p.addEffect(new MobEffectInstance(MobEffects.SPEED, 60, 1));
         return true;
@@ -1087,12 +1080,14 @@ public final class StormSpells {
         final CastContext.Cast cast = CastContext.current();
         final double dmg;
         final int life, every;
-        final boolean soak, fork, wander;
+        final boolean soak, fed, wander;
         /** The storm head: three dark puffs that churn over the target (owner, 2026-12-11: a thunder cloud is dark). */
         final List<Display.ItemDisplay> heads = new ArrayList<>();
 
         LivingEntity target;
         int age, jumps;
+        /** Strikes it owes for the caster's other Storm spells. */
+        int waiting;
 
         void drop() {
             heads.forEach(SpellKit::drop);
@@ -1107,7 +1102,7 @@ public final class StormSpells {
             life = SpellUpgrades.scaleInt(Spell.STORMCLOUD, SpellUpgrades.Stat.DURATION, 160);
             every = SpellUpgrades.perk(owner, Spell.STORMCLOUD, "Downpour") ? 15 : 20;
             soak = SpellUpgrades.perk(owner, Spell.STORMCLOUD, "Soaking Rain");
-            fork = SpellUpgrades.perk(owner, Spell.STORMCLOUD, "Forked Bolts");
+            fed = SpellUpgrades.perk(owner, Spell.STORMCLOUD, "Fed by Thunder");
             wander = SpellUpgrades.perk(owner, Spell.STORMCLOUD, "Wandering Storm");
         }
     }
@@ -1172,18 +1167,24 @@ public final class StormSpells {
                 c.level.sendParticles(ParticleTypes.FALLING_WATER, top.x, top.y - .9, top.z, 6, 1.3, 0, 1.3, 0);
                 c.level.sendParticles(ParticleTypes.LARGE_SMOKE, top.x, top.y + .3, top.z, 2, 1.4, .2, 1.4, .005);
             }
-            if (c.age % c.every != 0) continue;
+            // Fed by Thunder: the caster's other Storm spells make it strike at once.
+            boolean now = c.age % c.every == 0;
+            if (c.waiting > 0 && c.age % 4 == 0) {
+                c.waiting--;
+                now = true;
+            }
+            if (!now) continue;
             Spells.hit(c.owner, c.target, c.dmg, Spell.STORMCLOUD, c.cast);
             strikeFromCloud(c.level, top, c.target);
             SpellKit.sound(c.level, top, SoundEvents.LIGHTNING_BOLT_IMPACT, .6f, 1.4f);
             if (c.soak && c.target.isAlive())
                 c.target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 0), c.owner);
-            if (c.fork)
-                for (LivingEntity n : Perks.nearestMonsters(c.owner, c.target, c.target.position(), 4, 1)) {
-                    Spells.hit(c.owner, n, c.dmg * .5, Spell.STORMCLOUD, c.cast);
-                    strikeFromCloud(c.level, top, n);
-                }
         }
+    }
+
+    /** Another Storm spell went off: every fed cloud of the caster's strikes twice, at once. */
+    static void feedClouds(ServerPlayer p) {
+        for (var c : CLOUDS) if (c.owner == p && c.fed) c.waiting = Math.min(4, c.waiting + 2);
     }
 
     private static Vec3 cloudTop(LivingEntity target) {
@@ -1220,7 +1221,8 @@ public final class StormSpells {
         final Vec3 dir, along;
         final double dmg, halfWidth;
         final int life;
-        final boolean surf, undertow, lost;
+        final boolean surf, undertow, lost, ebbing;
+        final Vec3 source;
         final Set<LivingEntity> struck = new HashSet<>(), carried = new HashSet<>();
         Vec3 pos;
         int age;
@@ -1238,9 +1240,12 @@ public final class StormSpells {
             surf = SpellUpgrades.perk(owner, Spell.TIDAL_WAVE, "Crashing Surf");
             undertow = SpellUpgrades.perk(owner, Spell.TIDAL_WAVE, "Riptide");
             lost = SpellUpgrades.perk(owner, Spell.TIDAL_WAVE, "Lost at Sea");
+            ebbing = SpellUpgrades.perk(owner, Spell.TIDAL_WAVE, "Ebb Tide");
+            source = pos;
         }
 
         void end() {
+            if (ebbing && owner.isAlive()) ebbBack(this, pos, source);
             if (surf) {
                 for (LivingEntity e : Perks.nearestMonsters(owner, null, pos, 3, 16))
                     Spells.hit(owner, e, dmg * .5, Spell.TIDAL_WAVE, cast);
@@ -1250,6 +1255,39 @@ public final class StormSpells {
                 for (LivingEntity e : carried)
                     if (e.isAlive()) e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 2), owner);
         }
+    }
+
+    /** Ebb Tide: the water runs back to where it came from, and whatever lies in its bed comes with it. */
+    private static void ebbBack(Tide t, Vec3 from, Vec3 to) {
+        int n = Math.max(6, (int) (from.distanceTo(to) / .9));
+        for (int i = 0; i < n; i++) {
+            Vec3 at = from.lerp(to, i / (double) n);
+            Scheduler.later(4 + i, () -> {
+                if (!t.owner.isAlive() || t.owner.level() != t.level) return;
+                t.level.sendParticles(
+                        ParticleTypes.SPLASH, at.x, at.y + .3, at.z, 40, t.halfWidth * .5, .2, t.halfWidth * .5, .1);
+                t.level.sendParticles(
+                        ParticleTypes.FALLING_WATER,
+                        at.x,
+                        at.y + .7,
+                        at.z,
+                        14,
+                        t.halfWidth * .5,
+                        .3,
+                        t.halfWidth * .5,
+                        0);
+                for (LivingEntity e : Perks.nearestMonsters(t.owner, null, at, t.halfWidth, 24)) {
+                    if (SpellKit.mighty(e)) continue;
+                    Vec3 back = to.subtract(e.position()).multiply(1, 0, 1);
+                    if (back.lengthSqr() < 4) continue;
+                    e.setDeltaMovement(back.normalize()
+                            .scale(.85 * (1 - SpellKit.knockResist(e)))
+                            .add(0, .08, 0));
+                    e.needsSync = true;
+                }
+            });
+        }
+        SpellKit.sound(t.level, from, SoundEvents.GENERIC_SPLASH, 1.2f, .4f);
     }
 
     static boolean tidalWave(ServerLevel level, ServerPlayer p, double dmg) {
@@ -1263,13 +1301,6 @@ public final class StormSpells {
         Vec3 start = p.position().add(dir.scale(1.5));
         var cast = CastContext.current();
         TIDES.add(new Tide(p, start, dir, dmg, cast));
-        if (SpellUpgrades.perk(p, Spell.TIDAL_WAVE, "Tidecaller")) {
-            // Built now, while the cast's upgrades can still be read; it sets off a second later.
-            var second = new Tide(p, start, dir, dmg * .5, cast);
-            Scheduler.later(20, () -> {
-                if (p.isAlive()) TIDES.add(second);
-            });
-        }
         SpellKit.sound(level, start, SoundEvents.GENERIC_SPLASH, 1.5f, .5f);
         return true;
     }
@@ -1350,7 +1381,7 @@ public final class StormSpells {
             this.radius = SpellUpgrades.scale(Spell.SKY_ANVIL, AREA, 5.5);
             this.stormTicks = Math.max(24, SpellUpgrades.scaleInt(Spell.SKY_ANVIL, DURATION, 50));
             this.chain = SpellUpgrades.perk(owner, Spell.SKY_ANVIL, "Chain Fracture");
-            this.overcharged = SpellUpgrades.perk(owner, Spell.SKY_ANVIL, "Overcharged");
+            this.overcharged = SpellUpgrades.perk(owner, Spell.SKY_ANVIL, "Lightning Rod");
             this.magnetize = SpellUpgrades.perk(owner, Spell.SKY_ANVIL, "Magnetize");
             Vec3 sky = ground.add(0, 11.5, 0);
             this.ring = SpellKit.effectItem(level, sky, Items.COPPER_INGOT, "skybreaker_ring");
@@ -1607,8 +1638,7 @@ public final class StormSpells {
                 e -> Spells.canHitArea(sb.owner, e))) {
             Spells.hit(sb.owner, e, sb.dmg, Spell.SKY_ANVIL, sb.cast);
             if (sb.overcharged) {
-                e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1, false, true, true), sb.owner);
-                e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, false, true, true), sb.owner);
+                SchoolPerks.charge(sb.owner, e, 2, sb.dmg * .5, Spell.SKY_ANVIL, sb.cast);
             }
             SpellKit.throwFrom(e, sb.ground, .95, .62);
         }

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lightborn.CastleClientTest;
+import lightborn.CastleMapsClientTest;
 import lightborn.ChestWardClientTest;
 import lightborn.CreativeSearchClientTest;
 import lightborn.EconomyTest;
@@ -14,6 +15,7 @@ import lightborn.HeldPoseClientTest;
 import lightborn.HomeClientTest;
 import lightborn.HomeMineClientTest;
 import lightborn.LightUpdateClientTest;
+import lightborn.MythPlacesClientTest;
 import lightborn.OwnerTuningClientTest;
 import lightborn.PhaseSixClientTest;
 import lightborn.SerpentQuestClientTest;
@@ -50,7 +52,9 @@ public final class Suite implements FabricClientGameTest {
             new FlightClientTest(),
             new HeldPoseClientTest(),
             new SunChariotClientTest(),
-            new CastleClientTest());
+            new CastleClientTest(),
+            new CastleMapsClientTest(),
+            new MythPlacesClientTest());
 
     @Override
     public void runTest(ClientGameTestContext context) {

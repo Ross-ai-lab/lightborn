@@ -22,8 +22,8 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Crystal Castle's map (owner, 2026-12-22: a ruined castle at night, in a flat world, walled so nobody gets out),
- * built block by block from the numbers below. The whole inside is one terrace six blocks up, where the player walks
+ * The ground a {@link Siege} is played on, built block by block from the chosen {@link CastleMap}: the ruined castle at
+ * night (owner, 2026-12-22: in a flat world, walled so nobody gets out) here, the other places in {@link CastleThemes}. The whole inside is one terrace six blocks up, where the player walks
  * and builds; the monsters' three lanes and the crystal's court are cut into it like canyons, so no monster has any way
  * to go but its lane. North is -z; a lane's floor is y 0 and the terrace is y {@link #TOP}.
  */
@@ -31,53 +31,33 @@ final class Castle {
     private Castle() {}
 
     static final int HALF = 48, WALL = 45, TOP = 6, WIDE = 4, COURT = 12;
-    /** Where the crystal stands. */
-    static final Vec3 CRYSTAL = new Vec3(.5, 0, 22.5);
-    /** Where players arrive, looking north over the crystal. */
+    /** Where players arrive, looking north over the crystal, on every map. */
     static final BlockPos BASE = new BlockPos(0, TOP, 41);
     /** Where the three spells to choose from float. */
     static final Vec3[] ALTARS = {new Vec3(-4.5, TOP, 37.5), new Vec3(-6.5, TOP, 40.5), new Vec3(-4.5, TOP, 43.5)};
+    /** What {@link #floor} says where there is no ground at all, between the Sky Islands. */
+    static final int VOID = -30;
 
-    /** Where chests of Light stand after a wave: two by the crystal, one by the books, one down the north lane. */
-    static final List<BlockPos> CHESTS =
-            List.of(new BlockPos(-7, 0, 16), new BlockPos(7, 0, 16), new BlockPos(6, TOP, 38), new BlockPos(3, 0, 3));
+    /** The map that stands now. */
+    static CastleMap map = CastleMap.CASTLE;
 
-    /** A lane: its gate and its corners, the last one the crystal. */
-    enum Lane {
-        NORTH(0, -49, 0, -30, -16, -30, -16, -12, 0, -12, 0, 22),
-        WEST(-49, -6, -34, -6, -34, 10, -22, 10, -22, 22, 0, 22),
-        EAST(49, -6, 34, -6, 34, 10, 22, 10, 22, 22, 0, 22);
+    /** Where the crystal stands. */
+    static Vec3 crystal() {
+        return map.crystal;
+    }
 
-        final int[] at;
+    static List<BlockPos> chests() {
+        return map.chests;
+    }
 
-        Lane(int... at) {
-            this.at = at;
-        }
-
-        int corners() {
-            return at.length / 2;
-        }
-
-        Vec3 corner(int i) {
-            return new Vec3(at[i * 2] + .5, 0, at[i * 2 + 1] + .5);
-        }
-
-        /** Out of the gate, along the first stretch. */
-        Direction in() {
-            return this == NORTH ? Direction.SOUTH : this == WEST ? Direction.EAST : Direction.WEST;
-        }
-
-        /** Over the inside of the gate, where the next wave is announced. */
-        Vec3 sign() {
-            var d = in();
-            return corner(0).add(d.getStepX() * 8, 11.5, d.getStepZ() * 8);
-        }
+    static List<CastleMap.Lane> lanes() {
+        return map.lanes;
     }
 
     // ---------------------------------------------------------------- shape
 
     static boolean inLane(int x, int z) {
-        for (var lane : Lane.values())
+        for (var lane : map.lanes)
             for (int i = 0; i + 1 < lane.corners(); i++) {
                 int ax = lane.at[i * 2], az = lane.at[i * 2 + 1], bx = lane.at[i * 2 + 2], bz = lane.at[i * 2 + 3];
                 if (x >= Math.min(ax, bx) - WIDE
@@ -90,42 +70,35 @@ final class Castle {
     }
 
     static boolean inCourt(int x, int z) {
-        double dx = x, dz = z - 22;
+        double dx = x, dz = z - map.crystalZ();
         return dx * dx + dz * dz <= (COURT + .5) * (COURT + .5);
     }
 
-    /** A flight of six steps out of a lane: its first step, the way it climbs and half its width. */
-    private record Flight(int x, int z, Direction way, int half) {
-        /** Which step a column is, 0 to 5, or -1. */
-        int step(int px, int pz) {
-            int along = (px - x) * way.getStepX() + (pz - z) * way.getStepZ();
-            int off = Math.abs(way.getStepX() != 0 ? pz - z : px - x);
-            return along >= 0 && along < TOP && off <= half ? along : -1;
-        }
+    /** How high you stand on a column: a lane's floor 0, a stair 1 to 6, the terrace 6, or {@link #VOID}. */
+    static int floor(int x, int z) {
+        for (var f : map.flights) if (f.step(x, z) >= 0) return f.step(x, z) + 1;
+        if (inLane(x, z) || inCourt(x, z)) return 0;
+        return map == CastleMap.SKY && !CastleThemes.island(x, z) ? VOID : TOP;
     }
 
-    private static final List<Flight> FLIGHTS = List.of(
-            new Flight(0, 34, Direction.SOUTH, 3),
-            new Flight(-29, -5, Direction.EAST, 1),
-            new Flight(29, -5, Direction.WEST, 1),
-            new Flight(-11, -20, Direction.EAST, 1),
-            new Flight(5, -42, Direction.EAST, 1));
-
-    /** A bridge over a lane: its middle, and whether it is walked along x. */
-    private record Bridge(int x, int z, boolean alongX) {}
-
-    private static final List<Bridge> BRIDGES = List.of(
-            new Bridge(0, -37, true),
-            new Bridge(0, 2, true),
-            new Bridge(-34, 3, true),
-            new Bridge(34, 3, true),
-            new Bridge(-15, 22, false),
-            new Bridge(15, 22, false));
-
-    /** How high you stand on a column: a lane's floor 0, a stair 1 to 6, the terrace 6. */
-    static int floor(int x, int z) {
-        for (var f : FLIGHTS) if (f.step(x, z) >= 0) return f.step(x, z) + 1;
-        return inLane(x, z) || inCourt(x, z) ? 0 : TOP;
+    /** How far a column lies outside the nearest road or the court; 0 on them. */
+    static double off(int x, int z) {
+        double least = Math.max(0, Math.hypot(x - map.crystalX(), z - map.crystalZ()) - COURT);
+        for (var lane : map.lanes)
+            for (int i = 0; i + 1 < lane.corners(); i++) {
+                int dx = Math.max(
+                        0,
+                        Math.max(
+                                Math.min(lane.x(i), lane.x(i + 1)) - WIDE - x,
+                                x - Math.max(lane.x(i), lane.x(i + 1)) - WIDE));
+                int dz = Math.max(
+                        0,
+                        Math.max(
+                                Math.min(lane.z(i), lane.z(i + 1)) - WIDE - z,
+                                z - Math.max(lane.z(i), lane.z(i + 1)) - WIDE));
+                least = Math.min(least, Math.hypot(dx, dz));
+            }
+        return least;
     }
 
     /** A straight stretch of lane clear of its corners, the gate and the court: the way down it and its middle there. */
@@ -133,7 +106,7 @@ final class Castle {
 
     static Run run(int x, int z) {
         if (inCourt(x, z)) return null;
-        for (var lane : Lane.values())
+        for (var lane : map.lanes)
             for (int i = 0; i + 1 < lane.corners(); i++) {
                 int ax = lane.at[i * 2], az = lane.at[i * 2 + 1], bx = lane.at[i * 2 + 2], bz = lane.at[i * 2 + 3];
                 int dx = Integer.signum(bx - ax), dz = Integer.signum(bz - az);
@@ -149,7 +122,7 @@ final class Castle {
     }
 
     /** The point of a lane's middle line nearest to a place. */
-    static Vec3 nearest(Lane lane, Vec3 to) {
+    static Vec3 nearest(CastleMap.Lane lane, Vec3 to) {
         Vec3 best = null;
         double least = Double.MAX_VALUE;
         for (int i = 0; i + 1 < lane.corners(); i++) {
@@ -170,14 +143,14 @@ final class Castle {
 
     // ---------------------------------------------------------------- chance
 
-    private static double noise(int x, int y, int z) {
+    static double noise(int x, int y, int z) {
         long h = x * 73428767L ^ y * 912931L ^ z * 42317861L;
         h = (h ^ (h >>> 13)) * 1274126177L;
         return ((h ^ (h >>> 16)) & 0xFFFFFF) / (double) 0x1000000;
     }
 
     /** Slow patches a few blocks wide, 0 to 1. */
-    private static double patch(int x, int y, int z, int size) {
+    static double patch(int x, int y, int z, int size) {
         double fx = Math.floorMod(x, size) / (double) size, fz = Math.floorMod(z, size) / (double) size;
         int cx = Math.floorDiv(x, size), cz = Math.floorDiv(z, size), cy = Math.floorDiv(y, size);
         double a = noise(cx, cy, cz),
@@ -189,49 +162,51 @@ final class Castle {
 
     // ---------------------------------------------------------------- building
 
-    private static ServerLevel level;
+    static ServerLevel level;
     /** Walls, fences, panes and stairs that must take their shape from their neighbours, once all stand. */
     private static final Set<BlockPos> JOIN = new HashSet<>();
 
-    private static void set(int x, int y, int z, BlockState s) {
+    static void set(int x, int y, int z, BlockState s) {
         var at = new BlockPos(x, y, z);
-        if (level.getBlockState(at) != s) level.setBlock(at, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        if (level.getBlockState(at) != s)
+            level.setBlock(at, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SKIP_ON_PLACE);
     }
 
-    private static void set(int x, int y, int z, Block b) {
+    static void set(int x, int y, int z, Block b) {
         set(x, y, z, b.defaultBlockState());
     }
 
-    private static void join(int x, int y, int z, Block b) {
+    static void join(int x, int y, int z, Block b) {
         set(x, y, z, b);
         JOIN.add(new BlockPos(x, y, z));
     }
 
-    /** A dyed block, by its full name: 26.3 keeps no field for each colour. */
-    private static Block dyed(String name) {
+    /** A block by its full name: 26.3 keeps no field for each colour. */
+    static Block dyed(String name) {
         return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name));
     }
 
-    private static BlockState stairs(Block b, Direction up, boolean flipped) {
+    static BlockState stairs(Block b, Direction up, boolean flipped) {
         return b.defaultBlockState()
                 .setValue(StairBlock.FACING, up)
                 .setValue(StairBlock.HALF, flipped ? Half.TOP : Half.BOTTOM);
     }
 
-    private static BlockState slab(Block b, boolean top) {
+    static BlockState slab(Block b, boolean top) {
         return b.defaultBlockState().setValue(SlabBlock.TYPE, top ? SlabType.TOP : SlabType.BOTTOM);
     }
 
-    private static BlockState leaves(Block b) {
+    static BlockState leaves(Block b) {
         return b.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
     }
 
-    private static BlockState hanging(Block lantern) {
+    static BlockState hanging(Block lantern) {
         return lantern.defaultBlockState().setValue(LanternBlock.HANGING, true);
     }
 
     /** Old masonry: dark and sound at the foot, weathered bricks above, moss where the damp sits. */
-    private static Block masonry(int x, int y, int z) {
+    static Block masonry(int x, int y, int z) {
+        if (map != CastleMap.CASTLE) return CastleThemes.rock(x, y, z);
         double n = noise(x, y, z), damp = patch(x, y, z, 7);
         if (y <= 0)
             return n < .7 ? Blocks.DEEPSLATE_BRICKS : n < .9 ? Blocks.CRACKED_DEEPSLATE_BRICKS : Blocks.DEEPSLATE_TILES;
@@ -245,6 +220,7 @@ final class Castle {
 
     /** The trodden road the monsters come along. */
     private static Block road(int x, int z) {
+        if (map != CastleMap.CASTLE) return CastleThemes.road(x, z);
         double n = noise(x, -1, z), p = patch(x, -1, z, 6);
         if (p > .66) return n < .5 ? Blocks.COARSE_DIRT : n < .8 ? Blocks.PACKED_MUD : Blocks.GRAVEL;
         if (p < .3) return n < .5 ? Blocks.COBBLESTONE : n < .8 ? Blocks.MOSSY_COBBLESTONE : Blocks.GRAVEL;
@@ -253,19 +229,27 @@ final class Castle {
                 : n < .66 ? Blocks.COBBLESTONE : n < .84 ? Blocks.CRACKED_STONE_BRICKS : Blocks.ANDESITE;
     }
 
-    static void build(ServerLevel in) {
+    static void build(ServerLevel in, CastleMap wanted) {
         level = in;
+        map = wanted;
+        look = Look.of(wanted);
         JOIN.clear();
-        ground();
+        CastleThemes.below();
+        if (map == CastleMap.SKY) CastleThemes.sky();
+        else ground();
         court();
         flights();
-        walls();
-        for (var lane : Lane.values()) gate(lane);
-        for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) tower(sx * 43, sz * 43, 6, 22);
-        keep();
-        BRIDGES.forEach(Castle::bridge);
+        if (map == CastleMap.CASTLE) walls();
+        else CastleThemes.bounds();
+        for (var lane : map.lanes) gate(lane);
+        if (map == CastleMap.CASTLE) {
+            for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) tower(sx * 43, sz * 43, 6, 22);
+            keep();
+        } else CastleThemes.back();
+        map.bridges.forEach(Castle::bridge);
         edges();
-        garden();
+        if (map == CastleMap.CASTLE) garden();
+        else CastleThemes.garden();
         base();
         for (var at : JOIN) {
             var now = level.getBlockState(at);
@@ -275,6 +259,99 @@ final class Castle {
         JOIN.clear();
         level = null;
     }
+
+    /** What the parts every map has are made of. */
+    private record Look(
+            Block stairs,
+            Block worn,
+            Block slab,
+            Block rail,
+            Block post,
+            Block lamp,
+            Block hung,
+            Block pillar,
+            Block mark,
+            Block inlay,
+            Block court,
+            Block court2,
+            Block tileA,
+            Block tileB,
+            Block torch) {
+        static Look of(CastleMap map) {
+            return switch (map) {
+                case CASTLE ->
+                    new Look(
+                            Blocks.STONE_BRICK_STAIRS,
+                            Blocks.MOSSY_STONE_BRICK_STAIRS,
+                            Blocks.POLISHED_DEEPSLATE_SLAB,
+                            Blocks.STONE_BRICK_WALL,
+                            Blocks.DEEPSLATE_BRICK_WALL,
+                            Blocks.LANTERN,
+                            Blocks.LANTERN,
+                            Blocks.POLISHED_DEEPSLATE,
+                            Blocks.CHISELED_STONE_BRICKS,
+                            Blocks.CALCITE,
+                            Blocks.TUFF_BRICKS,
+                            Blocks.CHISELED_TUFF_BRICKS,
+                            Blocks.DEEPSLATE_TILES,
+                            Blocks.POLISHED_TUFF,
+                            Blocks.WALL_TORCH);
+                case CAVE ->
+                    new Look(
+                            Blocks.TUFF_BRICK_STAIRS,
+                            Blocks.TUFF_STAIRS,
+                            Blocks.POLISHED_TUFF_SLAB,
+                            Blocks.TUFF_BRICK_WALL,
+                            Blocks.TUFF_WALL,
+                            Blocks.SOUL_LANTERN,
+                            Blocks.SOUL_LANTERN,
+                            Blocks.SMOOTH_BASALT,
+                            Blocks.AMETHYST_BLOCK,
+                            Blocks.AMETHYST_BLOCK,
+                            Blocks.POLISHED_TUFF,
+                            Blocks.CALCITE,
+                            Blocks.POLISHED_TUFF,
+                            Blocks.SMOOTH_BASALT,
+                            Blocks.SOUL_WALL_TORCH);
+                case SKY ->
+                    new Look(
+                            Blocks.QUARTZ_STAIRS,
+                            Blocks.SMOOTH_QUARTZ_STAIRS,
+                            Blocks.SMOOTH_QUARTZ_SLAB,
+                            Blocks.DIORITE_WALL,
+                            Blocks.DIORITE_WALL,
+                            Blocks.LANTERN,
+                            Blocks.LANTERN,
+                            Blocks.QUARTZ_PILLAR,
+                            Blocks.CHISELED_QUARTZ_BLOCK,
+                            Blocks.GOLD_BLOCK,
+                            Blocks.QUARTZ_BRICKS,
+                            Blocks.CHISELED_QUARTZ_BLOCK,
+                            Blocks.QUARTZ_BRICKS,
+                            dyed("light_blue_glazed_terracotta"),
+                            Blocks.WALL_TORCH);
+                case SEA ->
+                    new Look(
+                            Blocks.PRISMARINE_BRICK_STAIRS,
+                            Blocks.PRISMARINE_STAIRS,
+                            Blocks.DARK_PRISMARINE_SLAB,
+                            Blocks.PRISMARINE_WALL,
+                            Blocks.PRISMARINE_WALL,
+                            Blocks.SEA_LANTERN,
+                            Blocks.SOUL_LANTERN,
+                            Blocks.BONE_BLOCK,
+                            Blocks.DARK_PRISMARINE,
+                            Blocks.SEA_LANTERN,
+                            Blocks.PRISMARINE_BRICKS,
+                            Blocks.DARK_PRISMARINE,
+                            Blocks.PRISMARINE_BRICKS,
+                            Blocks.SMOOTH_SANDSTONE,
+                            Blocks.SOUL_WALL_TORCH);
+            };
+        }
+    }
+
+    private static Look look;
 
     /** Clears the air and lays the terrace, the lanes cut into it. */
     private static void ground() {
@@ -287,7 +364,9 @@ final class Castle {
                     continue;
                 }
                 set(x, -1, z, floor == 0 ? road(x, z) : Blocks.DEEPSLATE);
-                for (int y = 0; y < 46; y++) {
+                // What the walls or a cave's roof fill afterwards is left to them: laid once, not twice.
+                boolean wall = map == CastleMap.CASTLE && Math.max(Math.abs(x), Math.abs(z)) >= WALL;
+                for (int y = wall ? 16 : 0, end = CastleThemes.clear(x, z); y < end; y++) {
                     if (y >= floor) set(x, y, z, Blocks.AIR);
                     else if (floor == TOP && y == TOP - 1) set(x, y, z, turf(x, z));
                     else set(x, y, z, masonry(x, y, z));
@@ -295,12 +374,13 @@ final class Castle {
             }
     }
 
-    private static boolean besideDrop(int x, int z) {
+    static boolean besideDrop(int x, int z) {
         for (var d : Direction.Plane.HORIZONTAL) if (floor(x + d.getStepX(), z + d.getStepZ()) < TOP) return true;
         return false;
     }
 
     private static Block turf(int x, int z) {
+        if (map != CastleMap.CASTLE) return CastleThemes.turf(x, z);
         double n = noise(x, 5, z), p = patch(x, 5, z, 9);
         if (besideDrop(x, z))
             return n < .6 ? Blocks.POLISHED_ANDESITE : n < .85 ? Blocks.STONE_BRICKS : Blocks.CRACKED_STONE_BRICKS;
@@ -311,79 +391,73 @@ final class Castle {
 
     /** The crystal's court: a paved round with its dais, and the ribs of the dome that once stood over it. */
     private static void court() {
+        int cx = map.crystalX(), cz = map.crystalZ();
         for (int x = -COURT - 1; x <= COURT + 1; x++)
-            for (int z = 22 - COURT - 1; z <= 22 + COURT + 1; z++) {
-                if (!inCourt(x, z)) continue;
-                double r = Math.hypot(x, z - 22);
-                int ring = (int) Math.round(r);
-                double a = Math.atan2(z - 22, x);
-                boolean spoke = Math.abs(Math.sin(a * 4)) < .16;
+            for (int z = -COURT - 1; z <= COURT + 1; z++) {
+                if (!inCourt(cx + x, cz + z)) continue;
+                int ring = (int) Math.round(Math.hypot(x, z));
+                boolean spoke = Math.abs(Math.sin(Math.atan2(z, x) * 4)) < .16;
                 Block b = ring == 4 || ring == 11
-                        ? Blocks.POLISHED_DEEPSLATE
+                        ? look.pillar
                         : ring == 8
-                                ? Blocks.CALCITE
+                                ? look.inlay
                                 : spoke
-                                        ? (ring % 3 == 0 ? Blocks.AMETHYST_BLOCK : Blocks.CALCITE)
-                                        : noise(x, 0, z) < .82 ? Blocks.TUFF_BRICKS : Blocks.CHISELED_TUFF_BRICKS;
-                set(x, -1, z, b);
+                                        ? (ring % 3 == 0 ? Blocks.AMETHYST_BLOCK : look.inlay)
+                                        : noise(cx + x, 0, cz + z) < .82 ? look.court : look.court2;
+                set(cx + x, -1, cz + z, b);
             }
         // The dais: a step all round, light under the crystal.
         for (int x = -3; x <= 3; x++)
             for (int z = -3; z <= 3; z++) {
                 int far = Math.max(Math.abs(x), Math.abs(z));
                 if (Math.abs(x) + Math.abs(z) > 5) continue;
-                if (far == 3 || Math.abs(x) + Math.abs(z) == 5)
-                    set(x, 0, 22 + z, slab(Blocks.POLISHED_DEEPSLATE_SLAB, false));
+                if (far == 3 || Math.abs(x) + Math.abs(z) == 5) set(cx + x, 0, cz + z, slab(look.slab, false));
                 else
                     set(
-                            x,
+                            cx + x,
                             0,
-                            22 + z,
-                            far == 0
-                                    ? Blocks.SEA_LANTERN
-                                    : far == 1 ? Blocks.AMETHYST_BLOCK : Blocks.POLISHED_DEEPSLATE);
+                            cz + z,
+                            far == 0 ? Blocks.SEA_LANTERN : far == 1 ? Blocks.AMETHYST_BLOCK : look.pillar);
             }
         for (int i = 0; i < 8; i++) {
             // Two columns in each corner, clear of the four ways in.
             double a = Math.toRadians(90 * (i / 2) + (i % 2 == 0 ? 36 : 54));
-            int x = (int) Math.round(Math.cos(a) * 11), z = 22 + (int) Math.round(Math.sin(a) * 11);
+            int x = cx + (int) Math.round(Math.cos(a) * 11), z = cz + (int) Math.round(Math.sin(a) * 11);
+            if (map == CastleMap.CAVE) {
+                CastleThemes.crystal(x, 0, z, Math.cos(a) * .35, Math.sin(a) * .35, 8 + i * 5 % 5, 1);
+                continue;
+            }
             int tall = 7 + i * 5 % 4;
-            for (int y = 0; y < tall; y++)
-                set(x, y, z, y % 4 == 3 ? Blocks.CHISELED_STONE_BRICKS : Blocks.POLISHED_DEEPSLATE);
+            for (int y = 0; y < tall; y++) set(x, y, z, y % 4 == 3 ? look.mark : look.pillar);
             // Its rib curves in toward the crystal and breaks off, some sooner than others.
-            double reach = new double[] {.72, .4, .95, .55, .3, .85, .62, .45}[i];
+            double reach = map == CastleMap.CASTLE ? new double[] {.72, .4, .95, .55, .3, .85, .62, .45}[i] : .8;
             for (double k = 0; k <= reach; k += .03) {
                 double bend = k * Math.PI / 2;
                 double r = 11 * Math.cos(bend), y = tall + 9 * Math.sin(bend);
-                int bx = (int) Math.round(Math.cos(a) * r), bz = 22 + (int) Math.round(Math.sin(a) * r);
+                int bx = cx + (int) Math.round(Math.cos(a) * r), bz = cz + (int) Math.round(Math.sin(a) * r);
                 set(
                         bx,
                         (int) Math.round(y),
                         bz,
-                        noise(bx, (int) y, bz) < .8 ? Blocks.STONE_BRICKS : Blocks.MOSSY_STONE_BRICKS);
+                        map != CastleMap.CASTLE
+                                ? look.pillar
+                                : noise(bx, (int) y, bz) < .8 ? Blocks.STONE_BRICKS : Blocks.MOSSY_STONE_BRICKS);
             }
             double end = reach * Math.PI / 2;
-            int lx = (int) Math.round(Math.cos(a) * 11 * Math.cos(end)),
-                    lz = 22 + (int) Math.round(Math.sin(a) * 11 * Math.cos(end));
+            int lx = cx + (int) Math.round(Math.cos(a) * 11 * Math.cos(end)),
+                    lz = cz + (int) Math.round(Math.sin(a) * 11 * Math.cos(end));
             int ly = (int) Math.round(tall + 9 * Math.sin(end)) - 1;
-            if (level.getBlockState(new BlockPos(lx, ly, lz)).isAir()) set(lx, ly, lz, hanging(Blocks.LANTERN));
+            if (level.getBlockState(new BlockPos(lx, ly, lz)).isAir()) set(lx, ly, lz, hanging(look.hung));
         }
     }
 
     private static void flights() {
-        for (var f : FLIGHTS)
+        for (var f : map.flights)
             for (int s = 0; s < TOP; s++)
-                for (int o = -f.half; o <= f.half; o++) {
-                    int x = f.x + f.way.getStepX() * s + (f.way.getStepX() == 0 ? o : 0);
-                    int z = f.z + f.way.getStepZ() * s + (f.way.getStepZ() == 0 ? o : 0);
-                    set(
-                            x,
-                            s,
-                            z,
-                            stairs(
-                                    noise(x, s, z) < .7 ? Blocks.STONE_BRICK_STAIRS : Blocks.MOSSY_STONE_BRICK_STAIRS,
-                                    f.way,
-                                    false));
+                for (int o = -f.half(); o <= f.half(); o++) {
+                    int x = f.x() + f.way().getStepX() * s + (f.way().getStepX() == 0 ? o : 0);
+                    int z = f.z() + f.way().getStepZ() * s + (f.way().getStepZ() == 0 ? o : 0);
+                    set(x, s, z, stairs(noise(x, s, z) < .7 ? look.stairs : look.worn, f.way(), false));
                 }
     }
 
@@ -418,7 +492,7 @@ final class Castle {
     }
 
     /** A monsters' gate: a dark tunnel through the wall between two squat towers, red banners and soul fire. */
-    private static void gate(Lane lane) {
+    private static void gate(CastleMap.Lane lane) {
         var in = lane.in();
         boolean alongZ = in.getStepZ() != 0;
         int gx = lane.at[0], gz = lane.at[1];
@@ -560,27 +634,27 @@ final class Castle {
     }
 
     /** An arched footbridge from terrace to terrace, high enough for the tallest boss to walk under. */
-    private static void bridge(Bridge b) {
+    private static void bridge(CastleMap.Bridge b) {
         for (int d = -WIDE; d <= WIDE; d++)
             for (int o = -2; o <= 2; o++) {
-                int x = b.x + (b.alongX ? d : o), z = b.z + (b.alongX ? o : d), far = Math.abs(d);
-                var up = b.alongX
+                int x = b.x() + (b.alongX() ? d : o), z = b.z() + (b.alongX() ? o : d), far = Math.abs(d);
+                var up = b.alongX()
                         ? (d < 0 ? Direction.EAST : Direction.WEST)
                         : (d < 0 ? Direction.SOUTH : Direction.NORTH);
                 boolean rail = Math.abs(o) == 2;
                 int deck = far == 4 ? 6 : 7;
-                if (far == 4) set(x, 5, z, stairs(Blocks.STONE_BRICK_STAIRS, up.getOpposite(), true));
-                if (far == 3) set(x, 6, z, stairs(Blocks.STONE_BRICK_STAIRS, up.getOpposite(), true));
+                if (far == 4) set(x, 5, z, stairs(look.stairs, up.getOpposite(), true));
+                if (far == 3) set(x, 6, z, stairs(look.stairs, up.getOpposite(), true));
                 set(
                         x,
                         deck,
                         z,
                         far >= 3 && !rail
-                                ? stairs(Blocks.STONE_BRICK_STAIRS, up, false)
-                                : masonry(x, deck, z).defaultBlockState());
+                                ? stairs(look.stairs, up, false)
+                                : (map == CastleMap.CASTLE ? masonry(x, deck, z) : look.court).defaultBlockState());
                 if (rail) {
-                    join(x, deck + 1, z, Blocks.STONE_BRICK_WALL);
-                    if (far == 0) set(x, deck + 2, z, Blocks.LANTERN);
+                    join(x, deck + 1, z, look.rail);
+                    if (far == 0) set(x, deck + 2, z, look.lamp);
                 }
             }
     }
@@ -591,11 +665,17 @@ final class Castle {
             for (int z = -44; z <= 42; z++) {
                 if (floor(x, z) == TOP && besideDrop(x, z) && open(x, z)) {
                     if (Math.floorMod(x * 3 + z * 5, 23) == 0) {
-                        join(x, TOP, z, Blocks.DEEPSLATE_BRICK_WALL);
-                        join(x, TOP + 1, z, Blocks.DEEPSLATE_BRICK_WALL);
-                        set(x, TOP + 2, z, Blocks.LANTERN);
+                        join(x, TOP, z, look.post);
+                        join(x, TOP + 1, z, look.post);
+                        set(x, TOP + 2, z, look.lamp);
                     } else if (patch(x, 6, z, 5) > .6)
-                        join(x, TOP, z, noise(x, 6, z) < .6 ? Blocks.STONE_BRICK_WALL : Blocks.MOSSY_STONE_BRICK_WALL);
+                        join(
+                                x,
+                                TOP,
+                                z,
+                                map == CastleMap.CASTLE && noise(x, 6, z) >= .6
+                                        ? Blocks.MOSSY_STONE_BRICK_WALL
+                                        : look.rail);
                 }
                 if (floor(x, z) == 0 && Math.floorMod(x * 5 + z * 7, 17) == 0)
                     for (var d : Direction.Plane.HORIZONTAL)
@@ -605,30 +685,28 @@ final class Castle {
                                     x,
                                     3,
                                     z,
-                                    Blocks.WALL_TORCH
-                                            .defaultBlockState()
-                                            .setValue(WallTorchBlock.FACING, d.getOpposite()));
+                                    look.torch.defaultBlockState().setValue(WallTorchBlock.FACING, d.getOpposite()));
                             break;
                         }
             }
     }
 
     /** Nothing built stands on this terrace column yet, and no bridge or stair needs it clear. */
-    private static boolean open(int x, int z) {
+    static boolean open(int x, int z) {
         if (floor(x, z) != TOP || !level.getBlockState(new BlockPos(x, TOP, z)).isAir()) return false;
-        for (var f : FLIGHTS) {
-            int tx = f.x + f.way.getStepX() * TOP, tz = f.z + f.way.getStepZ() * TOP;
-            if (Math.abs(x - tx) <= f.half + 1 && Math.abs(z - tz) <= f.half + 1) return false;
+        for (var f : map.flights) {
+            int tx = f.x() + f.way().getStepX() * TOP, tz = f.z() + f.way().getStepZ() * TOP;
+            if (Math.abs(x - tx) <= f.half() + 1 && Math.abs(z - tz) <= f.half() + 1) return false;
         }
-        for (var b : BRIDGES) {
-            int d = b.alongX ? Math.abs(x - b.x) : Math.abs(z - b.z),
-                    o = b.alongX ? Math.abs(z - b.z) : Math.abs(x - b.x);
+        for (var b : map.bridges) {
+            int d = b.alongX() ? Math.abs(x - b.x()) : Math.abs(z - b.z()),
+                    o = b.alongX() ? Math.abs(z - b.z()) : Math.abs(x - b.x());
             if (o <= 2 && d <= WIDE + 2) return false;
         }
         return true;
     }
 
-    private static boolean roomy(int x, int z, int r) {
+    static boolean roomy(int x, int z, int r) {
         for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) if (!open(x + dx, z + dz)) return false;
         return true;
     }
@@ -718,23 +796,17 @@ final class Castle {
                 boolean check = Math.floorMod(x + z, 2) == 0;
                 if (!level.getBlockState(new BlockPos(x, TOP, z)).is(Blocks.DEEPSLATE_BRICKS) && z < 42)
                     for (int y = TOP; y < TOP + 3; y++) set(x, y, z, Blocks.AIR);
-                set(
-                        x,
-                        TOP - 1,
-                        z,
-                        Math.abs(x) == 12 || z == 36
-                                ? Blocks.POLISHED_DEEPSLATE
-                                : check ? Blocks.DEEPSLATE_TILES : Blocks.POLISHED_TUFF);
+                set(x, TOP - 1, z, Math.abs(x) == 12 || z == 36 ? look.pillar : check ? look.tileA : look.tileB);
             }
         for (var a : ALTARS) {
             var at = BlockPos.containing(a);
             set(at.getX(), TOP - 1, at.getZ(), Blocks.AMETHYST_BLOCK);
-            set(at.getX(), TOP, at.getZ(), slab(Blocks.POLISHED_DEEPSLATE_SLAB, false));
+            set(at.getX(), TOP, at.getZ(), slab(look.slab, false));
         }
         for (int s = -1; s <= 1; s += 2) {
-            join(s * 11, TOP, 37, Blocks.DEEPSLATE_BRICK_WALL);
-            join(s * 11, TOP + 1, 37, Blocks.DEEPSLATE_BRICK_WALL);
-            set(s * 11, TOP + 2, 37, Blocks.LANTERN);
+            join(s * 11, TOP, 37, look.post);
+            join(s * 11, TOP + 1, 37, look.post);
+            set(s * 11, TOP + 2, 37, look.lamp);
         }
         for (var side : new int[] {5, 7}) set(side, TOP, 41, side == 5 ? Blocks.ANVIL : Blocks.CARTOGRAPHY_TABLE);
     }

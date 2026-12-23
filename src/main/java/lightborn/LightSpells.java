@@ -840,7 +840,11 @@ public final class LightSpells {
             Spells.withSpell(
                     Spell.STARFALL,
                     () -> Spells.areaHit(s.owner, s.to.add(0, .5, 0), s.radius, s.dmg, e -> {
-                        if (dust) e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1));
+                        if (dust && e instanceof net.minecraft.world.entity.monster.Enemy) {
+                            SpellKit.line(
+                                    s.level, SpellKit.chest(e), SpellKit.chest(s.owner), ParticleTypes.END_ROD, .8);
+                            SchoolPerks.radiance(s.owner, 1);
+                        }
                         if (dazed && e instanceof Mob m && m.getTarget() == s.owner) m.setTarget(null);
                     }));
         }

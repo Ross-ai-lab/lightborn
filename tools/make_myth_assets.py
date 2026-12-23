@@ -87,14 +87,14 @@ def paint(name, painter, size=32, alpha=255):
     return "lightborn:block/" + name
 
 
-def disc(name, shade, size=128, glow=None):
+def disc(name, shade, size=128, glow=None, fade=0, cut=.05):
     """A flat round picture: {@code shade(r, angle)} gives (red, green, blue, alpha), 0 to 1, r 0 at the middle and 1 at the rim."""
     y, x = np.mgrid[0:size, 0:size]
     dx, dy = (x - size / 2 + .5) / (size / 2 - 1), (y - size / 2 + .5) / (size / 2 - 1)
     r, a = np.hypot(dx, dy), np.arctan2(dy, dx)
     c = np.stack(np.broadcast_arrays(*shade(r, a)), axis=-1).astype(float)
     c[..., 3] = np.where(r > 1, 0, c[..., 3])
-    c[..., 3] = np.where(c[..., 3] < .05, 0, c[..., 3])
+    c[..., 3] = np.where(c[..., 3] < cut, 0, c[..., 3])
     img = Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8), "RGBA")
     mt.save(img, f"textures/item/{name}.png")
     if glow is None:
@@ -103,7 +103,7 @@ def disc(name, shade, size=128, glow=None):
     # Drawn by GlowSheet as pure light that always faces the viewer: a display shades an ordinary model like an object.
     (mt.ASSETS / f"models/item/{name}.json").unlink(missing_ok=True)
     mt.write_json(f"items/{name}.json", {"model": {"type": "minecraft:special", "base": "minecraft:item/stick", "model": {
-        "type": "lightborn:glow", "texture": f"lightborn:textures/item/{name}.png", "spin": glow[0], "nudge": glow[1]}}})
+        "type": "lightborn:glow", "texture": f"lightborn:textures/item/{name}.png", "spin": glow[0], "nudge": glow[1], **({"fade": fade} if fade else {})}}})
 
 
 def both(x0, y0, z0, x1, y1, z1, tex, *rot):

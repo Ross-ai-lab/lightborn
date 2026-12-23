@@ -37,6 +37,12 @@ public final class SurfaceLights {
         // (2026-12-12).
         final Map<Long, Set<Long>> byChunk = new ConcurrentHashMap<>();
         final ArrayDeque<BlockPos> pending = new ArrayDeque<>();
+        /**
+         * Sources whose shelter may have changed, each once however many blocks changed around it, looked at again over the
+         * next ticks. Done at once for every block, filling a hall that held lava took half a minute (2026-12-23).
+         */
+        final Set<Long> stale = ConcurrentHashMap.newKeySet();
+
         boolean night;
 
         void put(long key, boolean exposed) {
@@ -201,7 +207,7 @@ public final class SurfaceLights {
         for (long key : s.near(minX - WALL_RANGE, minX + 15 + WALL_RANGE, minZ - WALL_RANGE, minZ + 15 + WALL_RANGE)) {
             int x = BlockPos.getX(key), z = BlockPos.getZ(key);
             if (x >= minX && x < minX + 16 && z >= minZ && z < minZ + 16) continue;
-            refresh(level.getChunkSource(), s, key);
+            s.stale.add(key);
         }
     }
 
@@ -223,7 +229,7 @@ public final class SurfaceLights {
         if (coveredBefore == covers(chunk, pos, now) && naturalTerrain(old) == naturalTerrain(now)) return;
         for (long key : s.near(
                 pos.getX() - WALL_RANGE, pos.getX() + WALL_RANGE, pos.getZ() - WALL_RANGE, pos.getZ() + WALL_RANGE))
-            if (BlockPos.getY(key) <= pos.getY() + 1) refresh(level.getChunkSource(), s, key);
+            if (BlockPos.getY(key) <= pos.getY() + 1) s.stale.add(key);
     }
 
     private static void refresh(LightChunkGetter source, State s, long key) {
@@ -242,6 +248,12 @@ public final class SurfaceLights {
         if (n != s.night) {
             s.night = n;
             for (var e : s.sources.entrySet()) if (e.getValue()) s.pending.add(BlockPos.of(e.getKey()));
+        }
+        long end = System.nanoTime() + 1_500_000;
+        for (var it = s.stale.iterator(); it.hasNext() && System.nanoTime() < end; ) {
+            long key = it.next();
+            it.remove();
+            refresh(level.getChunkSource(), s, key);
         }
         for (int i = 0; i < 256 && !s.pending.isEmpty(); i++) {
             var at = s.pending.removeFirst();

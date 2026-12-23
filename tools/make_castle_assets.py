@@ -86,8 +86,10 @@ def crystal():
     def shine(r, a):
         rays = .5 + .5 * np.cos(a * 6) * np.cos(a * 10 + 1)
         k = np.clip(1 - r, 0, 1) ** 2 * (.55 + .45 * rays * np.clip(r * 2.5, 0, 1))
-        return k * .62, k * .34, k * .95, np.clip(k * 3, 0, 1)
-    my.disc("castle_glow", shine, glow=(.004, -1.6))
+        # Laid over the picture, never added to it: full colour and little of it, or it is a dark plate, not a light.
+        return .78, .52, 1, k * .62
+    # Whoever stands at the crystal stands in its light: it fades from nine blocks and is gone at four and a half.
+    my.disc("castle_glow", shine, glow=(.004, -1.6), fade=9, cut=.01)
 
 
 def plinth():
@@ -192,8 +194,17 @@ def tools():
     mt.write_json("items/castle_horn.json", {"model": {"type": "minecraft:model", "model": "minecraft:item/goat_horn"}})
 
 
+def stalactite():
+    """What breaks loose from the Crystal Cave's roof: point down, a violet heart in the stone."""
+    t = {"stone": B + "dripstone_block", "gem": B + "amethyst_block"}
+    rows = [(-8, -5, .8), (-5, -1, 1.4), (-1, 4, 2.2), (4, 10, 3.1), (10, 16, 4), (16, 21, 4.9)]
+    pieces = [((8 - w, y0, 8 - w), (8 + w, y1, 8 + w), "stone") for y0, y1, w in rows]
+    pieces += [((8 - w * .72, y0 + .6, 8 - w - .3), (8 + w * .72, y1 - .6, 8 + w + .3), "gem") for y0, y1, w in rows[2:5]]
+    model("castle_stalactite", t, pieces, ("gem",))
+
+
 def main():
-    for make in (crystal, ballista, cannon, frost, storm, lane_pieces, tools):
+    for make in (crystal, ballista, cannon, frost, storm, lane_pieces, tools, stalactite):
         make()
     print("Wrote the Crystal Castle's models.")
 

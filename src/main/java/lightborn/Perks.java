@@ -120,12 +120,15 @@ final class Perks {
     /** After a spell hit: the perks that strike, slow, heal or refund on a hit or a kill. */
     static void afterHit(ServerPlayer caster, LivingEntity target, Spell spell, double amount, boolean killed) {
         if (quiet || spell == null) return;
+        SchoolPerks.struck(caster, target, spell, amount);
         quietly(() -> afterHitNow(caster, target, spell, amount, killed));
     }
 
     private static void afterHitNow(
             ServerPlayer caster, LivingEntity target, Spell spell, double amount, boolean killed) {
         ServerLevel level = caster.level();
+        if (ChaosSpells.infected(target) && has(caster, Spell.CONTAGION, "Blood Feast"))
+            caster.heal((float) Math.min(2, amount * .1));
         switch (spell) {
             case ARCANE_BOLT -> {
                 if (has(caster, spell, "Hexing Bolt") && target.isAlive())
@@ -151,10 +154,8 @@ final class Perks {
             case CHAIN_LIGHTNING -> {
                 if (has(caster, spell, "Charged Mana")) mana(caster, 1);
                 if (has(caster, spell, "Sparking") && target.isAlive()) target.igniteForSeconds(2);
-                if (has(caster, spell, "Static Shock") && target.isAlive()) {
-                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 2), caster);
-                    target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 1), caster);
-                }
+                if (has(caster, spell, "Building Charge"))
+                    SchoolPerks.charge(caster, target, 1, amount, spell, CastContext.current());
             }
             case GRAVITY_WELL -> {
                 if (has(caster, spell, "Leech Star")) caster.heal((float) (amount * .2));
@@ -313,6 +314,7 @@ final class Perks {
 
     /** After any hit landed: a spirit wolf's Frost Fangs. */
     static void afterDamage(LivingEntity hurt, DamageSource source, float taken) {
+        ChaosSpells.sharePain(hurt, taken);
         if (taken <= 0 || !hurt.isAlive()) return;
         if (source.getEntity() instanceof SpiritWolf w
                 && w.getOwner() instanceof ServerPlayer owner

@@ -10,8 +10,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
@@ -37,7 +35,7 @@ final class CrystalOrbit extends SpellShow {
     private static final DustParticleOptions TRAIL = new DustParticleOptions(0xA070FF, 1f);
 
     private final int life;
-    private final boolean seek, burst, wake, siphon;
+    private final boolean seek, burst, overflow, siphon;
     private final double radius;
     private final Display.ItemDisplay[] crystals;
     private final Vec3[] at;
@@ -55,7 +53,7 @@ final class CrystalOrbit extends SpellShow {
         life = SpellUpgrades.scaleInt(spell, DURATION, LIFE);
         seek = perk("Seeking Crystals");
         burst = perk("Crystal Burst");
-        wake = perk("Arcane Wake");
+        overflow = perk("Overflow") && SchoolPerks.brimming(p);
         siphon = perk("Siphoning Crystals");
         radius = RADIUS + .9 * (wheels(p) - 1); // a twinned wheel turns outside the first
         crystals = new Display.ItemDisplay[SpellUpgrades.add(spell, COUNT, CRYSTALS)];
@@ -299,8 +297,8 @@ final class CrystalOrbit extends SpellShow {
 
     private void land(int i, LivingEntity e) {
         Vec3 where = SpellKit.chest(e);
-        hit(e, dmg);
-        if (wake && e.isAlive()) e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), owner);
+        hit(e, dmg * (overflow ? 1.5 : 1));
+        if (overflow) puff(ParticleTypes.WITCH, where, 8, .3, .3, .3, .05);
         if (siphon) Perks.mana(owner, 2);
         if (burst) splash(e, where);
         spend(i, where, burst);

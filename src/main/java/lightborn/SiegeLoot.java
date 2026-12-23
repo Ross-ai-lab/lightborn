@@ -27,7 +27,7 @@ final class SiegeLoot {
     private final Siege siege;
     private final List<Gem> gems = new ArrayList<>();
     private final List<ItemEntity> drops = new ArrayList<>();
-    /** Which chests stand unopened, by their place in {@link Castle#CHESTS}, and the Light in each. */
+    /** Which chests stand unopened, by their place in {@link CastleMap#chests}, and the Light in each. */
     final List<Integer> chests = new ArrayList<>();
 
     int purse;
@@ -79,8 +79,11 @@ final class SiegeLoot {
     /** What a fallen monster leaves behind. */
     void reward(SiegeFoe foe) {
         Vec3 c = SpellKit.chest(foe.mob);
-        gems(c, foe.kind.light, foe.kind == SiegeFoe.Kind.BOSS ? 12 : foe.kind == SiegeFoe.Kind.OGRE ? 4 : 1);
+        // What a Dark Mage raised has been paid for already.
+        if (foe.raised) return;
+        gems(c, foe.kind.light, foe.kind == SiegeFoe.Kind.BOSS ? 12 : foe.big() ? 4 : 1);
         if (foe.kind == SiegeFoe.Kind.BOSS) for (int i = 0; i < 3; i++) drop(c, 4);
+        else if (foe.kind == SiegeFoe.Kind.GIANT) for (int i = 0; i < 2; i++) drop(c, 3);
         else if (foe.kind == SiegeFoe.Kind.OGRE) drop(c, 2);
         else if (siege.level.getRandom().nextFloat() < foe.kind.spoils) drop(c, 1);
     }
@@ -88,7 +91,7 @@ final class SiegeLoot {
     /** A staff or a piece of armour; {@code good} from 1 to 4 makes the rarer kinds likelier. */
     void drop(Vec3 at, int good) {
         var random = siege.level.getRandom();
-        int step = (siege.wave >= 3 ? 1 : 0) + siege.round - 1 + (good >= 4 ? 1 : 0);
+        int step = (siege.wave >= 3 ? 1 : 0) + siege.round - 1 + (good >= 4 ? 1 : 0) + siege.challenge.loot / 2;
         var tier = ModItems.Tier.values()[Math.min(2, step)];
         var kinds = new ModItems.Kind[] {
             ModItems.Kind.STAFF,
@@ -99,8 +102,8 @@ final class SiegeLoot {
             ModItems.Kind.LEGGINGS,
             ModItems.Kind.BOOTS
         };
-        var rarity = LootRoller.rollRarity(random, 1.5 + good * 1.5);
-        int floor = good >= 4 ? 2 : 1;
+        var rarity = LootRoller.rollRarity(random, 1.5 + good * 1.5 + siege.challenge.loot * 3);
+        int floor = Math.min(3, (good >= 4 ? 2 : 1) + siege.challenge.loot / 2);
         if (rarity.ordinal() < floor) rarity = LootRoller.Rarity.values()[floor];
         var stack = LootRoller.roll(random, rarity, tier, kinds[random.nextInt(kinds.length)]);
         var item = new ItemEntity(siege.level, at.x, at.y, at.z, stack);
@@ -176,7 +179,7 @@ final class SiegeLoot {
         }
         drops.removeIf(i -> !i.isAlive());
         for (int i : chests) {
-            var at = Castle.CHESTS.get(i);
+            var at = Castle.chests().get(i);
             if ((siege.level.getGameTime() + i * 3) % 7 == 0)
                 siege.level.sendParticles(
                         ParticleTypes.END_ROD,
@@ -206,7 +209,7 @@ final class SiegeLoot {
 
     /** Sets out the chests after a wave: what was left in the last ones comes with them. */
     void fill(int light) {
-        int all = light + purse * chests.size(), n = Castle.CHESTS.size();
+        int all = light + purse * chests.size(), n = Castle.chests().size();
         clearChests();
         for (int i = 0; i < n; i++) chests.add(i);
         purse = Math.round(all / (float) n);
@@ -215,15 +218,15 @@ final class SiegeLoot {
 
     void restore(List<Integer> kept, int light) {
         clearChests();
-        for (int i : kept) if (i >= 0 && i < Castle.CHESTS.size()) chests.add(i);
+        for (int i : kept) if (i >= 0 && i < Castle.chests().size()) chests.add(i);
         purse = light;
         set();
     }
 
     private void set() {
         for (int i : chests) {
-            var at = Castle.CHESTS.get(i);
-            var to = Castle.CRYSTAL.subtract(Vec3.atBottomCenterOf(at));
+            var at = Castle.chests().get(i);
+            var to = Castle.crystal().subtract(Vec3.atBottomCenterOf(at));
             siege.level.setBlock(
                     at,
                     Blocks.CHEST
@@ -234,7 +237,7 @@ final class SiegeLoot {
     }
 
     private void clearChests() {
-        for (int i : chests) gone(Castle.CHESTS.get(i));
+        for (int i : chests) gone(Castle.chests().get(i));
         chests.clear();
     }
 
@@ -245,7 +248,7 @@ final class SiegeLoot {
 
     /** A click on one: the lid springs open and its Light leaps out. */
     boolean open(BlockPos at) {
-        int i = Castle.CHESTS.indexOf(at);
+        int i = Castle.chests().indexOf(at);
         if (!chests.remove((Integer) i)) return false;
         siege.level.blockEvent(at, Blocks.CHEST, 1, 1);
         Vec3 c = Vec3.atCenterOf(at).add(0, .5, 0);
@@ -264,7 +267,7 @@ final class SiegeLoot {
 
     /** The stand-in opens them all. */
     void openAll() {
-        for (int i : List.copyOf(chests)) open(Castle.CHESTS.get(i));
+        for (int i : List.copyOf(chests)) open(Castle.chests().get(i));
     }
 
     void sweep() {

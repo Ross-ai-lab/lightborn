@@ -343,6 +343,7 @@ public class LightbornClient implements ClientModInitializer {
             if (client.player != null && !client.isPaused()) lightborn.WorldBossBodies.ride(client.player);
             LightArmsView.tick(client);
             SunReins.tick(client);
+            FeatherJump.tick(client);
             if (client.level != null) SurfaceLights.tick(client.level);
             ClientState.tick++;
             MusicDirector.tick();
@@ -359,6 +360,12 @@ public class LightbornClient implements ClientModInitializer {
             if (client.player == null) return;
         });
 
+        ClientPlayNetworking.registerGlobalReceiver(
+                lightborn.Wishes.Open.TYPE,
+                (packet, ctx) -> Minecraft.getInstance().gui.setScreen(new WishScreen(packet)));
+        ClientPlayNetworking.registerGlobalReceiver(
+                lightborn.CastlePackets.Choose.TYPE,
+                (packet, ctx) -> Minecraft.getInstance().gui.setScreen(new CastleGameMenu()));
         HudElementRegistry.attachElementAfter(
                 VanillaHudElements.MISC_OVERLAYS,
                 Identifier.fromNamespaceAndPath("lightborn", "ward_threshold"),

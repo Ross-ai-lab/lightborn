@@ -98,6 +98,7 @@ public class Lightborn implements ModInitializer {
         WorldBosses.init();
         MammothFortress.init();
         FallenStar.init();
+        MythPlaces.init();
         Cleanse.init();
         Net.init();
         ChestTravel.init();
@@ -181,6 +182,10 @@ public class Lightborn implements ModInitializer {
                 if (Siege.leftover(entity)) entity.discard();
                 return;
             }
+            if (MythPlaces.leftover(entity)) {
+                entity.discard();
+                return;
+            }
             Cage.onLoad(entity);
             HollowDangers.onLoad(entity);
             if (SpellSchools.onLoad(entity)) return;
@@ -238,6 +243,7 @@ public class Lightborn implements ModInitializer {
             }
             Scheduler.tick();
             Frostbite.tick();
+            SchoolPerks.tick();
             LightButterfly.tick(server);
             Spells.tickProjectiles();
             WorkSpells.tickGlows();
@@ -284,12 +290,16 @@ public class Lightborn implements ModInitializer {
             RoamingBosses.tick(server);
             WorldBosses.tick(server);
             FallenStar.tick(server);
+            MythPlaces.tick(server);
+            Relics.tick(server);
             Bosses.tick(server);
             LootBeams.tick();
             Wilds.tick(server);
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             CrystalCastle.clear();
+            MythPlaces.clear();
+            Wishes.clear();
             DragonForm.clear(server);
             StoryBosses.clear();
             HollowDangers.clear();
@@ -402,6 +412,7 @@ public class Lightborn implements ModInitializer {
         if (dead instanceof ServerPlayer || !(dead.level() instanceof ServerLevel level)) return;
         if (Monsters.isAtmosphericProp(dead)) return;
         Perks.died(dead, source);
+        SchoolPerks.died(dead);
         GiantGolems.died(dead);
         Command.died(dead);
         Cleanse.onDeath(dead);

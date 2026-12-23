@@ -159,6 +159,11 @@ public final class CastleClientTest implements FabricClientGameTest {
             save = sp.getWorldSave();
             ctx.waitTicks(100);
             ctx.waitTicks(60);
+            // The first visit opens the choice of map and difficulty; Escape keeps the castle, on Medium.
+            require(ctx.computeOnClient(mc -> mc.gui.screen() != null), "The first visit does not ask for a map");
+            ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+            ctx.waitTicks(10);
+            require(ctx.computeOnClient(mc -> mc.gui.screen() == null), "Escape does not close the choice of map");
             ctx.takeScreenshot("castle_arrival");
             require(
                     sp.getServer().computeOnServer(s -> player(s).gameMode() == GameType.ADVENTURE),
@@ -336,7 +341,7 @@ public final class CastleClientTest implements FabricClientGameTest {
             int shut = sp.getServer()
                     .computeOnServer(s -> Siege.current().loot.chests.size());
             int light = sp.getServer().computeOnServer(s -> Siege.current().light);
-            require(shut == Castle.CHESTS.size(), "Not every chest is there: " + shut);
+            require(shut == Castle.chests().size(), "Not every chest is there: " + shut);
             ctx.getInput().pressKey(o -> o.keyUse);
             ctx.waitTicks(9);
             ctx.takeScreenshot("castle_chest_open");

@@ -1,5 +1,6 @@
 package lightborn.client;
 
+import lightborn.CastleLevels;
 import lightborn.Siege;
 import lightborn.SiegeItem;
 import net.minecraft.client.Minecraft;
@@ -54,6 +55,20 @@ final class CastleHud {
         }
         String hint = LightbornClient.castleTowers.getTranslatedKeyMessage().getString() + ": all towers";
         ModHud.small(g, mc.font, hint, x, floor - 45, 0xFFB9A7D9);
+        // The castle level: a thin bar that fills toward the next one, and a word when a point waits.
+        int xp = CastleLevels.xp(mc.player), level = CastleLevels.level(xp), points = CastleLevels.points(mc.player);
+        int ly = floor - 61;
+        g.fill(x, ly, x + 62, ly + 12, 0xB0140A24);
+        g.fill(x, ly + 11, x + 62, ly + 12, 0xFF4A2C8C);
+        g.fill(
+                x,
+                ly + 11,
+                x + Math.round(62 * CastleLevels.into(xp) / (float) CastleLevels.step(level)),
+                ly + 12,
+                0xFFFFD86B);
+        g.text(mc.font, "Level " + level, x + 4, ly + 2, PALE, true);
+        if (points > 0 && now / 600 % 2 == 0)
+            ModHud.small(g, mc.font, points + (points == 1 ? " skill point" : " skill points"), x, ly - 9, 0xFFFFD86B);
         for (int i = 0; i < 9; i++) {
             if (!(mc.player.getInventory().getItem(i).getItem() instanceof SiegeItem item) || item.cost() == 0)
                 continue;

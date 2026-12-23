@@ -466,7 +466,8 @@ final class SiegeArms {
     }
 
     static void harm(SiegeTower t, SiegeFoe f, double amount, Harm how) {
-        t.dealt += f.take(amount, how);
+        if (f.flies() && t.kind == SiegeTower.Kind.SAM) amount *= 2.5;
+        t.dealt += f.take(amount * f.guarded(t.foot), how);
     }
 
     private static void pierced(SiegeTower t, SiegeFoe f, double amount) {
