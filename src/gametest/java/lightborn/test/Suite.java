@@ -9,6 +9,7 @@ import lightborn.CastleMapsClientTest;
 import lightborn.ChestWardClientTest;
 import lightborn.CreativeSearchClientTest;
 import lightborn.EconomyTest;
+import lightborn.EventsClientTest;
 import lightborn.ExpansionClientTest;
 import lightborn.FlightClientTest;
 import lightborn.HeldPoseClientTest;
@@ -54,7 +55,8 @@ public final class Suite implements FabricClientGameTest {
             new SunChariotClientTest(),
             new CastleClientTest(),
             new CastleMapsClientTest(),
-            new MythPlacesClientTest());
+            new MythPlacesClientTest(),
+            new EventsClientTest());
 
     @Override
     public void runTest(ClientGameTestContext context) {

@@ -79,6 +79,7 @@ public class LightbornClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.RADIANT_WAVE, RadiantWaveRenderer::new);
         EntityRendererRegistry.register(lightborn.StaffFlight.TYPE, StaffMountRenderer::new);
         EntityRendererRegistry.register(lightborn.SunTeam.TYPE, SunTeamRenderer::new);
+        EntityRendererRegistry.register(lightborn.Pegasus.TYPE, PegasusRenderer::new);
         EntityRendererRegistry.register(lightborn.Taunt.TYPE, TotemRenderer::new);
         ClientChunkEvents.CHUNK_LOAD.register(SurfaceLights::loaded);
         ClientChunkEvents.CHUNK_UNLOAD.register(SurfaceLights::unloaded);

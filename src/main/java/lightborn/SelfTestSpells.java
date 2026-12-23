@@ -341,6 +341,7 @@ final class SelfTestSpells {
                 Spell.POOR_MANS_ROSE,
                 Spell.CINDERSEED,
                 Spell.PHOENIX_DIVE,
+                Spell.RING_OF_FIRE,
                 Spell.SUNBEAM,
                 Spell.LIGHTBRAND,
                 Spell.BLAZE_FORM);
@@ -554,7 +555,13 @@ final class SelfTestSpells {
             {30, 200}, // Bifrost (2026-12-22)
             {30, 400}, // Gorgon's Aegis (2026-12-22)
             {100, 6000}, // Cornucopia (2026-12-22)
-            {15, 160} // Cupid's Arrow (2026-12-22)
+            {15, 160}, // Cupid's Arrow (2026-12-22)
+            {85, 380}, // Broadside (2026-12-23)
+            {60, 420}, // Jolly Roger (2026-12-23)
+            {45, 260}, // Balloon Bouquet (2026-12-23)
+            {60, 300}, // Ring of Fire (2026-12-23)
+            {20, 180}, // Juggler's Knives (2026-12-23)
+            {40, 400}, // Vanishing Act (2026-12-23)
         };
         boolean balance = Math.abs(Balance.MANA_REGEN_SHARE - .04) < 1e-9; // owner, 2026-11-30: 4% of Max Mana a second
         List<String> off = new ArrayList<>();

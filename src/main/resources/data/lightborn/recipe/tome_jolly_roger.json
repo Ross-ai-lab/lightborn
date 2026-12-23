@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_block",
+    "minecraft:gold_ingot",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:black_wool",
+    "minecraft:bone",
+    "minecraft:skeleton_skull",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "lightborn:tome_jolly_roger",
+    "count": 1
+  }
+}

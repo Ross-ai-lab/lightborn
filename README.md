@@ -1,7 +1,7 @@
 # Lightborn
 
 A Minecraft Java mod for **Minecraft 26.3 on Fabric** that turns survival into *Path of Exile 2, in Minecraft*:
-122 spells in eleven schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
+128 spells in eleven schools, each with three tiers of upgrades; bosses and new monster kinds; loot worth
 chasing; a Chest of Light that is both your home's ward and a collection book; and a chained Light Dragon with a story
 of his own.
 
@@ -761,15 +761,15 @@ Frost):
 | School | Class | Spells |
 |---|---|---|
 | Arcane | `ArcaneSpells` | Arcane Bolt, Gravity Well, Trap, Mirror Ward, Rewind, Twincast, Mana Tempest, Time Stop, Crystal Orbit, Astral Sigil |
-| Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall, Ember Fusillade, Poor Man's Rose, Cinderseed, Phoenix Dive, Sun Chariot |
+| Fire | `FireSpells` | Fireball, Comet, Emberwalk, Flame Wall, Ember Fusillade, Poor Man's Rose, Cinderseed, Phoenix Dive, Sun Chariot, Ring of Fire |
 | Storm | `StormSpells` | Arc, Ball Lightning, Tempest, Cyclone, Water Splash, Storm Rod, Spark, Thunderpeal, Stormcloud, Tidal Wave, Skybreaker |
 | Frost | `FrostSpells` | Ice Nova, Blizzard, Sentinel, Frostwalk, Eye of Winter, Frost Bomb, Frostbolt, Winter's Breath, Rimewyrm, Fenrir's Bite |
 | Nature | `NatureSpells` | Thornfield, Lifebloom, Golden Apple, Purify, Stoneskin, Stone Wall, Earthshatter, Boulder, Ice Crystal, Sinkhole, Worldroot, Petal Tempest, Hydra Bloom, Gorgon's Aegis |
 | Light | `LightSpells` | Light, Incinerate, Wisps, Halo Disc, Starfall, Smite, Dawnbreak, Fire Infusion, Blade Ring, Ward, Light Bridge, Light Steed, 100-Type Guanyin Bodhisattva |
-| Chaos | `ChaosSpells` | Essence Drain, Contagion, Chain Link, Doom, Chicken Hex, Fright, Eclipse, Cage, Taunt, Bonestorm, Singularity, Pandora's Box, Cupid's Arrow |
+| Chaos | `ChaosSpells` | Essence Drain, Contagion, Chain Link, Doom, Chicken Hex, Fright, Eclipse, Cage, Taunt, Bonestorm, Singularity, Pandora's Box, Cupid's Arrow, Jolly Roger, Balloon Bouquet, Juggler's Knives, Vanishing Act |
 | Travel | `TravelSpells` | Blink, Tether, Transpose, Moongate, Homeward, Jump, Comet Dash, Flying, Bifrost |
 | Form | `FormSpells` | Wolf, Bear, Spider, Blaze and Warden Form, Spirit Walk, Shrinking, Gills, Gigantify |
-| Summon | `SummonSpells` | Spirit Wolves, Giant Golem, Book of Souls (and the thralls), Kraken's Grasp, Trojan Horse |
+| Summon | `SummonSpells` | Spirit Wolves, Giant Golem, Book of Souls (and the thralls), Kraken's Grasp, Trojan Horse, Broadside |
 | Work | `WorkSpells` | Trees, Reap, Felling, Herd Call, Quickening, Excavate, Ore Sight, Forge Fire, Transmute, Light Bore, Wayglow, Gathering, Ender Pocket, Workbench, Skies, Owl Sight, Radiant Pulse, Treasure Thread, Cornucopia |
 
 Five spells took Path of Exile 2's names (owner, 2026-11-23): Ice Nova (was Frost Nova), Arc (Chain Lightning),
@@ -894,10 +894,10 @@ The mythology spells (2026-12-22) brought it to **Basic 21, Uncommon 26, Rare 28
 | Tier | Rarity | Spells |
 |---|---|---|
 | 1 | Basic | Arcane Bolt, Reap, Felling, Herd Call, Gathering, Radiant Pulse, Wayglow, Transpose, Quickening, Spirit Walk, Shrinking, Gills, Purify, Ender Pocket, Workbench, Chicken Hex, Boulder, Frostwalk, Fright, Winter's Breath, Thunderpeal (21) |
-| 2 | Uncommon | Fireball, Stoneskin, Light, Trees, Excavate, Forge Fire, Homeward, Skies, Water Splash, Wisps, Halo Disc, Stone Wall, Light Bridge, Owl Sight, Tether, Thornfield, Fire Infusion, Cyclone, Trap, Moongate, Comet Dash, Spark, Frostbolt, Stormcloud, Cornucopia, Cupid's Arrow (26) |
-| 3 | Rare | Ice Nova, Arc, Blink, Ore Sight, Contagion, Jump, Book of Souls, Treasure Thread, Cage, Taunt, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Storm Rod, Bonestorm, Frost Bomb, Flame Wall, Ember Fusillade, Hydra Bloom, Bifrost, Gorgon's Aegis (28) |
-| 4 | Legendary | Gravity Well, Earthshatter, Essence Drain, Spirit Wolves, Mirror Ward, Eclipse, Starfall, Twincast, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose, Sinkhole, Cinderseed, Tidal Wave, Crystal Orbit, Astral Sigil, Phoenix Dive, Petal Tempest, Fenrir's Bite, Pandora's Box, Trojan Horse (30) |
-| 5 | Mythic | Comet, Flying, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form, Worldroot, Rimewyrm, 100-Type Guanyin Bodhisattva, Singularity, Skybreaker, Kraken's Grasp, Sun Chariot (17) |
+| 2 | Uncommon | Fireball, Stoneskin, Light, Trees, Excavate, Forge Fire, Homeward, Skies, Water Splash, Wisps, Halo Disc, Stone Wall, Light Bridge, Owl Sight, Tether, Thornfield, Fire Infusion, Cyclone, Trap, Moongate, Comet Dash, Spark, Frostbolt, Stormcloud, Cornucopia, Cupid's Arrow, Juggler's Knives (27) |
+| 3 | Rare | Ice Nova, Arc, Blink, Ore Sight, Contagion, Jump, Book of Souls, Treasure Thread, Cage, Taunt, Incinerate, Ward, Light Steed, Ball Lightning, Blade Ring, Rewind, Emberwalk, Ice Crystal, Light Bore, Chain Link, Storm Rod, Bonestorm, Frost Bomb, Flame Wall, Ember Fusillade, Hydra Bloom, Bifrost, Gorgon's Aegis, Balloon Bouquet, Vanishing Act (30) |
+| 4 | Legendary | Gravity Well, Earthshatter, Essence Drain, Spirit Wolves, Mirror Ward, Eclipse, Starfall, Twincast, Sentinel, Blizzard, Mana Tempest, Smite, Wolf Form, Bear Form, Spider Form, Blaze Form, Doom, Lifebloom, Eye of Winter, Poor Man's Rose, Sinkhole, Cinderseed, Tidal Wave, Crystal Orbit, Astral Sigil, Phoenix Dive, Petal Tempest, Fenrir's Bite, Pandora's Box, Trojan Horse, Jolly Roger, Ring of Fire (32) |
+| 5 | Mythic | Comet, Flying, Dawnbreak, Time Stop, Tempest, Giant Golem, Gigantify, Golden Apple, Transmute, Warden Form, Worldroot, Rimewyrm, 100-Type Guanyin Bodhisattva, Singularity, Skybreaker, Kraken's Grasp, Sun Chariot, Broadside (18) |
 
 The **shop band** column in the tables below is the tier's band (`Spell.shopTier`).
 
@@ -1609,6 +1609,20 @@ Ten spells from ten myths (owner, 2026-12-22: "spread, leaning big"), shipped wi
   (Cupid's Arrow) are pointed at the nearest other monster every tick, and never harm a player.
 - Checked by `SelfTestMyth`, which casts each one and plays it to its end; photographed by the VisualTest scene
   `myth_spells`.
+
+### The pirates' and the circus' spells
+
+Six spells that go with the [world events](#world-events) (2026-12-23). Found and crafted like any other; the events' prizes
+hand one over that the player does not own yet. Models: `tools/make_event_assets.py`. Checked by `SelfTestMyth`, photographed by `myth_spells`.
+
+| Spell | School | Rarity | Mana | Cooldown | Damage | What it does | Tier III perks |
+|---|---|---|---|---|---|---|---|
+| Broadside (`BROADSIDE`) | Summon | Mythic | 85 | 19 s | 5.1 | Six guns of a ghost ship run out of the air beside you and follow your look (40 blocks). They fire one after another, two rounds each, then all at once. | Hot Shot, Grapeshot, Powder Monkey |
+| Jolly Roger (`JOLLY_ROGER`) | Chaos | Legendary | 60 | 21 s | 4.0 | A pirate flag stands 10 s where you look (20 blocks). Monsters within 9 blocks take 25% more damage from every attacker; a ghost skull hunts one of them each second, and each that dies there sends out three more. | Dead Man's Curse, Plunder, Under One Flag |
+| Ring of Fire (`RING_OF_FIRE`) | Fire | Legendary | 60 | 15 s | 2.35 | Three lions of flame leap through a burning hoop at what you look at (28 blocks), land in a burst of fire and leap on, three times each. | King's Roar, Encore, Burning Mane |
+| Balloon Bouquet (`BALLOON_BOUQUET`) | Chaos | Rare | 45 | 13 s | 3.65 | Ties balloons to up to six monsters (24 blocks). They float seven blocks up, helpless, then each balloon bursts (one hit) and they crash down (another). A boss stays on the ground and takes the burst double. | Sky High, Loaded Balloons, Party Favours |
+| Vanishing Act (`VANISHING_ACT`) | Chaos | Rare | 40 | 20 s | none | A red curtain sweeps round you and a cardboard magician stands in your place. For 5 s, or until you strike, monsters go for him and cannot see you; then he bursts into confetti that dazes them. No boss is fooled. | Sleight of Hand, Pie in the Face, Two of You |
+| Juggler's Knives (`JUGGLERS_KNIVES`) | Chaos | Uncommon | 20 | 9 s | 0.87 | Five knives go round over your head for 7 s. One after another flies at the monster nearest the middle of your view (24 blocks) and comes back to be thrown again, up to four times each. | Quick Hands, Showstopper, Trick Throw |
 
 ### Night Vision is scarce
 
@@ -2482,14 +2496,44 @@ nothing over 100 health, nothing with a name), *Home* (straight to your bed).
 
 **Where they stand.** One in every square of 640 blocks, its kind and spot drawn from the seed, the five kinds in turn so
 neighbours differ. A place is built when a player first comes within 144 blocks, a few thousandths of a second each tick, and only on
-fairly level dry ground where no structure stands and nobody has spent more than a minute (the chunk's inhabited
+fairly level dry ground (ice does not count, since 1.0.68) where no structure stands and nobody has spent more than a minute (the chunk's inhabited
 time), so nothing a player built is ever touched; that is how old worlds get them too. Where the ground is too wild for a
 maze or a stalk, the ring of stones takes its place, or nothing does. As one is built, a line over the hotbar says where:
 "A maze of old stone stands to the north-east...". The same line stays in the chat in gold, with the distance.
 
+**Pegasus** (`Pegasus`, 2026-12-23). Every relic a player has ever held is remembered ("Relics found: 3 of 5" in the chat). With the
+fifth comes the **Golden Bridle**. Right-click it anywhere under the open sky and the winged horse dives out of the clouds and takes you
+up, out of a fall too. On the ground he gallops, Space takes off and climbs, Shift lands or gets off, and he flies where you look at
+19 blocks a second. He leaves when you get off, and does not come inside the Crystal Castle (owner: nobody may escape it). He
+is steered by the rider's own client, like the Sun Chariot. Test: `MythPlacesClientTest`, `LIGHTBORN_MYTH=pegasus`.
+
 What a place calls up (the beast, the giant, the knights) carries a tag, lives only while a player is within 72 blocks, and
 comes back fresh, so nothing piles up in the save. `MythPlacesClientTest` builds all five, takes the lamp, wishes and sinks the cave, answers the Sphinx wrong and right, finds a way through the maze, rides
 the dewdrops up, sneaks past the giant and wakes him, wins the sword and jumps on the feather. Art: `tools/make_relic_assets.py`.
+
+### World events
+
+Things that suddenly happen in the ordinary world (owner, 2026-12-23: "World events"). One comes to a player about every day and a
+half (`WorldEvents`: the first after 7.5 minutes of play, then 20 to 32 minutes after the last), only under the open sky, outside
+every ward, away from bosses and never in the castle. `/lightborn event pirates|circus|treasure` brings one at once.
+
+| Event | What happens | Prize |
+|---|---|---|
+| **The pirate ship** (`SkyPirates`) | A ship with a skull on its sail anchors in the sky. Take hold of the anchor and it hauls you up. Beat two watches of the crew, then Captain Grimtide (170 health, broadsides and a hook). Whoever goes over the rail is caught by a cloud. It fires at people on the ground and sails after 7.5 minutes | A Broadside or Jolly Roger tome, **Captain Grimtide's Compass** (Sparks and gear once you have it), treasure map 2 |
+| **Barnaby's Flying Circus** (`Circus`) | A striped tent on level ground, by day. *Balloons*: crouch in the ring, pop 16 in 30 seconds with anything (14 gold, 10 silver, 5 bronze). *The Human Cannonball*: three flights through three hoops; a dotted line shows where you would fly. Each act pays once a visit. It packs up at dusk | Sparks and gear by medal; gold in both: one of the four circus tomes and the **Ringmaster's Whistle** |
+| **The treasure hunt** (`TreasureHunt`) | A parrot brings a map with a red X, 70 to 165 blocks off. Crouch on the X to dig; the men who buried it rise (1, then 4, then 6 with the First Mate). The first two chests hold the next map | A hoard of 14 Sparks and gear, and a tome |
+
+The **compass** points to the nearest [old place](#old-places-and-their-relics) whose relic you have not found. The **whistle** (every 20 s)
+throws every monster within 14 blocks into a somersault; it lands dazed and forgets you. Bosses do not listen.
+
+**Everything is borrowed** (`Borrowed`): an event's ship or tent is real blocks, and every block it covers is written into the
+world's save and put back when it leaves, or at the next start if the game crashed. Nobody can break or build on it, and it only comes to ground
+nobody has lived on. `EventsClientTest` plays all three and compares every block before and after (`LIGHTBORN_EVENT=pirates,circus,treasure`
+keeps to some). Art: `tools/make_event_assets.py`.
+
+- **A player's speed is not known to the server.** Whatever asks "did they fly through this" must remember where they were a tick ago.
+- **The first step off the ground is braked** by the floor's friction (.6), so a launched player's sideways speed drops at once:
+  `Circus.fall` counts it, or the drawn path and the real one part.
 
 ## 10. Bosses
 
@@ -3779,6 +3823,15 @@ thin and fade for a viewer inside it. Painted dark and dense it hid the whole ca
 
 ## 20. Later: the owner's to-do list
 
+**Open from 1.0.68 (stopped 2026-12-24, committed, not installed or pushed):**
+
+- Run the full self-test. Its last run failed five checks; all five are fixed since, not yet run again: Broadside and Ring of Fire
+  aimed past the monster (now `SpellShow.mark`), three expected counts were old.
+- Bench Broadside, Balloon Bouquet, Ring of Fire and Juggler's Knives again (`run-spellbench/bench-only.txt`, delete it after):
+  their damage was set from the readings 0.51, 1.37, 1.37 and 1.84. Jolly Roger read 1.01.
+- Look once at the Broadside guns (made smaller) and at Pegasus' folded wings (`LIGHTBORN_MYTH=pegasus`).
+- Even out the castle maps. Lost waves with equal skill points: Hard with 8, castle 3, cave 0, sky 0, sea 0; Nightmare with 30,
+  castle 3, cave 0, sky 3, sea not finished. The cave is too easy on both, sky and sea on Hard.
+
 Work the owner has chosen to do later; take an item off when it is done.
 
-Nothing waits at the moment.

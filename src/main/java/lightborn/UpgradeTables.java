@@ -41,6 +41,7 @@ final class UpgradeTables {
         singularity();
         skybreaker();
         myths();
+        showmen();
         storm();
         frost();
         nature();
@@ -699,6 +700,78 @@ final class UpgradeTables {
                         "When the charm ends it hurts: four times the arrow's damage, and double to monsters near it."),
                 perk("Double Date", "The arrow also strikes the nearest other monster within 8 blocks."),
                 perk("Blind Love", "The charmed monster's blows deal double."));
+    }
+
+    /** The pirates' and the circus' spells (2026-12-23). */
+    private static void showmen() {
+        spell(
+                Spell.BROADSIDE,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Bigger Shot", "Each ball bursts 25% wider.", AREA, .25),
+                u("Another Pair", "Eight guns instead of six.", COUNT, 2),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                perk("Chain Shot", "What a ball strikes is held fast for 1.2 seconds."),
+                perk("Hot Shot", "The balls glow red and set monsters alight for 4 seconds."),
+                perk(
+                        "Grapeshot",
+                        "Each gun that fires also strikes monsters within 5 blocks of you and throws them back."),
+                perk("Powder Monkey", "Each kill gives 3 mana and fires the next gun at once."));
+        spell(
+                Spell.JOLLY_ROGER,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Longer Shadow", "Curses and hunts 25% farther.", AREA, .25),
+                u("Colours Nailed Up", "The flag stands 30% longer.", DURATION, .30),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                perk("Black Spot", "Cursed monsters strike much weaker: Weakness II."),
+                perk("Dead Man's Curse", "Cursed monsters take 40% more damage instead of 25%."),
+                perk("Plunder", "Each monster that dies in its shadow gives you 6 mana and heals 1 health."),
+                perk("Under One Flag", "Within its shadow you have Speed II and Resistance I."));
+        spell(
+                Spell.BALLOON_BOUQUET,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Wider Bunch", "Catches monsters 30% farther from the spot.", AREA, .30),
+                u("Two More", "Lifts eight monsters instead of six.", COUNT, 2),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                perk("Confetti", "Each burst blinds and slows other monsters within 4 blocks for 3 seconds."),
+                perk("Sky High", "They rise half as high again, and the crash hurts half as much again."),
+                perk("Loaded Balloons", "Each burst also strikes other monsters within 4 blocks for half."),
+                perk("Party Favours", "Each kill gives you 5 mana."));
+        spell(
+                Spell.RING_OF_FIRE,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Longer Leaps", "The lions go for monsters 25% farther away.", REACH, .25),
+                u("Another Lion", "Four lions instead of three.", COUNT, 1),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                u("Heavier Paws", "Each landing bursts 25% wider.", AREA, .25),
+                perk("King's Roar", "Each lion roars at its first landing: monsters there are slowed and weakened."),
+                perk("Encore", "A lion whose last leap kills leaps again, up to three times."),
+                perk("Burning Mane", "Monsters a lion leaps past catch fire and take 40% of its damage."));
+        spell(
+                Spell.JUGGLERS_KNIVES,
+                u("More Damage", "+20% damage.", POWER, .20),
+                u("Less Mana", "Costs 25% less mana.", COST, -.25),
+                u("Longer Act", "Juggles 30% longer.", DURATION, .30),
+                u("Sixth Knife", "Six knives instead of five.", COUNT, 1),
+                u("Shorter Cooldown", "20% shorter cooldown.", COOLDOWN, -.20),
+                perk("Between the Eyes", "Half as much damage again to monsters above 80% health."),
+                perk("Quick Hands", "Throws half as fast again."),
+                perk("Showstopper", "When the act ends, every knife still in the round flies at once for double."),
+                perk("Trick Throw", "Every fourth hit deals double."));
+        spell(
+                Spell.VANISHING_ACT,
+                u("Longer Act", "Hides you and draws them 40% longer.", DURATION, .40),
+                u("Less Mana", "Costs 30% less mana.", COST, -.30),
+                perk("Swift Exit", "Speed III while you are hidden."),
+                u("Shorter Cooldown", "25% shorter cooldown.", COOLDOWN, -.25),
+                perk("Escape Artist", "Washes every harmful effect and fire off you."),
+                perk("Rabbit from the Hat", "Heals you 6 health."),
+                perk("Sleight of Hand", "Your first blow out of hiding deals double."),
+                perk("Pie in the Face", "The burst also blinds, and leaves them reeling twice as long."),
+                perk("Two of You", "A second magician stands 6 blocks ahead."));
     }
 
     // ---------------------------------------------------------------- Nature

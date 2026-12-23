@@ -210,6 +210,17 @@ final class SpellBalance {
         p(Spell.TROJAN_HORSE, Aim.GROUND, 18, .15, "draws monsters off you, bursts, then soldiers strike");
         p(Spell.HYDRA_BLOOM, Aim.GROUND, 18, 0, "a turret that grows with each kill");
         p(Spell.CUPID_ARROW, Aim.LOOK, 32, .25, "turns one monster on the others; triple on a boss");
+        // The pirates' and the circus' spells (2026-12-23)
+        p(Spell.BROADSIDE, Aim.LOOK, 40, 0, "six guns fire in turn where you look, then all at once");
+        p(Spell.JOLLY_ROGER, Aim.GROUND, 20, .2, "a flag that curses, looses skulls, and three more for each dead");
+        p(
+                Spell.BALLOON_BOUQUET,
+                Aim.GROUND,
+                24,
+                .2,
+                "lifts six out of the fight, bursts, drops them; double on a boss");
+        p(Spell.RING_OF_FIRE, Aim.LOOK, 28, 0, "three lions, three leaps each, a burst at every landing");
+        p(Spell.JUGGLERS_KNIVES, Aim.LOOK, 24, 0, "knives that come back when they strike");
         // Chaos (owner, 2026-12-11)
     }
 

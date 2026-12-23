@@ -51,7 +51,7 @@ public final class SunTeamRenderer extends EntityRenderer<SunTeam, SunTeamRender
         shadowRadius = 0;
     }
 
-    private static Supplier<ItemStack> model(String name) {
+    static Supplier<ItemStack> model(String name) {
         var stack = new ItemStack[1];
         return () -> {
             if (stack[0] == null) {

@@ -261,6 +261,7 @@ public final class MythPlacesClientTest implements FabricClientGameTest {
             if (only == null || only.equals("sphinx")) sphinx(sp, ctx);
             if (only == null || only.equals("beanstalk")) beanstalk(sp, ctx);
             if (only == null || only.equals("feather")) feather(sp, ctx);
+            if (only == null || only.equals("pegasus")) pegasus(sp, ctx);
             if (only == null || only.equals("sword")) sword(sp, ctx);
             if (only == null || only.equals("labyrinth")) labyrinth(sp, ctx);
         }
@@ -441,6 +442,94 @@ public final class MythPlacesClientTest implements FabricClientGameTest {
     }
 
     /** One jump and a second in the air go higher than one alone. */
+    /** All five relics bring the bridle; he comes, runs, climbs, turns where the rider looks and lets them down softly. */
+    private static void pegasus(TestSingleplayerContext sp, ClientGameTestContext ctx) {
+        BlockPos ground = sp.getServer().computeOnServer(s -> {
+            s.overworld().getChunk(-90 >> 4, -90 >> 4);
+            int y = s.overworld()
+                    .getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, -90, -90);
+            return new BlockPos(-90, y, -90);
+        });
+        stand(sp, ctx, GameType.SURVIVAL, Vec3.atBottomCenterOf(ground), 0, 6);
+        sp.getServer().runOnServer(s -> {
+            var bag = player(s).getInventory();
+            bag.clearContent();
+            int i = 9;
+            for (var relic : java.util.List.of(Relics.FEATHER, Relics.GOOSE, Relics.EXCALIBUR, Relics.LAMP, Relics.EYE))
+                bag.setItem(i++, new ItemStack(relic));
+        });
+        ctx.waitTicks(140);
+        ctx.takeScreenshot("myth_bridle");
+        require(
+                sp.getServer().computeOnServer(s -> Relics.carries(player(s), Relics.BRIDLE)),
+                "All five relics do not bring the bridle");
+        sp.getServer().runOnServer(s -> {
+            player(s).getInventory().clearContent();
+            player(s).getInventory().setItem(0, new ItemStack(Relics.BRIDLE));
+        });
+        ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        ctx.getInput().lookAt(180f, -12f); // Looking back at where he comes from.
+        ctx.waitTicks(20);
+        ctx.getInput().holdKeyFor(o -> o.keyUse, 2);
+        ctx.waitTicks(9);
+        ctx.takeScreenshot("myth_pegasus_comes");
+        ctx.waitTicks(30);
+        require(
+                ctx.computeOnClient(mc -> mc.player.getVehicle() instanceof Pegasus),
+                "He does not take the caller on his back");
+        ctx.getInput().lookAt(215f, 8f);
+        ctx.waitTicks(12);
+        ctx.takeScreenshot("myth_pegasus_stands");
+        ctx.getInput().lookAt(0f, 0f);
+        ctx.waitTicks(20);
+        double z = ctx.computeOnClient(mc -> mc.player.getZ());
+        ctx.getInput().holdKey(o -> o.keyUp);
+        ctx.waitTicks(40);
+        ctx.takeScreenshot("myth_pegasus_gallop");
+        double ran = ctx.computeOnClient(mc -> mc.player.getZ()) - z;
+        ctx.getInput().holdKeyFor(o -> o.keyJump, 3);
+        ctx.getInput().lookAt(0f, -35f);
+        ctx.waitTicks(60);
+        double high = ctx.computeOnClient(mc -> mc.player.getY()) - ground.getY();
+        ctx.getInput().lookAt(0f, 14f);
+        ctx.waitTicks(14);
+        ctx.takeScreenshot("myth_pegasus_flies");
+        ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+        ctx.getInput().lookAt(0f, -12f);
+        for (int i = 0; i < 4; i++) {
+            ctx.waitTicks(5);
+            ctx.takeScreenshot("myth_pegasus_front_" + i);
+        }
+        ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        ctx.waitTicks(10);
+        ctx.takeScreenshot("myth_pegasus_ridden");
+        ctx.getInput().releaseKey(o -> o.keyUp);
+        ctx.waitTicks(40);
+        double hover = ctx.computeOnClient(mc -> mc.player.getY());
+        ctx.waitTicks(20);
+        double sunk = hover - ctx.computeOnClient(mc -> mc.player.getY());
+        ctx.getInput().holdKeyFor(o -> o.keyShift, 10);
+        ctx.waitTicks(30);
+        boolean soft = sp.getServer()
+                .computeOnServer(s -> player(s).getVehicle() == null
+                        && player(s).hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING));
+        ctx.waitTicks(20);
+        int left = sp.getServer().computeOnServer(s -> {
+            int n = 0;
+            for (var e : s.overworld().getAllEntities()) if (e instanceof Pegasus) n++;
+            return n;
+        });
+        Lightborn.LOG.info(
+                "MYTH Pegasus ran {} blocks in 2 s, climbed to {} in 3 s, sank {} hovering for a second, off him softly {}, left behind {}",
+                ran,
+                high,
+                sunk,
+                soft,
+                left);
+        require(ran > 12 && high > 18 && Math.abs(sunk) < .5 && soft && left == 0, "Pegasus does not fly as he should");
+        empty(sp);
+    }
+
     private static void feather(TestSingleplayerContext sp, ClientGameTestContext ctx) {
         double[] high = new double[2];
         for (int k = 0; k < 2; k++) {

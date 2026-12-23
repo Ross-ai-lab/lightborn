@@ -37,12 +37,19 @@ import org.joml.Quaternionf;
 /**
  * The relics of the {@link MythPlaces}, each found in one place only: the Feather of Daedalus (jump again in the air),
  * the Golden Goose (lays Sparks), Excalibur (its light flies on), the Lamp of Wonders ({@link Wishes}) and the Eye of the
- * Sphinx (sight through walls). Feather, Goose and Eye work from anywhere in the inventory.
+ * Sphinx (sight through walls). Feather, Goose and Eye work from anywhere in the inventory. Whoever has found all five is
+ * sent the golden bridle of {@link Pegasus}.
  */
 public final class Relics {
     private Relics() {}
 
-    public static Item FEATHER, GOOSE, EXCALIBUR, LAMP, EYE;
+    public static Item FEATHER, GOOSE, EXCALIBUR, LAMP, EYE, BRIDLE;
+
+    /** Which of the five a player has ever held, a bit each: the fifth brings the {@link #BRIDLE}. */
+    private static final AttachmentType<Integer> FOUND = AttachmentRegistry.create(
+            ModItems.id("relics_found"), b -> b.persistent(Codec.INT).copyOnDeath());
+
+    private static final int ALL = 31, CROWNED = 32;
 
     /** Ticks between two golden eggs, and the Sparks in one. */
     static final int LAYING = 6000, EGG = 2;
@@ -83,6 +90,11 @@ public final class Relics {
                 "sphinx_eye",
                 Item::new,
                 relic("Crouch to see creatures through walls", "Works from anywhere in your inventory"));
+        BRIDLE = ModItems.register(
+                "golden_bridle",
+                Pegasus.Bridle::new,
+                relic("Right-click to call Pegasus", "He gallops and flies where you look"));
+        EventLoot.register();
         Wishes.register();
         PayloadTypeRegistry.serverboundPlay().register(Flap.TYPE, Flap.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Flap.TYPE, (packet, ctx) -> flap(ctx.player()));
@@ -131,9 +143,44 @@ public final class Relics {
         for (var p : server.getPlayerList().getPlayers()) {
             if (p.onGround()) SPENT.remove(p.getUUID());
             if (server.getTickCount() % 20 == 0 && carries(p, GOOSE)) brood(p, 20);
+            if (server.getTickCount() % 20 == 7) gather(p);
             if (server.getTickCount() % 10 == 0 && p.isShiftKeyDown() && carries(p, EYE)) gaze(p);
             Wishes.tick(p);
         }
+    }
+
+    /** Counts the relics that have passed through their hands; with the fifth Pegasus sends his bridle. */
+    static int gather(ServerPlayer p) {
+        int had = p.getAttachedOrElse(FOUND, 0), now = had;
+        var five = List.of(FEATHER, GOOSE, EXCALIBUR, LAMP, EYE);
+        for (int i = 0; i < 5; i++) if ((now & 1 << i) == 0 && carries(p, five.get(i))) now |= 1 << i;
+        if (now == had) return now;
+        if ((now & ALL) == ALL && (now & CROWNED) == 0) {
+            now |= CROWNED;
+            // After the title of the relic itself has gone.
+            Scheduler.later(110, () -> {
+                MythPlaces.give(p, BRIDLE, "All five relics are yours. Pegasus comes when you call");
+                p.level()
+                        .sendParticles(
+                                ParticleTypes.END_ROD, p.getX(), p.getY() + 1.5, p.getZ(), 80, 1.5, 1.5, 1.5, .1);
+            });
+        } else if ((now & CROWNED) == 0)
+            p.sendSystemMessage(Component.literal("Relics found: " + Integer.bitCount(now & ALL) + " of 5")
+                    .withStyle(ChatFormatting.GOLD));
+        p.setAttached(FOUND, now);
+        return now;
+    }
+
+    /** Whether a player has ever held the relic that lies in such a place. */
+    static boolean found(ServerPlayer p, MythPlaces.Kind kind) {
+        int bit = switch (kind) {
+            case LABYRINTH -> 0;
+            case BEANSTALK -> 1;
+            case SWORD -> 2;
+            case CAVE -> 3;
+            case SPHINX -> 4;
+        };
+        return (p.getAttachedOrElse(FOUND, 0) & 1 << bit) != 0;
     }
 
     static void brood(ServerPlayer p, int ticks) {

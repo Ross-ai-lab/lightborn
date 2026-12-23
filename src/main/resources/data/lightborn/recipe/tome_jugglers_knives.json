@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:lapis_lazuli",
+    "minecraft:lapis_lazuli",
+    "minecraft:lapis_lazuli",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_sword",
+    "minecraft:iron_nugget",
+    "minecraft:red_dye"
+  ],
+  "result": {
+    "id": "lightborn:tome_jugglers_knives",
+    "count": 1
+  }
+}

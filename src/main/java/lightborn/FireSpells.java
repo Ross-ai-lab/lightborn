@@ -70,6 +70,7 @@ public final class FireSpells {
             case CINDERSEED -> cinderseed(level, p, dmg);
             case PHOENIX_DIVE -> phoenixDive(level, p, dmg);
             case SUN_CHARIOT -> SunChariot.cast(p, dmg);
+            case RING_OF_FIRE -> RingOfFire.cast(p, dmg);
             default -> throw new IllegalArgumentException(spell + " is not a fire spell");
         };
     }

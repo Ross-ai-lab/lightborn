@@ -152,6 +152,13 @@ SPELLS = {
     "gorgon_aegis": (3, ["shield", "spider_eye", "stone"]),
     "cornucopia": (2, ["bread", "apple", "carrot"]),
     "cupid_arrow": (2, ["arrow", "poppy", "feather"]),
+    # The pirates' and the circus' spells (2026-12-23).
+    "broadside": (5, ["iron_block"] * 2 + ["gunpowder", "phantom_membrane"]),
+    "jolly_roger": (4, ["black_wool", "bone", "skeleton_skull", "stick"]),
+    "balloon_bouquet": (3, ["red_wool", "string", "feather"]),
+    "ring_of_fire": (4, ["blaze_rod", "blaze_powder", "magma_cream", "iron_chain"]),
+    "jugglers_knives": (2, ["iron_sword", "iron_nugget", "red_dye"]),
+    "vanishing_act": (3, ["red_wool", "paper", "ender_pearl"]),
 }
 
 

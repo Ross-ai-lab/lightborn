@@ -91,6 +91,10 @@ public final class Sources {
         for (BossKind boss : BossKind.ALL)
             if (BossHeads.BLOCKS.get(boss).asItem() == item)
                 return Component.literal("Dropped by " + boss.title + ", a boss");
+        if (item == EventLoot.COMPASS)
+            return Component.literal("In Captain Grimtide's cabin, on the pirate ship in the sky");
+        if (item == EventLoot.WHISTLE) return Component.literal("The grand prize of the travelling circus");
+        if (item == Relics.BRIDLE) return Component.literal("Comes to whoever has found all five relics");
         if (item == Relics.FEATHER) return Component.literal("Lies in the middle of the Labyrinth");
         if (item == Relics.GOOSE) return Component.literal("Sits on the giant's table, up the Beanstalk");
         if (item == Relics.LAMP) return Component.literal("Lies in the Cave of Wonders, under a tiger's head of sand");

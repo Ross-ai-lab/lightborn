@@ -38,20 +38,21 @@ public final class MythPlaces {
     static final String TAG = "lightborn_myth";
 
     enum Kind {
-        LABYRINTH(24, 9, "A maze of old stone stands"),
-        BEANSTALK(9, 9, "A beanstalk climbs into the clouds"),
-        SWORD(13, 6, "A ring of standing stones waits"),
-        CAVE(9, 7, "A tiger's head of sand yawns"),
-        SPHINX(20, 6, "A sphinx lies in the sand");
+        LABYRINTH(24, 9, "The Labyrinth", "A maze of old stone stands"),
+        BEANSTALK(9, 9, "The Beanstalk", "A beanstalk climbs into the clouds"),
+        SWORD(13, 6, "The Sword in the Stone", "A ring of standing stones waits"),
+        CAVE(9, 7, "The Cave of Wonders", "A tiger's head of sand yawns"),
+        SPHINX(20, 6, "The Sphinx", "A sphinx lies in the sand");
 
         /** How far it reaches from its middle, and how uneven the ground there may be. */
         final int reach, rough;
 
-        final String rumour;
+        final String title, rumour;
 
-        Kind(int reach, int rough, String rumour) {
+        Kind(int reach, int rough, String title, String rumour) {
             this.reach = reach;
             this.rough = rough;
+            this.title = title;
             this.rumour = rumour;
         }
     }
@@ -235,6 +236,31 @@ public final class MythPlaces {
         level.playSound(null, p.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.AMBIENT, .6f, .5f);
     }
 
+    /** The nearest place of a kind that is wanted: one that stands and still has its relic, or one still to be built. */
+    static Site nearest(ServerLevel level, Vec3 from, java.util.function.Predicate<Kind> wanted) {
+        Site best = null;
+        double least = Double.MAX_VALUE;
+        var standing = sites(level);
+        for (var s : standing) {
+            double d = Math.hypot(s.at.getX() - from.x, s.at.getZ() - from.z);
+            if (s.state == 2 || !wanted.test(s.kind) || d >= least) continue;
+            least = d;
+            best = s;
+        }
+        var settled = level.getAttachedOrElse(SETTLED, List.<Long>of());
+        int cx = Math.floorDiv((int) from.x, REGION), cz = Math.floorDiv((int) from.z, REGION);
+        for (int rx = cx - 4; rx <= cx + 4; rx++)
+            for (int rz = cz - 4; rz <= cz + 4; rz++) {
+                if (settled.contains(((long) rx << 32) ^ (rz & 0xffffffffL)) || !wanted.test(kind(rx, rz))) continue;
+                BlockPos at = spot(level, rx, rz);
+                double d = Math.hypot(at.getX() - from.x, at.getZ() - from.z);
+                if (d >= least) continue;
+                least = d;
+                best = new Site(kind(rx, rz), at, 0);
+            }
+        return best;
+    }
+
     static String compass(Vec3 way) {
         String[] names = {"south", "south-west", "west", "north-west", "north", "north-east", "east", "south-east"};
         double a = Math.toDegrees(Math.atan2(-way.x, way.z));
@@ -252,6 +278,8 @@ public final class MythPlaces {
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, q.getX(), q.getZ());
                 // A tree in the way is no hill.
                 while (y > level.getMinY() && soft(level.getBlockState(q.atY(y - 1)))) y--;
+                // A frozen sea is still a sea.
+                if (level.getBlockState(q.atY(y - 1)).is(net.minecraft.tags.BlockTags.ICE)) return null;
                 if (!level.getFluidState(q.atY(y - 1)).isEmpty()
                         || !level.getFluidState(q.atY(y)).isEmpty()) return null;
                 if (level.structureManager()
@@ -406,7 +434,7 @@ public final class MythPlaces {
         }
     }
 
-    private static net.minecraft.world.entity.item.ItemEntity drop(
+    static net.minecraft.world.entity.item.ItemEntity drop(
             ServerLevel level, Vec3 at, net.minecraft.world.item.ItemStack stack) {
         var item = new net.minecraft.world.entity.item.ItemEntity(level, at.x, at.y, at.z, stack);
         item.setDefaultPickUpDelay();

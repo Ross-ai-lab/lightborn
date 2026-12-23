@@ -20,6 +20,7 @@ public abstract class DragonTransitPromptMixin {
     private String lightborn$flightHasNoDismount(String key) {
         var p = Minecraft.getInstance().player;
         if (p != null && p.getVehicle() instanceof SunTeam) return "lightborn.chariot.onboard";
+        if (p != null && p.getVehicle() instanceof lightborn.Pegasus) return "lightborn.pegasus.onboard";
         return p != null && p.getVehicle() instanceof LightDragon ? "lightborn.flight.onboard" : key;
     }
 }

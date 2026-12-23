@@ -77,6 +77,10 @@ public final class ChaosSpells {
             case EVENT_HORIZON -> singularity(level, p, dmg);
             case PANDORA_BOX -> PandoraBox.cast(p);
             case CUPID_ARROW -> CupidArrow.cast(p, dmg);
+            case JOLLY_ROGER -> JollyRoger.cast(p, dmg);
+            case BALLOON_BOUQUET -> BalloonBouquet.cast(p, dmg);
+            case JUGGLERS_KNIVES -> JugglersKnives.cast(p, dmg);
+            case VANISHING_ACT -> VanishingAct.cast(p);
             default -> throw new IllegalArgumentException(spell + " is not a chaos spell");
         };
     }

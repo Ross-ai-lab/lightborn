@@ -38,6 +38,8 @@ public abstract class SunRiderMixin {
         private void lightborn$gallopView(boolean firstPerson, float effects, CallbackInfoReturnable<Float> result) {
             if (((AbstractClientPlayer) (Object) this).getVehicle() instanceof SunTeam team)
                 result.setReturnValue(result.getReturnValueF() * (team.spurred ? 1.22f : 1.06f));
+            if (((AbstractClientPlayer) (Object) this).getVehicle() instanceof lightborn.Pegasus horse)
+                result.setReturnValue(result.getReturnValueF() * (1 + .14f * horse.wings));
         }
     }
 }

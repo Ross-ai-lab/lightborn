@@ -60,6 +60,12 @@ public final class SelfTestMyth {
             gorgon();
             cornucopia();
             cupid();
+            broadside();
+            roger();
+            balloons();
+            lions();
+            knives();
+            vanish();
             monsters();
         } finally {
             clean();
@@ -359,6 +365,111 @@ public final class SelfTestMyth {
                 "spell_cupids_arrow_turns_a_monster_on_its_own",
                 cast && charmed && kind && over && !CupidArrow.charmed(lover),
                 null);
+    }
+
+    // The pirates' and the circus' spells (2026-12-23).
+
+    private static void broadside() {
+        fresh();
+        var foe = tough(12, 0);
+        boolean cast = cast(Spell.BROADSIDE);
+        play(Broadside.RUN_OUT + 40);
+        float early = lost(foe);
+        boolean over = play(200);
+        check(
+                "spell_broadside_fires_in_turn_then_all_at_once",
+                cast && early > 0 && lost(foe) > early * 1.6 && over,
+                early + " then " + lost(foe));
+    }
+
+    private static void roger() {
+        fresh();
+        var foe = tough(8, 0);
+        lookDown(8);
+        boolean cast = cast(Spell.JOLLY_ROGER);
+        play(12);
+        var flag = SpellShow.running(JollyRoger.class);
+        boolean cursed = !flag.isEmpty() && flag.getFirst().cursed() == 1;
+        float more = SpellSchools.incoming(foe, level.damageSources().playerAttack(caster), 10);
+        play(50);
+        float hunted = lost(foe);
+        var weak = mob(net.minecraft.world.entity.EntityTypes.HUSK, 9, 2);
+        play(3);
+        int before = flag.isEmpty() ? 0 : flag.getFirst().skulls();
+        weak.hurtServer(level, level.damageSources().playerAttack(caster), 10000);
+        play(2);
+        int after = flag.isEmpty() ? 0 : flag.getFirst().skulls();
+        boolean over = play(300);
+        check(
+                "spell_jolly_roger_curses_hunts_and_avenges",
+                cast && cursed && more > 12 && hunted > 0 && after >= before + 2 && over,
+                "cursed " + cursed + ", 10 became " + more + ", skulls took " + hunted + ", " + before + " skulls then "
+                        + after + ", over " + over);
+    }
+
+    private static void balloons() {
+        fresh();
+        var foe = tough(8, 0);
+        lookDown(8);
+        double floor = foe.getY();
+        boolean cast = cast(Spell.BALLOON_BOUQUET);
+        play(10);
+        boolean tied = SpellShow.running(BalloonBouquet.class).stream().anyMatch(b -> b.aloft() == 1);
+        boolean rises = foe.getDeltaMovement().y > .05;
+        play(BalloonBouquet.RISE);
+        float burst = lost(foe);
+        boolean over = play(80);
+        check(
+                "spell_balloon_bouquet_lifts_bursts_and_drops",
+                cast && tied && rises && burst > 0 && lost(foe) > burst && over && foe.getY() <= floor + 9,
+                "tied " + tied + ", rises " + rises + ", " + burst + " then " + lost(foe) + ", over " + over);
+    }
+
+    private static void lions() {
+        fresh();
+        var foe = tough(12, 0);
+        var other = tough(15, 3);
+        boolean cast = cast(Spell.RING_OF_FIRE);
+        play(60);
+        float first = lost(foe) + lost(other);
+        boolean over = play(200);
+        check(
+                "spell_ring_of_fire_lions_leap_from_one_to_the_next",
+                cast && first > 0 && lost(foe) > 0 && lost(other) > 0 && foe.isOnFire() && over,
+                lost(foe) + " and " + lost(other) + ", over " + over);
+    }
+
+    private static void knives() {
+        fresh();
+        var foe = tough(8, 0);
+        boolean cast = cast(Spell.JUGGLERS_KNIVES);
+        play(40);
+        var act = SpellShow.running(JugglersKnives.class);
+        int early = act.isEmpty() ? 0 : act.getFirst().hits();
+        play(100);
+        int late = act.isEmpty() ? 0 : act.getFirst().hits();
+        boolean over = play(120);
+        check(
+                "spell_jugglers_knives_come_back_when_they_strike",
+                cast && early >= 2 && late > JugglersKnives.KNIVES && lost(foe) > 0 && over,
+                early + " hits, then " + late + ", took " + lost(foe) + ", over " + over);
+    }
+
+    private static void vanish() {
+        fresh();
+        var foe = mob(net.minecraft.world.entity.EntityTypes.HUSK, 5, 0);
+        foe.setTarget(caster);
+        boolean cast = cast(Spell.VANISHING_ACT);
+        play(12);
+        boolean lostYou = foe.getTarget() == null && caster.hasEffect(MobEffects.INVISIBILITY);
+        SpellSchools.incoming(foe, level.damageSources().playerAttack(caster), 1);
+        boolean seen = !caster.hasEffect(MobEffects.INVISIBILITY)
+                && SpellShow.running(VanishingAct.class).stream().noneMatch(VanishingAct::unseen);
+        boolean over = play(VanishingAct.HIDDEN + 20);
+        check(
+                "spell_vanishing_act_hides_until_you_strike",
+                cast && lostYou && seen && over,
+                "forgotten " + lostYou + ", seen after a blow " + seen + ", over " + over);
     }
 
     private static void monsters() {

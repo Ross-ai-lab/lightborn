@@ -126,6 +126,7 @@ public final class ModEntities {
         WardAura.init();
         StaffFlight.init();
         SunTeam.init();
+        Pegasus.init();
         Taunt.init();
         var pulseKey = ResourceKey.create(Registries.ENTITY_TYPE, ModItems.id("radiant_wave"));
         RADIANT_WAVE = Registry.register(

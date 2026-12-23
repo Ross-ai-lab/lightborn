@@ -1339,7 +1339,77 @@ public enum Spell {
             true,
             "A winged arrow (32 blocks). The monster it strikes loves you for 8 seconds and fights the"
                     + " monsters round it. A boss takes triple damage instead.",
-            Kind.ATTACK);
+            Kind.ATTACK),
+    // The pirates' and the circus' spells (2026-12-23), prizes of the world events and found like any other.
+    BROADSIDE(
+            "Broadside",
+            "minecraft:iron_block",
+            85,
+            380,
+            5.1 /* 2.6 read 0.51 of its target (bench, 2026-12-24) */,
+            5,
+            true,
+            "The guns of a ghost ship run out beside you. All six follow your look (40 blocks) and fire one"
+                    + " after another, two rounds each, and then all at once.",
+            Kind.ATTACK),
+    JOLLY_ROGER(
+            "Jolly Roger",
+            "minecraft:black_banner",
+            60,
+            420,
+            4.0,
+            4,
+            true,
+            "Drives a pirate flag into the ground (20 blocks) for 10 seconds. Monsters within 9 blocks"
+                    + " take 25% more damage from everything. A ghost skull hunts one of them each second, and each"
+                    + " that dies there sends out three more.",
+            Kind.ATTACK),
+    BALLOON_BOUQUET(
+            "Balloon Bouquet",
+            "minecraft:red_wool",
+            45,
+            260,
+            3.65,
+            3,
+            true,
+            "Ties balloons to up to six monsters where you look (24 blocks). They float up out of the fight,"
+                    + " then each balloon bursts and they crash down. A boss is too heavy to lift, but the burst"
+                    + " strikes it twice as hard.",
+            Kind.ATTACK),
+    RING_OF_FIRE(
+            "Ring of Fire",
+            "minecraft:blaze_powder",
+            60,
+            300,
+            2.35,
+            4,
+            true,
+            "A burning hoop opens beside you and three lions of flame leap through it at the monsters you"
+                    + " look at (28 blocks). Each lands in a burst of fire and leaps on, three times in all.",
+            Kind.ATTACK),
+    JUGGLERS_KNIVES(
+            "Juggler's Knives",
+            "minecraft:iron_sword",
+            20,
+            180,
+            .87,
+            2,
+            true,
+            "Juggles five knives over your head for 7 seconds. One after another flies at the monster you"
+                    + " look at (24 blocks) and comes back to be thrown again, up to four times each.",
+            Kind.ATTACK),
+    VANISHING_ACT(
+            "Vanishing Act",
+            "minecraft:red_banner",
+            40,
+            400,
+            0,
+            3,
+            true,
+            "A curtain sweeps round you and a cardboard magician takes your place. Monsters go for him for"
+                    + " 5 seconds while they cannot see you, until you strike. Then he bursts into confetti that"
+                    + " leaves them reeling. Bosses are not fooled.",
+            Kind.DEFENCE);
 
     /** What a spell is primarily for. Some defensive spells retaliate with damage. */
     public enum Kind {

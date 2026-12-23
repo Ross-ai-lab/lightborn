@@ -155,6 +155,12 @@ abstract class SpellShow {
         return has[0];
     }
 
+    /** Where the caster means to strike: the chest of the creature looked at, else the point under the crosshair. */
+    final Vec3 mark(double range) {
+        var seen = Spells.lookTarget(owner, range);
+        return seen != null ? SpellKit.chest(seen) : SpellKit.aim(level, owner, range);
+    }
+
     /** What the spell may strike within {@code r} of {@code at}, nearest first. */
     final List<LivingEntity> near(Vec3 at, double r) {
         return near(at, r, e -> true);

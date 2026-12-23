@@ -185,7 +185,13 @@ final class MythScenes {
                 new Take(Spell.BIFROST, 14f, 0, 0, false, 5, 14, 22),
                 new Take(Spell.GORGON_AEGIS, 0f, 1, 2.4, false, 12, 60),
                 new Take(Spell.CORNUCOPIA, 6f, 0, 0, false, 12, 30),
-                new Take(Spell.CUPID_ARROW, 2f, 3, 10, false, 3, 20))) {
+                new Take(Spell.CUPID_ARROW, 2f, 3, 10, false, 3, 20),
+                new Take(Spell.BROADSIDE, 0f, 4, 14, false, 12, 30, 62, 100),
+                new Take(Spell.JOLLY_ROGER, 0f, 4, 10, false, 16, 60, 110),
+                new Take(Spell.BALLOON_BOUQUET, 0f, 5, 9, false, 14, 34, 52, 74),
+                new Take(Spell.RING_OF_FIRE, 0f, 4, 12, false, 9, 16, 24, 40),
+                new Take(Spell.JUGGLERS_KNIVES, 0f, 3, 7, true, 10, 24, 60),
+                new Take(Spell.VANISHING_ACT, 6f, 3, 5, true, 5, 12, 40, 108))) {
             if (!kept(t.spell.name().toLowerCase(java.util.Locale.ROOT))) continue;
             fresh(ctx, sp, 13000, true);
             sweep(sp);
@@ -193,8 +199,11 @@ final class MythScenes {
                     sp,
                     java.util.Collections.<EntityType<? extends Mob>>nCopies(t.mobs, EntityTypes.HUSK),
                     (i, pl) -> pl.position().add(t.ahead + i % 2 * 1.8, 0, (i - (t.mobs - 1) / 2.0) * 2.2));
-            boolean alive =
-                    t.spell == Spell.GORGON_AEGIS || t.spell == Spell.CUPID_ARROW || t.spell == Spell.TROJAN_HORSE;
+            boolean alive = t.spell == Spell.GORGON_AEGIS
+                    || t.spell == Spell.CUPID_ARROW
+                    || t.spell == Spell.TROJAN_HORSE
+                    || t.spell == Spell.VANISHING_ACT
+                    || t.spell == Spell.BALLOON_BOUQUET;
             if (alive)
                 sp.getServer()
                         .runOnServer(server -> server.overworld()
@@ -202,13 +211,19 @@ final class MythScenes {
                                 .forEach(e -> {
                                     if (e instanceof Mob m) m.setNoAi(false);
                                 }));
-            float look = t.spell == Spell.KRAKEN_GRASP || t.spell == Spell.TROJAN_HORSE || t.spell == Spell.HYDRA_BLOOM
+            float look = t.spell == Spell.KRAKEN_GRASP
+                            || t.spell == Spell.JOLLY_ROGER
+                            || t.spell == Spell.BALLOON_BOUQUET
+                            || t.spell == Spell.TROJAN_HORSE
+                            || t.spell == Spell.HYDRA_BLOOM
                     ? 8f
                     : t.spell == Spell.BIFROST ? 3f : t.pitch;
             ctx.getInput().lookAt(-90f, look);
             ctx.waitTicks(3);
             castGreater(sp, t.spell);
             ctx.waitTicks(1);
+            if (t.third)
+                ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
             ctx.getInput().lookAt(-90f, t.pitch);
             int at = 1;
             for (int tick : t.ticks) {
@@ -218,6 +233,7 @@ final class MythScenes {
                 ctx.takeScreenshot(
                         "lightborn_myth_spell_" + t.spell.name().toLowerCase(java.util.Locale.ROOT) + "_" + tick);
             }
+            ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
         }
         // As others see them. The Sun Chariot is photographed ridden, in SunChariotClientTest.
         for (var s : List.of(Spell.GORGON_AEGIS, Spell.CORNUCOPIA, Spell.BIFROST)) {

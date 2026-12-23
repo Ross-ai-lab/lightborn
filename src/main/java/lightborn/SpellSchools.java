@@ -64,7 +64,8 @@ public final class SpellSchools {
                     POOR_MANS_ROSE,
                     CINDERSEED,
                     PHOENIX_DIVE,
-                    SUN_CHARIOT -> School.FIRE;
+                    SUN_CHARIOT,
+                    RING_OF_FIRE -> School.FIRE;
             case CHAIN_LIGHTNING,
                     BALL_LIGHTNING,
                     TEMPEST,
@@ -125,11 +126,15 @@ public final class SpellSchools {
                     BONESTORM,
                     EVENT_HORIZON,
                     PANDORA_BOX,
-                    CUPID_ARROW -> School.CHAOS;
+                    CUPID_ARROW,
+                    JOLLY_ROGER,
+                    BALLOON_BOUQUET,
+                    JUGGLERS_KNIVES,
+                    VANISHING_ACT -> School.CHAOS;
             case BLINK, TETHER, TRANSPOSE, MOONGATE, HOMEWARD, UPDRAFT, COMET_DASH, FLIGHT, BIFROST -> School.TRAVEL;
             case WOLF_FORM, BEAR_FORM, SPIDER_FORM, BLAZE_FORM, WARDEN_FORM, SPIRIT_WALK, SHRINKING, GILLS, ASCENSION ->
                 School.FORM;
-            case SPIRIT_WOLVES, COLOSSUS, SOULS, KRAKEN_GRASP, TROJAN_HORSE -> School.SUMMON;
+            case SPIRIT_WOLVES, COLOSSUS, SOULS, KRAKEN_GRASP, TROJAN_HORSE, BROADSIDE -> School.SUMMON;
             case VERDANT_SURGE,
                     REAP,
                     FELLING,
@@ -248,6 +253,8 @@ public final class SpellSchools {
         amount = ArcaneSpells.freedomIncoming(target, source, amount);
         if (amount <= 0) return amount;
         amount = CupidArrow.incoming(target, source, amount);
+        amount = VanishingAct.incoming(target, source, amount);
+        amount = JollyRoger.incoming(target, source, amount);
         amount = GorgonAegis.incoming(target, source, amount);
         if (amount <= 0) return amount;
         amount = Workbench.incoming(target, source, amount);

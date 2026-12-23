@@ -99,6 +99,7 @@ public class Lightborn implements ModInitializer {
         MammothFortress.init();
         FallenStar.init();
         MythPlaces.init();
+        WorldEvents.init();
         Cleanse.init();
         Net.init();
         ChestTravel.init();
@@ -291,6 +292,7 @@ public class Lightborn implements ModInitializer {
             WorldBosses.tick(server);
             FallenStar.tick(server);
             MythPlaces.tick(server);
+            WorldEvents.tick(server);
             Relics.tick(server);
             Bosses.tick(server);
             LootBeams.tick();
@@ -298,7 +300,9 @@ public class Lightborn implements ModInitializer {
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             CrystalCastle.clear();
+            WorldEvents.clear();
             MythPlaces.clear();
+            Pegasus.clear();
             Wishes.clear();
             DragonForm.clear(server);
             StoryBosses.clear();
@@ -340,6 +344,7 @@ public class Lightborn implements ModInitializer {
             Cleanse.onDisconnect(handler.player);
             StaffFlight.onDisconnect(handler.player);
             SunChariot.onDisconnect(handler.player);
+            Pegasus.onDisconnect(handler.player);
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             int sparks = newPlayer.getAttachedOrElse(ModData.SPARKS_AFTER_RESPAWN, 0);
@@ -365,6 +370,10 @@ public class Lightborn implements ModInitializer {
                                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 36))
                                         .executes(ctx ->
                                                 give(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "count")))))
+                        .then(Commands.literal("event")
+                                .then(event("pirates", WorldEvents.Kind.PIRATES))
+                                .then(event("circus", WorldEvents.Kind.CIRCUS))
+                                .then(event("treasure", WorldEvents.Kind.TREASURE)))
                         .then(Commands.literal("boss").executes(ctx -> {
                             ServerPlayer p = ctx.getSource().getPlayerOrException();
                             return Bosses.summonNear(p.level(), p) ? 1 : 0;
@@ -606,5 +615,15 @@ public class Lightborn implements ModInitializer {
             if (instance != null) instance.removeModifier(ModItems.id(entry.getValue()));
         }
         if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
+    }
+
+    /** Brings a world event to whoever asks, for trying it out. */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> event(
+            String name, WorldEvents.Kind kind) {
+        return Commands.literal(name).executes(ctx -> {
+            ServerPlayer p = ctx.getSource().getPlayerOrException();
+            WorldEvents.end();
+            return WorldEvents.come(kind, p.level().getServer().overworld(), p) ? 1 : 0;
+        });
     }
 }

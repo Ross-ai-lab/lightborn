@@ -464,6 +464,14 @@ final class SelfTest {
         own.put(Spell.GORGON_AEGIS, EnumSet.of(SpellUpgrades.Stat.DURATION));
         own.put(Spell.CORNUCOPIA, EnumSet.of(SpellUpgrades.Stat.COUNT));
         own.put(Spell.CUPID_ARROW, EnumSet.of(SpellUpgrades.Stat.DURATION, SpellUpgrades.Stat.REACH));
+        own.put(Spell.BROADSIDE, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT));
+        own.put(Spell.JOLLY_ROGER, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.DURATION));
+        own.put(Spell.BALLOON_BOUQUET, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT));
+        own.put(
+                Spell.RING_OF_FIRE,
+                EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT, SpellUpgrades.Stat.REACH));
+        own.put(Spell.JUGGLERS_KNIVES, EnumSet.of(SpellUpgrades.Stat.COUNT, SpellUpgrades.Stat.DURATION));
+        own.put(Spell.VANISHING_ACT, EnumSet.of(SpellUpgrades.Stat.DURATION));
         own.put(Spell.EMBER_FUSILLADE, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.COUNT));
         own.put(Spell.POOR_MANS_ROSE, EnumSet.of(SpellUpgrades.Stat.AREA));
         own.put(Spell.GUANYIN, EnumSet.of(SpellUpgrades.Stat.AREA, SpellUpgrades.Stat.REACH));
@@ -538,7 +546,7 @@ final class SelfTest {
         for (Spell s : Spell.values()) per[s.tier]++;
         boolean capped = true;
         for (int t = 1; t <= 5; t++)
-            capped &= per[t] <= (t == 5 ? 18 : 30); // owner, 2026-12-11: caps lift freely (Mythic was 12, then 16)
+            capped &= per[t] <= (t == 5 ? 18 : 34); // owner, 2026-12-11: caps lift freely (Mythic was 12, then 16)
         check("spell_rarity_caps", capped, java.util.Arrays.toString(per));
     }
 
@@ -549,6 +557,7 @@ final class SelfTest {
                 count
                         == 37
                                 + 5 /* the relics of the old places */
+                                + 3 /* the golden bridle, the compass, the whistle */
                                 + BossHeads.BLOCKS.size()
                                 + Spell.values().length
                                 + ModEntities.EGGS.size() /* + the Spellstone, Dark Shard Ore, Spark Ore */,

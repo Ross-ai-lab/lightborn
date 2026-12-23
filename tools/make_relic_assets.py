@@ -187,8 +187,75 @@ def eye():
     held("sphinx_eye", ((0, 0, 0), (0, 0, 0), .86), ((0, 0, 0), (0, 3, 0), .5), ((0, -90, 10), (0, 3, 0), .5), ((60, 0, 0), (0, 3, 1), .55))
 
 
+def pegasus():
+    """Pegasus in pieces, each turning about the middle of its model: the body, one leg, a wing in two joints for each side;
+    and the golden bridle that calls him."""
+    coat = paint("pegasus_coat", art.flat(4, .6, .4, (206, 214, 232), (230, 236, 248), (246, 249, 255), (255, 255, 255)))
+    shade = paint("pegasus_shade", art.flat(4, .5, .4, (168, 178, 206), (196, 206, 230), (218, 226, 244)))
+    plume = paint("pegasus_plume", art.flat(3, .6, .5, (214, 226, 248), (238, 244, 255), (255, 255, 255)))
+    sky = paint("pegasus_sky", art.flat(3, .55, .5, (120, 164, 232), (158, 198, 250), (204, 226, 255)))
+    nose = paint("pegasus_nose", art.flat(3, .5, .4, (196, 160, 172), (222, 190, 198), (238, 212, 216)))
+    cloth = paint("pegasus_cloth", art.flat(4, .5, .45, (28, 48, 128), (44, 78, 184), (78, 122, 226)))
+    gold, pale, dark = "lightborn:block/relic_gold", "lightborn:block/relic_gold_pale", "lightborn:block/relic_eye"
+    t = {"coat": coat, "shade": shade, "nose": nose, "cloth": cloth, "gold": gold, "pale": pale, "dark": dark}
+    neck, face = turn(-22.5, "x", (8, 9, -2)), turn(-22.5, "x", (8, 18, -7.5))
+    p = [((4.4, 4.6, -1), (11.6, 11.8, 16), "coat"), ((4, 4.2, -4.4), (12, 12.2, 3.6), "coat"), ((4.1, 4.4, 10), (11.9, 12.4, 18.6), "coat"), ((4.9, 3.7, -2), (11.1, 5, 15), "shade"), ((5, 6, -5.4), (11, 11.4, -4.2), "coat"),
+         # The neck, and the mane down the back of it like a flame.
+         ((5.3, 6, -6.4), (10.7, 13, 2.4), "coat", neck), ((5.7, 11, -5.8), (10.3, 18.6, 1), "coat", neck), ((6.2, 16, -5), (9.8, 20.4, .2), "coat", neck)]
+    for i in range(6):
+        y = 8.6 + i * 2.1
+        p.append(((7.2 - i % 2 * .2, y, .8), (8.8 + i % 2 * .2, y + 2.3, 4.2 - i * .45), "pale" if i % 2 else "gold", neck))
+    p += [((5.7, 15, -13.4), (10.3, 20.6, -5.4), "coat", face), ((6.1, 14.8, -16), (9.9, 18.8, -13), "nose", face), ((7.1, 20.1, -12), (8.9, 21.2, -5), "pale", face), ((7.3, 20.2, -7), (8.7, 22.8, -3.4), "gold", face)]
+    p += both(5.7, 20.3, -7, 6.9, 23.2, -5.9, "coat", face) + both(5.5, 17.8, -10.6, 6, 19.3, -9.1, "dark", face)
+    # The bridle he is called by, a blue cloth with a golden hem, and a tail of gold.
+    p += [((5.4, 14.7, -13), (10.6, 20.9, -12.2), "gold", face), ((5.4, 14.7, -7.8), (10.6, 20.9, -7), "gold", face)] + both(5.3, 16.2, -12.6, 5.8, 17, -7.2, "gold", face)
+    p += [((3.8, 6.6, 3.4), (12.2, 12.8, 11), "cloth"), ((3.7, 6, 3.2), (12.3, 7.2, 11.2), "gold"), ((5, 12.6, 3.4), (11, 13.5, 5), "gold"), ((5, 12.6, 9.6), (11, 13.9, 11), "gold")]
+    tail = turn(-22.5, "x", (8, 11, 18))
+    p += [((6.9, 9.6, 17.6), (9.1, 12.2, 20.6), "gold"), ((6.6, 2, 18.6), (9.4, 11, 21.4), "pale", tail), ((6.2, -3, 19), (9.8, 5, 22), "gold", tail), ((6.8, -6, 19.4), (9.2, -2, 21.6), "pale", tail)]
+    model("pegasus_body", t, p, ("pale",))
+    model("pegasus_leg", t, [((6.2, 1.6, 5.9), (9.8, 9.6, 10.1), "coat"), ((6.7, -3.4, 6.6), (9.3, 2.4, 9.4), "coat"), ((6.4, .4, 6.3), (9.6, 2.2, 9.7), "shade"), ((6.3, -3.4, 6.2), (9.7, -1.6, 9.8), "pale"), ((6.2, -5.2, 5.9), (9.8, -3, 9.9), "gold")], ("pale",))
+
+    w = {"plume": plume, "sky": sky, "coat": coat, "gold": gold, "pale": pale}
+    # Seen from above with the shoulder at the model's middle: the arm in front, three rows of feathers behind it.
+    inner = [((7, 7, 5), (23.4, 9, 8), "coat"), ((8, 7.3, 4.4), (23, 8.7, 5.4), "pale")]
+    for i in range(8):
+        x = 7.4 + i * 2
+        inner += [((x, 7.9 + i % 2 * .12, 7.4), (x + 2, 8.6 + i % 2 * .12, 12.4), "plume"), ((x, 7.5 + i % 2 * .12, 11), (x + 2, 8 + i % 2 * .12, 16.6 + i * .35), "plume"), ((x + .1, 7.35 + i % 2 * .1, 15.6), (x + 1.9, 7.75 + i % 2 * .1, 19.4 + i * .5), "sky")]
+    outer = [((7.6, 7.1, 5.2), (19, 8.8, 7.6), "coat"), ((8, 7.35, 4.6), (19.6, 8.6, 5.5), "pale")]
+    for i in range(6):
+        x = 7.6 + i * 2.1
+        outer += [((x, 7.85 + i % 2 * .12, 7), (x + 2.1, 8.5 + i % 2 * .12, 12), "plume"), ((x, 7.45 + i % 2 * .12, 10.6), (x + 2.1, 7.95 + i % 2 * .12, 20 - i * .7), "plume"), ((x + .1, 7.3 + i % 2 * .1, 18.6 - i * .7), (x + 2, 7.7 + i % 2 * .1, 23.6 - i * .9), "sky")]
+    # The last feathers spread like fingers.
+    for i, (angle, far) in enumerate(((22.5, 28), (45, 27.4), (45, 24))):
+        z = 5.6 + (2.6 if i == 2 else 0)
+        outer += [((17, 7.5 - i * .12, z), (far - 3, 8.1 - i * .12, z + 2.4), "plume", turn(-angle, "y", (18, 8, 6.6))), ((far - 3.4, 7.4 - i * .12, z + .1), (far, 8 - i * .12, z + 2.3), "sky", turn(-angle, "y", (18, 8, 6.6)))]
+
+    def mirror(pieces):
+        out = []
+        for lo, hi, tex, *rot in pieces:
+            if rot:
+                r = rot[0]
+                x, y, z = r["origin"]
+                rot = [turn(-r["angle"], r["axis"], (16 - x, y, z))]
+            out.append(((16 - hi[0], lo[1], lo[2]), (16 - lo[0], hi[1], hi[2]), tex, *rot))
+        return out
+
+    for side, turned in (("left", lambda q: q), ("right", mirror)):
+        model(f"pegasus_wing_{side}", w, turned(inner), ("pale",))
+        model(f"pegasus_tip_{side}", w, turned(outer), ("pale",))
+
+    gem = "lightborn:block/relic_gem"
+    b = {"gold": gold, "pale": pale, "deep": "lightborn:block/relic_gold_deep", "gem": gem, "strap": cloth}
+    # Cheek straps, brow band and nose band, two rings with the bit between them, and a rein that hangs in a loop.
+    q = both(3.4, 4.6, 7.2, 4.8, 14.6, 8.8, "strap") + [((3.2, 13.4, 7), (12.8, 15, 9), "gold"), ((3.2, 7.6, 7), (12.8, 9, 9), "gold"), ((4, 15, 7.3), (12, 16.2, 8.7), "strap"), ((6.6, 12.8, 6.4), (9.4, 15.6, 9.6), "pale"), ((7.2, 13.4, 6), (8.8, 15, 10), "gem"), ((4.4, 4.4, 7.4), (11.6, 5.4, 8.6), "deep")]
+    q += both(2.2, 3, 7.2, 5, 4, 8.8, "gold") + both(2.2, 5.8, 7.2, 5, 6.8, 8.8, "gold") + both(1.6, 3.6, 7.2, 2.8, 6.2, 8.8, "gold") + both(4.4, 3.6, 7.2, 5.4, 6.2, 8.8, "gold")
+    q += both(2.1, -1.6, 7.5, 3.2, 3.8, 8.5, "strap") + both(3, -3, 7.5, 5, -1.3, 8.5, "strap") + [((4.6, -4, 7.5), (11.4, -2.6, 8.5), "strap")]
+    model("golden_bridle", b, q, ("gem", "pale"))
+    held("golden_bridle", ((0, 0, 0), (0, .6, 0), .78), ((0, 0, 0), (0, 3, 0), .5), ((0, -90, 10), (0, 2, 0), .36), ((60, 0, 0), (0, 3, 1), .55))
+
+
 def main():
-    for make in (feather, goose, excalibur, wave, blossom, sleeping_giant, lamp, eye):
+    for make in (feather, goose, excalibur, wave, blossom, sleeping_giant, lamp, eye, pegasus):
         make()
 
 
