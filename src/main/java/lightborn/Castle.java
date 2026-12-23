@@ -38,6 +38,10 @@ final class Castle {
     /** Where the three spells to choose from float. */
     static final Vec3[] ALTARS = {new Vec3(-4.5, TOP, 37.5), new Vec3(-6.5, TOP, 40.5), new Vec3(-4.5, TOP, 43.5)};
 
+    /** Where chests of Light stand after a wave: two by the crystal, one by the books, one down the north lane. */
+    static final List<BlockPos> CHESTS =
+            List.of(new BlockPos(-7, 0, 16), new BlockPos(7, 0, 16), new BlockPos(6, TOP, 38), new BlockPos(3, 0, 3));
+
     /** A lane: its gate and its corners, the last one the crystal. */
     enum Lane {
         NORTH(0, -49, 0, -30, -16, -30, -16, -12, 0, -12, 0, 22),

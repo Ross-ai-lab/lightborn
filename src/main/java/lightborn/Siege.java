@@ -13,12 +13,14 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -39,6 +41,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -46,6 +50,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -77,28 +82,39 @@ public final class Siege {
     static final int WAVES = 5, START_LIGHT = 160;
     static final float CRYSTAL = 500;
 
-    /** One tower as saved. */
-    record Built(String kind, BlockPos at, int way, int rank) {
+    /** The Defense Units there is room for, and how many more each later round. */
+    static final int ROOM = 60, MORE_ROOM = 10;
+
+    /** One tower as saved. {@code way} is where it looked before towers could look anywhere (before 1.0.66). */
+    record Built(String kind, BlockPos at, int way, int rank, float yaw, Optional<BlockPos> end) {
         static final Codec<Built> CODEC = RecordCodecBuilder.create(i -> i.group(
                         Codec.STRING.fieldOf("kind").forGetter(Built::kind),
                         BlockPos.CODEC.fieldOf("at").forGetter(Built::at),
-                        Codec.INT.fieldOf("way").forGetter(Built::way),
-                        Codec.INT.fieldOf("rank").forGetter(Built::rank))
+                        Codec.INT.optionalFieldOf("way", 2).forGetter(Built::way),
+                        Codec.INT.fieldOf("rank").forGetter(Built::rank),
+                        Codec.FLOAT.optionalFieldOf("yaw", Float.NaN).forGetter(Built::yaw),
+                        BlockPos.CODEC.optionalFieldOf("end").forGetter(Built::end))
                 .apply(i, Built::new));
     }
 
-    /** The game before the next wave: {@code offer} holds the spells still waiting to be chosen from. */
-    record Save(int round, int wave, int light, List<Built> towers, List<String> offer) {
+    /**
+     * The game before the next wave: {@code offer} holds the spells still waiting to be chosen from, {@code chests} the
+     * chests still shut and {@code purse} the Light in each.
+     */
+    record Save(
+            int round, int wave, int light, List<Built> towers, List<String> offer, List<Integer> chests, int purse) {
         static final Codec<Save> CODEC = RecordCodecBuilder.create(i -> i.group(
                         Codec.INT.fieldOf("round").forGetter(Save::round),
                         Codec.INT.fieldOf("wave").forGetter(Save::wave),
                         Codec.INT.fieldOf("light").forGetter(Save::light),
                         Built.CODEC.listOf().fieldOf("towers").forGetter(Save::towers),
-                        Codec.STRING.listOf().fieldOf("offer").forGetter(Save::offer))
+                        Codec.STRING.listOf().fieldOf("offer").forGetter(Save::offer),
+                        Codec.INT.listOf().optionalFieldOf("chests", List.of()).forGetter(Save::chests),
+                        Codec.INT.optionalFieldOf("purse", 0).forGetter(Save::purse))
                 .apply(i, Save::new));
 
         static Save fresh(int round) {
-            return new Save(round, 1, START_LIGHT + 60 * (round - 1), List.of(), List.of());
+            return new Save(round, 1, START_LIGHT + 60 * (round - 1), List.of(), List.of(), List.of(), 0);
         }
     }
 
@@ -110,6 +126,15 @@ public final class Siege {
     /** On a player: the Light to build with. Its presence tells the client to draw the siege's own display. */
     public static final AttachmentType<Integer> LIGHT = AttachmentRegistry.<Integer>create(
             ModItems.id("siege_light"), b -> b.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+    /** On a player: the Defense Units in use and the room for them, as {@code used * 1000 + room}. */
+    public static final AttachmentType<Integer> UNITS = AttachmentRegistry.<Integer>create(
+            ModItems.id("siege_units"), b -> b.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+    /** On a player: the six towers in the hotbar, by name. */
+    private static final AttachmentType<List<String>> PLANS = AttachmentRegistry.<List<String>>create(
+            ModItems.id("siege_plans"), b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
+    /** On a player: which version of the rules it has been told. */
+    private static final AttachmentType<Integer> TOLD = AttachmentRegistry.<Integer>create(
+            ModItems.id("siege_told"), b -> b.persistent(Codec.INT).copyOnDeath());
     /** On a player: has been given the kit. */
     private static final AttachmentType<Boolean> MET = AttachmentRegistry.<Boolean>create(
             ModItems.id("siege_met"), b -> b.persistent(Codec.BOOL).copyOnDeath());
@@ -119,6 +144,12 @@ public final class Siege {
 
     private static Siege game;
 
+    /** What this player has to build with, or -1 where no siege is played; asked on either side. */
+    public static int light(Player p) {
+        Integer light = p == null ? null : p.getAttached(LIGHT);
+        return light == null ? -1 : light;
+    }
+
     static Siege current() {
         return game;
     }
@@ -127,6 +158,15 @@ public final class Siege {
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> touched(player, hand, entity));
         AttackEntityCallback.EVENT.register(
                 (player, level, hand, entity, hit) -> touched(player, InteractionHand.MAIN_HAND, entity));
+        // A chest of Light opens at a touch and shows no slots.
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (!(player instanceof ServerPlayer)
+                    || game == null
+                    || !level.getBlockState(hit.getBlockPos()).is(Blocks.CHEST)
+                    || !Castle.CHESTS.contains(hit.getBlockPos())) return InteractionResult.PASS;
+            if (hand == InteractionHand.MAIN_HAND) game.loot.open(hit.getBlockPos());
+            return InteractionResult.SUCCESS;
+        });
     }
 
     private static InteractionResult touched(Player player, InteractionHand hand, Entity entity) {
@@ -144,7 +184,8 @@ public final class Siege {
     static void open(ServerLevel level) {
         game = new Siege(level);
         for (var b : level.getAttachedOrElse(BODIES, List.<BlockPos>of()))
-            if (level.getBlockState(b).is(Blocks.BARRIER)) level.setBlock(b, Blocks.AIR.defaultBlockState(), 3);
+            if (level.getBlockState(b).is(Blocks.BARRIER)
+                    || level.getBlockState(b).is(SiegeBody.BLOCK)) level.setBlock(b, Blocks.AIR.defaultBlockState(), 3);
         game.restore(level.getAttachedOrElse(SAVE, Save.fresh(1)));
     }
 
@@ -161,6 +202,10 @@ public final class Siege {
     final ServerLevel level;
     final List<SiegeTower> towers = new ArrayList<>();
     final List<SiegeFoe> foes = new ArrayList<>();
+    final List<SiegeShot> shots = new ArrayList<>();
+    final SiegeLoot loot = new SiegeLoot(this);
+    /** Things that go on for a while and end with the wave: burning ground, a cloud of gas. */
+    private final List<During> going = new ArrayList<>();
     /** Someone who plays without being on the player list: the castle test's stand-in. */
     ServerPlayer pilot;
 
@@ -192,16 +237,24 @@ public final class Siege {
     }
 
     /** Monster health by wave, so each asks more of the towers than the one before it. */
-    private static final double[] TOUGH = {1, 1, 1, 1.2, 1.5, 1.5};
+    private static final double[] TOUGH = {1, 1.1, 1.35, 1.9, 2.7, 3.8};
 
     /** How much more health the monsters have: from the third wave on, and a lot in later rounds. */
     double toughness() {
-        return (1 + .6 * (round - 1)) * TOUGH[Math.clamp(wave, 1, WAVES)];
+        return (1 + .6 * (round - 1)) * TOUGH[Math.clamp(wave, 1, WAVES)] * trial;
     }
+
+    /** Only the castle test turns this: how the waves would go with monsters so much tougher. */
+    static double trial = 1;
 
     /** How much harder they hit the crystal and the towers in later rounds. */
     double fury() {
         return 1 + .3 * (round - 1);
+    }
+
+    /** What a blow does to a tower, more each wave: later on a wall must be mended or doubled, not just stand there. */
+    float wreck() {
+        return 1 + .3f * wave;
     }
 
     List<ServerPlayer> players() {
@@ -213,14 +266,18 @@ public final class Siege {
     /** Remembers the game as it stands now. Never called while a wave is fought. */
     private void keep() {
         var built = towers.stream()
-                .map(t -> new Built(t.kind.name(), t.at, t.way.get3DDataValue(), t.rank))
+                .map(t -> new Built(
+                        t.kind.name(), t.at, t.way.get3DDataValue(), t.rank, t.yaw, Optional.ofNullable(t.end)))
                 .toList();
         save = new Save(
                 round,
                 wave,
-                light,
+                // Gems still on their way count as yours.
+                light + loot.lying(),
                 built,
-                phase == Phase.PICK ? books.stream().map(b -> b.spell.name()).toList() : List.of());
+                phase == Phase.PICK ? books.stream().map(b -> b.spell.name()).toList() : List.of(),
+                List.copyOf(loot.chests),
+                loot.purse);
         level.setAttached(SAVE, save);
     }
 
@@ -236,6 +293,10 @@ public final class Siege {
         for (var f : List.copyOf(foes)) f.mob.discard();
         foes.clear();
         queue.clear();
+        going.clear();
+        for (var q : List.copyOf(shots)) q.drop();
+        shots.clear();
+        loot.sweep();
         clearSigns();
         clearBooks();
         ghosts.values().forEach(Ghost::drop);
@@ -257,17 +318,24 @@ public final class Siege {
         crystal = CRYSTAL;
         for (var b : from.towers()) {
             try {
+                var kind = SiegeTower.Kind.valueOf(b.kind());
+                boolean square = kind.shape == SiegeTower.Shape.WALL || kind.shape == SiegeTower.Shape.STRIP;
+                float yaw = !Float.isNaN(b.yaw())
+                        ? b.yaw()
+                        : square ? Direction.from3DDataValue(b.way()).toYRot() : lookout(b.at());
                 towers.add(new SiegeTower(
                         this,
-                        SiegeTower.Kind.valueOf(b.kind()),
+                        kind,
                         b.at(),
-                        Direction.from3DDataValue(b.way()),
+                        yaw,
+                        b.end().orElse(b.at()),
                         Math.clamp(b.rank(), 1, SiegeTower.TOP_LEVEL)));
             } catch (IllegalArgumentException gone) {
                 Lightborn.LOG.warn("The siege no longer has a tower called {}", b.kind());
             }
         }
         bodies();
+        loot.restore(from.chests(), from.purse());
         crystalDisplay();
         if (from.offer().isEmpty()) build();
         else {
@@ -296,99 +364,223 @@ public final class Siege {
         light = Math.max(0, light + amount);
     }
 
-    /** Where a tower would stand if placed now, and why it may not. */
-    record Spot(BlockPos at, Direction way, String problem) {}
+    /** Where a tower would stand and look if placed now, and why it may not. */
+    record Spot(BlockPos at, float yaw, BlockPos end, String problem) {}
 
-    /** What the player looks at on the ground, for a tower of this kind; null when it is nothing at all. */
-    Spot spot(ServerPlayer p, SiegeTower.Kind kind) {
+    /** The ground the player looks at; null when it is nothing at all. */
+    BlockPos ground(ServerPlayer p) {
         Vec3 eye = p.getEyePosition(), end = eye.add(p.getLookAngle().scale(26));
         var hit = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        if (hit.getType() == HitResult.Type.MISS) return null;
+        // A tower looked at is no ground: the plan would stand in the player's face.
+        if (hit.getType() == HitResult.Type.MISS || bodyAt(hit.getBlockPos())) return null;
         // A wall or a drop looked at: the ground in front of it.
         Vec3 g = hit.getLocation()
                 .add(Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i()).scale(.3));
-        return spot(kind, BlockPos.containing(SpellKit.floor(level, g, 12).add(0, .01, 0)));
+        return BlockPos.containing(SpellKit.floor(level, g, 12).add(0, .01, 0));
     }
 
-    Spot spot(SiegeTower.Kind kind, BlockPos at) {
-        int floor = Castle.floor(at.getX(), at.getZ());
-        if (kind.lane) {
-            var run = Castle.run(at.getX(), at.getZ());
-            if (floor != 0 || at.getY() > 1 || run == null) {
-                String why =
-                        floor != 0 || at.getY() > 1 ? "Goes in a lane" : "Too close to a corner, gate or the crystal";
-                return new Spot(at, Direction.NORTH, why);
-            }
-            var way = run.way();
-            var side = way.getClockWise();
-            // Snapped across the lane: the trap to its middle, barricades to its three thirds.
-            int off = (at.getX() - run.middle().getX()) * side.getStepX()
-                    + (at.getZ() - run.middle().getZ()) * side.getStepZ();
-            int third = kind == SiegeTower.Kind.WALL ? Math.clamp(Math.round(off / 3f), -1, 1) : 0;
-            var spot = at.atY(0).relative(side, third * 3 - off);
-            for (int o = kind == SiegeTower.Kind.WALL ? -1 : -4; o <= (kind == SiegeTower.Kind.WALL ? 1 : 4); o++) {
-                var b = spot.relative(side, o);
-                if (Castle.floor(b.getX(), b.getZ()) != 0) return new Spot(spot, way, "No room there");
-            }
-            for (var t : towers) {
-                if (!t.kind.lane) continue;
-                int along = Math.abs(
-                        (t.at.getX() - spot.getX()) * way.getStepX() + (t.at.getZ() - spot.getZ()) * way.getStepZ());
-                int across = Math.abs(
-                        (t.at.getX() - spot.getX()) * side.getStepX() + (t.at.getZ() - spot.getZ()) * side.getStepZ());
-                boolean strip = t.kind == SiegeTower.Kind.FIRE || kind == SiegeTower.Kind.FIRE;
-                if (along < 3 && across < (strip ? 7 : 3))
-                    return new Spot(spot, way, "Too close to the " + t.kind.label);
-            }
-            return new Spot(spot, way, null);
+    /** The way to the nearest lane: where a tower looks when nobody has said. */
+    static float lookout(BlockPos at) {
+        Vec3 c = Vec3.atBottomCenterOf(at), best = null;
+        for (var lane : Castle.Lane.values()) {
+            Vec3 near = Castle.nearest(lane, c);
+            if (best == null || near.distanceToSqr(c) < best.distanceToSqr(c)) best = near;
         }
-        if (floor != Castle.TOP || at.getY() != Castle.TOP)
-            return new Spot(at, Direction.NORTH, "Goes up on the ramparts");
-        for (int y = 0; y < 3; y++)
-            if (!level.getBlockState(at.above(y))
-                    .getCollisionShape(level, at.above(y))
-                    .isEmpty()) return new Spot(at, Direction.NORTH, "No room there");
-        for (var t : towers)
-            if (!t.kind.lane && t.at.distSqr(at) < SiegeTower.SPACE * SiegeTower.SPACE)
-                return new Spot(at, Direction.NORTH, "Too close to the " + t.kind.label);
-        for (var a : Castle.ALTARS)
-            if (a.distanceTo(Vec3.atBottomCenterOf(at)) < 2.5)
-                return new Spot(at, Direction.NORTH, "Keep the books clear");
-        return new Spot(at, Direction.NORTH, null);
+        Vec3 out = best.subtract(c).multiply(1, 0, 1);
+        return out.lengthSqr() < .5 ? 180 : SiegeTower.yaw(out);
     }
 
+    /**
+     * Whether this kind can stand here. Anywhere flat will do, on the floor and on the terrace, as in Dungeon Defenders
+     * (owner, 2026-12-23); only the crystal's own ground, the gates, the books and the chests stay clear.
+     */
+    Spot spot(SiegeTower.Kind kind, BlockPos at, float yaw, BlockPos end) {
+        if (kind.shape == SiegeTower.Shape.STRIP
+                && Castle.run(at.getX(), at.getZ()) instanceof Castle.Run run
+                && at.getY() < 2) {
+            // In a lane it lies right across it, from wall to wall.
+            at = new BlockPos(run.middle().getX(), at.getY(), run.middle().getZ());
+            yaw = run.way().toYRot();
+        }
+        if (kind.shape == SiegeTower.Shape.BEAM && end != null) end = strung(kind, at, end);
+        return new Spot(at, yaw, end, problem(kind, at, yaw, end));
+    }
+
+    /** Where a beam from here really ends: never too long, on the same floor, and square for a Physical Beam. */
+    private static BlockPos strung(SiegeTower.Kind kind, BlockPos at, BlockPos to) {
+        int dx = to.getX() - at.getX(), dz = to.getZ() - at.getZ();
+        if (kind == SiegeTower.Kind.PHYSICAL) {
+            if (Math.abs(dx) >= Math.abs(dz)) dz = 0;
+            else dx = 0;
+        }
+        double len = Math.hypot(dx, dz);
+        if (len > SiegeTower.BEAM_REACH) {
+            dx = (int) Math.round(dx * SiegeTower.BEAM_REACH / len);
+            dz = (int) Math.round(dz * SiegeTower.BEAM_REACH / len);
+        }
+        return at.offset(dx, 0, dz);
+    }
+
+    private String problem(SiegeTower.Kind kind, BlockPos at, float yaw, BlockPos end) {
+        var way = Direction.fromYRot(yaw);
+        boolean beam = kind.shape == SiegeTower.Shape.BEAM && end != null;
+        if (beam && at.distSqr(end) < 3.9) return "Look further away: that is where the beam ends";
+        var floor = new ArrayList<BlockPos>();
+        if (kind == SiegeTower.Kind.PHYSICAL && beam)
+            for (var b : BlockPos.betweenClosed(at, end)) floor.add(b.immutable());
+        else if (beam) floor.addAll(List.of(at, end));
+        else if (kind.shape == SiegeTower.Shape.WALL || kind.shape == SiegeTower.Shape.STRIP) {
+            int half = kind.shape == SiegeTower.Shape.WALL ? 1 : SiegeTower.strip(at);
+            for (int o = -half; o <= half; o++) floor.add(at.relative(way.getClockWise(), o));
+        } else floor.add(at);
+        for (var b : floor) {
+            if (!Castle.inside(b.getX() + .5, b.getZ() + .5) || b.getY() > Castle.TOP + 3) return "Build on the ground";
+            if (!level.getBlockState(b.below()).isFaceSturdy(level, b.below(), Direction.UP))
+                return "Needs flat ground";
+            for (int y = 0; y < (kind.shape == SiegeTower.Shape.BODY ? 3 : 2); y++)
+                if (!taken(b.above(y)).isEmpty()) return "Something is in the way";
+            Vec3 c = Vec3.atBottomCenterOf(b);
+            if (b.getY() < 3 && kind != SiegeTower.Kind.HEALING && flat(c, Castle.CRYSTAL) < 5.4)
+                return "Too close to the crystal";
+            for (var lane : Castle.Lane.values())
+                if (b.getY() < 3 && flat(c, lane.corner(0)) < 11) return "Too close to the gate";
+            for (var a : Castle.ALTARS) if (a.distanceTo(c) < 2) return "Keep the books clear";
+            if (Castle.BASE.distSqr(b) < 4) return "Keep this spot clear: you arrive here";
+            for (var chest : Castle.CHESTS)
+                if (chest.getY() == b.getY() && flat(Vec3.atBottomCenterOf(chest), c) < 1.8)
+                    return "Chests of Light stand here";
+        }
+        double wide = room(kind);
+        for (var t : towers) {
+            if (kind == t.kind && kind.shape == SiegeTower.Shape.AURA && flat(t.foot, Vec3.atBottomCenterOf(at)) < 4)
+                return "Too close to the other " + t.kind.label;
+            if (Math.abs(t.at.getY() - at.getY()) > 2) continue;
+            // Light passes everything: only a beam's posts need room, and only from what stands there.
+            var mine = posts(kind, at, way, end);
+            var its = posts(t.kind, t.at, t.way, t.end);
+            for (var a : mine)
+                for (var b : its) if (apart(a, b) < wide + room(t.kind)) return "Too close to the " + t.kind.label;
+        }
+        return null;
+    }
+
+    /** Every line a thing stands along: a beam of light only at its two posts. */
+    private static List<Vec3[]> posts(SiegeTower.Kind kind, BlockPos at, Direction way, BlockPos end) {
+        var line = SiegeTower.line(kind, at, way, end);
+        return kind.shape == SiegeTower.Shape.BEAM && kind != SiegeTower.Kind.PHYSICAL
+                ? List.of(new Vec3[] {line[0], line[0]}, new Vec3[] {line[1], line[1]})
+                : List.<Vec3[]>of(line);
+    }
+
+    /** Half the ground a thing keeps for itself. */
+    private static double room(SiegeTower.Kind kind) {
+        return switch (kind.shape) {
+            case WALL, STRIP, BEAM -> .45;
+            case TRAP, AURA -> .7;
+            case BODY -> kind.size > 2.5 ? 1.35 : kind.size > 1.85 ? 1.1 : .92;
+        };
+    }
+
+    /** How far apart two lines on the ground lie, near enough. */
+    private static double apart(Vec3[] a, Vec3[] b) {
+        double least = Double.MAX_VALUE;
+        for (int i = 0; i <= 8; i++)
+            least = Math.min(least, SpellKit.distToSegment(a[0].lerp(a[1], i / 8.0), b[0], b[1]));
+        for (int i = 0; i <= 8; i++)
+            least = Math.min(least, SpellKit.distToSegment(b[0].lerp(b[1], i / 8.0), a[0], a[1]));
+        return least;
+    }
+
+    /** What stands in a block, or nothing: a tower's own unseen body counts through its tower, not here. */
+    private net.minecraft.world.phys.shapes.VoxelShape taken(BlockPos b) {
+        var state = level.getBlockState(b);
+        return state.is(Blocks.BARRIER) && bodyAt(b) || state.is(SiegeBody.BLOCK)
+                ? net.minecraft.world.phys.shapes.Shapes.empty()
+                : state.getCollisionShape(level, b);
+    }
+
+    private boolean bodyAt(BlockPos b) {
+        return towers.stream().anyMatch(t -> t.blocks().contains(b));
+    }
+
+    /** The Defense Units in use, and the room there is. */
+    int units() {
+        return towers.stream().mapToInt(SiegeTower::units).sum();
+    }
+
+    int room() {
+        return ROOM + MORE_ROOM * (round - 1);
+    }
+
+    /** Why this one cannot be paid for, or null. */
+    private String poor(SiegeTower.Kind kind, int units) {
+        if (light < kind.cost) return "Not enough Light: " + kind.label + " costs " + kind.cost;
+        int free = room() - units();
+        if (units > free) return "No room: it takes " + units + " space and only " + Math.max(0, free) + " is free";
+        return null;
+    }
+
+    /** A right-click with a tower in hand: first where it stands, then (if it has a front) where it looks. */
     boolean place(ServerPlayer p, SiegeTower.Kind kind) {
-        var spot = spot(p, kind);
-        if (spot == null) return refuse(p, "Look at the ground");
-        if (spot.problem != null) return refuse(p, spot.problem);
         if (phase == Phase.FALLEN || phase == Phase.WON) return false;
-        var body = new AABB(spot.at)
-                .expandTowards(0, 2, 0)
-                .inflate(kind == SiegeTower.Kind.WALL ? 1 : 0, 0, kind == SiegeTower.Kind.WALL ? 1 : 0);
-        for (var o : players())
-            if (kind != SiegeTower.Kind.FIRE && o.getBoundingBox().intersects(body))
-                return refuse(p, "You are in the way");
+        var ghost = ghosts.computeIfAbsent(p.getUUID(), id -> new Ghost());
+        if (p.isShiftKeyDown() && ghost.first != null) {
+            ghost.first = null;
+            SpellKit.sound(level, p.position(), SoundEvents.UI_BUTTON_CLICK.value(), .3f, .8f);
+            return true;
+        }
+        var spot = ghost.plan(p, kind);
+        if (spot == null) return refuse(p, "Look at free ground");
+        if (spot.problem != null) return refuse(p, spot.problem);
+        String poor =
+                poor(kind, kind.units(spot.end == null ? 0 : (int) Math.round(Math.sqrt(spot.at.distSqr(spot.end)))));
+        if (poor != null) return refuse(p, poor);
+        if (kind.solid()) {
+            var way = Direction.fromYRot(spot.yaw);
+            for (var b : SiegeTower.blocks(kind, spot.at, way, spot.end))
+                for (var o : players())
+                    if (o.getBoundingBox().intersects(new AABB(b))) return refuse(p, "You are in the way: step aside");
+        }
+        if (kind.aimed() && ghost.first == null) {
+            ghost.first = spot.at;
+            ghost.since = age;
+            SpellKit.sound(level, Vec3.atBottomCenterOf(spot.at), SoundEvents.STONE_PLACE, .9f, 1.4f);
+            return true;
+        }
+        // One held click must not place and aim it at once.
+        if (kind.aimed() && age - ghost.since < 7) return false;
+        ghost.first = null;
         return raise(kind, spot, p);
     }
 
     /** Pays for a tower and puts it up. */
     boolean raise(SiegeTower.Kind kind, Spot spot, ServerPlayer p) {
-        if (light < kind.cost) return p != null && refuse(p, "Not enough Light: " + kind.label + " costs " + kind.cost);
+        int units = kind.units(spot.end == null ? 0 : (int) Math.round(Math.sqrt(spot.at.distSqr(spot.end))));
+        String poor = poor(kind, units);
+        if (poor != null) return p != null && refuse(p, poor);
         earn(-kind.cost);
-        for (var b : SiegeTower.blocks(kind, spot.at, spot.way))
+        stand(kind, spot.at, spot.yaw, spot.end);
+        if (phase != Phase.FIGHT) keep();
+        return true;
+    }
+
+    /** Puts a tower up, paid for or not. */
+    SiegeTower stand(SiegeTower.Kind kind, BlockPos at, float yaw, BlockPos end) {
+        for (var b : SiegeTower.blocks(kind, at, Direction.fromYRot(yaw), end))
             if (!level.getBlockState(b).isAir()) level.setBlock(b, Blocks.AIR.defaultBlockState(), 3);
-        var t = new SiegeTower(this, kind, spot.at, spot.way, 1);
+        var t = new SiegeTower(this, kind, at, yaw, end, 1);
         towers.add(t);
         bodies();
         SpellKit.sound(
                 level,
                 t.foot,
-                kind == SiegeTower.Kind.WALL ? SoundEvents.WOOD_PLACE : SoundEvents.ANVIL_PLACE,
+                kind.shape == SiegeTower.Shape.WALL || kind.present()
+                        ? SoundEvents.WOOD_PLACE
+                        : SoundEvents.ANVIL_PLACE,
                 .7f,
                 1.3f);
         level.sendParticles(ParticleTypes.POOF, t.foot.x, t.foot.y + .4, t.foot.z, 16, .7, .3, .7, .03);
-        if (phase != Phase.FIGHT) keep();
-        return true;
+        return t;
     }
 
     private static boolean refuse(ServerPlayer p, String why) {
@@ -404,18 +596,18 @@ public final class Siege {
         SiegeTower best = null;
         double near = 1.5;
         for (var t : towers) {
-            Vec3 c = t.foot.add(0, t.kind == SiegeTower.Kind.FIRE ? .2 : 1.1, 0);
-            double d = SpellKit.distToSegment(c, eye, end);
-            if (t.kind == SiegeTower.Kind.FIRE) // nine blocks wide: any part of it will do
-            for (int o = -3; o <= 3; o += 6)
-                    d = Math.min(
-                            d,
-                            SpellKit.distToSegment(
-                                    c.add(Vec3.atLowerCornerOf(
-                                                    t.way.getClockWise().getUnitVec3i())
-                                            .scale(o)),
-                                    eye,
-                                    end));
+            boolean low = t.kind.shape == SiegeTower.Shape.STRIP || t.kind.shape == SiegeTower.Shape.TRAP;
+            var line = SiegeTower.line(t.kind, t.at, t.way, t.end);
+            Vec3 c = t.foot;
+            double d = Double.MAX_VALUE;
+            // A wide thing: any part of it will do.
+            for (int i = 0; i <= 4; i++) {
+                Vec3 q = line[0].lerp(line[1], i / 4.0).add(0, low ? .2 : 1.1, 0);
+                double off = SpellKit.distToSegment(q, eye, end);
+                if (off >= d) continue;
+                d = off;
+                c = q;
+            }
             if (d < near && c.distanceTo(eye) < 10) {
                 near = d;
                 best = t;
@@ -432,9 +624,11 @@ public final class Siege {
 
     private int mending(SiegeTower t) {
         float whole = t.kind.health(t.rank);
+        // What wears out by itself is cheap to renew.
+        float dear = t.kind.solid() ? .4f : .25f;
         return whole <= 0 || t.health >= whole
                 ? 0
-                : Math.max(1, Math.round(t.kind.worth(t.rank) * .4f * (1 - t.health / whole)));
+                : Math.max(1, Math.round(t.kind.worth(t.rank) * dear * (1 - t.health / whole)));
     }
 
     /** The hammer: mends a damaged tower, else raises it a level; sneaking sells it. */
@@ -460,6 +654,7 @@ public final class Siege {
                         ParticleTypes.HAPPY_VILLAGER, t.foot.x, t.foot.y + 1.2, t.foot.z, 14, .6, .7, .6, 0);
             } else {
                 int cost = t.kind.upgrade(t.rank);
+                if (t.kind.present()) return refuse(p, "It opens by itself when the wave starts");
                 if (cost == 0) return refuse(p, "Already at the top level");
                 if (light < cost) return refuse(p, "Not enough Light: level " + (t.rank + 1) + " costs " + cost);
                 earn(-cost);
@@ -474,7 +669,11 @@ public final class Siege {
     Component describe(SiegeTower t) {
         var out = Component.literal(t.kind.label + " " + "★".repeat(t.rank)).withStyle(ChatFormatting.GOLD);
         int mend = mending(t), cost = t.kind.upgrade(t.rank);
-        String act = mend > 0 ? "Mend " + mend : cost > 0 ? "Level " + (t.rank + 1) + ": " + cost : "Top level";
+        String act = mend > 0
+                ? "mend for " + mend
+                : cost > 0
+                        ? "level " + (t.rank + 1) + " for " + cost
+                        : t.kind.present() ? "opens by itself" : "top level";
         out.append(Component.literal("  Right-click: " + act)
                 .withStyle(light >= (mend > 0 ? mend : cost) ? ChatFormatting.GREEN : ChatFormatting.RED));
         return out.append(Component.literal("  Sneak + right-click: sell for " + refund(t))
@@ -489,6 +688,7 @@ public final class Siege {
         if (phase != Phase.BUILD) return p != null && refuse(p, "The wave is already here");
         keep();
         clearSigns();
+        ghosts.values().forEach(g -> g.first = null);
         phase = Phase.FIGHT;
         clock = straggle = 0;
         crystal = CRYSTAL;
@@ -497,6 +697,12 @@ public final class Siege {
         level.playSound(
                 null, BlockPos.containing(Castle.CRYSTAL), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 60, 1);
         title("Wave " + wave, SiegeWaves.summary(wave), wave == WAVES ? ChatFormatting.RED : ChatFormatting.GOLD);
+        for (var t : List.copyOf(towers))
+            if (t.kind.present()) {
+                t.remove();
+                towers.remove(t);
+                SiegeArms.unwrap(t);
+            }
         return true;
     }
 
@@ -518,13 +724,14 @@ public final class Siege {
         for (var foe : List.copyOf(foes)) {
             if (!foe.over()) continue;
             foes.remove(foe);
-            earn(foe.kind.light);
+            loot.reward(foe);
             var by = foe.slayer();
             Vec3 c = SpellKit.chest(foe.mob);
             level.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 5, .2, .3, .2, .05);
             // Every fall gives a little mana back, so the staff never stands idle long.
             for (var p : players()) if (p.isAlive()) Progression.setMana(p, Progression.mana(p) + (p == by ? 4 : 1.5f));
         }
+        for (var foe : List.copyOf(foes)) foe.tick();
         // The last few, if they hide: they glow until found.
         if (queue.isEmpty() && foes.size() <= 4 && ++straggle == 400) foes.forEach(f -> f.mob.setGlowingTag(true));
         if (crystal <= 0) fall();
@@ -533,8 +740,8 @@ public final class Siege {
 
     /** The wave is beaten. */
     private void held() {
-        int bonus = 30 + 15 * wave;
-        earn(bonus);
+        int bonus = 60 + 25 * wave;
+        loot.call();
         crystal = CRYSTAL;
         towers.forEach(SiegeTower::mend);
         refresh();
@@ -543,7 +750,8 @@ public final class Siege {
             victory();
             return;
         }
-        title("Wave " + wave + " held", "+" + bonus + " Light · now choose a spell", ChatFormatting.AQUA);
+        loot.fill(bonus);
+        title("Wave " + wave + " held", "Open the chests of Light, then choose a spell", ChatFormatting.AQUA);
         arm(wave);
         wave++;
         phase = Phase.PICK;
@@ -630,23 +838,7 @@ public final class Siege {
 
     // ---------------------------------------------------------------- finding things
 
-    /** The living monster nearest the crystal along its lane, of those within reach. */
-    SiegeFoe first(Vec3 from, double range, boolean sight) {
-        SiegeFoe best = null;
-        double least = Double.MAX_VALUE;
-        for (var f : foes) {
-            if (!f.mob.isAlive() || flat(f.mob.position(), from) > range || !Castle.inside(f.mob.getX(), f.mob.getZ()))
-                continue;
-            double go = f.toGo();
-            if (go >= least) continue;
-            if (sight && !SpellKit.clearLine(level, from, SpellKit.chest(f.mob), f.mob)) continue;
-            least = go;
-            best = f;
-        }
-        return best;
-    }
-
-    private static double flat(Vec3 a, Vec3 b) {
+    static double flat(Vec3 a, Vec3 b) {
         return Math.hypot(a.x - b.x, a.z - b.z);
     }
 
@@ -656,14 +848,119 @@ public final class Siege {
                 .toList();
     }
 
-    SiegeTower wallNear(Mob mob, double reach) {
-        for (var t : towers) {
-            if (t.kind != SiegeTower.Kind.WALL) continue;
-            for (var b : t.blocks())
-                if (b.getY() == 0 && flat(Vec3.atBottomCenterOf(b), mob.position()) < reach + .3) return t;
-        }
+    SiegeFoe of(Mob mob) {
+        for (var f : foes) if (f.mob == mob) return f;
         return null;
     }
+
+    /** Whether something solid of the castle's is at a point. The towers' own unseen bodies never count. */
+    boolean wall(Vec3 p) {
+        var at = BlockPos.containing(p);
+        var state = level.getBlockState(at);
+        if (state.isAir() || state.is(Blocks.BARRIER) || state.is(SiegeBody.BLOCK)) return false;
+        double x = p.x - at.getX(), y = p.y - at.getY(), z = p.z - at.getZ();
+        for (var box : state.getCollisionShape(level, at).toAabbs()) if (box.contains(x, y, z)) return true;
+        return false;
+    }
+
+    /** Whether a tower sees from one point to another. */
+    boolean clear(Vec3 a, Vec3 b) {
+        int n = Math.max(1, (int) Math.ceil(a.distanceTo(b) / .4));
+        for (int i = 1; i < n; i++) if (wall(a.lerp(b, i / (double) n))) return false;
+        return true;
+    }
+
+    /** The point of a tower's foot nearest to somewhere. */
+    Vec3 closest(SiegeTower t, Vec3 to) {
+        var line = SiegeTower.line(t.kind, t.at, t.way, t.end);
+        Vec3 d = line[1].subtract(line[0]);
+        double k = d.lengthSqr() < 1e-6 ? 0 : Math.clamp(to.subtract(line[0]).dot(d) / d.lengthSqr(), 0, 1);
+        return line[0].add(d.scale(k));
+    }
+
+    /** What a monster can strike from where it stands. */
+    SiegeTower blocker(Mob mob, double reach) {
+        SiegeTower best = null;
+        double least = reach + .75;
+        for (var t : towers) {
+            if (!t.kind.solid() || t.kind == SiegeTower.Kind.WARRIOR || Math.abs(t.foot.y - mob.getY()) > 2.2) continue;
+            double d = flat(closest(t, mob.position()), mob.position());
+            if (d >= least) continue;
+            least = d;
+            best = t;
+        }
+        return best;
+    }
+
+    /** A tower beside its way that it turns aside for: walls from further off. Never one it has already passed. */
+    SiegeTower lure(Mob mob, Vec3 goal) {
+        SiegeTower best = null;
+        double least = Double.MAX_VALUE;
+        Vec3 on = SpellKit.flat(goal.subtract(mob.position()));
+        for (var t : towers) {
+            if (!t.kind.solid() || t.kind == SiegeTower.Kind.WARRIOR || Math.abs(t.foot.y - mob.getY()) > 2.2) continue;
+            boolean wall = t.kind.shape != SiegeTower.Shape.BODY
+                    || t.kind == SiegeTower.Kind.BOUNCER
+                    || t.kind == SiegeTower.Kind.SLICE;
+            Vec3 to = closest(t, mob.position()).subtract(mob.position()).multiply(1, 0, 1);
+            double d = to.length();
+            if (d > (wall ? 5 : 3.4) || d >= least || to.dot(on) < -.5) continue;
+            least = d;
+            best = t;
+        }
+        return best;
+    }
+
+    /** Something that goes on for a while, tick by tick, and stops when the wave does. */
+    void during(int ticks, java.util.function.IntConsumer each) {
+        going.add(new During(ticks, each));
+    }
+
+    private static final class During {
+        final int ticks;
+        final java.util.function.IntConsumer each;
+        int gone;
+
+        During(int ticks, java.util.function.IntConsumer each) {
+            this.ticks = ticks;
+            this.each = each;
+        }
+    }
+
+    /** What Tower Buff Beams, Nature Pylons and Empowering Shrines give the towers and players near them. */
+    private void help() {
+        for (var t : towers) {
+            t.might = t.haste = t.sight = t.guard = 1;
+            for (var o : towers) {
+                if (o == t) continue;
+                if (o.kind == SiegeTower.Kind.BUFF
+                        && Math.abs(o.foot.y - t.foot.y) < 2
+                        && flat(closest(o, t.foot), t.foot) < 1.8) {
+                    t.might = Math.max(t.might, 1.2 + .1 * o.rank);
+                    t.haste = Math.max(t.haste, 1.1 + .1 * o.rank);
+                }
+                if (o.kind == SiegeTower.Kind.PYLON && flat(o.foot, t.foot) < o.range()) {
+                    t.sight = Math.max(t.sight, 1.15 + .05 * o.rank);
+                    t.guard = Math.min(t.guard, .75 - .1 * o.rank);
+                }
+            }
+        }
+        for (var p : players()) {
+            double most = 0;
+            for (var o : towers)
+                if (o.kind == SiegeTower.Kind.SHRINE && p.position().distanceTo(o.foot) < o.range())
+                    most = Math.max(most, .25 + .15 * o.rank);
+            var power = p.getAttribute(ModAttributes.SPELL_POWER);
+            if (power == null) continue;
+            power.removeModifier(BLESSED);
+            if (most == 0) continue;
+            power.addTransientModifier(
+                    new AttributeModifier(BLESSED, most, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 40, 0, true, false, true));
+        }
+    }
+
+    private static final net.minecraft.resources.Identifier BLESSED = ModItems.id("castle_shrine");
 
     ServerPlayer prey(Mob mob, double range) {
         return players().stream()
@@ -860,10 +1157,16 @@ public final class Siege {
                     Component.literal("Build towers, then blow the War Horn").withStyle(ChatFormatting.WHITE)));
             p.connection.send(new ClientboundSetTitleTextPacket(
                     Component.literal("Crystal Castle").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD)));
+        }
+        if (p.getAttachedOrElse(TOLD, 0) < 2) {
+            // Told once, and once more to whoever played before towers could stand on the floor.
+            p.setAttached(TOLD, 2);
             for (var line : List.of(
-                    "1. Pick a tower in your hotbar and right-click to build it.",
-                    "2. Blow the War Horn, your last slot, to start a wave.",
-                    "3. Don't let them break the crystal."))
+                    "1. Pick a tower in your hotbar. Press B to see all of them.",
+                    "2. Right-click the floor to put it there, then right-click where it should shoot.",
+                    "3. Monsters attack towers in their way. Put walls in front.",
+                    "4. Run through the gems they drop: that is your Light.",
+                    "5. Blow the War Horn, your last slot, to start a wave."))
                 p.sendSystemMessage(Component.literal(line).withStyle(ChatFormatting.LIGHT_PURPLE));
         }
         if (p.gameMode() == GameType.SURVIVAL) p.setGameMode(GameType.ADVENTURE);
@@ -881,7 +1184,8 @@ public final class Siege {
     void kit(ServerPlayer p) {
         var inv = p.getInventory();
         inv.setItem(0, LootRoller.starterStaff(p.getRandom()));
-        for (var item : SiegeItem.ALL) inv.setItem(item.slot, new ItemStack(item));
+        var plans = plans(p);
+        for (int i = 1; i <= 8; i++) inv.setItem(i, new ItemStack(SiegeItem.at(plans, i)));
         var stone = new ItemStack(Spellstone.ITEM);
         Spellstone.store(
                 stone,
@@ -912,21 +1216,59 @@ public final class Siege {
         }
     }
 
+    /** The six towers a new player starts with: one of each sort. Any other is a key away in the build menu. */
+    static final List<SiegeTower.Kind> FIRST_PLANS = List.of(
+            SiegeTower.Kind.SPIKES,
+            SiegeTower.Kind.MISSILE,
+            SiegeTower.Kind.HARPOON,
+            SiegeTower.Kind.FIREBALL,
+            SiegeTower.Kind.MINE,
+            SiegeTower.Kind.ENSNARE);
+
+    static List<SiegeTower.Kind> plans(Player p) {
+        var out = new ArrayList<>(FIRST_PLANS);
+        var kept = p.getAttached(PLANS);
+        if (kept != null)
+            for (int i = 0; i < Math.min(out.size(), kept.size()); i++)
+                for (var k : SiegeTower.Kind.values()) if (k.name().equals(kept.get(i))) out.set(i, k);
+        return out;
+    }
+
+    /** Puts a tower from the build menu into a hotbar slot, 1 to 6; one already there changes places. */
+    void plan(ServerPlayer p, int slot, SiegeTower.Kind kind) {
+        if (slot < 1 || slot > 6) return;
+        var plans = plans(p);
+        int had = plans.indexOf(kind);
+        if (had >= 0) plans.set(had, plans.get(slot - 1));
+        plans.set(slot - 1, kind);
+        p.setAttached(PLANS, plans.stream().map(Enum::name).toList());
+        keepKit(p);
+        p.level().playSound(null, p.blockPosition(), SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.PLAYERS, .7f, 1.2f);
+    }
+
     /** The castle's own tools never leave the player: dropped or misplaced ones come back. */
     private void keepKit(ServerPlayer p) {
         for (var e : level.getEntitiesOfClass(
                 ItemEntity.class,
                 p.getBoundingBox().inflate(12),
                 e -> e.getItem().getItem() instanceof SiegeItem)) e.discard();
-        if (p.isCreative() || !p.isAlive()) return;
+        if (!p.isAlive() || p.containerMenu.getCarried().getItem() instanceof SiegeItem) return;
         var inv = p.getInventory();
-        for (var item : SiegeItem.ALL) {
-            boolean has = p.containerMenu.getCarried().is(item);
-            for (var s : inv) has |= s.is(item);
-            if (has) continue;
-            if (inv.getItem(item.slot).isEmpty()) inv.setItem(item.slot, new ItemStack(item));
-            else inv.add(new ItemStack(item));
+        var plans = plans(p);
+        for (int i = 0; i < inv.getContainerSize(); i++)
+            if (inv.getItem(i).getItem() instanceof SiegeItem item
+                    && (i < 1 || i > 8 || SiegeItem.at(plans, i) != item)) inv.setItem(i, ItemStack.EMPTY);
+        for (int i = 1; i <= 8; i++) {
+            var want = SiegeItem.at(plans, i);
+            var had = inv.getItem(i);
+            if (had.is(want)) continue;
+            inv.setItem(i, new ItemStack(want));
+            if (had.isEmpty()) continue;
+            // The spells go back into the other hand if that is where they came from.
+            if (Spellstone.is(had) && p.getOffhandItem().isEmpty()) p.setItemInHand(InteractionHand.OFF_HAND, had);
+            else if (!inv.add(had)) level.addFreshEntity(new ItemEntity(level, p.getX(), p.getY(), p.getZ(), had));
         }
+        if (p.isCreative()) return;
         for (var slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET))
             if (p.getItemBySlot(slot).isDamaged()) p.getItemBySlot(slot).setDamageValue(0);
         p.getFoodData().setFoodLevel(20);
@@ -935,79 +1277,149 @@ public final class Siege {
 
     // ---------------------------------------------------------------- what is shown
 
-    /** A see-through tower where the next one would stand, and its reach. */
+    /** A see-through tower where the next one would stand, and the ground it covers. */
     private final class Ghost {
         SiegeTower.Kind kind;
+        /** Where it will stand, once the first click has said so. */
+        BlockPos first;
+
+        int since;
         final List<Display.ItemDisplay> shape = new ArrayList<>();
 
         void drop() {
             shape.forEach(SpellKit::drop);
             shape.clear();
             kind = null;
+            first = null;
+        }
+
+        /** Where the next click would put it. */
+        Spot plan(ServerPlayer p, SiegeTower.Kind want) {
+            if (kind != want) first = null;
+            var look = ground(p);
+            float yaw = p.getYRot();
+            if (first == null) return look == null ? null : spot(want, look, yaw, null);
+            if (want.shape == SiegeTower.Shape.BEAM)
+                return spot(want, first, yaw, look == null ? first : look.atY(first.getY()));
+            if (look != null) {
+                Vec3 to = Vec3.atBottomCenterOf(look).subtract(Vec3.atBottomCenterOf(first));
+                if (to.horizontalDistance() > 1.2) yaw = SiegeTower.yaw(to);
+            }
+            return spot(want, first, yaw, null);
+        }
+
+        private void add(String model, Vec3 at) {
+            var d = SpellKit.effectItem(level, at, Items.STICK, model);
+            if (d == null) return;
+            d.setGlowingTag(true);
+            d.setViewRange(2);
+            shape.add(d);
         }
 
         void show(ServerPlayer p, SiegeTower.Kind want) {
-            var spot = spot(p, want);
+            if (first != null && Vec3.atBottomCenterOf(first).distanceTo(p.position()) > 30) first = null;
+            var spot = plan(p, want);
             if (spot == null) {
-                drop();
+                shape.forEach(SpellKit::drop);
+                shape.clear();
+                kind = null;
+                if (age % 5 == 0)
+                    p.sendSystemMessage(
+                            Component.literal(want.label + "  ")
+                                    .withStyle(ChatFormatting.GREEN)
+                                    .append(Component.literal("Look at free ground to build")
+                                            .withStyle(ChatFormatting.WHITE)),
+                            true);
                 return;
             }
-            if (kind != want) {
-                drop();
+            boolean beam = want.shape == SiegeTower.Shape.BEAM;
+            Vec3 at = Vec3.atBottomCenterOf(spot.at);
+            int parts = beam
+                    ? (first == null ? 1 : 3)
+                    : want == SiegeTower.Kind.FIRE && SiegeTower.strip(spot.at) == 4 ? 3 : 1;
+            if (kind != want || shape.size() != parts) {
+                shape.forEach(SpellKit::drop);
+                shape.clear();
                 kind = want;
-                for (int i = 0; i < (want == SiegeTower.Kind.FIRE ? 3 : 1); i++) {
-                    var d = SpellKit.effectItem(
-                            level,
-                            Vec3.atBottomCenterOf(spot.at),
-                            Items.STICK,
-                            want.lane ? want.id() : want.id() + "_ghost");
-                    if (d == null) continue;
-                    d.setGlowingTag(true);
-                    d.setViewRange(2);
-                    shape.add(d);
-                }
+                String post = want == SiegeTower.Kind.WEB_WALL ? "castle_web_post" : "castle_beam_post";
+                for (int i = 0; i < parts; i++) add(beam ? i < 2 ? post : SiegeTower.glow(want) : want.id(), at);
             }
-            boolean rich = light >= want.cost, good = spot.problem == null && rich;
-            float s = want.lane ? 1 : 1.5f;
-            var side = Vec3.atLowerCornerOf(spot.way.getClockWise().getUnitVec3i());
+            int units = want.units(spot.end == null ? 0 : (int) Math.round(Math.sqrt(spot.at.distSqr(spot.end))));
+            String poor = poor(want, units);
+            boolean good = spot.problem == null && poor == null;
+            boolean square = want.shape == SiegeTower.Shape.WALL || want.shape == SiegeTower.Shape.STRIP;
+            Vec3 front = square ? Direction.fromYRot(spot.yaw).getUnitVec3() : SiegeTower.toward(spot.yaw);
             for (int i = 0; i < shape.size(); i++) {
                 var d = shape.get(i);
-                Vec3 at = Vec3.atBottomCenterOf(spot.at).add(shape.size() == 3 ? side.scale((i - 1) * 3) : Vec3.ZERO);
-                d.setPos(at);
                 d.setGlowColorOverride(good ? 0x5CFF8A : 0xFF4A4A);
-                SpellKit.poseFromBase(d, want.lane ? SiegeTower.across(spot.way) : new Quaternionf(), s, s, 1);
-            }
-            if (want.range > 0 && age % 6 == 0) {
-                var dust = new DustParticleOptions(good ? 0x8AF0FF : 0xFF6A5A, 1.1f);
-                int n = (int) (want.range * 5);
-                for (int i = 0; i < n; i++) {
-                    double a = Math.PI * 2 * i / n;
-                    double x = spot.at.getX() + .5 + Math.cos(a) * want.range,
-                            z = spot.at.getZ() + .5 + Math.sin(a) * want.range;
-                    if (Castle.inside(x, z))
-                        level.sendParticles(
-                                p,
-                                dust,
-                                true,
-                                true,
-                                x,
-                                Castle.floor((int) Math.floor(x), (int) Math.floor(z)) + .3,
-                                z,
-                                1,
-                                0,
-                                0,
-                                0,
-                                0);
+                if (beam) {
+                    Vec3 b = spot.end == null ? at : Vec3.atBottomCenterOf(spot.end);
+                    if (i < 2) {
+                        d.setPos(i == 0 ? at : b);
+                        SpellKit.poseFromBase(d, new Quaternionf(), 1.25f, 1.25f, 1);
+                    } else if (at.distanceTo(b) > .5) SpellKit.span(d, at.add(0, .9, 0), b.add(0, .9, 0), 1, 0);
+                    continue;
                 }
+                float s = (float) want.size;
+                Vec3 side = Direction.fromYRot(spot.yaw).getClockWise().getUnitVec3();
+                d.setPos(shape.size() == 3 ? at.add(side.scale((i - 1) * 3)) : at);
+                SpellKit.poseFromBase(d, SiegeTower.along(front), s, s, 1);
             }
+            if (age % 5 == 0) cover(p, want, at, front, good);
             if (age % 5 != 0) return;
-            var line = Component.literal(want.label + " · " + want.cost + " Light")
-                    .withStyle(rich ? ChatFormatting.GREEN : ChatFormatting.RED);
-            String more = spot.problem != null ? spot.problem : rich ? "Right-click to build" : "Not enough Light";
+            var line = Component.literal(want.label + " · " + want.cost + " Light · " + units + " space  ")
+                    .withStyle(poor == null ? ChatFormatting.GREEN : ChatFormatting.RED);
+            String more = spot.problem != null
+                    ? spot.problem
+                    : poor != null
+                            ? poor
+                            : !want.aimed()
+                                    ? "Right-click to build"
+                                    : first == null
+                                            ? "Right-click: put it here"
+                                            : (beam
+                                                            ? "Look where the beam ends"
+                                                            : square
+                                                                    ? "Look which way it faces"
+                                                                    : "Look where it should shoot")
+                                                    + ", then right-click";
             p.sendSystemMessage(
-                    line.append(
-                            Component.literal("  " + more).withStyle(good ? ChatFormatting.WHITE : ChatFormatting.RED)),
+                    line.append(Component.literal(more).withStyle(good ? ChatFormatting.WHITE : ChatFormatting.RED)),
                     true);
+        }
+
+        /** Beads of light round the ground it would cover: the whole round, or its slice once it has a front. */
+        private void cover(ServerPlayer p, SiegeTower.Kind want, Vec3 at, Vec3 front, boolean good) {
+            if (want.range <= 0 || want.shape == SiegeTower.Shape.BEAM) return;
+            var dust = new DustParticleOptions(good ? 0x8AF0FF : 0xFF6A5A, 1.1f);
+            double half = want.arc >= 360 ? Math.PI : Math.toRadians(want.arc / 2.0),
+                    mid = Math.atan2(front.z, front.x);
+            int n = Math.max(8, (int) (want.range * half * 1.7));
+            for (int i = 0; i <= n; i++) {
+                double a = mid - half + 2 * half * i / n;
+                bead(p, dust, at.x + Math.cos(a) * want.range, at.z + Math.sin(a) * want.range);
+            }
+            if (want.arc >= 360) return;
+            for (double k = 1; k < want.range; k += .8)
+                for (int side = -1; side <= 1; side += 2)
+                    bead(p, dust, at.x + Math.cos(mid + half * side) * k, at.z + Math.sin(mid + half * side) * k);
+        }
+
+        private void bead(ServerPlayer p, DustParticleOptions dust, double x, double z) {
+            if (Castle.inside(x, z))
+                level.sendParticles(
+                        p,
+                        dust,
+                        true,
+                        true,
+                        x,
+                        Castle.floor((int) Math.floor(x), (int) Math.floor(z)) + .3,
+                        z,
+                        1,
+                        0,
+                        0,
+                        0,
+                        0);
         }
     }
 
@@ -1129,7 +1541,10 @@ public final class Siege {
         String name = (round > 1 ? "Round " + round + "  ·  " : "") + "Wave " + wave + " of " + WAVES + "  ·  ";
         int left = queue.size() + foes.size();
         name += switch (phase) {
-            case BUILD -> "build, then blow the War Horn";
+            case BUILD ->
+                loot.chests.isEmpty()
+                        ? "build, then blow the War Horn"
+                        : "open the chests of Light (" + loot.chests.size() + " left)";
             case PICK -> "choose a spell: the books by the keep";
             case FALLEN -> "the crystal broke";
             case WON -> "the crystal stands";
@@ -1186,7 +1601,14 @@ public final class Siege {
             case BUILD -> showLanes();
             case PICK -> showBooks();
         }
+        if (age % 10 == 0) help();
         for (var t : List.copyOf(towers)) t.tick();
+        shots.removeIf(q -> !q.tick());
+        for (var d : List.copyOf(going)) {
+            d.each.accept(d.gone);
+            if (++d.gone >= d.ticks) going.remove(d);
+        }
+        loot.tick();
         showCrystal();
         if (age % 5 == 0) bars();
         var here = level.getServer().getPlayerList().getPlayers();
@@ -1198,6 +1620,9 @@ public final class Siege {
         for (var p : here) {
             Integer shown = p.getAttached(LIGHT);
             if (shown == null || shown != light) p.setAttached(LIGHT, light);
+            int units = units() * 1000 + room();
+            Integer told = p.getAttached(UNITS);
+            if (told == null || told != units) p.setAttached(UNITS, units);
             if (p.level() != level || !p.isAlive()) continue;
             // Nobody leaves the castle, whatever carried them.
             boolean free = p.isCreative() || p.isSpectator();
@@ -1256,6 +1681,22 @@ public final class Siege {
         return out;
     }
 
+    /** A chest has been emptied: the world remembers that, unless a wave is on. */
+    void opened() {
+        if (phase == Phase.BUILD || phase == Phase.PICK) keep();
+    }
+
+    /** An empty castle in the middle of a wave that never ends: the castle test's shooting range. */
+    void drill() {
+        sweep();
+        crystalDisplay();
+        phase = Phase.FIGHT;
+        crystal = 1_000_000;
+        light = 1_000_000;
+        clock = 0;
+        queue.add(new SiegeWaves.Coming(Integer.MAX_VALUE, Castle.Lane.NORTH, SiegeFoe.Kind.ZOMBIE, null));
+    }
+
     /** Everyone still to come, now. */
     void rush() {
         while (!queue.isEmpty()) {
@@ -1272,6 +1713,10 @@ public final class Siege {
 
     int wins() {
         return wins;
+    }
+
+    void forget() {
+        wins = 0;
     }
 
     /** The barriers that ought to stand now, and only those. */

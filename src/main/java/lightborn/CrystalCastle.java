@@ -36,6 +36,7 @@ public final class CrystalCastle {
     private static boolean castle;
 
     static void init() {
+        SiegeBody.init();
         Siege.init();
         SiegeItem.init();
     }

@@ -57,7 +57,7 @@ public class LightbornClient implements ClientModInitializer {
 
     static final KeyMapping.Category CATEGORY =
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath("lightborn", "keys"));
-    static KeyMapping storyPower, dragonBreath, spellstoneFour;
+    static KeyMapping storyPower, dragonBreath, spellstoneFour, castleTowers;
 
     @Override
     public void onInitializeClient() {
@@ -88,6 +88,8 @@ public class LightbornClient implements ClientModInitializer {
                 new KeyMapping("key.lightborn.dragon_breath", InputConstants.KEY_V, CATEGORY));
         spellstoneFour = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.lightborn.spellstone_five", InputConstants.KEY_C, CATEGORY));
+        castleTowers = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.lightborn.castle_towers", InputConstants.KEY_B, CATEGORY));
         ModelLayerRegistry.registerModelLayer(LastScribeRenderer.LAYER, LastScribeRenderer::layer);
         EntityRendererRegistry.register(ModEntities.LAST_SCRIBE, LastScribeRenderer::new);
         // Tome tooltips show what this player would actually deal: level, Spell Power (staff included) and masteries.
@@ -351,6 +353,9 @@ public class LightbornClient implements ClientModInitializer {
                 if (client.player != null) ClientPlayNetworking.send(new DragonStory.Power(1));
             while (dragonBreath.consumeClick())
                 if (client.player != null) ClientPlayNetworking.send(new DragonStory.Power(2));
+            while (castleTowers.consumeClick())
+                if (client.player != null && lightborn.Siege.light(client.player) >= 0)
+                    client.gui.setScreen(new TowerMenu());
             if (client.player == null) return;
         });
 

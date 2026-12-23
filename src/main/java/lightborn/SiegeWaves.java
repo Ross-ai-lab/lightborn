@@ -35,44 +35,49 @@ final class SiegeWaves {
 
     private static final List<List<Pack>> WAVES = List.of(
             // One gate, the plain dead: room to learn.
-            List.of(p(NORTH, ZOMBIE, 8, 40, 45), p(NORTH, ZOMBIE, 10, 520, 28)),
+            List.of(p(NORTH, ZOMBIE, 10, 40, 40), p(NORTH, ZOMBIE, 14, 520, 22)),
             // A second gate, and archers who shoot at towers.
             List.of(
-                    p(NORTH, ZOMBIE, 9, 40, 34),
-                    p(NORTH, ARCHER, 4, 320, 40),
-                    p(WEST, ZOMBIE, 8, 200, 36),
-                    p(WEST, RUNNER, 7, 620, 18)),
-            // The third gate; bombers go for the barricades.
+                    p(NORTH, ZOMBIE, 14, 40, 26),
+                    p(NORTH, ARCHER, 6, 320, 36),
+                    p(WEST, ZOMBIE, 14, 160, 26),
+                    p(WEST, RUNNER, 12, 640, 14),
+                    p(NORTH, BOMBER, 2, 700, 60)),
+            // The third gate; bombers go for the walls.
             List.of(
-                    p(EAST, RUNNER, 10, 40, 20),
-                    p(NORTH, ZOMBIE, 10, 80, 28),
-                    p(NORTH, BOMBER, 4, 300, 60),
-                    p(WEST, DARK, 10, 200, 34),
-                    p(EAST, ARCHER, 6, 400, 34),
-                    p(NORTH, DARK, 6, 620, 28),
-                    p(NORTH, OGRE, 1, 760, 1)),
+                    p(EAST, RUNNER, 16, 40, 18),
+                    p(NORTH, ZOMBIE, 14, 80, 24),
+                    p(NORTH, BOMBER, 5, 300, 60),
+                    p(WEST, DARK, 14, 200, 28),
+                    p(EAST, ARCHER, 8, 400, 30),
+                    p(EAST, ZOMBIE, 12, 560, 24),
+                    p(NORTH, DARK, 10, 620, 24),
+                    p(WEST, OGRE, 1, 700, 1),
+                    p(NORTH, OGRE, 1, 860, 1)),
             // Everything at once.
             List.of(
-                    p(NORTH, DARK, 12, 40, 30),
-                    p(WEST, VAMPIRE, 12, 60, 32),
-                    p(EAST, ZOMBIE, 14, 60, 24),
-                    p(EAST, BOMBER, 5, 320, 46),
-                    p(WEST, EMBER, 6, 380, 34),
-                    p(NORTH, RUNNER, 12, 480, 14),
-                    p(WEST, OGRE, 1, 640, 1),
-                    p(EAST, OGRE, 1, 700, 1),
-                    p(NORTH, OGRE, 1, 800, 1)),
+                    p(NORTH, DARK, 16, 40, 28),
+                    p(WEST, VAMPIRE, 16, 60, 28),
+                    p(EAST, ZOMBIE, 20, 60, 22),
+                    p(EAST, BOMBER, 6, 320, 46),
+                    p(WEST, EMBER, 8, 380, 34),
+                    p(NORTH, RUNNER, 16, 480, 14),
+                    p(WEST, OGRE, 2, 640, 160),
+                    p(EAST, OGRE, 2, 700, 160),
+                    p(NORTH, OGRE, 2, 800, 160),
+                    p(EAST, DARK, 12, 900, 20)),
             // The boss walks in from the north while the side gates pour.
             List.of(
-                    p(WEST, DARK, 12, 40, 30),
-                    p(EAST, VAMPIRE, 12, 40, 30),
-                    p(NORTH, EMBER, 8, 160, 30),
+                    p(WEST, DARK, 18, 40, 26),
+                    p(EAST, VAMPIRE, 18, 40, 26),
+                    p(NORTH, EMBER, 10, 160, 30),
                     p(NORTH, BOSS, 1, 440, 1),
-                    p(WEST, BOMBER, 5, 480, 46),
-                    p(EAST, RUNNER, 14, 520, 14),
-                    p(NORTH, DARK, 8, 560, 30),
-                    p(WEST, OGRE, 2, 760, 80),
-                    p(EAST, OGRE, 2, 820, 80)));
+                    p(WEST, BOMBER, 6, 480, 46),
+                    p(EAST, RUNNER, 18, 520, 14),
+                    p(NORTH, DARK, 14, 560, 28),
+                    p(WEST, OGRE, 3, 760, 120),
+                    p(EAST, OGRE, 3, 820, 120),
+                    p(WEST, VAMPIRE, 10, 960, 24)));
 
     /** The boss of each round, in turn: walkers that fit the lane. */
     static final List<String> BOSSES = List.of("terracotta_titan", "jackal_judge", "harvest_wight", "thunder_drummer");

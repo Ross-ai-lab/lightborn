@@ -1,0 +1,213 @@
+{
+  "textures": {
+    "stem": "lightborn:block/tower_stem",
+    "web": "lightborn:block/tower_web",
+    "particle": "#stem"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        3,
+        7.9
+      ],
+      "to": [
+        13,
+        13,
+        8.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#web",
+          "uv": [
+            0,
+            0,
+            10,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#web",
+          "uv": [
+            0,
+            0,
+            0.5,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#web",
+          "uv": [
+            0,
+            0,
+            10,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#web",
+          "uv": [
+            0,
+            0,
+            0.5,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#web",
+          "uv": [
+            0,
+            0,
+            10,
+            0.5
+          ]
+        },
+        "down": {
+          "texture": "#web",
+          "uv": [
+            0,
+            0,
+            10,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.9,
+        3,
+        3
+      ],
+      "to": [
+        8.1,
+        13,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#web",
+          "uv": [
+            0,
+            0,
+            0.5,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#web",
+          "uv": [
+            0,
+            0,
+            10,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#web",
+          "uv": [
+            0,
+            0,
+            0.5,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#web",
+          "uv": [
+            0,
+            0,
+            10,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#web",
+          "uv": [
+            0,
+            0,
+            0.5,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#web",
+          "uv": [
+            0,
+            0,
+            0.5,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        6,
+        6
+      ],
+      "to": [
+        10,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stem",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#stem",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#stem",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#stem",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#stem",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#stem",
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ]
+        }
+      }
+    }
+  ]
+}

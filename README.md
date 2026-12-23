@@ -10,6 +10,7 @@ of his own.
 | ![The Chest of Light's ward dome at night](screenshots/ward-dome.jpg) | ![The Light Dragon over his chest](screenshots/light-dragon.jpg) |
 | ![A Comet falling on its burning ring](screenshots/comet-falling.jpg) | ![The Chest of Light's collection](screenshots/chest-of-light.jpg) |
 | ![The Crystal Castle, before its first wave](screenshots/crystal-castle.jpg) | ![The Terracotta Titan walks down the lane of the Crystal Castle](screenshots/castle-boss.jpg) |
+| ![The build menu of the Crystal Castle: 63 towers, a row for each hero](screenshots/castle-towers.jpg) | |
 
 ## What it plays like
 
@@ -24,8 +25,8 @@ of his own.
   come looking for you.
 - **Collect everything.** The Chest of Light keeps a collection of every item, monster spirit and trophy you find,
   with set bonuses, a daily shop and a travel map.
-- **The Crystal Castle.** A second game in a world of its own: build towers in a ruined castle, earn a spell after
-  every wave and hold a crystal against five of them, with a boss at the end.
+- **The Crystal Castle.** A second game in a world of its own: 63 towers, traps and auras to build where you like in a
+  ruined castle, gems of Light and loot to run for, a new spell after every wave, and a boss at the end of five.
 - **The Dragon.** A Light Dragon lies chained under the world. He visits at night, talks, sends you to hunt bosses and on
   quests, and his tale ends in a choice.
 
@@ -3587,11 +3588,14 @@ Written after a batch where client tests took two hours, failing one stale line 
 
 ## 19. The Crystal Castle
 
-A second game inside the mod, in a world of its own (owner, 2026-12-22, after *Dungeon Defenders*): hold a crystal in a
-ruined castle against five waves, with towers you build and spells you earn. It is the world type **Crystal Castle** in
-the world creation screen, and `tools\build.ps1 -CastleWorld` puts a ready world of that name in the owner's world list.
-Everything here lives in `Castle` (the map), `CrystalCastle` (the world's rules), `Siege` (the game), `SiegeTower`,
-`SiegeFoe`, `SiegeWaves` and `SiegeItem`; its art comes from `tools/make_castle_assets.py`.
+A second game inside the mod, in a world of its own, played by the rules of *Dungeon Defenders* (owner, 2026-12-22 and
+2026-12-23): hold a crystal in a ruined castle against five waves, with towers you build on the floor and spells you earn.
+It is the world type **Crystal Castle** in the world creation screen, and `tools\build.ps1 -CastleWorld` puts a ready
+world of that name in the owner's world list (an older one there is renamed, never deleted). Code: `Castle` (the map),
+`CrystalCastle` (the world's rules), `Siege` (the game), `SiegeTower` (every tower's numbers and looks), `SiegeArms`
+(what each one does), `SiegeShot`, `SiegeBody` (their unseen bodies), `SiegeFoe`, `SiegeWaves`, `SiegeLoot`, `SiegeItem`,
+and on screen `CastleHud` and `TowerMenu`. Art: `tools/make_castle_assets.py` (map pieces and the first six towers) and
+`tools/make_tower_assets.py` (the 57 others, shots, auras, gems).
 
 **The world.** A flat, walled castle and nothing else: 97 blocks square, unbreakable by hand (adventure mode), always
 the same violet dusk, with an unseen wall above the battlements so nobody leaves it, spells and flight included. The
@@ -3602,48 +3606,80 @@ again. Moon nights, the Dragon, the Hollow, world bosses and roamers never run h
 in the court of the crystal, before a keep with a rose window. You start on the terrace in front of the keep and walk
 the ramparts between the lanes, over six bridges; stairs lead down.
 
+**Building.** Towers stand anywhere flat, on the floor of the lanes and the court as much as on the ramparts. The first
+version allowed them on the ramparts only, and the owner's verdict was right: that is not *Dungeon Defenders*. Only the
+ground close to the crystal (5 blocks; a Healing Aura may stand there), the gates (11 blocks), the three books, the
+chests and the arrival spot stay clear. A right-click puts a tower down, a second one turns it: a tower with a front
+only shoots within its angle, which the beads of light on the ground show. A beam is strung the same way, from its first
+post to its second, up to 8 blocks. Sneak and right-click starts over. What needs no front is built with one click.
+
+**Space** is the tower limit (*Dungeon Defenders*' Defense Units, the same numbers): 60, and 10 more each later round.
+The box above the Light shows how much is used. Presents may go over it with what comes out of them.
+
+**Choosing towers.** Six fit in the hotbar; **B** opens the build menu with all 63, a row for each hero. Point at one to
+read what it does, click to put it in the marked slot (keys 2 to 7 mark another) and in your hand.
+
+**Monsters attack what is in their way.** They turn aside for a wall from five blocks and for a tower from three, and
+chop until it breaks. Traps, auras and beams cannot be attacked (the Physical Beam is a wall and can); traps have so many
+uses and auras wear out while monsters stand in them. Everything is whole again after a wave; the hammer mends it sooner.
+Enemy arrows hurt towers, a Reflection Beam sends them back.
+
 **A wave.** Build for as long as you like, then blow the War Horn. Signs over the gates say what comes through each.
 Monsters walk their lane to the crystal (500 health, whole again after every wave). Hold it and three spell books rise
 by the keep: take one, and it goes into your Spellstone. If the crystal breaks, the same wave starts over with towers,
 Light and spells exactly as they stood before it; leaving the world mid-wave does the same. Dying costs only the walk
 back.
 
-**What you carry.** The hotbar is laid out for you: staff, six towers, Builder's Hammer, War Horn. You begin with two
-basic spells, and a better staff comes after waves 2 and 4. The three books on offer are always spells you do not have,
-at least two of them attacks, and of higher tiers in later waves. Left out are spells that do nothing useful here, such
-as home wards, Taunt, Cage and Rewind (`Siege.LEFT_OUT`).
+**Light** pays for everything: 160 to start. Every monster leaves gems of it that fly to you from five blocks away
+(all of them when the wave ends), and after a held wave four chests of Light stand in the court, by the keep and before
+the crystal, 60 and 25 more for each wave number in all. Some monsters also drop a staff or a piece of armour,
+minotaurs and bosses always. The hammer's right-click mends a damaged tower or raises a whole one a level (three levels; the second costs the price again,
+the third twice the price); sneak and right-click sells it, for everything between waves and three quarters during one.
 
-**Light** pays for everything: 160 to start, some for each monster, and 30 + 15 for each wave number when a wave is
-held. Right-click with the hammer mends a damaged tower or raises a whole one a level (three levels; the second costs
-the price again, the third twice the price); sneak and right-click sells it, for everything between waves and three
-quarters during one. Towers mend by themselves after a wave.
+**What you carry.** The hotbar is laid out for you and mends itself: staff, six towers, Builder's Hammer, War Horn. You
+begin with two basic spells, and a better staff comes after waves 2 and 4. The three books on offer are always spells you
+do not have, at least two of them attacks, and of higher tiers in later waves. Left out are spells that do nothing useful
+here, such as home wards, Taunt, Cage and Rewind (`Siege.LEFT_OUT`).
 
-| Tower | Light | Stands | What it does |
-|---|---:|---|---|
-| Ballista | 40 | Ramparts | Shoots one monster at a time, from far away |
-| Frost Spire | 50 | Ramparts | Slows every monster near it and nips at them |
-| Ember Cannon | 70 | Ramparts | Lobs a fire bomb into the thick of them |
-| Storm Rod | 80 | Ramparts | Lightning leaps between up to four monsters |
-| Flame Trap | 45 | Lane | A strip of fire right across; nothing puts it out |
-| Barricade | 20 | Lane | Blocks a third of the lane; monsters stop to chop at it |
+| Hero | Towers, with Light/space |
+|---|---|
+| The castle's own six | Ballista 40/3, Frost Spire 50/4, Ember Cannon 70/5, Storm Rod 80/6, Flame Trap 45/3, Barricade 20/1 |
+| Squire | Spike Blockade 30/3, Bouncer Blockade 40/4, Harpoon Turret 80/4, Bowling Ball Turret 100/5, Slice N Dice Blockade 140/6, Mortar Turret 150/7 |
+| Apprentice | Magic Missile Tower 40/3, Magic Blockade 20/1, Fireball Tower 80/5, Lightning Tower 120/7, Deadly Striker Tower 150/8 |
+| Huntress | Proximity Mine Trap 40/3, Gas Trap 30/3, Inferno Trap 60/4, Darkness Trap 70/3, Ethereal Spike Trap 80/3, Oil Trap 80/4 |
+| Monk | Ensnare Aura 30/3, Electric Aura 50/5, Healing Aura 40/4, Strength Drain Aura 60/5, Enrage Aura 100/5 |
+| Series EV | Proton Beam 40/2, Physical Beam 30/2, Reflection Beam 20/1, Shock Beam 55/2, Tower Buff Beam 70/4, SAM Unit 150/7 |
+| Summoner | Archer Minion 40/4, Spider Minion 80/5, Orc Minion 140/6, Mage Minion 180/7, Warrior Minion 300/8, Ogre Minion 500/13, Harbinger Minion 550/12, Spider Queen Minion 600/30 |
+| Jester | Jack-in-the-Box 40/3, Party Popper 50/4, Small Present 40/2, Deluxe Present 80/3, Extravagant Present 120/4, Extra-Deluxe Present 150/5 |
+| Hermit | Seed Bomb Tower 40/4, Web Wall 20/2, Nature Pylon 80/5, Mushroom Spore Tower 120/7, Forest Golem 300/8 |
+| Warden | Angry Blossom 30/3, Sludge Launcher 80/5, Cloud Tower 100/6, Wisp Den 120/7, Shroom Pit 180/5 |
+| Guardian | Holy Cannon 40/4, Obelisk 130/6, Owl Nest 180/8, Empowering Shrine 280/8, Holy Bulwark 300/4 |
 
-| Wave | Gates | Who comes |
-|---:|---|---|
-| 1 | North | Zombies |
-| 2 | North, west | Zombies, Archers, Runners |
-| 3 | All | Darkness Zombies, Bombers (they go for barricades), the first Minotaur; everyone has 20% more health |
-| 4 | All | Vampire Zombies, Ember Archers, three Minotaurs; 50% more health |
-| 5 | All | All of them, still 50% tougher, and a boss from the north |
+A price is in Light, then space (a beam takes more the longer it is). Names, prices and space are those of the original
+([its wiki](https://dungeondefenders.wiki.gg/wiki/Defenses)); damage and reach are this mod's own, measured by the castle
+test. Two things differ on purpose: the Summoner's creatures share the one space, and the SAM Unit shoots at the ground,
+because nothing flies here.
+
+| Wave | Gates | Monsters | Who comes | Health |
+|---:|---|---:|---|---|
+| 1 | North | 24 | Zombies | +10% |
+| 2 | North, west | 48 | Zombies, Archers, Runners, Bombers | +35% |
+| 3 | All | 81 | Runners, Zombies, Bombers, Darkness Zombies, Archers, Minotaurs | +90% |
+| 4 | All | 100 | Darkness Zombies, Vampire Zombies, Zombies, Bombers, Ember Archers, Runners, Minotaurs | +170% |
+| 5 | All | 101 | Darkness Zombies, Vampire Zombies, Ember Archers, a boss, Bombers, Runners, Minotaurs | +280% |
 
 **Rounds.** After the fifth wave the castle empties and round 2 begins: monsters have 60% more health and hit 30% harder
 each round, you start with 60 more Light, and you keep your spells. The boss changes with the round: the Terracotta
 Titan, the Jackal Judge, the Harvest Wight, the Thunder Drummer, then the first again.
 
-**Balance is measured, not guessed.** `tools\build.ps1 -Castle` lets the castle play itself in about a minute: nobody can
-get out, all three lanes are open, an undefended crystal falls and the wave comes back as it was, and five waves are won
-by a stand-in player. `LIGHTBORN_HERO` scales that player's spells. The rule: towers alone (0) must lose by wave 2, half
-a player (0.5) must come close to losing, a good one (1) wins. `CastleClientTest` is the same in a real window: building
-by hand, choosing a book, leaving in the middle of a wave and coming back, and the pictures to judge it by.
+**Balance is measured, not guessed.** `tools\build.ps1 -Castle` lets the castle play itself: nobody can get out, all
+three lanes are open, towers may stand on the floor, an undefended crystal falls and the wave comes back as it was, every
+one of the 63 towers does its work alone against ten monsters (the `RANGE` lines: harm, harm per 100 Light and per
+space), and five waves are won by a stand-in player. `LIGHTBORN_PLANS` names what it builds and how good that player is,
+such as `mixed:1,mixed:0.5,squire,monk:0.5` (`mixed`, `terrace` for the first six towers on the ramparts, or a hero), and
+`LIGHTBORN_NORANGE` skips the single towers. The rule for `mixed`, a sensible plan with walls: towers alone (0) lose by wave 4, half a player (0.5) and a good one (1) win; what a blow does to a tower grows each wave (`Siege.wreck`), so walls must be mended or doubled later on. `CastleClientTest` is the same in a real window: building by hand,
+the menu, a picture of every tower at rest and at work, the chests, a book, leaving in the middle of a wave and coming
+back.
 
 ## 20. Later: the owner's to-do list
 

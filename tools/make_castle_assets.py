@@ -112,7 +112,6 @@ def ballista():
     model("castle_ballista_base", t, base)
     model("castle_ballista_head", t, head)
     whole = base + lift(head, BALLISTA_NECK)
-    model("castle_ballista_ghost", t, whole)
     held("castle_ballista", t, whole, scale=[.5, .5, .5], translation=[0, -2.2, 0])
     model("castle_bolt", t, [((7.4, 7.4, -2), (8.6, 8.6, 15), "oak"), ((7, 7, 14.6), (9, 9, 18), "iron"), ((7.8, 6.2, -2.4), (8.2, 9.8, 2), "string"), ((6.2, 7.8, -2.4), (9.8, 8.2, 2), "string")])
 
@@ -128,7 +127,6 @@ def cannon():
     model("castle_cannon_base", t, base, ("ember",))
     model("castle_cannon_head", t, head, ("ember",))
     whole = base + lift(head, CANNON_NECK)
-    model("castle_cannon_ghost", t, whole, ("ember",))
     held("castle_cannon", t, whole, ("ember",))
     model("castle_bomb", {"ember": lava, "black": BLACK}, [((4, 4, 4), (12, 12, 12), "ember"), ((3.4, 5.4, 5.4), (12.6, 10.6, 10.6), "black"), ((5.4, 3.4, 5.4), (10.6, 12.6, 10.6), "black"), ((5.4, 5.4, 3.4), (10.6, 10.6, 12.6), "black")], ("ember",))
 
@@ -145,8 +143,7 @@ def frost():
     for i in range(6):
         a = turn(i * 60 - 150, "y")
         circle += [((13.2, 6, 7.2), (14.8, 11, 8.8), "ice", a), ((13.7, 4.8, 7.7), (14.3, 12.2, 8.3), "cold", a)]
-    model("castle_frost_ring", t, circle, ("cold",))
-    model("castle_frost_ghost", t, plinth() + spire, ("cold",))
+    model("castle_frost_head", t, circle, ("cold",))
     held("castle_frost", t, plinth() + spire, ("cold",), scale=[.5, .5, .5], translation=[0, -2.4, 0])
 
 
@@ -157,7 +154,6 @@ def storm():
             ((5, 17.4, 5), (11, 18.6, 11), "copper"), *[((x, 18.4, z), (x + 1.2, 22.4, z + 1.2), "rod") for x in (4.6, 10.2) for z in (4.6, 10.2)],
             *[((x + .2, 22.2, z + .2), (x + 1, 23, z + 1), "coil") for x in (4.6, 10.2) for z in (4.6, 10.2)]]
     model("castle_storm_base", t, plinth() + mast, ("coil",))
-    model("castle_storm_ghost", t, plinth() + mast, ("coil",))
     held("castle_storm", t, plinth() + mast, ("coil",), scale=[.5, .5, .5], translation=[0, -2.4, 0])
 
 

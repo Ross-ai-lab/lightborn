@@ -41,6 +41,19 @@ final class CastleHud {
         g.pose().scale(1.5f, 1.5f);
         g.text(mc.font, text, 0, 0, flash ? (gained ? 0xFFFFFFFF : SHORT) : PALE, true);
         g.pose().popMatrix();
+        // The Defense Units: how many are in use, and the room there is; red when it is full.
+        Integer units = mc.player.getAttached(Siege.UNITS);
+        if (units != null) {
+            int used = units / 1000, room = units % 1000;
+            String du = "Space " + used + "/" + room;
+            int dw = mc.font.width(du) + 8;
+            g.fill(x, y - 15, x + dw, y - 2, 0xB0140A24);
+            g.fill(x, y - 15, x + dw, y - 14, 0xFF4A2C8C);
+            g.fill(x, y - 3, x + Math.round(dw * Math.min(1f, used / (float) Math.max(1, room))), y - 2, 0xFF9A6BFF);
+            g.text(mc.font, du, x + 4, y - 12, used >= room ? SHORT : PALE, true);
+        }
+        String hint = LightbornClient.castleTowers.getTranslatedKeyMessage().getString() + ": all towers";
+        ModHud.small(g, mc.font, hint, x, floor - 45, 0xFFB9A7D9);
         for (int i = 0; i < 9; i++) {
             if (!(mc.player.getInventory().getItem(i).getItem() instanceof SiegeItem item) || item.cost() == 0)
                 continue;

@@ -25,21 +25,24 @@ import net.minecraft.world.phys.Vec3;
 /** One monster of a {@link Siege}: it follows its lane to the crystal and strikes what stands in its way. */
 final class SiegeFoe {
     enum Kind {
-        ZOMBIE("Zombie", "Zombies", () -> EntityTypes.ZOMBIE, 1.05, 5, 3, false),
-        RUNNER("Runner", "Runners", () -> EntityTypes.HUSK, .95, 4, 2, false),
-        ARCHER("Archer", "Archers", () -> EntityTypes.SKELETON, 1, 4, 4, true),
-        BOMBER("Bomber", "Bombers", () -> EntityTypes.CREEPER, 1.05, 45, 4, false),
-        DARK("Darkness Zombie", "Darkness Zombies", () -> ModEntities.DARKNESS_ZOMBIE, 1.1, 7, 4, false),
-        VAMPIRE("Vampire Zombie", "Vampire Zombies", () -> ModEntities.VAMPIRE_ZOMBIE, 1.2, 7, 4, false),
-        EMBER("Ember Archer", "Ember Archers", () -> ModEntities.EMBER_SKELETON, 1, 6, 5, true),
-        OGRE("Minotaur", "Minotaurs", () -> ModEntities.MINOTAUR, 1, 24, 18, false),
-        BOSS("Boss", "Bosses", null, 1, 40, 100, false);
+        ZOMBIE("Zombie", "Zombies", () -> EntityTypes.ZOMBIE, 1.05, 5, 3, .035, false),
+        RUNNER("Runner", "Runners", () -> EntityTypes.HUSK, .95, 4, 2, .025, false),
+        ARCHER("Archer", "Archers", () -> EntityTypes.SKELETON, 1, 4, 4, .05, true),
+        BOMBER("Bomber", "Bombers", () -> EntityTypes.CREEPER, 1.05, 45, 4, .05, false),
+        DARK("Darkness Zombie", "Darkness Zombies", () -> ModEntities.DARKNESS_ZOMBIE, 1.1, 7, 4, .05, false),
+        VAMPIRE("Vampire Zombie", "Vampire Zombies", () -> ModEntities.VAMPIRE_ZOMBIE, 1.2, 7, 4, .05, false),
+        EMBER("Ember Archer", "Ember Archers", () -> ModEntities.EMBER_SKELETON, 1, 6, 5, .07, true),
+        OGRE("Minotaur", "Minotaurs", () -> ModEntities.MINOTAUR, 1, 24, 18, 1, false),
+        BOSS("Boss", "Bosses", null, 1, 40, 100, 1, false);
         final String one, many;
         final Supplier<EntityType<? extends Mob>> body;
         /** Its pace, what a blow takes from the crystal or a tower, and the Light it leaves. */
         final double pace;
 
         final int smash, light;
+        /** How often it leaves a staff or a piece of armour. */
+        final double spoils;
+
         final boolean shoots;
 
         Kind(
@@ -49,6 +52,7 @@ final class SiegeFoe {
                 double pace,
                 int smash,
                 int light,
+                double spoils,
                 boolean shoots) {
             this.one = one;
             this.many = many;
@@ -56,8 +60,28 @@ final class SiegeFoe {
             this.pace = pace;
             this.smash = smash;
             this.light = light;
+            this.spoils = spoils;
             this.shoots = shoots;
         }
+    }
+
+    /** How a tower hurts it: oil makes fire far worse. */
+    enum Harm {
+        PLAIN,
+        FIRE,
+        POISON,
+        SPARK
+    }
+
+    /** What a tower can leave on it for a while. */
+    enum Ill {
+        STUN,
+        NUMB,
+        BLIND,
+        WEAK,
+        RAGE,
+        OIL,
+        SOFT
     }
 
     final Siege siege;
@@ -70,6 +94,13 @@ final class SiegeFoe {
     private int corner = 1;
     private int swing, shot, stuck, high, fuse = -1;
     private Vec3 last;
+    private final int[] ills = new int[Ill.values().length];
+    /** Poison: how much each bite takes, how many are left, and the tower to thank. */
+    private double venom;
+
+    private int bites, sick;
+    private double plague;
+    private SiegeTower poisoner, carrier;
 
     private SiegeFoe(Siege siege, Kind kind, Castle.Lane lane, Mob mob, double side) {
         this.siege = siege;
@@ -84,13 +115,44 @@ final class SiegeFoe {
     }
 
     static SiegeFoe spawn(Siege siege, Kind kind, Castle.Lane lane, String boss) {
-        var level = siege.level;
         var in = lane.in();
-        double side =
-                kind == Kind.BOSS || kind == Kind.OGRE ? 0 : level.getRandom().nextDouble() * 5.4 - 2.7;
+        double side = kind == Kind.BOSS || kind == Kind.OGRE
+                ? 0
+                : siege.level.getRandom().nextDouble() * 5.4 - 2.7;
         Vec3 at = lane.corner(0)
                 .add(in.getStepX() * -2.5, 0, in.getStepZ() * -2.5)
                 .add(left(in.getUnitVec3(), side));
+        return enter(siege, kind, lane, boss, at, in.toYRot(), side);
+    }
+
+    /** One that is simply there, out of a Jester's present: it takes the nearest lane from where it stands. */
+    static SiegeFoe arrive(Siege siege, Kind kind, Vec3 at) {
+        Castle.Lane lane = null;
+        for (var l : Castle.Lane.values())
+            if (lane == null || flat(Castle.nearest(l, at), at) < flat(Castle.nearest(lane, at), at)) lane = l;
+        var r = siege.level.getRandom();
+        var foe = enter(
+                siege,
+                kind,
+                lane,
+                null,
+                at.add(r.nextDouble() * 2 - 1, .1, r.nextDouble() * 2 - 1),
+                r.nextFloat() * 360,
+                r.nextDouble() * 4 - 2);
+        if (foe == null) return null;
+        double least = Double.MAX_VALUE;
+        for (int i = 1; i < lane.corners(); i++) {
+            double d = SpellKit.distToSegment(at.multiply(1, 0, 1), lane.corner(i - 1), lane.corner(i));
+            if (d > least) continue;
+            least = d;
+            foe.corner = i;
+        }
+        return foe;
+    }
+
+    private static SiegeFoe enter(
+            Siege siege, Kind kind, Castle.Lane lane, String boss, Vec3 at, float yaw, double side) {
+        var level = siege.level;
         Mob mob;
         if (kind == Kind.BOSS) {
             mob = Bosses.spawnNamed(level, net.minecraft.core.BlockPos.containing(at), boss);
@@ -99,8 +161,8 @@ final class SiegeFoe {
             mob = VariantCompat.keepKind(kind.body.get().create(level, EntitySpawnReason.EVENT));
             if (mob == null) return null;
             mob.setPos(at);
-            mob.setYRot(in.toYRot());
-            mob.setYHeadRot(in.toYRot());
+            mob.setYRot(yaw);
+            mob.setYHeadRot(yaw);
             Monsters.setRank(mob, MonsterInfo.NORMAL);
             if (kind == Kind.RUNNER) mob.setBaby(true);
             if (kind.shoots) mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
@@ -124,6 +186,115 @@ final class SiegeFoe {
             return null;
         }
         return foe;
+    }
+
+    // ---------------------------------------------------------------- what towers do to it
+
+    /** Alive, in the castle and an enemy still: worth a shot. */
+    boolean target() {
+        return !over() && Castle.inside(mob.getX(), mob.getZ());
+    }
+
+    boolean big() {
+        return kind == Kind.BOSS || kind == Kind.OGRE;
+    }
+
+    /** A blow from a tower; returns what it truly took. */
+    double take(double amount, Harm how) {
+        if (over()) return 0;
+        if (how == Harm.FIRE && has(Ill.OIL)) amount *= 1.7;
+        if (has(Ill.SOFT)) amount *= 1.35;
+        double before = mob.getHealth();
+        Siege.strike(siege.level, mob, amount);
+        return Math.max(0, before - Math.max(0, mob.getHealth()));
+    }
+
+    boolean has(Ill ill) {
+        return ills[ill.ordinal()] > mob.tickCount;
+    }
+
+    /** Leaves something on it for so many ticks. Bosses shrug off what would stop them, Minotaurs half of it. */
+    void afflict(Ill ill, int ticks) {
+        boolean stops = ill == Ill.STUN || ill == Ill.BLIND || ill == Ill.RAGE;
+        if (stops && (kind == Kind.BOSS || kind == Kind.OGRE && ill == Ill.RAGE)) return;
+        if (stops && kind == Kind.OGRE) ticks /= 2;
+        ills[ill.ordinal()] = Math.max(ills[ill.ordinal()], mob.tickCount + ticks);
+        if (stops) mob.getNavigation().stop();
+        if (ill == Ill.WEAK)
+            mob.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.WEAKNESS, ticks, 0, false, false, false));
+    }
+
+    void slow(int ticks, int level) {
+        mob.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.SLOWNESS,
+                ticks,
+                kind == Kind.BOSS ? 0 : Math.clamp(level, 0, 3),
+                false,
+                false,
+                false));
+    }
+
+    /** Knocks it back. Bosses never move; a Minotaur does one time in five. */
+    void shove(Vec3 from, double out, double up) {
+        if (kind == Kind.BOSS || over()) return;
+        if (kind == Kind.OGRE && siege.level.getRandom().nextFloat() > .2f) return;
+        Vec3 away = SpellKit.flat(mob.position().subtract(from));
+        SpellKit.push(mob, away.scale(out * (kind == Kind.OGRE ? .6 : 1)).add(0, up, 0));
+    }
+
+    /** Poison: so many bites, half a second apart. A stronger one takes a weaker one's place. */
+    void poison(SiegeTower by, double each, int times) {
+        venom = Math.max(venom, each);
+        bites = Math.min(10, bites + times);
+        poisoner = by;
+    }
+
+    /** A Mushroom Spore Tower's sickness: it bites, weakens, and jumps to whoever is close. */
+    void infect(SiegeTower by, double each, int bitesLeft) {
+        plague = each;
+        sick = bitesLeft;
+        carrier = by;
+    }
+
+    private static final net.minecraft.core.particles.DustParticleOptions
+            GREEN = new net.minecraft.core.particles.DustParticleOptions(0x86D94A, 1),
+            TAR = new net.minecraft.core.particles.DustParticleOptions(0x2A2230, 1.2f),
+            RED = new net.minecraft.core.particles.DustParticleOptions(0xFF4438, 1.1f);
+
+    /** Whatever was left on it goes on working. */
+    void tick() {
+        if (over()) return;
+        var level = siege.level;
+        Vec3 c = SpellKit.chest(mob), top = mob.position().add(0, mob.getBbHeight() + .25, 0);
+        if (mob.tickCount % 10 == 0) {
+            if (bites > 0) {
+                bites--;
+                SiegeArms.harm(poisoner, this, venom, Harm.POISON);
+                level.sendParticles(GREEN, c.x, c.y, c.z, 4, .25, .35, .25, 0);
+                if (bites == 0) venom = 0;
+            }
+            if (sick > 0) {
+                sick--;
+                SiegeArms.harm(carrier, this, plague, Harm.POISON);
+                afflict(Ill.SOFT, 15);
+                level.sendParticles(ParticleTypes.WITCH, c.x, c.y, c.z, 4, .25, .35, .25, 0);
+                if (sick % 2 == 0)
+                    for (var f : siege.near(mob.position(), 2.8))
+                        if (f != this && f.sick == 0 && level.getRandom().nextFloat() < .4f)
+                            f.infect(carrier, plague, Math.max(6, sick));
+            }
+        }
+        if (mob.tickCount % 6 != 0) return;
+        if (has(Ill.STUN)) level.sendParticles(ParticleTypes.ELECTRIC_SPARK, top.x, top.y, top.z, 3, .3, .05, .3, .02);
+        if (has(Ill.RAGE)) level.sendParticles(RED, top.x, top.y, top.z, 4, .25, .15, .25, 0);
+        if (has(Ill.BLIND)) level.sendParticles(ParticleTypes.SQUID_INK, top.x, top.y - .4, top.z, 2, .2, .1, .2, 0);
+        if (has(Ill.OIL)) level.sendParticles(TAR, c.x, c.y, c.z, 2, .3, .4, .3, 0);
+    }
+
+    /** How hard its blow lands on the crystal or a tower now. */
+    private float blow() {
+        return kind.smash * (float) siege.fury() * (has(Ill.WEAK) ? .4f : 1);
     }
 
     /** {@code by} blocks to the left of a way. */
@@ -178,10 +349,25 @@ final class SiegeFoe {
     }
 
     private void march() {
-        if (swing > 0) swing--;
-        if (shot > 0) shot--;
+        // Numbed, it strikes half as often.
+        if (!has(Ill.NUMB) || mob.tickCount % 2 == 0) {
+            if (swing > 0) swing--;
+            if (shot > 0) shot--;
+        }
         // Frightened, it runs (ChaosSpells moves it) and does nothing else.
         if (ChaosSpells.afraid(mob) || !siege.fighting()) return;
+        if (has(Ill.STUN)) {
+            mob.getNavigation().stop();
+            return;
+        }
+        if (has(Ill.BLIND)) {
+            mob.setTarget(null);
+            if (mob.tickCount % 18 == 0) {
+                double a = mob.getRandom().nextDouble() * Math.PI * 2;
+                mob.getNavigation().moveTo(mob.getX() + Math.cos(a) * 3, 0, mob.getZ() + Math.sin(a) * 3, .6);
+            }
+            return;
+        }
         rescue();
         while (corner < lane.corners() - 1 && flat(mob.position(), goal(corner)) < 2.4 + mob.getBbWidth() * .5)
             corner++;
@@ -189,16 +375,20 @@ final class SiegeFoe {
             burn();
             return;
         }
+        if (has(Ill.RAGE) && rampage()) return;
         if (kind.shoots) shoot();
         double reach = 1.5 + mob.getBbWidth() * .5;
         double gap = flat(mob.position(), Castle.CRYSTAL);
         if (gap < 3 + reach) {
-            strike(Castle.CRYSTAL.add(0, 2, 0), () -> siege.hurtCrystal(kind.smash * (float) siege.fury(), mob));
+            strike(Castle.CRYSTAL.add(0, 2, 0), () -> siege.hurtCrystal(blow(), mob));
             return;
         }
-        var wall = siege.wallNear(mob, reach);
+        var wall = siege.blocker(mob, reach);
         if (wall != null) {
-            strike(wall.foot.add(0, 1, 0), () -> wall.hurt(kind.smash * (float) siege.fury()));
+            strike(siege.closest(wall, mob.position()).add(0, 1, 0), () -> {
+                wall.hurt(blow() * siege.wreck());
+                SiegeArms.struck(wall, this);
+            });
             return;
         }
         var prey = kind == Kind.BOMBER ? null : siege.prey(mob, kind == Kind.BOSS ? 26 : 7);
@@ -222,12 +412,38 @@ final class SiegeFoe {
             mob.getNavigation().moveTo(prey, kind.pace);
             return;
         }
+        // A tower beside its way draws it, a wall from further off.
+        var lure = kind == Kind.BOSS ? null : siege.lure(mob, goal(corner));
+        if (lure != null) {
+            Vec3 at = siege.closest(lure, mob.position());
+            if (mob.getNavigation().moveTo(at.x, at.y, at.z, kind.pace)) return;
+        }
         Vec3 to = goal(corner), d = to.subtract(mob.position()).multiply(1, 0, 1);
         if (d.length() > 11) to = mob.position().add(d.normalize().scale(11)).multiply(1, 0, 1);
         if (!mob.getNavigation().moveTo(to.x, 0, to.z, kind.pace)) {
             // No way through at all (a lane walled right across): straight at it.
             mob.getMoveControl().setWantedPosition(to.x, 0, to.z, kind.pace);
         }
+    }
+
+    /** Enraged, it goes for its own kind; false when nobody is near. */
+    private boolean rampage() {
+        SiegeFoe prey = null;
+        for (var f : siege.near(mob.position(), 9))
+            if (f != this && f.target() && (prey == null || f.mob.distanceToSqr(mob) < prey.mob.distanceToSqr(mob)))
+                prey = f;
+        if (prey == null) return false;
+        if (mob.distanceTo(prey.mob) > 1.6 + (mob.getBbWidth() + prey.mob.getBbWidth()) * .5) {
+            if (mob.tickCount % 8 == 0) mob.getNavigation().moveTo(prey.mob, kind.pace * 1.15);
+            return true;
+        }
+        mob.getNavigation().stop();
+        mob.getLookControl().setLookAt(prey.mob, 30, 30);
+        if (swing > 0) return true;
+        swing = 18;
+        mob.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+        prey.take(7 * siege.toughness(), Harm.PLAIN);
+        return true;
     }
 
     private void strike(Vec3 at, Runnable blow) {
@@ -254,8 +470,9 @@ final class SiegeFoe {
         Vec3 p = mob.position();
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, p.x, p.y + 1, p.z, 1, 0, 0, 0, 0);
         SpellKit.sound(level, p, SoundEvents.GENERIC_EXPLODE.value(), 1.6f, 1);
-        float harm = kind.smash * (float) siege.fury();
-        for (var t : java.util.List.copyOf(siege.towers)) if (t.foot.distanceTo(p) < 4.2) t.hurt(harm);
+        float harm = blow();
+        for (var t : java.util.List.copyOf(siege.towers))
+            if (siege.closest(t, p).distanceTo(p) < 4.2) t.hurt(harm);
         if (flat(p, Castle.CRYSTAL) < 6.5) siege.hurtCrystal(harm, mob);
         for (var pl : siege.players())
             if (pl.distanceTo(mob) < 4 && !pl.isCreative())
@@ -278,13 +495,14 @@ final class SiegeFoe {
         }
         SiegeTower mark = null;
         for (var t : siege.towers)
-            if (t.kind != SiegeTower.Kind.FIRE
+            if (t.kind.solid()
+                    && t.kind != SiegeTower.Kind.WARRIOR
                     && t.foot.distanceTo(mob.position()) < 16
                     && (mark == null || t.foot.distanceToSqr(eye) < mark.foot.distanceToSqr(eye))) mark = t;
         if (mark == null) return;
         shot = 60;
         var hit = mark;
-        Vec3 to = mark.foot.add(0, mark.kind.lane ? 1 : 2, 0), d = to.subtract(eye);
+        Vec3 to = mark.foot.add(0, mark.kind.shape == SiegeTower.Shape.WALL ? 1 : 1.6, 0), d = to.subtract(eye);
         mob.getLookControl().setLookAt(to.x, to.y, to.z, 30, 30);
         mob.playSound(SoundEvents.SKELETON_SHOOT, 1, 1);
         var arrow = EntityTypes.ARROW.create(level, EntitySpawnReason.TRIGGERED);
@@ -297,12 +515,14 @@ final class SiegeFoe {
             level.addFreshEntity(arrow);
             Scheduler.later(50, arrow::discard);
         }
+        // A Reflection Beam on the way throws the arrow itself back, and nothing arrives.
+        if (SiegeArms.mirror(siege, eye, to) != null) return;
         Scheduler.later(Math.max(2, (int) (d.length() / 1.6)), () -> {
-            if (!hit.gone) hit.hurt(kind.smash * (float) siege.fury());
+            if (!hit.gone) hit.hurt(blow() * siege.wreck());
         });
     }
 
-    /** Puts right what a spell or a crowd did to it: thrown up on the ramparts, over the wall, or wedged. */
+    /** Puts right what a spell or a crowd did to it: thrown up on the terrace, over the wall, or wedged. */
     private void rescue() {
         high = mob.getY() > 4 && mob.onGround() ? high + 1 : 0;
         boolean out = !Castle.inside(mob.getX(), mob.getZ()) && corner > 1 || mob.getY() < -3 || mob.getY() > 40;

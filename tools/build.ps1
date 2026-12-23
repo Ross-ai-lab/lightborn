@@ -168,7 +168,7 @@ try {
             "Crystal Castle -> $save"
             return
         }
-        Select-String -Path $log -Pattern 'CASTLE (wave|\d+ s|LIGHT|no room|foe)' | ForEach-Object { $_.Line -replace '^.*?CASTLE ', '' }
+        Select-String -Path $log -Pattern 'CASTLE (wave|\d+ s|LIGHT|no room|foe|RANGE|STORY)' | ForEach-Object { $_.Line -replace '^.*?CASTLE ', '' }
         $line = Select-String -Path $log -Pattern 'LIGHTBORN CASTLE (PASS|FAIL).*' | Select-Object -Last 1
         if (-not $line) { throw "the castle printed no result; see $log and $log.err" }
         $line.Matches[0].Value

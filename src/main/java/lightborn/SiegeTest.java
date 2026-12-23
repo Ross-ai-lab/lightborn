@@ -29,9 +29,16 @@ final class SiegeTest {
     private static boolean failed;
     private static MinecraftServer server;
     private static Siege game;
-    private static int least, part, ticks, waveTicks, lost, planned;
-    /** LIGHTBORN_HERO scales the stand-in's spells: 0 is towers alone. */
-    private static double heroShare = Double.parseDouble(System.getenv().getOrDefault("LIGHTBORN_HERO", "1"));
+    private static int least, part, ticks, waveTicks, lost, planned, turn;
+    /** The plans still to play (LIGHTBORN_PLANS: "mixed", "terrace" or a hero's name), the first of which must win. */
+    private static final ArrayDeque<String> PLANS = new ArrayDeque<>(
+            List.of(System.getenv().getOrDefault("LIGHTBORN_PLANS", "mixed").split(",")));
+
+    /** Scales the stand-in's spells: 0 is towers alone. */
+    private static double heroShare;
+
+    private static String plan = next(PLANS);
+    private static final StringBuilder STORY = new StringBuilder();
 
     private static Siege.Save before;
 
@@ -132,15 +139,12 @@ final class SiegeTest {
                 if (ticks == 5) {
                     game.raise(
                             SiegeTower.Kind.BALLISTA,
-                            new Siege.Spot(new BlockPos(24, Castle.TOP, -30), Direction.NORTH, null),
+                            new Siege.Spot(new BlockPos(24, Castle.TOP, -30), 180, null, null),
                             null);
                     before = game.save;
                     game.begin(null);
                     // A tower built in the wave must be gone again afterwards.
-                    game.raise(
-                            SiegeTower.Kind.BALLISTA,
-                            new Siege.Spot(new BlockPos(30, Castle.TOP, -30), Direction.NORTH, null),
-                            null);
+                    game.raise(SiegeTower.Kind.BALLISTA, new Siege.Spot(new BlockPos(30, 0, 10), 90, null, null), null);
                 }
                 if (ticks > 6 && ticks % 1200 == 0) Lightborn.LOG.info("CASTLE undefended {} {}", ticks, game.state());
                 if (ticks > 10 && game.phase == Siege.Phase.BUILD) {
@@ -156,7 +160,7 @@ final class SiegeTest {
                             "no_body_left_standing",
                             game.tidy()
                                     && game.level
-                                            .getBlockState(new BlockPos(30, Castle.TOP, -30))
+                                            .getBlockState(new BlockPos(30, 0, 10))
                                             .isAir(),
                             "barriers match towers");
                     game.restore(Siege.Save.fresh(1));
@@ -168,16 +172,43 @@ final class SiegeTest {
                     next();
                 }
             }
-            case 1 -> play();
-            case 2 -> {
-                check(
-                        "second_round_begins",
-                        game.round == 2 && game.wave == 1 && game.towers.isEmpty(),
-                        "round " + game.round);
-                finish();
+            case 1 -> floor();
+            case 2 -> range();
+            case 3 -> play();
+            case 4 -> {
+                if (plan.equals("mixed"))
+                    check(
+                            "second_round_begins",
+                            game.round == 2 && game.wave == 1 && game.towers.isEmpty(),
+                            "round " + game.round);
+                Lightborn.LOG.info(
+                        "CASTLE STORY {} (monsters x{}, hero ends at {}): {}",
+                        plan,
+                        Siege.trial,
+                        Math.round(heroShare * 100) / 100.0,
+                        STORY);
+                STORY.setLength(0);
+                if (PLANS.isEmpty()) {
+                    finish();
+                    return;
+                }
+                plan = next(PLANS);
+                lost = 0;
+                again();
+                part = 3;
             }
             default -> {}
         }
+    }
+
+    private static int rest;
+
+    /** "squire:0.5:2" is the Squire's defenses, a player half as good as the usual one, monsters twice as tough. */
+    private static String next(ArrayDeque<String> plans) {
+        var parts = plans.poll().split(":");
+        heroShare = parts.length > 1 ? Double.parseDouble(parts[1]) : 1;
+        Siege.trial = parts.length > 2 ? Double.parseDouble(parts[2]) : 1;
+        return parts[0];
     }
 
     private static void next() {
@@ -196,20 +227,214 @@ final class SiegeTest {
                     Math.round(f.toGo()));
     }
 
+    private static void again() {
+        game.restore(Siege.Save.fresh(1));
+        game.forget();
+        STANDS.clear();
+        game.kit(game.pilot);
+    }
+
+    // ---------------------------------------------------------------- the ground, and what each tower does
+
+    /** Where a tower may stand: on the floor before the crystal as much as on the terrace, never on the crystal. */
+    private static void floor() {
+        var no = new ArrayList<String>();
+        record Try(int x, int y, int z, String want) {}
+        for (var t : List.of(
+                new Try(0, 0, 14, null),
+                new Try(-5, 0, 26, null),
+                new Try(0, 0, 0, null),
+                new Try(-22, 0, 14, null),
+                new Try(20, Castle.TOP, 30, null),
+                new Try(4, 0, 20, "crystal"),
+                new Try(0, 0, -41, "gate"),
+                new Try(0, 2, 35, "flat"),
+                new Try(-4, Castle.TOP, 38, "books"),
+                new Try(-7, 0, 16, "Chests"))) {
+            String why = game.spot(SiegeTower.Kind.MISSILE, new BlockPos(t.x, t.y, t.z), 180, null)
+                    .problem();
+            if (t.want == null ? why != null : why == null || !why.contains(t.want))
+                no.add(t.x + " " + t.y + " " + t.z + ": " + why);
+        }
+        for (var at : Castle.CHESTS)
+            if (!game.level.getBlockState(at).isAir()
+                    || !game.level.getBlockState(at.below()).isFaceSturdy(game.level, at.below(), Direction.UP))
+                no.add("no room for the chest at " + at);
+        // A world left by 1.0.65, when a tower had only one of four ways to look and there were no chests.
+        var old = Siege.Save.CODEC.parse(
+                com.mojang.serialization.JsonOps.INSTANCE,
+                com.google.gson.JsonParser.parseString("{\"round\":1,\"wave\":2,\"light\":90,\"offer\":[],\"towers\":["
+                        + "{\"kind\":\"BALLISTA\",\"at\":[6,6,-16],\"way\":2,\"rank\":2},"
+                        + "{\"kind\":\"WALL\",\"at\":[0,0,-2],\"way\":2,\"rank\":1}]}"));
+        old.result().ifPresent(game::restore);
+        check(
+                "old_world_opens",
+                old.result().isPresent()
+                        && game.light == 90
+                        && game.wave == 2
+                        && game.towers.size() == 2
+                        && game.towers.getFirst().rank == 2
+                        && game.towers.stream().noneMatch(t -> Float.isNaN(t.yaw)),
+                old.error().map(Object::toString).orElse(game.state().toString()));
+        again();
+        check("towers_stand_on_the_floor", no.isEmpty(), no.isEmpty() ? "ten places tried" : String.join("; ", no));
+        next();
+    }
+
+    private static final int LONG = 260;
+    private static double plainGo, plainHurt;
+    private static float hearts;
+    private static SiegeTower tried, friend;
+    private static boolean sick;
+    private static final List<String> IDLE = new ArrayList<>(), ODD = new ArrayList<>();
+
+    /** Every tower alone in the north lane against ten zombies: each must do what it says, and none may be far off. */
+    private static void range() {
+        var kinds = SiegeTower.Kind.values();
+        int t = ticks % LONG;
+        if (t == 1) {
+            game.drill();
+            tried = null;
+            for (int i = 0; i < 10; i++) {
+                var foe = SiegeFoe.arrive(
+                        game, i < 8 ? SiegeFoe.Kind.ZOMBIE : SiegeFoe.Kind.ARCHER, new Vec3(.5, .1, -14 - i * .7));
+                // Tough ones, so that the strong towers show what they can do.
+                foe.mob
+                        .getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH)
+                        .setBaseValue(80);
+                foe.mob.setHealth(80);
+            }
+            friend = null;
+            sick = false;
+            if (turn > 0) {
+                var kind = kinds[turn - 1];
+                BlockPos at = new BlockPos(0, 0, -3), end = null;
+                if (kind.shape == SiegeTower.Shape.BEAM) {
+                    at = new BlockPos(-4, 0, -4);
+                    end = new BlockPos(4, 0, -4);
+                }
+                var spot = game.spot(kind, at, 180, end);
+                if (spot.problem() != null) ODD.add(kind + " cannot stand: " + spot.problem());
+                tried = game.stand(kind, spot.at(), spot.yaw(), spot.end());
+                if (kind == SiegeTower.Kind.BUFF || kind == SiegeTower.Kind.PYLON)
+                    friend = game.stand(SiegeTower.Kind.MISSILE, new BlockPos(0, 0, -5), 180, null);
+                if (kind.present()) {
+                    tried.remove();
+                    game.towers.remove(tried);
+                    SiegeArms.unwrap(tried);
+                }
+            }
+            game.pilot.setPos(.5, 0, 3);
+            game.pilot.setHealth(hearts = 6);
+        }
+        if (t > 1 && turn > 0) {
+            var ill = switch (kinds[turn - 1]) {
+                case GAS, SHOCK -> SiegeFoe.Ill.STUN;
+                case DARKNESS -> SiegeFoe.Ill.BLIND;
+                case DRAIN -> SiegeFoe.Ill.WEAK;
+                case ENRAGE -> SiegeFoe.Ill.RAGE;
+                case WEB_WALL, SPIDER -> SiegeFoe.Ill.SOFT;
+                default -> null;
+            };
+            if (ill != null && game.foes.stream().anyMatch(f -> f.has(ill))) sick = true;
+            if (tried.kind == SiegeTower.Kind.ENSNARE
+                    && game.foes.stream()
+                            .anyMatch(f -> f.mob.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS)))
+                sick = true;
+            if (tried.kind == SiegeTower.Kind.SHRINE && game.pilot.getAttributeValue(ModAttributes.SPELL_POWER) > 1.2)
+                sick = true;
+            if (tried.kind.present()
+                    && (!game.towers.isEmpty()
+                            || game.loot.lying() > 0
+                            || game.loot.dropped() > 0
+                            || game.foes.size() > 10)) sick = true;
+            if (friend != null && (friend.might > 1 && friend.haste > 1 || friend.sight > 1 && friend.guard < 1))
+                sick = true;
+        }
+        if (t == LONG - 1) {
+            double go = game.foes.stream().mapToDouble(SiegeFoe::toGo).average().orElse(60);
+            int down = 10 - game.foes.size();
+            if (turn == 0) plainGo = go;
+            else {
+                var k = kinds[turn - 1];
+                double dealt = tried.dealt;
+                boolean helps = switch (k) {
+                    case HEALING -> game.pilot.getHealth() > hearts;
+                    case WALL, PHYSICAL, MAGIC_WALL -> tried.gone || tried.health < k.health;
+                    case GAS,
+                            SHRINE,
+                            SHOCK,
+                            DARKNESS,
+                            DRAIN,
+                            ENRAGE,
+                            ENSNARE,
+                            WEB_WALL,
+                            SPIDER,
+                            BUFF,
+                            PYLON,
+                            PRESENT,
+                            DELUXE,
+                            EXTRAVAGANT,
+                            EXTRA_DELUXE -> sick;
+                    default -> dealt > 0;
+                };
+                if (!helps) IDLE.add(k.name());
+                Lightborn.LOG.info(
+                        "CASTLE RANGE {}",
+                        String.format(
+                                java.util.Locale.ROOT,
+                                "%-13s %4d Light %2d DU  harm %5.0f  per 100 Light %5.0f  per DU %4.0f  down %2d  left to go %4.1f (alone %4.1f)  %s",
+                                k,
+                                k.cost,
+                                tried.units(),
+                                dealt,
+                                dealt * 100 / k.cost,
+                                dealt / tried.units(),
+                                down,
+                                go,
+                                plainGo,
+                                tried.gone ? "destroyed" : Math.round(tried.health) + "/" + k.health));
+            }
+            turn++;
+            if (turn > kinds.length || System.getenv("LIGHTBORN_NORANGE") != null) {
+                check(
+                        "every_tower_works",
+                        IDLE.isEmpty() && ODD.isEmpty(),
+                        IDLE.isEmpty() && ODD.isEmpty() ? kinds.length + " tried" : "idle: " + IDLE + " " + ODD);
+                game.pilot.setPos(Castle.BASE.getX() + .5, Castle.BASE.getY(), Castle.BASE.getZ() + .5);
+                again();
+                next();
+            }
+        }
+    }
+
     /** One whole round. */
     private static void play() {
         switch (game.phase) {
             case BUILD -> {
                 if (game.wins() > 0) {
                     Lightborn.LOG.info("CASTLE wave 5 held in {} s, crystal fell to {}", waveTicks / 20, least);
-                    check("five_waves_won", true, "lost " + lost + " waves on the way");
+                    STORY.append("5:").append(least).append(" lost ").append(lost);
+                    check("five_waves_won_" + plan, true, "lost " + lost + " waves on the way");
                     next();
                     return;
                 }
+                if (!game.loot.chests.isEmpty()) {
+                    game.loot.openAll();
+                    rest = 0;
+                }
+                // Until the gems out of the chests have come.
+                if (game.loot.lying() > 0 && rest++ < 400) return;
                 build();
                 waveTicks = 0;
                 least = 999;
-                Lightborn.LOG.info("CASTLE wave {} begins: {} light left, towers {}", game.wave, game.light, list());
+                Lightborn.LOG.info(
+                        "CASTLE wave {} begins: {} light left, {} of {} units, towers {}",
+                        game.wave,
+                        game.light,
+                        game.units(),
+                        game.room(),
+                        list());
                 game.begin(null);
             }
             case FIGHT -> {
@@ -234,6 +459,14 @@ final class SiegeTest {
                             t.mend();
                             hurt++;
                         }
+                    if (waveTicks % 600 == 0 && game.wave >= 4)
+                        Lightborn.LOG.info(
+                                "CASTLE {} did {}",
+                                plan,
+                                game.towers.stream()
+                                        .map(t -> t.kind + "" + t.rank + " " + Math.round(t.dealt) + " ("
+                                                + Math.round(t.health) + ")")
+                                        .toList());
                     if (waveTicks % 600 == 0)
                         Lightborn.LOG.info("CASTLE {} s {} mended {}", waveTicks / 20, game.state(), hurt);
                 }
@@ -251,6 +484,7 @@ final class SiegeTest {
                                         .filter(s -> s.kind == Spell.Kind.ATTACK)
                                         .count()
                                 >= 2;
+                STORY.append(game.wave - 1).append(':').append(least).append(' ');
                 Lightborn.LOG.info(
                         "CASTLE wave {} held in {} s, crystal fell to {}", game.wave - 1, waveTicks / 20, least);
                 check(
@@ -274,12 +508,14 @@ final class SiegeTest {
             case FALLEN -> {
                 if (waveTicks != -1) {
                     lost++;
+                    STORY.append(game.wave).append(":LOST ");
                     Lightborn.LOG.info("CASTLE wave {} LOST after {} s", game.wave, waveTicks / 20);
                     waveTicks = -1;
                     heroShare *= 1.25;
                     if (lost > 3) {
-                        check("five_waves_won", false, "stuck on wave " + game.wave);
-                        finish();
+                        STORY.append("stuck");
+                        if (plan.equals("mixed")) check("five_waves_won_" + plan, false, "stuck on wave " + game.wave);
+                        part = 4;
                     }
                 }
             }
@@ -290,41 +526,157 @@ final class SiegeTest {
         return Siege.names(game.towers.stream().map(t -> t.kind + "" + t.rank).toArray());
     }
 
-    /** A plain plan: a tower where a lane bends, then more beside it, barricades last. Never clever. */
-    private static final Object[][] PLAN = {
-        {SiegeTower.Kind.BALLISTA, 6, -16}, {SiegeTower.Kind.BALLISTA, -9, 2}, {SiegeTower.Kind.CANNON, -7, -22},
-        {SiegeTower.Kind.FROST, 6, 5}, {SiegeTower.Kind.BALLISTA, -19, 28}, {SiegeTower.Kind.STORM, -16, 16},
-        {SiegeTower.Kind.BALLISTA, 19, 28}, {SiegeTower.Kind.STORM, 16, 16}, {SiegeTower.Kind.FIRE, 0, 6},
-        {SiegeTower.Kind.CANNON, 28, 16}, {SiegeTower.Kind.CANNON, -28, 16}, {SiegeTower.Kind.FROST, -14, 28},
-        {SiegeTower.Kind.FROST, 14, 28}, {SiegeTower.Kind.BALLISTA, 8, -3}, {SiegeTower.Kind.WALL, 0, 0},
-        {SiegeTower.Kind.WALL, 3, 0}, {SiegeTower.Kind.WALL, -3, 0},
-    };
+    /** A place in a plan: x, z, and whether it is up on the terrace. */
+    private record Place(SiegeTower.Kind kind, int x, int z, boolean up) {}
+
+    private static Place low(SiegeTower.Kind kind, int x, int z) {
+        return new Place(kind, x, z, false);
+    }
+
+    private static Place high(SiegeTower.Kind kind, int x, int z) {
+        return new Place(kind, x, z, true);
+    }
+
+    /** A wall in each lane with towers behind it, all on the floor: how one plays Dungeon Defenders. */
+    private static final List<Place> MIXED = List.of(
+            low(SiegeTower.Kind.SPIKES, 0, -5),
+            low(SiegeTower.Kind.MISSILE, -2, 0),
+            low(SiegeTower.Kind.MISSILE, 2, 0),
+            low(SiegeTower.Kind.ENSNARE, 0, -9),
+            low(SiegeTower.Kind.SPIKES, -18, 22),
+            low(SiegeTower.Kind.MISSILE, -14, 20),
+            low(SiegeTower.Kind.FIREBALL, -14, 24),
+            low(SiegeTower.Kind.SPIKES, 18, 22),
+            low(SiegeTower.Kind.MISSILE, 14, 20),
+            low(SiegeTower.Kind.FIREBALL, 14, 24),
+            low(SiegeTower.Kind.HARPOON, 0, 3),
+            low(SiegeTower.Kind.SPIKES, -3, -5),
+            low(SiegeTower.Kind.SPIKES, 3, -5),
+            low(SiegeTower.Kind.LIGHTNING, -11, 22),
+            low(SiegeTower.Kind.LIGHTNING, 11, 22),
+            low(SiegeTower.Kind.MINE, -20, 18),
+            low(SiegeTower.Kind.MINE, 20, 18));
+
+    /** The castle's own towers, up on the terrace and out of reach. */
+    private static final List<Place> TERRACE = List.of(
+            high(SiegeTower.Kind.BALLISTA, 6, -16),
+            high(SiegeTower.Kind.BALLISTA, -9, 2),
+            high(SiegeTower.Kind.CANNON, -7, -22),
+            high(SiegeTower.Kind.FROST, 6, 5),
+            high(SiegeTower.Kind.BALLISTA, -19, 28),
+            high(SiegeTower.Kind.STORM, -16, 16),
+            high(SiegeTower.Kind.BALLISTA, 19, 28),
+            high(SiegeTower.Kind.STORM, 16, 16),
+            low(SiegeTower.Kind.FIRE, 0, 6),
+            high(SiegeTower.Kind.CANNON, 28, 16),
+            high(SiegeTower.Kind.CANNON, -28, 16),
+            high(SiegeTower.Kind.FROST, -14, 28),
+            high(SiegeTower.Kind.FROST, 14, 28),
+            high(SiegeTower.Kind.BALLISTA, 8, -3),
+            low(SiegeTower.Kind.WALL, 0, 0),
+            low(SiegeTower.Kind.WALL, 3, 0),
+            low(SiegeTower.Kind.WALL, -3, 0));
+
+    /** One hero's defenses only: whatever holds and hinders in front, whatever strikes behind, lane after lane. */
+    private static List<Place> only(SiegeTower.Hero hero) {
+        var front = new ArrayList<SiegeTower.Kind>();
+        var back = new ArrayList<SiegeTower.Kind>();
+        for (var k : SiegeTower.Kind.values()) {
+            if (k.hero != hero
+                    || k.shape == SiegeTower.Shape.BEAM && k != SiegeTower.Kind.PHYSICAL && k != SiegeTower.Kind.PROTON)
+                continue;
+            boolean first = k.shape != SiegeTower.Shape.BODY
+                    || k == SiegeTower.Kind.BOUNCER
+                    || k == SiegeTower.Kind.SLICE
+                    || k == SiegeTower.Kind.ORC
+                    || k == SiegeTower.Kind.JACK
+                    || k == SiegeTower.Kind.GOLEM;
+            (first ? front : back).add(k);
+        }
+        var out = new ArrayList<Place>();
+        for (int depth = 0; depth < 4; depth++)
+            for (int lane = 0; lane < 3; lane++) {
+                for (int n = 0; n < 2; n++) {
+                    var from = n == 0 ? back.isEmpty() ? front : back : front.isEmpty() ? back : front;
+                    var kind = from.get((depth + (from == front && back.isEmpty() ? n : 0)) % from.size());
+                    int across = depth % 2 == 0 ? -2 : 2,
+                            along = n == 0 ? 3 + depth : -3 * (depth / 2) - (depth % 2) * 2;
+                    if (n == 1 && from == front) across = depth == 0 ? 0 : across + (depth % 2 == 0 ? -1 : 1);
+                    out.add(
+                            lane == 0
+                                    ? low(kind, across, -5 + along)
+                                    : lane == 1
+                                            ? low(kind, -18 + along, 22 + across)
+                                            : low(kind, 18 - along, 22 + across));
+                }
+            }
+        return out;
+    }
+
+    private static List<Place> places() {
+        if (plan.equals("mixed")) return MIXED;
+        if (plan.equals("terrace")) return TERRACE;
+        return only(SiegeTower.Hero.valueOf(plan.toUpperCase(java.util.Locale.ROOT)));
+    }
+
+    /** Back up the lane, the way the monsters come from. */
+    private static float against(BlockPos at) {
+        Vec3 c = Vec3.atBottomCenterOf(at);
+        double least = Double.MAX_VALUE;
+        float yaw = 180;
+        for (var lane : Castle.Lane.values())
+            for (int i = 1; i < lane.corners(); i++) {
+                double d = SpellKit.distToSegment(c.multiply(1, 0, 1), lane.corner(i - 1), lane.corner(i));
+                if (d >= least) continue;
+                least = d;
+                yaw = SiegeTower.yaw(lane.corner(i - 1).subtract(lane.corner(i)));
+            }
+        return yaw;
+    }
+
+    private static final java.util.Map<Place, SiegeTower> STANDS = new java.util.HashMap<>();
 
     private static void build() {
-        for (var p : PLAN) {
-            var kind = (SiegeTower.Kind) p[0];
+        for (var p : places()) {
+            var kind = p.kind;
+            var now = STANDS.get(p);
+            if (now != null && game.towers.contains(now)) continue;
             Siege.Spot spot = null;
             boolean there = false;
             // The first free block near the planned one.
-            for (int r = 0; r < 5 && spot == null && !there; r++)
+            for (int r = 0; r < 4 && spot == null && !there; r++)
                 for (int dx = -r; dx <= r && spot == null && !there; dx++)
                     for (int dz = -r; dz <= r && spot == null && !there; dz++) {
-                        var at = new BlockPos((int) p[1] + dx, kind.lane ? 0 : Castle.TOP, (int) p[2] + dz);
-                        there = game.towers.stream()
-                                .anyMatch(t -> t.kind == kind && t.at.distSqr(at) < (kind.lane ? 2 : 7));
+                        var at = new BlockPos(p.x + dx, p.up ? Castle.TOP : 0, p.z + dz);
+                        // Back after a lost wave: the same tower, set up again.
+                        for (var t : game.towers)
+                            if (t.kind == kind && t.at.distSqr(at) < 2 && !STANDS.containsValue(t)) {
+                                STANDS.put(p, t);
+                                there = true;
+                            }
                         if (there) break;
-                        var s = game.spot(kind, at);
+                        float yaw = p.up ? Siege.lookout(at) : against(at);
+                        BlockPos end = null;
+                        if (kind.shape == SiegeTower.Shape.BEAM) {
+                            var side = Direction.fromYRot(yaw).getClockWise();
+                            at = at.relative(side, -4);
+                            end = at.relative(side, 8);
+                        }
+                        var s = game.spot(kind, at, yaw, end);
                         if (s.problem() == null) spot = s;
                     }
             if (there) continue;
             if (spot == null) {
-                if (planned++ < 20) Lightborn.LOG.info("CASTLE no room for {} at {} {}", kind, p[1], p[2]);
+                if (planned++ < 30) Lightborn.LOG.info("CASTLE no room for {} at {} {}", kind, p.x, p.z);
                 continue;
             }
-            if (!game.raise(kind, spot, null)) return;
+            if (!game.raise(kind, spot, null)) break;
+            STANDS.put(p, game.towers.getLast());
         }
+        // Only between waves, and never what a missing tower would need.
+        if (game.fighting()) return;
         for (var t : game.towers)
-            if (t.kind.upgrade(t.rank) > 0 && game.light >= t.kind.upgrade(t.rank)) {
+            if (t.kind.upgrade(t.rank) > 0 && game.light >= t.kind.upgrade(t.rank) + 60) {
                 game.earn(-t.kind.upgrade(t.rank));
                 t.raise();
             }
