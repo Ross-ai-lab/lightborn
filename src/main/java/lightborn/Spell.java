@@ -1346,7 +1346,7 @@ public enum Spell {
             "minecraft:iron_block",
             85,
             380,
-            5.1 /* 2.6 read 0.51 of its target (bench, 2026-12-24) */,
+            5.55 /* 5.1 read 0.92 of its target (bench, 2026-12-24) */,
             5,
             true,
             "The guns of a ghost ship run out beside you. All six follow your look (40 blocks) and fire one"
@@ -1369,7 +1369,7 @@ public enum Spell {
             "minecraft:red_wool",
             45,
             260,
-            3.65,
+            3.2 /* 3.65 read 1.14 of its target (bench, 2026-12-24) */,
             3,
             true,
             "Ties balloons to up to six monsters where you look (24 blocks). They float up out of the fight,"
@@ -1381,7 +1381,7 @@ public enum Spell {
             "minecraft:blaze_powder",
             60,
             300,
-            2.35,
+            2.03 /* 2.35 read 1.16 of its target (bench, 2026-12-24) */,
             4,
             true,
             "A burning hoop opens beside you and three lions of flame leap through it at the monsters you"

@@ -1617,10 +1617,10 @@ hand one over that the player does not own yet. Models: `tools/make_event_assets
 
 | Spell | School | Rarity | Mana | Cooldown | Damage | What it does | Tier III perks |
 |---|---|---|---|---|---|---|---|
-| Broadside (`BROADSIDE`) | Summon | Mythic | 85 | 19 s | 5.1 | Six guns of a ghost ship run out of the air beside you and follow your look (40 blocks). They fire one after another, two rounds each, then all at once. | Hot Shot, Grapeshot, Powder Monkey |
+| Broadside (`BROADSIDE`) | Summon | Mythic | 85 | 19 s | 5.55 | Six guns of a ghost ship run out of the air beside you and follow your look (40 blocks). They fire one after another, two rounds each, then all at once. | Hot Shot, Grapeshot, Powder Monkey |
 | Jolly Roger (`JOLLY_ROGER`) | Chaos | Legendary | 60 | 21 s | 4.0 | A pirate flag stands 10 s where you look (20 blocks). Monsters within 9 blocks take 25% more damage from every attacker; a ghost skull hunts one of them each second, and each that dies there sends out three more. | Dead Man's Curse, Plunder, Under One Flag |
-| Ring of Fire (`RING_OF_FIRE`) | Fire | Legendary | 60 | 15 s | 2.35 | Three lions of flame leap through a burning hoop at what you look at (28 blocks), land in a burst of fire and leap on, three times each. | King's Roar, Encore, Burning Mane |
-| Balloon Bouquet (`BALLOON_BOUQUET`) | Chaos | Rare | 45 | 13 s | 3.65 | Ties balloons to up to six monsters (24 blocks). They float seven blocks up, helpless, then each balloon bursts (one hit) and they crash down (another). A boss stays on the ground and takes the burst double. | Sky High, Loaded Balloons, Party Favours |
+| Ring of Fire (`RING_OF_FIRE`) | Fire | Legendary | 60 | 15 s | 2.03 | Three lions of flame leap through a burning hoop at what you look at (28 blocks), land in a burst of fire and leap on, three times each. | King's Roar, Encore, Burning Mane |
+| Balloon Bouquet (`BALLOON_BOUQUET`) | Chaos | Rare | 45 | 13 s | 3.2 | Ties balloons to up to six monsters (24 blocks). They float seven blocks up, helpless, then each balloon bursts (one hit) and they crash down (another). A boss stays on the ground and takes the burst double. | Sky High, Loaded Balloons, Party Favours |
 | Vanishing Act (`VANISHING_ACT`) | Chaos | Rare | 40 | 20 s | none | A red curtain sweeps round you and a cardboard magician stands in your place. For 5 s, or until you strike, monsters go for him and cannot see you; then he bursts into confetti that dazes them. No boss is fooled. | Sleight of Hand, Pie in the Face, Two of You |
 | Juggler's Knives (`JUGGLERS_KNIVES`) | Chaos | Uncommon | 20 | 9 s | 0.87 | Five knives go round over your head for 7 s. One after another flies at the monster nearest the middle of your view (24 blocks) and comes back to be thrown again, up to four times each. | Quick Hands, Showstopper, Trick Throw |
 
@@ -3702,9 +3702,9 @@ keep opens it too) picks both. A new game takes the towers and the wave; spells,
 | Map | Roads | Its own twist | Monster health |
 |---|---|---|---:|
 | Ruined Castle | Three, meeting before the keep | None: the classic | x0.85 |
-| Crystal Cave | Two long ones that cross once | Every 14 s a stalactite falls on a monster and stuns it | x1.2 |
-| Sky Islands | Four short ones, the crystal in the middle | A monster knocked off the edge loses 40% of its health (a big one 10%) and climbs back; a player is carried home | x0.68 |
-| Sunken City | One very long one for everybody | Every 22 s a wave of water slows them all | x1.45 |
+| Crystal Cave | Two long ones that cross once | Every 14 s a stalactite falls on a monster and stuns it | x1.7 |
+| Sky Islands | Four short ones, the crystal in the middle | A monster knocked off the edge loses 40% of its health (a big one 10%) and climbs back; a player is carried home | x0.73 |
+| Sunken City | One very long one for everybody | Every 22 s a wave of water slows them all | x2.1 |
 
 The last column makes the four about equally hard: a short road gives towers less time. All maps share the size, two
 heights (roads at 0, the terrace six blocks up) and the look of the enemy gates, so a gate is known at a glance. The Sky
@@ -3721,6 +3721,10 @@ Islands are dug out to 27 blocks below, with clouds at 24. Each map has its own 
 Measured with the stand-in player on the Ruined Castle (waves lost before all five were won): Hard without a skill point 5,
 with 8 points 2; Nightmare with 20 points 7, with 40 points 1; Nightmare in the cave with 30 points 0. At x1.6 and x2.7
 neither could be won.
+
+The four maps with equal skill points (waves lost, 2026-12-24): Hard with 8, castle 3, cave 1, sky 3, sea 0; Nightmare with
+30, castle 3, cave 3, sky 3, sea 2. Losses come in steps: the sky goes from 0 to 5 between x0.68 and x0.88 on Hard. Easy
+and Medium have not been measured with these numbers.
 
 **Castle levels** (owner: "keep everything, level up"). Every monster gives experience, more on harder games; level *n*
 to *n*+1 takes 120 + 60(*n*-1). Each level is a point for one of ten skills, ten points deep, and all points can be taken
@@ -3812,7 +3816,7 @@ Titan, the Jackal Judge, the Harvest Wight, the Thunder Drummer, then the first 
 three lanes are open, towers may stand on the floor, an undefended crystal falls and the wave comes back as it was, every
 one of the 63 towers does its work alone against ten monsters (the `RANGE` lines: harm, harm per 100 Light and per
 space), and five waves are won by a stand-in player. `LIGHTBORN_PLANS` names what it builds and how good that player is,
-such as `mixed:1,mixed:0.5,squire,monk:0.5,cave:0.8,sky,sea:1:1:3` (`mixed`, a map's name for a sensible plan there, a fourth number for so many rounds, a difficulty with the skill points spent as in `mixed:1:hard+8`, `terrace` for the first six towers on the ramparts, or a hero), and
+such as `mixed:1,mixed:0.5,squire,monk:0.5,cave:0.8,sky,sea:1:1:3` (`mixed`, a map's name for a sensible plan there, a fourth number for so many rounds, a difficulty with the skill points spent as in `mixed:1:hard+8`, or `mixed:1:hard+8*1.2` with monsters that much tougher too, `terrace` for the first six towers on the ramparts, or a hero), and
 `LIGHTBORN_NORANGE` skips the single towers. The rule for `mixed`, a sensible plan with walls: towers alone (0) lose by wave 4, half a player (0.5) and a good one (1) win; what a blow does to a tower grows each wave (`Siege.wreck`), so walls must be mended or doubled later on. `CastleClientTest` is the same in a real window: building by hand,
 the menu, a picture of every tower at rest and at work, the chests, a book, leaving in the middle of a wave and coming
 back. `CastleMapsClientTest` starts a game on every other map from the menu, and takes eight pictures of each, the new monsters
@@ -3823,15 +3827,14 @@ thin and fade for a viewer inside it. Painted dark and dense it hid the whole ca
 
 ## 20. Later: the owner's to-do list
 
-**Open from 1.0.68 (stopped 2026-12-24, committed, not installed or pushed):**
+**Open from 1.0.68 (installed 2026-12-24; the owner stopped the tests: "we will do balance later"):**
 
 - Run the full self-test. Its last run failed five checks; all five are fixed since, not yet run again: Broadside and Ring of Fire
   aimed past the monster (now `SpellShow.mark`), three expected counts were old.
-- Bench Broadside, Balloon Bouquet, Ring of Fire and Juggler's Knives again (`run-spellbench/bench-only.txt`, delete it after):
-  their damage was set from the readings 0.51, 1.37, 1.37 and 1.84. Jolly Roger read 1.01.
+- Bench Broadside, Balloon Bouquet and Ring of Fire once more (`run-spellbench/bench-only.txt`, delete it after): their damage
+  was corrected from the readings 0.92, 1.14 and 1.16. Juggler's Knives read 1.00.
+- Castle: measure Easy and Medium on the new map numbers; the sea is still a little easy on Hard.
 - Look once at the Broadside guns (made smaller) and at Pegasus' folded wings (`LIGHTBORN_MYTH=pegasus`).
-- Even out the castle maps. Lost waves with equal skill points: Hard with 8, castle 3, cave 0, sky 0, sea 0; Nightmare with 30,
-  castle 3, cave 0, sky 3, sea not finished. The cave is too easy on both, sky and sea on Hard.
 
 Work the owner has chosen to do later; take an item off when it is done.
 

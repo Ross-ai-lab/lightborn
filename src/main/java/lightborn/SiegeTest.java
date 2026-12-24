@@ -216,7 +216,7 @@ final class SiegeTest {
     /**
      * "squire:0.5:2:3" is the Squire's defenses, a player half as good as the usual one, monsters twice as tough, three
      * rounds one after the other. "cave", "sky" and "sea" are plans for those maps. In place of the toughness a difficulty
-     * may stand, with the skill points its player has spent: "mixed:1:hard+8".
+     * may stand, with the skill points its player has spent: "mixed:1:hard+8", or "mixed:1:hard+8*1.2" with both.
      */
     private static String next(ArrayDeque<String> plans) {
         var parts = plans.poll().split(":");
@@ -226,7 +226,9 @@ final class SiegeTest {
         points = 0;
         Siege.trial = 1;
         if (parts.length > 2 && Character.isLetter(parts[2].charAt(0))) {
-            var how = parts[2].split("\\+");
+            var times = parts[2].split("\\*");
+            if (times.length > 1) Siege.trial = Double.parseDouble(times[1]);
+            var how = times[0].split("\\+");
             hard = Siege.Challenge.valueOf(how[0].toUpperCase(java.util.Locale.ROOT));
             points = how.length > 1 ? Integer.parseInt(how[1]) : 0;
         } else if (parts.length > 2) Siege.trial = Double.parseDouble(parts[2]);

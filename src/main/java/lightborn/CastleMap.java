@@ -44,7 +44,7 @@ public enum CastleMap {
             "Two long roads that cross once.",
             "Stalactites fall on the monsters. Hold the crossing.",
             0xFF5FE3DA,
-            1.2,
+            1.7,
             new Vec3(.5, 0, 22.5),
             List.of(
                     new Lane("west", -49, -30, -14, -30, -14, -16, 0, -16, 0, -2, 34, -2, 34, 22, 0, 22),
@@ -69,7 +69,7 @@ public enum CastleMap {
             "Four short roads, the crystal in the middle.",
             "Knock monsters off the edge: the fall hurts them.",
             0xFF8AD8FF,
-            .68,
+            .73,
             new Vec3(.5, 0, .5),
             List.of(
                     new Lane("north-west", -24, -49, -24, -24, 0, -24, 0, 0),
@@ -96,7 +96,7 @@ public enum CastleMap {
             "One very long road, and everyone comes along it.",
             "Every now and then a wave slows them all.",
             0xFF4F9BFF,
-            1.45,
+            2.1,
             new Vec3(.5, 0, 22.5),
             List.of(new Lane("west", -49, -30, 34, -30, 34, -14, -34, -14, -34, 22, 0, 22)),
             List.of(
